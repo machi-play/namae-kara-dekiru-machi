@@ -330,6 +330,12 @@ const FLOWERS=['水仙','梅','桃','桜','すずらん','紫陽花','ひまわ�
 const TERRAIN=['海辺','山あい','川沿い','丘の上'];
 const SUFFIX={'海辺':['浜','港','町'],'山あい':['の里','村','町'],'川沿い':['川町','野','町'],'丘の上':['が丘','台','町']};
 const LMX=[{k:'park',n:'公園'},{k:'stage',n:'野外ステージ'},{k:'stadium',n:'スタジアム'},{k:'tower',n:'展望タワー'},{k:'fountain',n:'噴水広場'},{k:'library',n:'図書館'},{k:'newtown',n:'新しいビルの工事'},{k:'heart',n:'ハートの広場'},{k:'castle',n:'お城'},{k:'zoo',n:'動物園'},{k:'temple',n:'お寺と五重塔'},{k:'station',n:'駅'},{k:'arcade',n:'商店街'},{k:'onsen',n:'温泉街'},{k:'lookout',n:'見晴らし公園'}];
+/* [lookoutway] the lookout park's sides: LKD[f] the way out of its 2×2 site on side f, lkAt the plot beside that side at k (0, 1 along it);
+   lkFace turns its gate to side f, opening on plot q: the turn of its frame (lf), where along that side the gate stands (lgu), and the view (lv, in its frame),
+   the side with the most open drop round the site (vw), never the gate's */
+const LKD=[[0,1],[1,0],[-1,0],[0,-1]],lkAt=(C,i0,j0,[a,b],k)=>C[a>0?i0+2:a<0?i0-1:i0+k]?.[b>0?j0+2:b<0?j0-1:j0+k],
+  lkFace=(R,f,q)=>{const r=[0,Math.PI/2,-Math.PI/2,Math.PI][f],cr=Math.round(Math.cos(r)),sr=Math.round(Math.sin(r)),[va,vb]=LKD[[0,1,2,3].filter(p=>p!==f).sort((p,s)=>R.vw[s]-R.vw[p]||p-s)[0]];
+    R.lf=r;R.lgu=(q.i-R.i0-.5)*cr-(q.j-R.j0-.5)*sr;R.lv=[va*cr-vb*sr,va*sr+vb*cr]};
 const LKOPT={v:1,fb:'tower'};/* [lookout] the lookout park's design (1 deck and rest house, 2 terrace with parapet and orientation table, 3 octagonal timber tower); where a name asks for it in a town with no hill: 'tower' the 展望タワー, 'hill' the town on a hill */
 const LM=[{k:'light',n:'白い灯台'},{k:'clock',n:'時計台'},{k:'mill',n:'風車'},{k:'wheel',n:'観覧車'},{k:'torii',n:'丘の鳥居'},{k:'hall',n:'市役所'},{k:'school',n:'学校'},{k:'hospital',n:'病院'}];
 /* 名物: chosen from the dishes of the town's land; a name whose letters spell a food gets that food first */
@@ -795,13 +801,13 @@ function layout(T){const PV=1;
       if(!cs.some(([a,b])=>C[a]?.[b]?.t==='road'))continue;
       if(cs.every(([a,b])=>{for(let k=1;k<d;k++){const q=C[a-dx*k]?.[b-dz*k];if(!q||isW(q)||q.t==='road'||q.e!==ez)return false}return true}))return true}
     return false};
-  /* [lookout] 展望台・見晴らし公園, the one landmark that stands high: its 2×2 site is open lawn on the town's top level (3 or higher; the highest that has room), and a footpath of paving stones
-     runs from its gate down to a street, over open lawn, one level at a time by a broad flight of steps and down the retaining wall to the pavement by the wall flight (as the zoo's footpath).
-     The cheapest way wins (a plot 1, a flight 3, a turn .3, the wall flight 3 and 1 a level more); among sites, the cheapest way less a little for each open drop round the site (the view).
-     The plots of the way are kept clear, so nothing is built on them; the view (lv, in the landmark's frame) is the side with the most drop, never the gate's */
-  const lkPlace=()=>{const D4=[[0,1],[1,0],[-1,0],[0,-1]],R4=[0,Math.PI/2,-Math.PI/2,Math.PI],pass=c=>!!c&&c.t==='grass'&&!c.o&&!c.clear&&!c.rail,top=Math.max(...all.map(c=>isW(c)?0:c.e));
+  /* [lookout] 展望台・見晴らし公園, the one landmark that stands high: its 2×2 site is open lawn on the town's top level (3 or higher; the highest that has room), chosen by how near it is to a street on foot:
+     the cheapest walk from beside it down to a street, over open lawn, one level at a time, the last drop to the street up to two levels (a plot 1, a flight 3, a turn .3, the drop to the street 3 and 1 a level more);
+     among sites, the cheapest walk less a little for each open drop round the site (the view). The plots of that walk and round the site are kept clear, so nothing is built on them.
+     The park lays no way of its own: its gate is turned, once the town's own flights of steps are laid, to where the town's walk comes up to it ([lookoutway] below) */
+  const lkPlace=()=>{const D4=LKD,pass=c=>!!c&&c.t==='grass'&&!c.o&&!c.clear&&!c.rail,top=Math.max(...all.map(c=>isW(c)?0:c.e));
     for(let lv=top;lv>=3;lv--){let best=null;
-      all.forEach(c=>{const i0=c.i,j0=c.j,cs=sq(2).map(([a,b])=>C[i0+a]?.[j0+b]);if(cs.some(q=>!pass(q)||q.e!==lv))return;const IN=new Set(cs),at=([a,b],k)=>C[a>0?i0+2:a<0?i0-1:i0+k]?.[b>0?j0+2:b<0?j0-1:j0+k];
+      all.forEach(c=>{const i0=c.i,j0=c.j,cs=sq(2).map(([a,b])=>C[i0+a]?.[j0+b]);if(cs.some(q=>!pass(q)||q.e!==lv))return;const IN=new Set(cs),at=(d,k)=>lkAt(C,i0,j0,d,k);
         const vw=D4.map(d=>[0,1].reduce((n,k)=>{const q=at(d,k);return n+(!q||isW(q)||q.e<lv?1:0)},0)),drop=vw.reduce((s,v)=>s+v,0);
         D4.forEach((d,f)=>[0,1].forEach(k=>{const st=at(d,k);if(!pass(st)||st.e!==lv)return;
           const K=(c,d,dn)=>((c.i*N+c.j)*4+d)*2+(dn?1:0),dist=new Map(),prev=new Map(),Q=[];let end=null;
@@ -811,8 +817,7 @@ function layout(T){const PV=1;
               if(n.t==='road'&&!n.rail&&(n.dir==='i'?b:n.dir==='j'?a:0)&&de>=0&&de<=2){const tc=co+.5+(de?2+de:0);if(!end||tc<end.co)end={co:tc,k,a,b};return}
               if(!pass(n)||Math.abs(de)>1||de<0&&dn&&nd!==d)return;push(n,nd,de>0,co+1+(de?3:0)+(nd!==d?.3:0),k)})}
           if(!end)return;const sc=end.co-drop*.25;if(best&&sc>=best.sc)return;const P=[];for(let q=end.k;q!=null;){const [pk,c]=prev.get(q);P.unshift(c);q=pk}best={sc,i0,j0,f,P,end,vw}}))});
-      if(!best)continue;const {i0,j0,f,P,end,vw}=best,r=R4[f],cr=Math.round(Math.cos(r)),sr=Math.round(Math.sin(r)),vs=[0,1,2,3].filter(q=>q!==f).sort((p,q)=>vw[q]-vw[p]||p-q)[0],[va,vb]=D4[vs];
-      const ref={lm:'lookout',gi:i0+1,gj:j0+1,n:0,S:2,i0,j0,lf:r,lgu:(P[0].i-i0-.5)*cr-(P[0].j-j0-.5)*sr,lv:[va*cr-vb*sr,va*sr+vb*cr],lp:P.map(c=>[c.i,c.j]),le:[end.a,end.b]};
+      if(!best)continue;const {i0,j0,f,P,vw}=best,ref={lm:'lookout',gi:i0+1,gj:j0+1,n:0,S:2,i0,j0,vw};lkFace(ref,f,P[0]);
       sq(2).forEach(([a,b])=>{const q=C[i0+a][j0+b];q.g0=q.t;q.t='plaza';q.clear=true;q.o={k:'lm',ref}});
       for(let a=-1;a<=2;a++)for(let b=-1;b<=2;b++){const q=C[i0+a]?.[j0+b];if(q&&q.t!=='road'&&q.t!=='bridge')q.clear=true}
       P.forEach(q=>{q.clear=true;q.lkp=1});lms.push('lookout');return C[i0][j0]}
@@ -902,6 +907,7 @@ function layout(T){const PV=1;
             if(bq&&(!pk||cmp(bq.k,pk.k)<0))pk=bq}
           /* a field on the hill that keeps the rule moves only to fewer hill plots at its full size; one that breaks it always moves (no flower plot left off the mountain: no field) */
           if(!fine(G)||pk&&!pk.k[0]&&pk.k[1]<up(G)){G=pk?pk.H:[];best=pk?pk.c:null}}}
+      /* [fieldrect] the field is a rectangle that touches no street and lies before no door (the lawn a house with no street at its level opens onto, level or a short drop below, and the walk from there to the street); its old place first, else the nearest best one; at least two plots wide and four plots big where any is */{const D4=[[1,0],[-1,0],[0,1],[0,-1]],D8=[...D4,[1,1],[1,-1],[-1,1],[-1,-1]],at=(c,a,b)=>C[c.i+a]?.[c.j+b],DR=new Set();all.forEach(h=>{if(h.o?.k!=='b'||D4.some(([a,b])=>{const n=at(h,a,b);return n&&n.t==='road'&&!n.rail&&n.e===h.e}))return;const dn=n=>!!n&&!isW(n)&&!n.rail&&n.o?.k!=='b'&&n.o?.k!=='lm'&&n.e<=h.e&&n.e>=h.e-2,wk=n=>dn(n)&&n.e===h.e,from=new Map(),P=D4.map(([a,b])=>at(h,a,b)).filter(n=>{if(dn(n))DR.add(n);return wk(n)});P.forEach(n=>from.set(n,null));for(let k=0;k<P.length;k++){const p=P[k];if(p.t==='road'){for(let q=from.get(p);q;q=from.get(q))DR.add(q);break}D4.forEach(([a,b])=>{const n=at(p,a,b);if(wk(n)&&!from.has(n)){from.set(n,p);P.push(n)}})}});const ok=c=>own(c)&&!(T.ter==='山あい'&&c.e>=3)&&!DR.has(c)&&!D8.some(([a,b])=>{const n=at(c,a,b);return n&&(n.t==='road'||n.t==='bridge')}),inG=new Set(G),cap=Math.max(G.length,4),b0=best,cmp=(p,q)=>{for(let k=0;k<p.length;k++)if(p[k]!==q[k])return p[k]-q[k];return 0};let pk=null;all.forEach(s=>{for(let h=1;h<=cap;h++)for(let w=1;h*w<=cap;w++){const R=[];for(let a=0;a<h;a++)for(let b=0;b<w;b++)R.push(at(s,a,b));if(!R.every(ok))break;const E=R.map(c=>c.e);if(Math.max(...E)-Math.min(...E)>1)continue;const m=Math.min(h,w),k=[R.length>=4&&m>=2?0:1,R.every(c=>inG.has(c))?0:1,-R.length,-m,T.ter==='丘の上'?E.filter(e=>e>1).length:0,Math.hypot(s.i+(h-1)/2-b0.i,s.j+(w-1)/2-b0.j)];if(!pk||cmp(k,pk.k)<0)pk={k,R}}});if(pk){G=pk.R;if(!G.includes(best))best=G.reduce((p,c)=>Math.hypot(c.i-b0.i,c.j-b0.j)<Math.hypot(p.i-b0.i,p.j-b0.j)?c:p)}}
       G.sort((u,v)=>u.i-v.i||u.j-v.j).forEach(c=>{if(!c.flw){/* a tree standing inside the field moves elsewhere; a paddy there is drained: both plots join the field */if(c.o){moved.push(c.o);delete c.o}c.t='grass';c.flw=[[.5,.5,'#ffffff']]}c.fld=best;const f=[];
         for(let u=0;u<6;u++)for(let v=0;v<5;v++)f.push([(u+.15+q()*.7)/6*1.2-.1,(v+.15+q()*.7)/5*1.2-.1,c.flw[0][2]]);c.flw=f});
       const I=G.map(c=>c.i),J=G.map(c=>c.j);for(let i=Math.min(...I);i<=Math.max(...I);i++)for(let j=Math.min(...J);j<=Math.max(...J);j++){const c=C[i][j];if(c.t==='field')c.t='grass'}}
@@ -918,10 +924,12 @@ function layout(T){const PV=1;
       const off=.5+(((c.i*7+c.j*3)%5)-2)*.07;t.u=best[0]?.5+best[0]*.3:off;t.v=best[1]?.5+best[1]*.3:off;c.o.tr=[t]})}
   /* 竹林 and 果樹園: a grove claims a small connected patch of lawn (own random streams, so the rest of the town is unchanged) */
   const grove=(sd,n,score,mk)=>{const q=rng(T.seed^sd),ok=c=>c&&c.t==='grass'&&!c.clear&&!c.fld&&!c.grv&&(!c.o||c.o.k==='t');
-    const cand=all.filter(ok).map(c=>[c,score(c)+q()*1.2]).sort((a,b)=>b[1]-a[1]);if(!cand.length)return;const s0=cand[0][0],g=[s0],seen=new Set(g);
+    const cand=all.filter(ok).map(c=>[c,score(c)+q()*1.2]).filter(e=>e[1]>-1e8).sort((a,b)=>b[1]-a[1]);if(!cand.length)return;const s0=cand[0][0],g=[s0],seen=new Set(g);
     for(let k=0;k<g.length&&g.length<n;k++){const c=g[k];[[1,0],[0,1],[-1,0],[0,-1]].forEach(([a,b])=>{const m=C[c.i+a]?.[c.j+b];if(g.length<n&&ok(m)&&!seen.has(m)&&m.e===s0.e){seen.add(m);g.push(m)}})}
     g.forEach(c=>{c.grv=1;c.o=mk(q);delete c.flw})};
-  if(T.fx.has('bamboo'))grove(0xba3b00,7,c=>c.e+(c.o?.k==='t'?1:0),q=>({k:'bam',sd:Math.floor(q()*1e6)}));
+  /* [mtngrove] in a 山あい town the 竹林 grows on the lawn on the far side of the valley from the mountain (level 1-2, the farthest from the slope), never on the mountain itself, which keeps its whole slope; with no such lawn there is none */
+  const MTF=T.ter==='山あい'?all.filter(c=>c.e>=3&&!isW(c)&&c.t!=='road'):null,dMt=c=>Math.min(99,...MTF.map(m=>Math.abs(m.i-c.i)+Math.abs(m.j-c.j)));
+  if(T.fx.has('bamboo'))grove(0xba3b00,7,MTF?c=>c.e>=3?-1e9:2*dMt(c)+(c.o?.k==='t'?1:0):c=>c.e+(c.o?.k==='t'?1:0),q=>({k:'bam',sd:Math.floor(q()*1e6)}));
   if(T.fx.has('orchard')){const fs=(T.hits.find(h=>(h.e[4].fx||[]).includes('orchard'))||{}).src||'',fc=/柚|檸|檬/.test(fs)?'#ffd43b':/柑|橙|蜜/.test(fs)?'#ff922b':/杏|杷/.test(fs)?'#ffa94d':/李/.test(fs)?'#9c3d7c':/胡/.test(fs)?'#9c6b3c':/梨/.test(fs)?'#e8d27a':'#e03131',fk=/柚|檸|檬/.test(fs)?'yuzu':/柑|橙|蜜/.test(fs)?'mikan':/杷/.test(fs)?'biwa':/杏/.test(fs)?'anzu':/李/.test(fs)?'sumomo':/胡/.test(fs)?'kurumi':/梨/.test(fs)?'nashi':'';
     grove(0x0c4a2d,6,c=>-c.e*.6+(c.o?0:.6),q=>({k:'orc',sd:Math.floor(q()*1e6),fc,fk}))}
   let pond=null;const lotus=T.flk==='lotus';
@@ -1080,7 +1088,7 @@ function render3D(T,on,done){if(R3.ready)R3.make(T,on,done);else R3.pending=[T,o
       g.scale.set(sc,sy,sc);g.rotation.y=(sd|0)*1.7;return g}}
   /* ---- snow: in winter it lies on every surface that faces the sky and is open to it — roofs, flat roofs and their plant, sills, rails, wall tops, hoods, awnings, car roofs, hedges, signs, lamp heads —
      and not on walls or steep faces (it slides off), not under roofs, eaves, canopies or trees (a top-down height map of the town says what is sheltered), not on water, people, benches, lit glass or the cleared roads */
-  const SNOWU={uSnT:{value:null},uSnB:{value:null},uSnA:{value:0},uSnI:{value:new THREE.Matrix4()}},SNP=new WeakSet(),NOSN=new Map();let snowRT=null,snowCam=null,snowMat=null;
+  const SNOWU={uSnT:{value:null},uSnB:{value:null},uSnA:{value:0},uSnI:{value:new THREE.Matrix4()}},SNP=new WeakSet(),NOSN=new Map();let snowRT=null,snowCam=null,snowMat=null,snowOp=null;
   const SNOWV='varying vec3 vSnW;varying float vSnN;';
   const patchSnow=m=>{if(SNP.has(m))return;SNP.add(m);
     m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,SNOWU);
@@ -1092,13 +1100,13 @@ function render3D(T,on,done){if(R3.ready)R3.make(T,on,done);else R3.pending=[T,o
         sw=uSnI*(modelMatrix*sw);vSnW=sw.xyz;vSnN=inverseTransformDirection(transformedNormal,viewMatrix).y;}`);
       sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+SNOWV+'uniform sampler2D uSnT;uniform vec4 uSnB;uniform float uSnA;').replace('#include <color_fragment>',`#include <color_fragment>
         {float sn=smoothstep(.58,.8,vSnN)*uSnA;
-        if(sn>0.){vec2 su=vec2((vSnW.x-uSnB.x)/uSnB.z,(uSnB.y-vSnW.z)/uSnB.w),d=vec2(1.6/2048.);float o=0.;
-          for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){float top=texture2D(uSnT,su+vec2(float(i),float(j))*d).r-50.;o+=smoothstep(top-.06,top-.025,vSnW.y);}
-          sn*=smoothstep(.3,.9,o/9.);}
+        if(sn>0.){/* sheltered or open: the yes/no of the height map at a 4 x 4 block of its texels around this spot, blended with bilinear weights, so the snow's edge under a roof or an eave is smooth, not a staircase of the map's texels */vec2 tp=(vec2((vSnW.x-uSnB.x)/uSnB.z,(uSnB.y-vSnW.z)/uSnB.w)*2048.-.5)/2.,b=floor(tp),f=tp-b;float o=0.;
+          for(int i=-1;i<=2;i++){float wx=i<0?1.-f.x:i>1?f.x:1.;for(int j=-1;j<=2;j++){float wy=j<0?1.-f.y:j>1?f.y:1.,top=texture2D(uSnT,((b+vec2(float(i),float(j)))*2.+.5)/2048.).r-50.;o+=wx*wy*smoothstep(top-.06,top-.025,vSnW.y);}}
+          sn*=smoothstep(0.,.9,o/9.);}
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.95,.966,.985),sn);}`)};
     m.customProgramCacheKey=()=>'snow';m.needsUpdate=true};
   const snowOK=m=>m&&m.isMeshStandardMaterial&&!m.transparent&&!m.vertexColors&&!Object.prototype.hasOwnProperty.call(m,'onBeforeCompile')&&!(m.emissive&&m.emissive.getHex()!==0&&m.emissiveIntensity>0)
-    &&!['cdd3d8'].includes(m.color.getHexString())&&!(m.roughness<.12)/* glossy still water (a hot spring, a pool, a basin) melts it or takes it in */;/* a bench (seat, back, legs) is built in a group of its own that keeps no snow: benches are swept to be sat on. benchG(p) alone: at p's origin, unturned, for parts made in p and moved into it */const benchG=(p,x=0,y=0,z=0,ry=0)=>{const b=new THREE.Group();b.position.set(x,y,z);b.rotation.y=ry;b.userData.nosnow=1;p.add(b);return b};
+    &&!['cdd3d8'].includes(m.color.getHexString())&&!(m.roughness<.12)/* glossy still water (a hot spring, a pool, a basin) melts it or takes it in */;/* a bench (seat, back, legs) is built in a group of its own that keeps no snow: benches are swept to be sat on; userData.bench: the reveal leaves one standing on the ground in place. benchG(p) alone: at p's origin, unturned, for parts made in p and moved into it */const benchG=(p,x=0,y=0,z=0,ry=0)=>{const b=new THREE.Group();b.position.set(x,y,z);b.rotation.y=ry;b.userData.nosnow=1;b.userData.bench=1;p.add(b);return b};
   function applySnow(on,top){SNOWU.uSnA.value=on?1:0;if(!on)return;
     world.updateMatrixWorld(true);const meshes=[];world.traverse(o=>{if(o.isMesh)meshes.push(o)});
     /* what the animations move (cars, cabins, boats, birds, clouds, flags) is not a roof over anything */
@@ -1123,7 +1131,7 @@ function render3D(T,on,done){if(R3.ready)R3.make(T,on,done);else R3.pending=[T,o
     /* the height map is taken in the town's own frame (the town turns and grows in), and every fragment is brought back into that frame */
     const wp=world.position.clone(),wq=world.quaternion.clone(),ws=world.scale.clone();world.position.set(0,0,0);world.quaternion.identity();world.scale.set(1,1,1);scene.updateMatrixWorld(true);
     const pr=renderer.getRenderTarget(),pc=new THREE.Color(),pa=renderer.getClearAlpha(),po=scene.overrideMaterial,pb=scene.background,pf=scene.fog;renderer.getClearColor(pc);
-    scene.overrideMaterial=snowMat;scene.background=null;scene.fog=null;renderer.setRenderTarget(snowRT);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(scene,snowCam);
+    scene.overrideMaterial=snowMat;scene.background=null;scene.fog=null;renderer.setRenderTarget(snowRT);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(scene,snowCam);/* an open lattice (thin bars, braces, posts) or a bare crown's branches shelter nothing below them: the map is opened (a 7 x 7 minimum, then a 7 x 7 maximum, each done along x then along z), so whatever is narrower than about seven texels drops out of it and every wider roof keeps its outline */if(!snowOp){const T2=new THREE.WebGLRenderTarget(2048,2048,{type:THREE.HalfFloatType,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:false}),mk=mx=>new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{T:{value:null},D:{value:new THREE.Vector2()}},vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D T;uniform vec2 D;varying vec2 vU;void main(){float h=texture2D(T,vU).r;for(int i=-3;i<=3;i++)h='+(mx?'max':'min')+'(h,texture2D(T,vU+D*float(i)).r);gl_FragColor=vec4(h,0.,0.,1.);}'}),q=new THREE.Mesh(new THREE.PlaneGeometry(2,2)),s=new THREE.Scene();q.frustumCulled=false;s.add(q);snowOp={T2,q,s,c:new THREE.OrthographicCamera(-1,1,1,-1,0,1),e:mk(0),d:mk(1)}}[[snowOp.e,snowRT,snowOp.T2,1,0],[snowOp.e,snowOp.T2,snowRT,0,1],[snowOp.d,snowRT,snowOp.T2,1,0],[snowOp.d,snowOp.T2,snowRT,0,1]].forEach(([m,a,b,x,z])=>{m.uniforms.T.value=a.texture;m.uniforms.D.value.set(x/2048,z/2048);snowOp.q.material=m;renderer.setRenderTarget(b);renderer.render(snowOp.s,snowOp.c)});
     renderer.setRenderTarget(pr);renderer.setClearColor(pc,pa);scene.overrideMaterial=po;scene.background=pb;scene.fog=pf;world.position.copy(wp);world.quaternion.copy(wq);world.scale.copy(ws);scene.updateMatrixWorld(true);
     scene.onBeforeRender=()=>{SNOWU.uSnI.value.copy(world.matrixWorld).invert()};
     SNOWU.uSnT.value=snowRT.texture;SNOWU.uSnB.value=new THREE.Vector4(-H,H,2*H,2*H)}
@@ -1143,6 +1151,7 @@ function render3D(T,on,done){if(R3.ready)R3.make(T,on,done);else R3.pending=[T,o
   const MC=new Map();
   /* round things are drawn round: enough segments that a ball never shows its facets (small petals and leaves keep their light meshes) */
   const SPH=(r,w=32,h=16,...a)=>new THREE.SphereGeometry(r,w>=10?Math.max(w,24):w,w>=10?Math.max(h,16):h,...a);
+  /* a soft round puff for chimney smoke, painted once */let SMK=null;const smokeTex=()=>{if(SMK)return SMK;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,2,32,32,31);r.addColorStop(0,'rgba(255,255,255,.9)');r.addColorStop(.5,'rgba(255,255,255,.45)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);SMK=new THREE.CanvasTexture(c);return SMK};
   const mat=(c,o={})=>{const k=c+JSON.stringify(o);let m=MC.get(k);if(!m){const {gnd:gk,...oo}=o||{};m=new THREE.MeshStandardMaterial(Object.assign({color:c,flatShading:true,roughness:.85,metalness:0},oo));if(gk)gnd(m,gk);MC.set(k,m)}return m};
   /* [groundlook] the lawn's ground (and the snow over it): soft patches of colour across the island, as in the mixed static grass of a model railway's turf (several shades of fibre laid together),
      from value noise in the island's own coordinates, so a patch runs on over the seams between cells; a material gets it from its options (gnd: variant and season), the autumn lawn a scatter of fallen-leaf russet */
@@ -1942,7 +1951,7 @@ vec4 sdf(vec2 p){return texture2D(uSDF,(p+uHN)/(2.*uHN));}
     
     /* ---- terrain ---- */
     const capC=c=>{if(c.t==='sand')return '#ead39c';if(c.t==='road')return winter?'#cdd3d8':'#74777d';/* asphalt grey */if(c.t==='plaza'&&c.o?.ref?.lm!=='station'&&!LG(c))return '#e5ddcb';if(c.t==='plaza'&&LG(c))return capC(Object.assign({},c,{t:c.g0||'grass'}));/* the station's own cells lie in the plain ground round it (no pale frame round its plot) */
-      const g=GR[T.season];if(T.ter!=='山あい')return winter?'#f4f7fa':mix(g,'#5f8a4a',Math.min(.3,(c.e-1)*.08));/* hills stay green; the mountain's blocks (a tunnel's hill, a paddy, a grove) take the mountain's colours */
+      const g=GR[T.season];if(T.ter!=='山あい')return winter?'#f4f7fa':mix(g,'#5f8a4a',Math.min(.3,(c.e-1)*.08));/* hills stay green; the mountain's blocks (a tunnel's hill, an orchard) take the mountain's colours */
       return c.e>=3?mtnFlat(c):g};
     /* low land at the sea gets a sandy shelf under the water; the swash sheet over it is lit like the flat beach so the two read as one surface */
     /* the lawn's top: each plot a shade lighter or darker than the next */
@@ -1952,7 +1961,7 @@ vec4 sdf(vec2 p){return texture2D(uSDF,(p+uHN)/(2.*uHN));}
     /* [groundlook] a plot's top slab: on a side where the next plot's top lies at the same height, the top edge of the slab's side face is let down 2 mm under that top,
        so the side face never shows as a thin dark line along the seam between two plots (the faces stay in their planes) */
     const seamCap=(c,w,h,d,NT)=>{const g=new THREE.BoxGeometry(w,h,d),P=g.attributes.position;[[0,1,0],[4,-1,0],[16,0,1],[20,0,-1]].forEach(([s,a,b])=>{const n=C[c.i+a]?.[c.j+b];
-        if(!n||isW(n)||n.wet||n.bsn||MSET.has(n)||n.t==='bridge'||Math.abs(topY(n)-topY(c))>.001||n.o?.k==='lm'&&LFL[n.o.ref.lm]||NT&&(a&&a===NT[0]||b&&b===NT[1]))return;
+        if(!n||isW(n)||MSET.has(n)||n.t==='bridge'||Math.abs(topY(n)-topY(c))>.001||n.o?.k==='lm'&&LFL[n.o.ref.lm]||NT&&(a&&a===NT[0]||b&&b===NT[1]))return;
         for(let k=s;k<s+4;k++)if(P.getY(k)>0)P.setY(k,P.getY(k)-.002)});return g};
     const GK={gnd:'5'+T.season},GO=c=>c.t==='grass'||LG(c)&&(c.g0||'grass')==='grass'?GK:{};
     /* the ground's own colour at a spot (the plot's colour and tone, snow in winter), and a landmark's lawn laid as one slab per plot in it, so a lawn reads as the ground round it:
@@ -2066,7 +2075,7 @@ vec4 sdf(vec2 p){return texture2D(uSDF,(p+uHN)/(2.*uHN));}
       if(!sp.r){/* a footpath of paving stones from the way in to the street's pavement */
         FP(sp2[0],sp2[1],sp.v0!==undefined?sp.v0:R.lm==='wheel'?Math.abs(a.cf)*.45+Math.abs(a.sf)*.8-.02:S/2-.06,vEnd,sp.h||.012,sp.c||'#dedad2');return}
       drive(sp2[0],sp2[1],sp.top)};
-    yield;const STAIRS=new Map();L.all.forEach(c=>{const R=c.o?.k==='lm'&&c.o.ref;if(!R||STAIRS.has('r'+R.gi+','+R.gj))return;STAIRS.set('r'+R.gi+','+R.gj,1);const S=R.S||2,fo=faceOf(R.gi,R.gj,false,S),a=Math.round(Math.sin(fo.r)),b=Math.round(Math.cos(fo.r)),k=Math.max(0,(fo.d||1)-1),i0=R.gi-1,j0=R.gj-1,L=Array.from({length:S},(_,q)=>q),e1=S-1;
+    yield;const STAIRS=new Map();L.all.forEach(c=>{const R=c.o?.k==='lm'&&c.o.ref;if(!R||R.lm==='lookout'/* [lookoutway] (later_list 286) its way in is found with the town's flights, below: no notch is cut into its site */||STAIRS.has('r'+R.gi+','+R.gj))return;STAIRS.set('r'+R.gi+','+R.gj,1);const S=R.S||2,fo=faceOf(R.gi,R.gj,false,S),a=Math.round(Math.sin(fo.r)),b=Math.round(Math.cos(fo.r)),k=Math.max(0,(fo.d||1)-1),i0=R.gi-1,j0=R.gj-1,L=Array.from({length:S},(_,q)=>q),e1=S-1;
       const base=a===1?L.map(q=>[i0+e1,j0+q]):a===-1?L.map(q=>[i0,j0+q]):b===1?L.map(q=>[i0+q,j0+e1]):L.map(q=>[i0+q,j0]);
       base.forEach(([i,j])=>{const q=C[i+a*k]?.[j+b*k];if(q)STAIRS.set(q,{a,b,c:[WX(i0)+S/2,WX(j0)+S/2]})})});
     const stairAt=(c,a,b)=>{const e=STAIRS.get(c);return e&&typeof e==='object'&&e.a===a&&e.b===b?e:null};
@@ -2100,20 +2109,20 @@ vec4 sdf(vec2 p){return texture2D(uSDF,(p+uHN)/(2.*uHN));}
        over open grass only (no house, tree, field, pond or flight of steps; scattered flowers give way to it), one level at a time by a flight of steps,
        and where its street is lower, down the retaining wall by the wall flight with a railed landing (as under a house door).
        The cheapest way wins: a plot 1, a flight 3, a turn .3, a plot of flowers .5, the wall flight 3 and 1 a level more. Trees are not moved onto it */
-    const ZPATH=[];{const seen=new Set();L.all.forEach(c0=>{const R=c0.o?.k==='lm'&&c0.o.ref;if(!R||!(R.lm==='zoo'&&(R.S||2)===3||R.lp)||seen.has(R))return;seen.add(R);const fo=faceOf(R.gi,R.gj,false,R.S||2);if(fo.d)return;
+    const ZPATH=[];{const seen=new Set();L.all.forEach(c0=>{const R=c0.o?.k==='lm'&&c0.o.ref;if(!R||!(R.lm==='zoo'&&(R.S||2)===3)||seen.has(R))return;seen.add(R);const fo=faceOf(R.gi,R.gj,false,R.S||2);if(fo.d)return;
       const fa=Math.round(Math.sin(fo.r)),fb=Math.round(Math.cos(fo.r)),i0=R.gi-1,j0=R.gj-1,
-        ok=c=>!!c&&!isW(c)&&c.t==='grass'&&!c.o&&!c.fld&&!c.wet&&!c.pond&&!c.bsn&&!c.grv&&!c.rail&&!c.fallc&&!c.fore&&!c.fst&&!STAIRS.has(c),st=R.lp?C[R.lp[0][0]][R.lp[0][1]]:C[i0+1+fa*2]?.[j0+1+fb*2];
+        ok=c=>!!c&&!isW(c)&&c.t==='grass'&&!c.o&&!c.fld&&!c.wet&&!c.pond&&!c.bsn&&!c.grv&&!c.rail&&!c.fallc&&!c.fore&&!c.fst&&!STAIRS.has(c),st=C[i0+1+fa*2]?.[j0+1+fb*2];
       if(!ok(st)||Math.abs(topY(st)-topY(C[i0][j0]))>.05)return;
       const D4=[[1,0],[-1,0],[0,1],[0,-1]],K=(c,d,dn)=>((c.i*N+c.j)*4+d)*2+(dn?1:0),dist=new Map(),prev=new Map(),Q=[];let best=null;
       const push=(c,d,dn,co,pk)=>{const k=K(c,d,dn);if(dist.has(k)&&dist.get(k)<=co)return;dist.set(k,co);prev.set(k,[pk,c]);Q.push([co,c,d,dn,k])};
-      if(R.lp)/* [lookout] its way was laid out with the site */best={P:R.lp.map(([i,j])=>C[i][j]),a:R.le[0],b:R.le[1]};else push(st,D4.findIndex(([a,b])=>a===fa&&b===fb),false,0,null);
+      push(st,D4.findIndex(([a,b])=>a===fa&&b===fb),false,0,null);
       while(Q.length){let bi=0;Q.forEach((q,i)=>{if(q[0]<Q[bi][0])bi=i});const [co,c,d,dn,k]=Q.splice(bi,1)[0];if(dist.get(k)<co)continue;if(best&&co>=best.co)break;
         D4.forEach(([a,b],nd)=>{const n=C[c.i+a]?.[c.j+b];if(!n)return;const dh=topY(c)-topY(n);
           /* its street: a straight one alongside, level with it or up to two levels below, reached across the pavement on that side */
           if(n.t==='road'&&!n.rail&&(n.dir==='i'?b:n.dir==='j'?a:0)&&dh>-.05&&dh<.65){const tc=co+.5+(dh>.05?3+dh/.3-1:0);if(!best||tc<best.co)best={co:tc,k,a,b,dh}}
           if(!ok(n)||Math.abs(dh)>.35)return;const up=dh<-.05,down=dh>.05;/* a plot it steps down into and climbs out of again holds both flights: only on opposite sides */if(up&&dn&&nd!==d)return;
           push(n,nd,down,co+1+(n.flw?.5:0)+(up||down?3:0)+(nd!==d?.3:0),k)})}
-      if(!best)return;const P=best.P||[];if(best.P){const E=P[P.length-1];best.dh=topY(E)-topY(C[E.i+best.a][E.j+best.b])}else for(let k=best.k;k!=null;){const [pk,c]=prev.get(k);P.unshift(c);k=pk}
+      if(!best)return;const P=[];for(let k=best.k;k!=null;){const [pk,c]=prev.get(k);P.unshift(c);k=pk}
       P.forEach((c,t)=>{const p=P[t-1],q=P[t+1];ZPATH.push({c,e:p?[p.i-c.i,p.j-c.j]:[-fa,-fb],x:q?[q.i-c.i,q.j-c.j]:[best.a,best.b],fin:!!p&&topY(p)>topY(c)+.05,fout:!!q&&topY(q)>topY(c)+.05,gate:!p,end:q?null:best.dh});
         if(q&&Math.abs(topY(q)-topY(c))>.05){const [u,l]=topY(c)>topY(q)?[c,q]:[q,c];addLS(u,l.i-u.i,l.j-u.j);LSTAIR.find(s=>s.c===u&&s.a===l.i-u.i&&s.b===l.j-u.j).zp=1/* [stairpath] as wide as the path */}c.clear=true;delete c.flw});
       const E=P[P.length-1];if(best.dh>.05)STAIRS.set(E,{a:best.a,b:best.b,c:[WX(E.i)+.5,WX(E.j)+.5],mid:1,zp:1})})}
@@ -2174,27 +2183,45 @@ vec4 sdf(vec2 p){return texture2D(uSDF,(p+uHN)/(2.*uHN));}
         mo=q=>T.ter==='山あい'&&q.e>=3&&q.t==='grass'&&!q.wet&&!q.pond&&!q.fld&&!q.bsn&&!q.grv&&!q.rail&&!q.fallc&&!TUN.has(q)&&!STAIRS.has(q)&&(!q.o||q.o.k==='t')&&!LSTAIR.some(e=>!e.op&&(e.c===q||nb(e.c,e.a,e.b)===q))/* open mountain */,
         mt=q=>T.ter==='山あい'&&q.e>=3&&q.t==='grass'&&(!q.o||q.o.k==='t'),op=(up,lo)=>mo(up)&&!mo(lo)&&lo.t!=='road'&&up.e===3&&lo.e===2/* up on to the mountain's foot, where its slope meets the town at the flight's top */;
       /* the ground reached from the streets: level steps between plots, the shared flights (not a house's own door flight), the bridges along their roads */
-      const reached=noM=>{const adj=new Map(),ad=(p,q)=>{if(!p||!q||noM&&(mt(p)||mt(q)))return;/* noM: nothing on the mountain (level 3 and up of a 山あい town, grass or trees) is a way */(adj.get(p)||adj.set(p,[]).get(p)).push(q);(adj.get(q)||adj.set(q,[]).get(q)).push(p)};
+      const reached=(noM,gentle)=>{const adj=new Map(),ad=(p,q)=>{if(!p||!q||noM&&(mt(p)||mt(q)))return;/* noM: nothing on the mountain (level 3 and up of a 山あい town, grass or trees) is a way */(adj.get(p)||adj.set(p,[]).get(p)).push(q);(adj.get(q)||adj.set(q,[]).get(q)).push(p)};
         L.all.forEach(c=>{if(!wk(c)&&!rdq(c))return;[[1,0],[0,1]].forEach(([a,b])=>{const n=nb(c,a,b);if(!n||!(wk(n)||rdq(n)))return;
           if(c.t==='bridge'||n.t==='bridge'){const br=c.t==='bridge'?c:n,o=br===c?n:c;if(rdq(o)&&(br.dir==='x'||br.dir===(a?'i':'j')))ad(c,n);return}if(lv(c)===lv(n))ad(c,n)})});
-        LSTAIR.forEach(({c,a,b})=>{if(c.o?.k!=='b')ad(c,nb(c,a,b))});STAIRS.forEach((e,c)=>{if(typeof c==='object'&&!e.mid)ad(c,nb(c,e.a,e.b))});L.all.forEach(c=>{if(c.fst)ad(c,nb(c,-c.fst[0],-c.fst[1]))});
+        LSTAIR.forEach(({c,a,b})=>{if(c.o?.k!=='b')ad(c,nb(c,a,b))});STAIRS.forEach((e,c)=>{if(typeof c==='object'&&!e.mid&&!(gentle&&topY(c)-topY(nb(c,e.a,e.b))>.35))ad(c,nb(c,e.a,e.b))});L.all.forEach(c=>{if(c.fst)ad(c,nb(c,-c.fst[0],-c.fst[1]))});
         const R=new Set(L.all.filter(c=>c.t==='road')),q=[...R];for(let k=0;k<q.length;k++)(adj.get(q[k])||[]).forEach(n=>{if(!R.has(n)){R.add(n);q.push(n)}});return {R,adj}};
-      const skip=new Set(),tried=new Map();for(let it=0;it<80;it++){const {R,adj}=reached(),c=L.all.find(c=>{if(c.o?.k!=='b'||skip.has(c))return false;const [a,b]=doorOf(c),n=nb(c,a,b);return !!n&&!isW(n)&&n.t!=='road'&&!R.has(n)});if(!c)break;
-        tried.set(c,(tried.get(c)||0)+1);if(tried.get(c)>2){skip.add(c);continue}
-        /* from the ground in front of the door (the foot of the flight it gets just below, or a level face), the cheapest way to reached ground: walking is free, each new flight costs, more where it lands on a tree or a paddy or drops far */
-        const fl=q=>q.t==='field'&&!q.bsn&&!q.wet&&!(T.ter==='山あい'&&q.e>=3),[da,db]=doorOf(c),s0=[[da,db],...D4].map(([a,b])=>[a,b,nb(c,a,b)]).find(([a,b,n])=>n&&(wk(n)||fl(n))&&!blq(n)&&(Math.abs(topY(n)-topY(c))<.05||a===da&&b===db&&topY(c)-topY(n)>=.05&&topY(c)-topY(n)<=.65))?.[2];if(!s0){skip.add(c);continue}
-        const cost=new Map([[s0,0]]),how=new Map(),Q=[s0];let goal=null;
+      /* the cheapest way from the plots S to reached ground R (adj: the walk's links), and it is laid: walking is free, each new flight of steps (up to mx high) costs, more where it lands on a tree or a paddy or drops far;
+         a paddy on the way, on the same level, becomes a plot of grass to cross (as at a flight's foot). Returns the plot of S it starts from (null: no way) */
+      const fl=q=>q.t==='field'&&!q.bsn&&!q.wet&&!(T.ter==='山あい'&&q.e>=3),wayTo=(S,R,adj,mx)=>{const cost=new Map(S.map(s=>[s,0])),how=new Map(),Q=[...S];let goal=null;
         while(Q.length){let m=0;Q.forEach((u,k)=>{if(cost.get(u)<cost.get(Q[m]))m=k});const u=Q.splice(m,1)[0],cu=cost.get(u);if(R.has(u)){goal=u;break}
           const go=(v,w,e)=>{if(!v||cost.has(v)&&cost.get(v)<=cu+w)return;cost.set(v,cu+w);how.set(v,[u,e]);Q.push(v)};
           (adj.get(u)||[]).forEach(v=>go(v,0,null));
           D4.forEach(([a,b])=>{const v=nb(u,a,b);if(!v)return;const dh=topY(u)-topY(v);
-            /* a paddy on the way, on the same level, becomes a plot of grass to cross (as at a flight's foot) */
             if(Math.abs(dh)<.05){if(fl(v))go(v,1500,['f',v]);else if(fl(u)&&(wk(v)&&!blq(v)||v.t==='road'))go(v,0,null);return}
-            if(fl(u)||!wk(v)&&v.t!=='road'||Math.abs(dh)>.65)return;
+            if(fl(u)||!wk(v)&&v.t!=='road'||Math.abs(dh)>mx)return;
             const [up,lo,sa,sb]=dh>0?[u,v,a,b]:[v,u,-a,-b];if(rdq(up)||blq(up)||blq(lo)||up.bsn||lo.bsn||lo.t==='bridge'||lo.t==='road'&&STAIRS.has(up))return;
             go(v,1000+(up.use||lo.use||up.uw||lo.uw?5000:0)/* [lotlevel] onto a lot use or its way in only where nothing else serves the door */+(lo.o?12:0)+(lo.fld?15:0)+Math.abs(dh)*20+(mo(lo)||mo(up)&&!op(up,lo)?400:0),[up,sa,sb])})}
-        if(!goal){skip.add(c);continue}if(fl(s0))s0.t='grass';
-        for(let v=goal;how.has(v);v=how.get(v)[0]){const e=how.get(v)[1];if(!e)continue;if(e[0]==='f'){e[1].t='grass';continue}const [up,a,b]=e;if(nb(up,a,b).t==='road')STAIRS.set(up,{a,b,c:[WX(up.i)+.5,WX(up.j)+.5],nw:1});else{const k=LSTAIR.length,o=op(up,nb(up,a,b));addLS(up,a,b);if(LSTAIR.length>k)Object.assign(LSTAIR[k],{nw:1},o?{op:1}:{})}}}
+        if(!goal)return null;let v=goal;for(;how.has(v);v=how.get(v)[0]){const e=how.get(v)[1];if(!e)continue;if(e[0]==='f'){e[1].t='grass';continue}const [up,a,b]=e;if(nb(up,a,b).t==='road')STAIRS.set(up,{a,b,c:[WX(up.i)+.5,WX(up.j)+.5],nw:1});else{const k=LSTAIR.length,o=op(up,nb(up,a,b));addLS(up,a,b);if(LSTAIR.length>k)Object.assign(LSTAIR[k],{nw:1},o?{op:1}:{})}}return v};
+      const skip=new Set(),tried=new Map();for(let it=0;it<80;it++){const {R,adj}=reached(),c=L.all.find(c=>{if(c.o?.k!=='b'||skip.has(c))return false;const [a,b]=doorOf(c),n=nb(c,a,b);return !!n&&!isW(n)&&n.t!=='road'&&!R.has(n)});if(!c)break;
+        tried.set(c,(tried.get(c)||0)+1);if(tried.get(c)>2){skip.add(c);continue}
+        /* from the ground in front of the door (the foot of the flight it gets just below, or a level face), the cheapest way to reached ground: walking is free, each new flight costs, more where it lands on a tree or a paddy or drops far */
+        const [da,db]=doorOf(c),s0=[[da,db],...D4].map(([a,b])=>[a,b,nb(c,a,b)]).find(([a,b,n])=>n&&(wk(n)||fl(n))&&!blq(n)&&(Math.abs(topY(n)-topY(c))<.05||a===da&&b===db&&topY(c)-topY(n)>=.05&&topY(c)-topY(n)<=.65))?.[2];if(!s0){skip.add(c);continue}
+        if(!wayTo([s0],R,adj,.65)){skip.add(c);continue}if(fl(s0))s0.t='grass'}
+      /* [lookoutway] (later_list 284, 285) 見晴らし公園 lays no stair of its own down the retaining wall: the town's flights of steps and its streets are laid, and the park's gate opens on the plot beside it
+         that the walk from the streets comes to first (the top of an existing flight, a level street or the lawn they lead to). Only where the walk reaches none of the plots beside it at its level is a way added,
+         as the doors get theirs: the town's ordinary flights (a broad flight between two lawns, or a level's flight up from its street in its notch), one level at a time where that finds a way, else up to two. A street's flight up two levels in its notch is steep: the park is reached without one where it can be */
+      const LKG=(R=>{if(!R)return null;const lvP=lv(C[R.i0][R.j0]),G=new Map();
+        LKD.forEach((d,f)=>[0,1].forEach(k=>{const q=lkAt(C,R.i0,R.j0,d,k);if(q&&lv(q)===lvP&&(q.t==='road'&&!q.rail||wk(q)&&!blq(q)))G.set(q,f)}));
+        /* first over the gentle walk (leaving out the steep flights up two levels from a street) and with new flights one level high, then over any walk and flights up to two levels */
+        /* [stairdir] (later_list 395) a plot that a town flight of steps comes up onto (a shared flight between lawns, or a level's flight from its street; not a door's) */const lkUp=q=>LSTAIR.some(f=>f.c===q&&f.c.o?.k!=='b')||(e=>!!e&&typeof e==='object'&&!e.mid)(STAIRS.get(q))?0:1;let gate=null;for(const [gentle,mx] of [[1,.35],[0,.65]]){if(gate)break;const {R:RR,adj}=reached(0,gentle),dist=new Map(),Q=L.all.filter(c=>c.t==='road');Q.forEach(c=>dist.set(c,0));
+          for(let k=0;k<Q.length;k++)(adj.get(Q[k])||[]).forEach(n=>{if(!dist.has(n)){dist.set(n,dist.get(Q[k])+1);Q.push(n)}});
+          gate=[...G.keys()].filter(q=>dist.has(q)).sort((p,q)=>dist.get(p)-dist.get(q)||lkUp(p)-lkUp(q)/* [stairdir] on a tie, where a flight comes up beside the park */)[0]||wayTo([...G.keys()],RR,adj,mx)}
+        if(!gate)return null;lkFace(R,G.get(gate),gate);R.gate=gate;/* [stairdir] the flight that comes up at the gate stays there */if(!lkUp(gate)){LSTAIR.forEach(f=>{if(f.c===gate)f.lk=1});const e=STAIRS.get(gate);if(e&&typeof e==='object')e.lk=1}
+        /* 案2: a path of the park's gravel from the gate over the open lawn of its level to where the walk comes up: the nearest plot that is the top of a flight down, or that a street at its level runs past */
+        if(gate.t!=='road'){const open=q=>!!q&&q.t==='grass'&&!q.o&&!q.use&&!q.uw&&!q.fld&&!q.wet&&!q.bsn&&!q.rail&&!q.fst&&lv(q)===lvP,
+              out=q=>{const s=LSTAIR.find(f=>f.c===q&&f.c.o?.k!=='b');if(s)return [s.a,s.b,null,s];const e=STAIRS.get(q);if(e&&typeof e==='object'&&!e.mid&&nb(q,e.a,e.b)?.t==='road')return [e.a,e.b,topY(q)-topY(nb(q,e.a,e.b)),e];
+                const d=D4.find(([a,b])=>{const n=nb(q,a,b);return n&&n.t==='road'&&!n.rail&&lv(n)===lvP&&(n.dir==='i'?b:n.dir==='j'?a:0)});return d?[d[0],d[1],0]:null},
+              pr=new Map([[gate,null]]),W=[gate];let end=null;for(let k=0;k<W.length&&!end;k++){const u=W[k];if(out(u)){end=u;break}D4.forEach(([a,b])=>{const v=nb(u,a,b);if(open(v)&&!pr.has(v)){pr.set(v,u);W.push(v)}})}
+            if(end){const P=[];for(let v=end;v;v=pr.get(v))P.unshift(v);const [fa,fb]=LKD[G.get(gate)],[xa,xb,dh,ft]=out(end);if(ft)ft.lk=1/* the flight the path leads to stays: the pruning and the moves below leave it */;
+              P.forEach((c,t)=>{const p=P[t-1],q=P[t+1];c.clear=true;ZPATH.push({c,e:p?[p.i-c.i,p.j-c.j]:[-fa,-fb],x:q?[q.i-c.i,q.j-c.j]:[xa,xb],fin:false,fout:false,gate:!p,end:q?null:dh})})}}return gate})(L.all.find(c=>c.o?.k==='lm'&&c.o.ref.lm==='lookout')?.o.ref);
       /* [stairwidth] (issue 327) the open mountain is no way to a door: a door reached only across the mountain's slope (up a flight on to its foot) faces instead the street
          below it, where it has one (as its neighbours along that street do), and gets its own short flight down the wall; a flight on to the mountain (up from a terrace,
          or up the wall from a street) that then serves no door is not built. A door with no street below keeps its way over the mountain */
@@ -2204,10 +2231,10 @@ vec4 sdf(vec2 p){return texture2D(uSDF,(p+uHN)/(2.*uHN));}
         /* [stairwidth] (issue 338) a flight that joins two levels of open ground, or a level's wall flight up from a street, stays only where a walk from the streets
            to something needs it: a front door, a landmark, the footpath, a beach umbrella, a boat or an orchard; one that only joins empty lawn goes, the ones with
            the least round them first (keeping a flight cannot make another one needless, so one pass leaves none that could go) */
-        {const goals=()=>[...fr(),...L.all.flatMap(c=>c.o?.k==='lm'?D4.map(([a,b])=>nb(c,a,b)).filter(wk):c.o&&!['b','t','lamp'].includes(c.o.k)?[c]:[]),...ZPATH.map(z=>z.c)],zone=s=>{const Z=new Set([s]),q=[s];for(let k=0;k<q.length;k++)D4.forEach(([a,b])=>{const n=nb(q[k],a,b);if(n&&!Z.has(n)&&(wk(n)||rdq(n))&&lv(n)===lv(q[k])){Z.add(n);q.push(n)}});return Z},
+        {const goals=()=>[...fr(),...L.all.flatMap(c=>c.o?.k==='lm'?(LKG&&c.o.ref.gate?[LKG]/* [lookoutway] the lookout park is walked to by its gate */:D4.map(([a,b])=>nb(c,a,b)).filter(wk)):c.o&&!['b','t','lamp'].includes(c.o.k)?[c]:[]),...ZPATH.map(z=>z.c)],zone=s=>{const Z=new Set([s]),q=[s];for(let k=0;k<q.length;k++)D4.forEach(([a,b])=>{const n=nb(q[k],a,b);if(n&&!Z.has(n)&&(wk(n)||rdq(n))&&lv(n)===lv(q[k])){Z.add(n);q.push(n)}});return Z},
           use=([,,c,n])=>{const G=new Set(goals()),Z=new Set([...zone(c),...zone(n)]);return [...Z].filter(q=>G.has(q)).length};
-        [...LSTAIR.filter(f=>f.c.o?.k!=='b'&&!f.zp).map(f=>[1,f,f.c,nb(f.c,f.a,f.b)]),...[...STAIRS].filter(([c,e])=>typeof c==='object'&&!e.mid&&e.c[0]===WX(c.i)+.5&&e.c[1]===WX(c.j)+.5/* a level's own (not a landmark's, a door's or the footpath's) */).map(([c,e])=>[0,e,c,nb(c,e.a,e.b)])].sort((p,q)=>use(p)-use(q))/* the ones with least round them first */
-          .forEach(([ls,f,c])=>{const R0=reached().R,G=goals().filter(n=>R0.has(n)),k=LSTAIR.indexOf(f),ok=()=>G.every(n=>reached().R.has(n));
+        [...LSTAIR.filter(f=>f.c.o?.k!=='b'&&!f.zp&&!f.lk).map(f=>[1,f,f.c,nb(f.c,f.a,f.b)]),...[...STAIRS].filter(([c,e])=>typeof c==='object'&&!e.mid&&!e.lk&&e.c[0]===WX(c.i)+.5&&e.c[1]===WX(c.j)+.5/* a level's own (not a landmark's, a door's or the footpath's) */).map(([c,e])=>[0,e,c,nb(c,e.a,e.b)])].sort((p,q)=>use(p)-use(q))/* the ones with least round them first */
+          .forEach(([ls,f,c])=>{const R0=reached().R,G=goals().filter(n=>R0.has(n)),k=LSTAIR.indexOf(f),GG=LKG&&reached(0,1).R.has(LKG)?LKG:null/* [lookoutway] and the lookout's gate stays on the gentle walk */,ok=()=>G.every(n=>reached().R.has(n))&&(!GG||reached(0,1).R.has(GG));
             if(ls){LSTAIR.splice(k,1);if(ok())LSK.delete(c.i+','+c.j+','+f.a+','+f.b);else LSTAIR.splice(k,0,f)}else{STAIRS.delete(c);if(!ok())STAIRS.set(c,f)}})}
 }}
     /* every front door that opens over a drop gets its own way down: to a street below, a short steep flight against the wall that lands right under the door; to open ground below, a broad flight straight out from the door */
@@ -2217,7 +2244,7 @@ vec4 sdf(vec2 p){return texture2D(uSDF,(p+uHN)/(2.*uHN));}
        the shared one goes to the best of its other places on the same two levels that meets none; where it has none, it moves along its face as below.
        The shared one moves along its face away from the other, just far enough to leave LG of terrace edge between them, its cheek at least 2 cm inside its plot
        (and clear of a wall flight's notch strip on the plot above or below); a house's own flight stays on its door and the footpath's on the path */
-    {const LG=.12,mv=f=>f.c.o?.k!=='b'&&!f.zp,oth=f=>LSTAIR.filter(g=>g!==f),clash=(f,R)=>oth(f).some(g=>lsMeet(R,lsR(g),LG));
+    {const LG=.12,mv=f=>f.c.o?.k!=='b'&&!f.zp&&!f.lk,oth=f=>LSTAIR.filter(g=>g!==f),clash=(f,R)=>oth(f).some(g=>lsMeet(R,lsR(g),LG));
       LSTAIR.forEach(f=>{if(!f.alt||!mv(f)||!clash(f,lsR(f)))return;const w=f.alt.find(w=>!lsAt(w.c,w.a,w.b)&&!clash(f,lsR(f,w.c,w.a,w.b,0)));if(!w)return;
         LSK.delete(f.c.i+','+f.c.j+','+f.a+','+f.b);LSK.add(w.c.i+','+w.c.j+','+w.a+','+w.b);f.c=w.c;f.a=w.a;f.b=w.b});
       LSTAIR.forEach(f=>{if(!mv(f))return;const g=oth(f).find(g=>lsMeet(lsR(f),lsR(g),LG));if(!g)return;const k=f.a?2:0,R=lsR(f),G=lsR(g),u=(f.a?f.c.j:f.c.i)+.5,hw=(R[k+1]-R[k])/2,
@@ -2273,7 +2300,7 @@ vec4 sdf(vec2 p){return texture2D(uSDF,(p+uHN)/(2.*uHN));}
        The layout is not touched: every cell keeps its level (e), so streets, houses, landmarks, flights of steps and tunnels are where they were.
        Only the open mountain ground (MSET: grass cells at level 3 and up with nothing but trees on them, no tunnel bore, no flight on it or cut into it (one up on to its foot leaves it be), no notch) is drawn anew,
        as one height field (a lattice of RS points per cell, shared along cell edges, so neighbouring cells meet without a step). Every other mountain cell
-       (a tunnel's hill, a paddy, a grove) keeps its block in the mountain's colours, and the field around it is drawn up to at least its top, so it reads as
+       (a tunnel's hill, an orchard) keeps its block in the mountain's colours, and the field around it is drawn up to at least its top, so it reads as
        a cutting into the slope. Trees and rocks are plain triangles in one vertex-coloured mesh per cell, each standing on the lowest ground under its foot. */
     const MSET=new Set(),FOOT=new Set(),MV={ap:1,w:2.6,ws:1.6,R:1.0,bk:0};let mtnCell=null,mtnFlat=null,mtnSide=null,mtTop=0;/* [tunneltop] a road tunnel's hill in a 山あい town joins the mountain's field (TOPC): the bore is carved up to just under the headwall's top (TTOP), the field covers it and comes down to the headwall along each portal's face (TF: the face line, its height P and the block's top yB); TV the variant */const TOPC=new Set(),TF=[],TTOP=new Map(),TV={R:0.6,g:0,f:0,cap:0},tTake=()=>{if(!TV)return;TUN.forEach((e,n)=>{if(n.e<3||n.t!=='grass'||n.wet||n.pond||n.fld||n.tana||n.bsn||n.grv||n.rail||n.fallc||(n.o&&n.o.k!=='t')||STAIRS.has(n)||notchOf(n)||LSTAIR.some(({c,a,b})=>c===n||C[c.i+a]?.[c.j+b]===n))return;const R=tunBore(n);if(!R||R.S.some(q=>q.rail))return;let yb=1e9;R.S.forEach(q=>{const {Hw,Ytop}=tunH(topY(n)-q.yR,.12+TRR);yb=Math.min(yb,q.yR+Hw-.02);TF.push({n,a:q.a,b:q.b,f:q.a?n.i+(q.a<0?1:0):n.j+(q.b<0?1:0),s0:q.a?n.j:n.i,P:q.yR+Ytop+.004})});TTOP.set(n,yb);TOPC.add(n);MSET.add(n)})},/* a point's depth o into the hill from a face, how far it is along the face beyond its ends (ds), and its distance d from the face */tGeo=(f,ci,cj)=>{const al=f.a!==0,o=((al?ci:cj)-f.f)*(al?f.a:f.b),s=al?cj:ci,ds=Math.max(0,f.s0-s,s-f.s0-1);return {o,ds,d:Math.hypot(Math.max(0,o),ds)}},/* the field's height at a lattice point near a portal: brought down to the headwall along the face in a shoulder of radius R (and raised in a spur over the portal), never under the headwall's line on the hill cell (so it covers the block and the turf wedge), never under what a kept cell beside it asks for (kf) */tFix=(ci,cj,y,kf)=>{let on=false;TF.forEach(f=>{const {o,ds,d}=tGeo(f,ci,cj),n=f.n;if((o<-1e-6&&ds<=0)||d>=2.5)return;on=true;if(y>f.P)y=f.P+(y-f.P)*THREE.MathUtils.smoothstep(d,0,TV.R);if(TV.g&&o>=0){const H=topY(n)+TV.cap-f.P;y=Math.max(y,f.P+H*(1-Math.exp(-TV.g*o/H))-TV.f*ds*ds)}if(ci>n.i-1e-6&&ci<n.i+1+1e-6&&cj>n.j-1e-6&&cj<n.j+1+1e-6)y=Math.max(y,f.P)});return on?Math.max(y,kf):y},/* no tree right over the portal's face */tNoTree=(x,z)=>TF.some(f=>{const {o,ds,d}=tGeo(f,x+N/2,z+N/2);return !(o<0&&ds<=0)&&d<.45});
     if(T.ter==='山あい'){
@@ -2302,7 +2329,7 @@ vec4 sdf(vec2 p){return texture2D(uSDF,(p+uHN)/(2.*uHN));}
       const TOWNC=L.all.filter(c=>!isW(c)&&c.e<3),dT=(ci,cj)=>{let m=9;TOWNC.forEach(c=>{const d=dRect(ci,cj,c);if(d<m)m=d});return m};
       const RS=4,NV=N*RS+1;let GMAX=0;
       /* the height field over the kept blocks PN and the open cells MS */
-      const field=(PN,MS,FT)=>{const G=new Float32Array(NV*NV).fill(NaN);/* [mtfoot] the town's ground the foot comes down to (dK), and how far a point is from plain ground or the foot (dS): there the floor falls from level 3 to the grassland */const KEPT=L.all.filter(c=>!isW(c)&&c.e<3&&!MS.has(c)),dK=(ci,cj)=>{let m=9;KEPT.forEach(c=>{const d=dRect(ci,cj,c);if(d<m)m=d});return m},softC=c=>c.e<3&&c.t==='grass'&&!c.wet&&!c.pond&&!c.fld&&!c.bsn&&!c.grv&&!c.fallc&&!TUN.has(c)&&!notchOf(c)&&c.o?.k!=='lm',SOFT=[...KEPT.filter(softC),...FT],dS=(ci,cj)=>{let m=9;SOFT.forEach(c=>{const d=dRect(ci,cj,c);if(d<m)m=d});return m};/* the height a kept cell asks for where the field meets it: plain ground or the railway's bed its top (+ the bank); a road, a plaza, a paddy, water or a flight the foot cell's own level (its retaining wall and bank stay as they were), or the mountain's step (+.3) beside the mountain itself; a kept mountain block its top */const tch=(ci,cj)=>{const cs=[];[Math.ceil(ci-1e-6)-1,Math.floor(ci+1e-6)].forEach(i=>[Math.ceil(cj-1e-6)-1,Math.floor(cj+1e-6)].forEach(j=>{const c=C[i]?.[j];if(c)cs.push(c)}));return cs},pinAt=(ci,cj)=>{const cs=tch(ci,cj);let r=-1,mt=false;const ft=[];cs.forEach(c=>{if(MS.has(c)){if(FT.has(c))ft.push(topY(c));else mt=true}});cs.forEach(c=>{if(MS.has(c))return;if(isW(c)){if(ft.length)r=Math.max(r,...ft);return}r=Math.max(r,c.e>=3?topY(c):softC(c)?topY(c)+MV.bk:mt||!ft.length?topY(c)+.3:Math.max(...ft))});return r},sOnly=(ci,cj)=>{const ks=tch(ci,cj).filter(c=>!MS.has(c));return ks.length&&ks.every(c=>!isW(c)&&softC(c))};/* the floor: level 3 away from the town, the grassland's level near plain ground and over the foot, raised in a soft shoulder round every edge that keeps a height */let PINS=null;const fl=(ci,cj)=>{if(!PINS){PINS=[];const sn=new Set();MS.forEach(c=>{for(let a=0;a<=RS;a++)for(let b=0;b<=RS;b++){const u=c.i*RS+a,v=c.j*RS+b;if(sn.has(u*NV+v))continue;sn.add(u*NV+v);const r=pinAt(u/RS,v/RS);if(r>FS+1e-3)PINS.push([u/RS,v/RS,r])}})}const F0=.9-(.9-FS)*(1-ss(0,MV.ws,dS(ci,cj)));let F=F0;PINS.forEach(([a,b,r])=>{if(r<=F)return;const d=Math.hypot(ci-a,cj-b);if(d<MV.R)F=Math.max(F,r-(r-F0)*ss(0,MV.R,d))});return F};return (u,v)=>{const k=u*NV+v;if(!isNaN(G[k]))return G[k];const ci=u/RS,cj=v/RS,F=fl(ci,cj);let y=shape(ci,cj);y=F+(y-F)*Math.max(ss(0,MV.w,dK(ci,cj)),ss(-.15,2.1,dT(ci,cj)));/* never below the app's own slope away from the foot, so the summit and the snow line stay where they were */
+      const field=(PN,MS,FT)=>{const G=new Float32Array(NV*NV).fill(NaN);/* [mtfoot] the town's ground the foot comes down to (dK), and how far a point is from plain ground or the foot (dS): there the floor falls from level 3 to the grassland */const KEPT=L.all.filter(c=>!isW(c)&&c.e<3&&!MS.has(c)),dK=(ci,cj)=>{let m=9;KEPT.forEach(c=>{const d=dRect(ci,cj,c);if(d<m)m=d});return m},softC=c=>c.e<3&&c.t==='grass'&&!c.wet&&!c.pond&&!c.fld&&!c.bsn&&(!c.grv||c.o?.k==='bam')&&!c.fallc&&!TUN.has(c)&&!notchOf(c)&&c.o?.k!=='lm',SOFT=[...KEPT.filter(softC),...FT],dS=(ci,cj)=>{let m=9;SOFT.forEach(c=>{const d=dRect(ci,cj,c);if(d<m)m=d});return m};/* the height a kept cell asks for where the field meets it: plain ground or the railway's bed its top (+ the bank); a road, a plaza, a paddy, water or a flight the foot cell's own level (its retaining wall and bank stay as they were), or the mountain's step (+.3) beside the mountain itself; a kept mountain block its top */const tch=(ci,cj)=>{const cs=[];[Math.ceil(ci-1e-6)-1,Math.floor(ci+1e-6)].forEach(i=>[Math.ceil(cj-1e-6)-1,Math.floor(cj+1e-6)].forEach(j=>{const c=C[i]?.[j];if(c)cs.push(c)}));return cs},pinAt=(ci,cj)=>{const cs=tch(ci,cj);let r=-1,mt=false;const ft=[];cs.forEach(c=>{if(MS.has(c)){if(FT.has(c))ft.push(topY(c));else mt=true}});cs.forEach(c=>{if(MS.has(c))return;if(isW(c)){if(ft.length)r=Math.max(r,...ft);return}r=Math.max(r,c.e>=3?topY(c):softC(c)?topY(c)+MV.bk:mt||!ft.length?topY(c)+.3:Math.max(...ft))});return r},sOnly=(ci,cj)=>{const ks=tch(ci,cj).filter(c=>!MS.has(c));return ks.length&&ks.every(c=>!isW(c)&&softC(c))};/* the floor: level 3 away from the town, the grassland's level near plain ground and over the foot, raised in a soft shoulder round every edge that keeps a height */let PINS=null;const fl=(ci,cj)=>{if(!PINS){PINS=[];const sn=new Set();MS.forEach(c=>{for(let a=0;a<=RS;a++)for(let b=0;b<=RS;b++){const u=c.i*RS+a,v=c.j*RS+b;if(sn.has(u*NV+v))continue;sn.add(u*NV+v);const r=pinAt(u/RS,v/RS);if(r>FS+1e-3)PINS.push([u/RS,v/RS,r])}})}const F0=.9-(.9-FS)*(1-ss(0,MV.ws,dS(ci,cj)));let F=F0;PINS.forEach(([a,b,r])=>{if(r<=F)return;const d=Math.hypot(ci-a,cj-b);if(d<MV.R)F=Math.max(F,r-(r-F0)*ss(0,MV.R,d))});return F};return (u,v)=>{const k=u*NV+v;if(!isNaN(G[k]))return G[k];const ci=u/RS,cj=v/RS,F=fl(ci,cj);let y=shape(ci,cj);y=F+(y-F)*Math.max(ss(0,MV.w,dK(ci,cj)),ss(-.15,2.1,dT(ci,cj)));/* never below the app's own slope away from the foot, so the summit and the snow line stay where they were */
         /* near a kept block the ground goes back to the app's level, and never lower than that block where it touches it */
         /* [mtfoot] a kept mountain block (a tunnel's hill) is met at its own level only right beside it, so the foot can still come down past it */let wp=0;PN.forEach(p=>{wp=Math.max(wp,cl(1-(dRect(ci,cj,p)-.1)/.7,0,1))});if(wp>0)y=y+(Math.max(Eo(ci,cj,.6),.9)-y)*ss(0,1,wp);
         /* [mtfoot] where only plain ground is beside it the edge lies exactly on that ground's top, so the two meet without a step; elsewhere never under the floor or what a kept cell asks for */
@@ -2378,7 +2405,7 @@ vec4 sdf(vec2 p){return texture2D(uSDF,(p+uHN)/(2.*uHN));}
         [[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const n=C[c.i+a]?.[c.j+b],mine=MSET.has(n);for(let k=0;k<RS;k++){const t0=edgeH(c,a,b,k),t1=edgeH(c,a,b,k+1),o0=mine?Math.min(t0,edgeH(n,-a,-b,k)):TOPC.has(c)?TTOP.get(c):-.3,o1=mine?Math.min(t1,edgeH(n,-a,-b,k+1)):TOPC.has(c)?TTOP.get(c):-.3;
             if(t0-o0<1e-4&&t1-o1<1e-4)continue;const [xa,za]=edgeP(c,a,b,k),[xb,zb]=edgeP(c,a,b,k+1),/* [mtfoot] where the slope stops above a kept block (a tunnel's hill, a house plot, a road) the cut is faced with the town's dressed retaining-wall stone, not raw soil */col=n&&!mine&&!isW(n)&&(TUN.has(n)||n.e<3)?'#bdb5a8':sideCol((t0+t1)/2),p=[xa,o0,za],qq=[xb,o1,zb],r=[xb,t1,zb],s=[xa,t0,za];tri(col,p,qq,r,[a,0,b]);tri(col,p,r,s,[a,0,b])}});
         /* [paddy] 棚田: inside them the slope is cut into flat terraces along its contours (TQ apart); a point on the edge with open slope keeps the slope's height, so the terraces sit in the mountain rather than on it. The flats are the paddy (water, green, gold or snow by season), the risers grass; no trees grow on them */if(!c.tana)flushCell();RVT=RVGR;fuji(c,q);flushCell();RVT=0}}
-    /* [density] what open lawn holds (see layout): drawn in its cell, in the lot's own frame (t toward its street, or toward the house for a yard; s across); nothing is built on the lawn a door opens onto */const DNDOOR=new Set();L.all.forEach(h=>{if(h.o?.k!=='b')return;const [a,b]=doorOf(h),n=C[h.i+a]?.[h.j+b];if(n)DNDOOR.add(n)});/* [lotlevel] a use that a flight of steps stands on, or whose way in one blocks, is not drawn */{const FL=new Set();LSTAIR.forEach(({c,a,b})=>{FL.add(c);FL.add(C[c.i+a]?.[c.j+b])});STAIRS.forEach((e,c)=>{if(typeof c==='object'){FL.add(c);FL.add(C[c.i+e.a]?.[c.j+e.b])}});L.all.forEach(c=>{if(!FL.has(c))return;if(c.use)DNDOOR.add(c);if(c.uw)c.uw.forEach(q=>DNDOOR.add(q))})}L.all.forEach(c=>{if(c.use?.k!=='gnd'||!c.use.a)return;const Q=[c,C[c.i+1]?.[c.j],C[c.i]?.[c.j+1],C[c.i+1]?.[c.j+1]];/* the ground covers four lots: none of them may hold a door's way or the top or foot of steps */if(Q.some(m=>DNDOOR.has(m)||LSTAIR.some(({c:u,a,b})=>u===m||u.i+a===m.i&&u.j+b===m.j)))Q.forEach(m=>DNDOOR.add(m))});/* [density] 7 空き地に中身（作り込み）: what an open lot holds, each item after a real kind of Japanese neighbourhood plot, drawn in the lot's own frame
+    /* [density] what open lawn holds (see layout): drawn in its cell, in the lot's own frame (t toward its street, or toward the house for a yard; s across); nothing is built on the lawn a door opens onto */const DNDOOR=new Set();L.all.forEach(h=>{if(h.o?.k==='lm'&&h.o.ref.gate)DNDOOR.add(h.o.ref.gate)/* [lookoutway] nor on the lawn the lookout park's gate opens onto */;if(h.o?.k!=='b')return;const [a,b]=doorOf(h),n=C[h.i+a]?.[h.j+b];if(n)DNDOOR.add(n)});/* [lotlevel] a use that a flight of steps stands on, or whose way in one blocks, is not drawn */{const FL=new Set();LSTAIR.forEach(({c,a,b})=>{FL.add(c);FL.add(C[c.i+a]?.[c.j+b])});STAIRS.forEach((e,c)=>{if(typeof c==='object'){FL.add(c);FL.add(C[c.i+e.a]?.[c.j+e.b])}});L.all.forEach(c=>{if(!FL.has(c))return;if(c.use)DNDOOR.add(c);if(c.uw)c.uw.forEach(q=>DNDOOR.add(q))})}L.all.forEach(c=>{if(c.use?.k!=='gnd'||!c.use.a)return;const Q=[c,C[c.i+1]?.[c.j],C[c.i]?.[c.j+1],C[c.i+1]?.[c.j+1]];/* the ground covers four lots: none of them may hold a door's way or the top or foot of steps */if(Q.some(m=>DNDOOR.has(m)||LSTAIR.some(({c:u,a,b})=>u===m||u.i+a===m.i&&u.j+b===m.j)))Q.forEach(m=>DNDOOR.add(m))});/* [density] 7 空き地に中身（作り込み）: what an open lot holds, each item after a real kind of Japanese neighbourhood plot, drawn in the lot's own frame
        (t toward its street or path, toward the house for a yard; s across). Sizes are those of the town's people (16 cm) and doors (33 cm): 1 = 10 m.
        Benches are meshes of their own that keep no snow (benchG); the rest joins the town's colour batches, so snow settles on it
        as on everything else. No plant is drawn. */
@@ -2430,7 +2457,7 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
       [-1,1].forEach(e=>rod([S+e*.032,.14,T-.032],[S+e*.032,.176,T-.032],.004,'#3f86c9',6));rod([S-.036,.18,T-.032],[S+.036,.18,T-.032],.004,'#3f86c9',6);
       [-1,1].forEach(e=>rod([S+e*.025,g,T-.11],[S+e*.025,.14,T-.035],.004,'#3f86c9',6));for(let k=1;k<5;k++){const f=k/5;rod([S-.025,g+(.14-g)*f,T-.11+.075*f],[S+.025,g+(.14-g)*f,T-.11+.075*f],.003,'#f2c230',5)}
       const L=Math.hypot(.125,.22),a=Math.atan2(.125,.22),ch=(w,h,s,y,col)=>put(at(new THREE.BoxGeometry(w,h,L).rotateX(a).translate(0,y,0),S+s,(.13+g)/2,T+.035+.11),col,{},false);
-      {/* [parktrunk] the bed keeps no snow: a mesh of its own (benchG) */const m=new THREE.Mesh(at(new THREE.BoxGeometry(.06,.008,L).rotateX(a).translate(0,.004,0),S,(.13+g)/2,T+.035+.11),mat('#f2c230'));m.receiveShadow=true;benchG(world).add(m)}[-1,1].forEach(e=>ch(.008,.024,e*.034,.014,'#e0402f'))}
+      {/* [parktrunk] the bed keeps no snow: a mesh of its own */const m=new THREE.Mesh(at(new THREE.BoxGeometry(.06,.008,L).rotateX(a).translate(0,.004,0),S,(.13+g)/2,T+.035+.11),mat('#f2c230'));m.receiveShadow=true;m.userData.nosnow=1;world.add(m)}[-1,1].forEach(e=>ch(.008,.024,e*.034,.014,'#e0402f'))}
     /* the sandbox (砂場): a timber frame round the sand */
     {const S=-.2,T=.17;[-1,1].forEach(e=>{Bx(.24,.03,.02,S,g,T+e*.11,'#b5824e',false);Bx(.02,.028,.2,S+e*.11,g,T,'#a8774a',false)});Bx(.2,.02,.2,S,g,T,'#ecdcb0',false)}
     Bx(.24,.006,.1,.22,g,.23,'#c9c4b6',false);bench(.22,.23,Math.PI,g+.006);return true}
@@ -2573,7 +2600,7 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
       const cc=capC(c);
       /* turf rolls over the edge of a hill step: one lip along the whole bank (each piece meets the next end to end, set 2.5 mm along so the joint is off the cell's edge); against a stone wall's end it stops inside the wall, at a stair notch
          at the notch's edge; elsewhere it runs on a centimetre, round the corner */
-      [[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{if(!turfAt(c,a,b))return;const en=s=>{const m=C[c.i+(a?0:s)]?.[c.j+(a?s:0)];return !m?.01:turfAt(m,a,b)&&Math.abs(topY(m)-ty)<.005?s*.0025:nbOf(m,a,b)?0:wallAt(m,a,b)?-.0015:.01},e0=en(-1),e1=en(1),tl=1+e0+e1,ts=(e1-e0)/2;
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{if(!turfAt(c,a,b))return;const en=s=>{const m=C[c.i+(a?0:s)]?.[c.j+(a?s:0)];return NT&&NT[0]===(a?0:s)&&NT[1]===(a?s:0)?-NOTD-.004/* [lookoutway] (later_list 283) its own stair notch on that side: the lip stops inside the notch's back wall instead of running on over the notch */:!m?.01:turfAt(m,a,b)&&Math.abs(topY(m)-ty)<.005?s*.0025:nbOf(m,a,b)?0:wallAt(m,a,b)?-.0015:.01},e0=en(-1),e1=en(1),tl=1+e0+e1,ts=(e1-e0)/2;
         box(a?.05:tl,.106,a?tl:.05,x0+a*.505+(a?0:ts),ty-.11,z0+b*.505+(a?ts:0),mix(cc,'#3f6b35',.18),GO(c),0,false)});
       /* the ground the water cuts into is drawn with the water; under a landmark that stands level with it the ground stops short by its paving's thickness */if(!c.wet){const h=.08-(c.o?.k==='lm'&&LFL[c.o.ref.lm]||0),col=c.fld&&!nemoB()?(winter?'#93a374':'#86b84a'):capTone(c,cc);put(TR(seamCap(c,gw,h,gd,NT),gx,ty-.08+h/2,gz),col,GO(c));}
       if(c.t==='road'){if(c.dir!=='x'){const al=c.dir==='i';if(!c.rail)box(al?.3:.05,.007,al?.05:.3,x0,ty-.003,z0,'#fbfaf5',{},0,false);
@@ -2770,17 +2797,21 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
       const hAt=(x,z)=>prof(polar(x,z)[0]);
       /* the water's colours: shallow, deep, and the bed under it */
       const WCO=big?{ws:'#a9d3c6',wd:'#3f7d78',core:1.2,bed:'#44574f'}:{ws:'#c6ebd3',wd:'#6aa68f',core:1.1,bed:'#5b6e4f'};
-      const C3=c=>new THREE.Color(c),lc=(a,b,t)=>a.clone().lerp(b,Math.max(0,Math.min(1,t))),lawn=mix(capC(C[P.i0][P.j0]),'#24361d',.035);
-      const LW=C3(lawn),LWET=LW.clone().multiplyScalar(winter?.93:night?.8:.72),LDN=LW.clone().multiplyScalar(winter?.9:.7),FLR=C3(winter?'#9fb6bf':'#3d6a5c'),BED=C3(WCO.bed);
-      const bankCol=(x,z,h)=>{if(h>=wy){const e=h-wy,nz=.5+.5*Math.sin(x*9.1+z*4.3)*Math.sin(z*7.7-x*3.1);return LW.clone().lerp(LWET,1-SS(e,.0015,.006+.004*nz))}
+      const C3=c=>new THREE.Color(c),lc=(a,b,t)=>a.clone().lerp(b,Math.max(0,Math.min(1,t))),FLR=C3(winter?'#9fb6bf':'#3d6a5c'),BED=C3(WCO.bed);
+      /* the lawn is each plot's own (its colour and tone, as on the plots round it); the bank takes the colour of the plot it lies in */
+      const plotAt=(x,z)=>C[Math.floor(Math.min(X1-1e-4,Math.max(X0,x))+N/2)][Math.floor(Math.min(Z1-1e-4,Math.max(Z0,z))+N/2)],LWC=new Map(),lwOf=(x,z)=>{const p=plotAt(x,z);let e=LWC.get(p);
+        if(!e){const LW=C3(capTone(p,capC(p)));e={LW,LWET:LW.clone().multiplyScalar(winter?.93:night?.8:.72),LDN:LW.clone().multiplyScalar(winter?.9:.7)};LWC.set(p,e)}return e};
+      const bankCol=(x,z,h)=>{const {LW,LWET,LDN}=lwOf(x,z);if(h>=wy){const e=h-wy,nz=.5+.5*Math.sin(x*9.1+z*4.3)*Math.sin(z*7.7-x*3.1);return LW.clone().lerp(LWET,1-SS(e,.0015,.006+.004*nz))}
         const dd=wy-h;return lc(lc(LDN,FLR,SS(dd,0,.03)),BED,SS(dd,.03,D*.8))};
       const WS=C3(winter?'#cfe3ec':WCO.ws),WD=C3(winter?'#9ec0d2':WCO.wd);
       /* a narrow pale band in the first few centimetres, then the colour deepens toward the middle */
       const waterCol=dd=>{const k=.45*SS(dd,0,.03)+.55*SS(dd,.03,D*WCO.core);return [lc(WS,WD,k),winter?.88+.08*k:.55+.3*k]};
       const B=deepBasin({THREE,x0:X0,z0:Z0,x1:X1,z1:Z1,res:big?40:56,gy,wy,hAt,bankCol,waterCol,
         skirt:(x,z,nx,nz)=>{const n=C[Math.floor(x+nx*.5+N/2)]?.[Math.floor(z+nz*.5+N/2)];return !n||isW(n)||topY(n)<gy-.01?gy-.4:null}});
-      put(B.flat,lawn,GK,false);if(B.skirt)put(B.skirt,'#8d603f',{side:THREE.DoubleSide},false);
-      if(B.bank.index.count){const bm=new THREE.Mesh(B.bank,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,metalness:0}));bm.receiveShadow=true;world.add(bm)}
+      /* the flat lawn laid plot by plot (no triangle of the grid crosses a plot's edge) */{const fp=B.flat.attributes.position.array,byP=new Map();for(let k=0;k<fp.length;k+=9){const p=plotAt((fp[k]+fp[k+3]+fp[k+6])/3,(fp[k+2]+fp[k+5]+fp[k+8])/3);let a=byP.get(p);if(!a)byP.set(p,a=[]);for(let m=0;m<9;m++)a.push(fp[k+m])}
+        byP.forEach((a,p)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));g.computeVertexNormals();put(g,capTone(p,capC(p)),GK,false)})}
+      if(B.skirt)put(B.skirt,'#8d603f',{side:THREE.DoubleSide},false);
+      if(B.bank.index.count){const bkM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,metalness:0});gnd(bkM,GK.gnd);const bm=new THREE.Mesh(B.bank,bkM);bm.receiveShadow=true;world.add(bm)}
       /* the water is drawn a touch toward the eye, so it never flickers against the bank or the lawn where they meet; at night it keeps a faint glow of its own colour */
       const wmM=new THREE.MeshStandardMaterial({vertexColors:true,transparent:true,depthWrite:false,roughness:winter?.35:big?.45:.08,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
       if(!winter&&night){wmM.emissive=WD;wmM.emissiveIntensity=.35}
@@ -2945,7 +2976,7 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
       LV.forEach((Lv,li)=>L.all.filter(q=>q.wet&&q.e===Lv.e).forEach(q=>{const [x0,z0]=cen(q),ty=Lv.ty,Hs=[],pos=[],col=[],idx=[],wtA=[];gcol.set(capTone(q,capC(q)));
         for(let j=0;j<=M;j++)for(let i=0;i<=M;i++){const x=x0-.5+i/M,z=z0-.5+j/M,D=dep(Lv,x,z);Hs.push(D);pos.push(x,ty-D,z);let wtv=0;const nz=.5+.5*Math.sin(x*9.1+z*4.3)*Math.sin(z*7.7-x*3.1);
           /* the lawn down to the water with a damp band at the waterline (frost on the ice), fading up the bank; under the water pale sand going to the pond's blue, darker just under the edge */
-          if(D<WD){const bw2=.03+.025*nz;wtv=1-ss(WD-D,.008,bw2+.02);lineC.copy(gcol).multiplyScalar(ICE?1:.6).lerp(ICE?frostC:dampC,ICE?.7:.35);tc.copy(gcol).lerp(lineC,(ICE?.8:.85)*wtv)}else{tc.copy(sand).lerp(sandD,ss(D,WD+.01,DMX)).lerp(lineC.copy(sand).multiplyScalar(ICE?1:.72),ICE?0:.6*(1-ss(D,WD,WD+.03)))}
+          if(D<WD){const bw2=.03+.025*nz;wtv=1-ss(WD-D,.004,.6*bw2);lineC.copy(gcol).multiplyScalar(ICE?1:.6).lerp(ICE?frostC:dampC,ICE?.7:.35);tc.copy(gcol).lerp(lineC,(ICE?.8:.85)*wtv)}else{tc.copy(sand).lerp(sandD,ss(D,WD+.01,DMX)).lerp(lineC.copy(sand).multiplyScalar(ICE?1:.72),ICE?0:.6*(1-ss(D,WD,WD+.03)))}
           col.push(tc.r,tc.g,tc.b);wtA.push(wtv)}
         const quad=(p,r)=>idx.push(p,p+r,p+1,p+1,p+r,p+r+1);for(let j=0;j<M;j++)for(let i=0;i<M;i++)quad(j*(M+1)+i,M+1);
         /* the sides of the cut ground, where it stands above a lower neighbour or the island's edge: the lawn's own top band, then earth */
@@ -2958,7 +2989,7 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
         /* turf rolls over the terrace edge as on every hill step, broken only where the water cuts through */
         if(T.ter!=='山あい'&&q.e>=2)[[1,0],[-1,0],[0,1],[0,-1]].forEach(([u,v])=>{const m=C[q.i+u]?.[q.j+v];if(!m||topY(m)>ty-.1)return;let k0=null;
           for(let k=0;k<=M;k++){const i=u===1?M:u===-1?0:k,j=v===1?M:v===-1?0:k,dry=Hs[j*(M+1)+i]<.003&&k<M;if(dry&&k0===null)k0=k;if(!dry&&k0!==null){const s0=k0/M-.5-(k0?0:.01),s1=Math.min(.51,(k-(k===M?0:.5))/M-.5+(k===M?.01:0)),L2=s1-s0,mid=(s0+s1)/2;
-              box(u?.05:L2,.106,u?L2:.05,x0+u*.505+(u?0:mid),ty-.11,z0+v*.505+(u?mid:0),mix(capC(q),'#3f6b35',.18),{},0,false);k0=null}}});
+              box(u?.05:L2,.106,u?L2:.05,x0+u*.505+(u?0:mid),ty-.11,z0+v*.505+(u?mid:0),mix(capC(q),'#3f6b35',.18),GO(q),0,false);k0=null}}});
         /* the water: one level surface WD under the lawn, pale where shallow and dark where deep */
         const wp=[],wc=[],wu=[],wi=[],wdA=[];for(let j=0;j<=M;j++)for(let i=0;i<=M;i++){const x=x0-.5+i/M,z=z0-.5+j/M,D=Hs[j*(M+1)+i],{s,l}=near(Lv.flow,x,z);const dq=DRW(Lv,x,z);wdA.push(D);wp.push(x,ty-WD-.006*dq,z);tc.copy(shallow).lerp(deep,.45*ss(D,WD,WD+.03)+.55*ss(D,WD+.03,DMX));if(dq>0)tc.lerp(crestC,.6*Math.sqrt(dq));wc.push(tc.r,tc.g,tc.b,ICE?1:wAl(D));wu.push(l*2.2,s*1.4)}
         for(let j=0;j<M;j++)for(let i=0;i<M;i++){const p=j*(M+1)+i;if(Math.max(Hs[p],Hs[p+1],Hs[p+M+1],Hs[p+M+2])>WD-.004)wi.push(p,p+M+1,p+1,p+1,p+M+1,p+M+2)}
@@ -3268,7 +3299,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,mix(uShal,uCrest,.5),wSl*.45);diffuseColor
         [[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{if(!wallAt(c,a,b))return;const n=C[c.i+a][c.j+b],tn=topY(n);
           const NB=nbOf(c,a,b),px=x0+a*(.52-NB),pz=z0+b*(.52-NB);/* every piece of a stretch of wall has the same face and coping; where the next cell along carries on the same wall (the same face, whatever its height; a notch's wall carries on round a recess) the two meet
              end to end, each set 2.5 mm along and its coping 2.5 mm back (so no joint lies on the cell's edge, where the ground's own faces are); elsewhere the wall runs on 3 mm and its coping 6 mm into the next block */
-          {const wi=.495,wo=.54,ce=b?.005:0,ci=.468,on=(s,nb)=>{const m=C[c.i+(a?0:s)]?.[c.j+(a?s:0)];return wallAt(m,a,b)&&nbOf(m,a,b)===nb},e0=on(-1,NB)?-.0025:.003,e1=on(1,NB)?.0025:.003,f0=on(-1,NB)?.0025:.006,f1=on(1,NB)?-.0025:.006,wl=1+e0+e1,ws=(e1-e0)/2,cl=1+f0+f1,cs=(f1-f0)/2;let co=.545;/* in a stair notch the cope's outer face comes near the plinth of a house on the terrace: kept 4 mm clear of it */{const o=c.o;if(o&&o.k==='b'){const dr=doorOf(c),ph=(a?o.a:o.b)+.025+NB-(lsAt(c,dr[0],dr[1])?(dr[0]*a+dr[1]*b)*.11:0);if(Math.abs(co-ph)<.004)co=ph+.004}}RVT=1;box(a?wo-wi:wl,ty-tn+.025,a?wl:wo-wi,x0+a*((wi+wo)/2-NB)+(a?0:ws),tn-.035,z0+b*((wi+wo)/2-NB)+(a?ws:0),stone);{const Z=stairAt(c,a,b),cut=Z?.zp&&[-.18,.47].map(u=>u*flight(c,a,b,Z).sg).sort((p,q)=>p-q);/* [stairpath] no coping along a footpath's landing: the path runs over the wall top onto it */
+          {const wi=.495,wo=.54,ce=b?.005:0,ci=.468,on=(s,nb)=>{const m=C[c.i+(a?0:s)]?.[c.j+(a?s:0)];return wallAt(m,a,b)&&nbOf(m,a,b)===nb},lo=s=>{const m=C[c.i+(a?0:s)]?.[c.j+(a?s:0)];return !!NB&&!!m&&topY(m)<ty-.05}/* [lookoutway] (later_list 283) a notch's wall beside a lower plot: its face and coping stop 2.5 mm inside the cell's edge instead of running on over that plot */,e0=on(-1,NB)?-.0025:lo(-1)?-.0025:.003,e1=on(1,NB)?.0025:lo(1)?-.0025:.003,f0=on(-1,NB)?.0025:lo(-1)?-.0025:.006,f1=on(1,NB)?-.0025:lo(1)?-.0025:.006,wl=1+e0+e1,ws=(e1-e0)/2,cl=1+f0+f1,cs=(f1-f0)/2;let co=.545;/* in a stair notch the cope's outer face comes near the plinth of a house on the terrace: kept 4 mm clear of it */{const o=c.o;if(o&&o.k==='b'){const dr=doorOf(c),ph=(a?o.a:o.b)+.025+NB-(lsAt(c,dr[0],dr[1])?(dr[0]*a+dr[1]*b)*.11:0);if(Math.abs(co-ph)<.004)co=ph+.004}}RVT=1;box(a?wo-wi:wl,ty-tn+.025,a?wl:wo-wi,x0+a*((wi+wo)/2-NB)+(a?0:ws),tn-.035,z0+b*((wi+wo)/2-NB)+(a?ws:0),stone);{const Z=stairAt(c,a,b),cut=Z?.zp&&[-.18,.47].map(u=>u*flight(c,a,b,Z).sg).sort((p,q)=>p-q);/* [stairpath] no coping along a footpath's landing: the path runs over the wall top onto it */
             (cut?[[-.5-f0,cut[0]],[cut[1],.5+f1]]:[[-.5-f0,.5+f1]]).forEach(([u0,u1])=>box(a?co-ci:u1-u0,.04+2*ce,a?u1-u0:co-ci,x0+a*((ci+co)/2-NB)+(a?0:(u0+u1)/2),ty-.03-ce,z0+b*((ci+co)/2-NB)+(a?(u0+u1)/2:0),cope))};RVT=0}
           /* a landmark on a terrace above its street: two flights of steps run along the wall from the pavement up to the gate, meeting in the middle */
           const SR=stairAt(c,a,b);if(SR){/* a short, steep flight along the wall: toward the landmark's axis, or up to a landing right under a house door */
@@ -3303,14 +3334,14 @@ diffuseColor.rgb=mix(diffuseColor.rgb,mix(uShal,uCrest,.5),wSl*.45);diffuseColor
     yield;if(ZPATH.length){const w=.36,RS=[];
       ZPATH.forEach(({c,e,x,fin,fout,gate,end})=>{const x0=WX(c.i)+.5,z0=WX(c.j)+.5,ty=topY(c),/* [stairpath] 1 cm onto the top step of a flight down (it stands on the plot's edge, its top level with the ground), so no grass shows between */eg=([a,b])=>lsAt(c,a,b)?.51:.5,s0=gate?.56:fin?.149:eg(e),s1=end==null?(fout?.149:eg(x)):end>.05?.5-NOTD+.0015:.54,
           /* a straight stretch over several plots is one slab, so no slab ends on a plot's edge (where it would lie in the plane of the ground's side) */
-          run=([a,b],p0,p1)=>{if(p1-p0<.002)return;const m=(p0+p1)/2,r=[a?p1-p0:w,a?w:p1-p0,x0+a*m,ty,z0+b*m],L=RS[RS.length-1],k=a?0:1,K=a?2:4,P=a?4:2;
+          run=([a,b],p0,p1)=>{if(p1-p0<.002)return;const m=(p0+p1)/2,r=[a?p1-p0:w,a?w:p1-p0,x0+a*m,ty,z0+b*m,a?1:0/* [lookoutedge] the way it runs */],L=RS[RS.length-1],k=a?0:1,K=a?2:4,P=a?4:2;
             if(L&&L[3]===ty&&L[1-k]===w&&Math.abs(L[P]-r[P])<1e-6&&Math.abs(Math.abs(L[K]-r[K])-(L[k]+r[k])/2)<1e-6){const lo=Math.min(L[K]-L[k]/2,r[K]-r[k]/2),hi=Math.max(L[K]+L[k]/2,r[K]+r[k]/2);L[k]=hi-lo;L[K]=(lo+hi)/2}else RS.push(r)};
         if(e[0]===-x[0]&&e[1]===-x[1])run(x,-s0,s1);else{run(e,-w/2,s0);run(x,w/2,s1)}
         /* [stairpath] above the wall flight: paved out beside the path to the ends of the flight's landing (SR.ul, laid when the wall was built), half a millimetre clear of the path's sides */
         const ul=end>.05&&stairAt(c,x[0],x[1])?.ul;if(ul){const [a,b]=x,tx=b?1:0,tz=a?1:0,p0=w/2+.0005,pm=(p0+s1)/2;[[ul[0],-w/2-.0005],[w/2+.0005,ul[1]]].forEach(([u0,u1])=>{if(u1-u0<.002)return;const um=(u0+u1)/2;
           RS.push([a?s1-p0:u1-u0,a?u1-u0:s1-p0,x0+a*pm+tx*um,ty,z0+b*pm+tz*um])})}
         });
-      RS.forEach(([sx,sz,X,y,Z],k)=>{const lx=sx>sz,La=(lx?sx:sz)/2,wa=(lx?sz:sx)/2,Wr=(u,v)=>lx?[X+v,Z+u]:[X+u,Z+v],E=zooEnds(Wr,wa,La,y),[a,b]=E(0),[ea,eb]=E(.005),[ka,kb]=E(.035),
+      RS.forEach(([sx,sz,X,y,Z,dx],k)=>{const lx=dx===undefined?sx>sz:dx===1/* [lookoutedge] (later_list 396) along the way it runs, even where it is shorter than wide */,La=(lx?sx:sz)/2,wa=(lx?sz:sx)/2,Wr=(u,v)=>lx?[X+v,Z+u]:[X+u,Z+v],E=zooEnds(Wr,wa,La,y),[a,b]=E(0),[ea,eb]=E(.005),[ka,kb]=E(.035),
           b0=Math.max(-La,a+.0025),b1=Math.min(La,b-.0025),e0=Math.max(-La+w,ea+.006),e1=Math.min(La-w,eb-.006);if(b1-b0>=.002)wayP(Wr,-wa,wa,b0,b1,e0,e1,y,.012,'#dedad2','zoo',0x2f0+k,Math.max(e0,ka+.006),Math.min(e1,kb-.006))})}
     yield;{const SEA=night?['#14306e','#4f6fb8','#2f6f9a']:winter?['#4e8fbf','#cfe8f6','#8fd0e0']:['#155f9e','#6fc3e8','#3fc6c9'],RIV=night?['#2a6a8f','#7fb3cc']:winter?['#86c9d8','#effafc']:T.time==='夕方'?['#6c9ac0','#ffe6a8']:['#45bfc4','#e6fbf6'];if(WHU)WHU.wm.uSea.value.set(SEA[0]).lerp(new THREE.Color(SEA[2]),.35);
       for(const [k,col,flow,op] of [['sea',SEA,false,.86],['river',RIV,true,.74]]){const w=WAT[k];if(!w.top.length)continue;const tx=waterTex(col[0],col[1],flow);
@@ -3650,7 +3681,7 @@ diffuseColor.rgb=mix(D<0.?uw2:uWet,wc,sheet);diffuseColor.a=max(max(max(sheet*(.
       const al=o.ridge==='i',Lr=(al?w:d)+.12,Wr=(al?d:w)+.14,Hr=.3;
       put(TR(prism(Lr,Wr,Hr),x0,zt,z0,al?0:Math.PI/2),rf,DS);
       /* the ridge cap runs .01 past each gable, so its ends never share a plane with the gable triangles */box(al?Lr+.02:.06,.04,al?.06:Lr+.02,x0,zt+Hr-.025,z0,shade(rf,.3));
-      if(o.chim){box(.09,.3,.09,x0-w*.25,zt+.05,z0-d*.2,'#9a5f48');box(.12,.04,.12,x0-w*.25,zt+.35,z0-d*.2,'#5b3b30')}
+      if(o.chim){/* a wood-stove chimney in use: its top is warm, so the collar and the open flue keep no snow */const hx=x0-w*.25,hz=z0-d*.2;box(.09,.28,.09,hx,zt+.05,hz,'#9a5f48');const cg=new THREE.Group();cg.userData.nosnow=1;cg.position.set(hx,zt+.33,hz);world.add(cg);const sq=(s,h)=>{h.moveTo(-s,-s);h.lineTo(s,-s);h.lineTo(s,s);h.lineTo(-s,s);h.closePath();return h},col=sq(.06,new THREE.Shape());col.holes.push(sq(.035,new THREE.Path()));const cm=new THREE.Mesh(new THREE.ExtrudeGeometry(col,{depth:.06,bevelEnabled:false}).rotateX(-Math.PI/2),mat('#5b3b30'));cm.castShadow=cm.receiveShadow=true;cg.add(cm);const fl=new THREE.Mesh(new THREE.PlaneGeometry(.07,.07).rotateX(-Math.PI/2),mat('#241b17'));fl.position.y=.03;cg.add(fl);if(T.season!=='夏'){/* thin smoke from the lit stove: soft puffs that rise, widen and thin out as they drift downwind */const sm=new THREE.SpriteMaterial({map:smokeTex(),color:night?'#b4b9c4':'#9ea4ad',transparent:true,depthWrite:false,opacity:0}),wd=T.wind,ph=(hx*7.3+hz*3.1)%1;for(let k=0;k<5;k++){const s=new THREE.Sprite(sm.clone());s.userData.nosnow=1;cg.add(s);anim.push(t=>{const u=((t*.00016+k/5+ph)%1+1)%1,rise=.05+u*.42,dr=u*u*.22;s.position.set(wd[0]*dr,rise,wd[1]*dr);s.scale.setScalar(.06+u*.2);s.material.opacity=.7*Math.sin(Math.PI*Math.min(1,u*1.15))*(1-u*.5)})}}}
     }
 
     /* ---- flowers: the 一面 field ---- */
@@ -4012,7 +4043,7 @@ diffuseColor.rgb=mix(D<0.?uw2:uWet,wc,sheet);diffuseColor.a=max(max(max(sheet*(.
       }
 
     /* ---- landmarks ---- */
-    function faceOf(gi,gj,loose,S=2){{const R=C[gi-1]?.[gj-1]?.o?.ref;if(R&&R.lp)return {r:R.lf,d:0}}/* [lookout] it faces its footpath */const i0=gi-1,j0=gj-1,L=Array.from({length:S},(_,k)=>k),lv=topY(C[gi][gj]),isR=c=>c&&c.t==='road'&&(loose||Math.abs(topY(c)-lv)<.05);let any=null;/* face a street at the site's own level first */
+    function faceOf(gi,gj,loose,S=2){{const R=C[gi-1]?.[gj-1]?.o?.ref;if(R&&R.lm==='lookout')return {r:R.lf,d:0}}/* [lookout] it faces its way in ([lookoutway]) */const i0=gi-1,j0=gj-1,L=Array.from({length:S},(_,k)=>k),lv=topY(C[gi][gj]),isR=c=>c&&c.t==='road'&&(loose||Math.abs(topY(c)-lv)<.05);let any=null;/* face a street at the site's own level first */
       for(let d=1;d<=3;d++)for(const [r,cs] of [[0,L.map(k=>[i0+k,j0+S-1+d])],[Math.PI/2,L.map(k=>[i0+S-1+d,j0+k])],[-Math.PI/2,L.map(k=>[i0-d,j0+k])],[Math.PI,L.map(k=>[i0+k,j0-d])]]){
         if(!cs.some(([a,b])=>isR(C[a]?.[b])))continue;const dx=Math.round(Math.sin(r)),dz=Math.round(Math.cos(r));
         const gap=cs.flatMap(([a,b])=>Array.from({length:d-1},(_,k)=>C[a-dx*(d-1-k)]?.[b-dz*(d-1-k)]));
@@ -4266,7 +4297,7 @@ diffuseColor.rgb=mix(D<0.?uw2:uWet,wc,sheet);diffuseColor.a=max(max(max(sheet*(.
           M(.2,.014,.055,'#b5824e',0,.05,0);M(.2,.04,.012,'#b5824e',0,.07,-.026);[-1,1].forEach(e=>M(.014,.05,.05,'#3a3d42',e*.08,0,0))};
         bench(-.65,.43,Math.PI/2);bench(.65,.43,-Math.PI/2)/* beside the side beds, facing the tower; its feet clear of the paving's joint lines */;
         [person(.2,.5,'#e07a5f',.8),person(-.25,.75,'#3d78b0',.8)].forEach(p=>p.position.y=.036)}
-      else if(k==='lookout'){/* [lookout] 展望台・見晴らし公園: a hilltop park on the town's top level. The site is paved; its gate is on the street side (+z), where the footpath comes up,
+      else if(k==='lookout'){/* [lookout] 展望台・見晴らし公園: a hilltop park on the town's top level. The site is paved; its gate is on the +z side, where the town's walk comes up to it ([lookoutway]),
            at u = R.lgu; the view is the side with the most open drop round the site (R.lv, never the gate's side). Everything that looks out stands in the view's frame (vg: +z toward the view, x across it),
            and nothing stands in the way in from the gate. Variants (LKOPT.v): 1 a wooden lookout deck with a rest house (東屋), 2 an open terrace with a stone parapet and an orientation table (方位盤),
            3 a slim octagonal timber lookout tower with a gallery (回廊) */
@@ -5959,7 +5990,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
         /* 木陰の丸ベンチ: in place of the three sleeper beds, one shade tree (a zelkova, as in many town-library forecourts) in a round pit with a timber ring bench round it,
            the forecourt's one place to sit and read outside: an octagonal stone base, a timber seat ring overhanging it, ground cover in the pit, a reader on the street side */
         {const PX=-.4,PZ=.46,sb='#ddd6ca',RG=(ri,ro,y0,y1)=>new THREE.LatheGeometry([[ri,y0],[ro,y0],[ro,y1],[ri,y1],[ri,y0]].map(([a,b])=>new THREE.Vector2(a,b)),8,Math.PI/8);
-          const ST=.047+seatH(.8);/* the seat's top: a reader's seat height over the pit's floor */benchG(g).add(add(RG(.136,.2,.047,ST-.016),sb,PX,0,PZ,E(sb,.1)),add(RG(.128,.214,ST-.016,ST),'#b07a4c',PX,0,PZ));CY(.134,.134,ST-.074,8,'#4f7f3c',PX,.047,PZ,{},false).rotation.y=Math.PI/8;
+          const ST=.047+seatH(.8);/* the seat's top: a reader's seat height over the pit's floor */benchG(g).add(add(RG(.136,.2,.047,ST-.016),sb,PX,0,PZ,E(sb,.1)),add(RG(.128,.214,ST-.016,ST),'#b07a4c',PX,0,PZ));{const gc=CY(.134,.134,ST-.074,8,winter?lawn:'#4f7f3c',PX,.047,PZ,{},false);gc.rotation.y=Math.PI/8;/* in winter the pit lies under one even cover of snow, kept out of the app's snow cover: under the bare crown's branches its height map would step a green floor into pixels */if(winter)gc.userData.nosnow=1}
           const zc=T.season==='秋'?'#e3a23c':T.season==='春'?'#9fd26c':'#4f9a3e',tm=treeM(zc,300,.66);if(tm){tm.position.set(PX,ST-.029,PZ);g.add(tm)}
           sitter(PX+.02,ST,PZ+.171,'#e2683c',.8,0,.047)}
         /* the open-book sculpture on a hexagonal stone plinth */
@@ -6813,7 +6844,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       const cg=g.createRadialGradient(o,o,0,o,o,S*.05);cg.addColorStop(0,'#ffffff');cg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=cg;g.beginPath();g.arc(o,o,S*.05,0,7);g.fill();
       const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const st=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,opacity:.62,depthWrite:false,fog:false}));/* soft, not a beacon */skyBack(st,-1);scene.add(st);estar=st;
       /* 一番星 stands fixed in the dusk sky in the west, 20° along the horizon from where the sun has set (its afterglow), so it is seen only facing west; [skyfixed] like the sun it hangs a little outside the island (frame), a little higher than the sun, and it twinkles */const sa=THREE.MathUtils.degToRad(LIGHT['夕方'].az+20),se=THREE.MathUtils.degToRad(16);st.userData.dir=new THREE.Vector3(Math.cos(se)*Math.cos(sa),Math.sin(se),Math.cos(se)*Math.sin(sa));st.userData.ang=N*.091/fitD/* [estar] 0.7x of .13 */;anim.push(t=>{st.userData.k=1+.13*Math.sin(t*.0031)+.05*Math.sin(t*.0113);st.material.rotation=Math.sin(t*.0006)*.12})}else estar=null;
-    yield;bloom.enabled=lit;bloom.strength=night?.3:.25;bloom.threshold=night?.9:.92;glowMat.opacity=night?.55:1;bloom.radius=.5;
+    yield;bloom.enabled=lit;bloom.strength=night?.3:.25;bloom.threshold=night?.9:.92;/* [duskglow] the glows and pools softer at dusk than at night: the sky is still light */glowMat.opacity=night?.55:.5;poolM.opacity=night?.38:.26;bloom.radius=.5;
     const Li=LIGHT[T.time];hemi.color.set(Li.sk);hemi.groundColor.set(Li.gnd);hemi.intensity=Li.hi;sun.color.set(Li.sun);sun.intensity=Li.si;sun.castShadow=!night;
     const bow=T.fx.has('rainbow')&&T.time==='昼'/* the rainbow is drawn below */,az=THREE.MathUtils.degToRad(Li.az),sd=sunDir(T);
     sun.position.copy(sd).multiplyScalar(N*2.5);fill.position.set(-Math.cos(az)*.8,.7,-Math.sin(az)*.8).multiplyScalar(N*2.5);fill.target.position.set(0,0,0);fill.color.set(night?'#7f93d8':mix(Li.sk,'#ffffff',.3));fill.intensity=night?.42:T.time==='夕方'?.75:1.2;/* the side turned from the sun stays bright enough to read its details */sun.target.position.set(0,0,0);const sc=sun.shadow.camera,sk=N*(mtTop>4.5?1.12:.9)/* a tall summit's shadow reaches further */;sc.left=sc.bottom=-sk;sc.right=sc.top=sk;sc.near=.5;sc.far=N*6;sc.updateProjectionMatrix();
@@ -7345,7 +7376,8 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
      once the town has come down they grow in place from their own base, the middle first. The birds fly from the start and never drop; while things are
      in the air they fly a little higher (above the highest drop) and glide back down after the landing. The island itself (rock, cliffs, flat ground, sea)
      and very large or sky-high things (clouds) stay still, and so does what was built as part of the ground or the water (RVT): flights of steps with their
-     handrails, walls, bridges, tunnel portals (with their night lights), grass tufts, stepping stones, the garden pond's 雪見灯籠, the pier, boats, koi. Lotus grows in place with the plants. People and parked cars do not drop: they pop up in place once
+     handrails, walls, bridges, tunnel portals (with their night lights), grass tufts, stepping stones, the garden pond's 雪見灯籠, the pier, boats, koi, and every bench standing on the ground (on its paving, a path, a plaza; one up on a deck,
+     a platform or a raised walk comes down with it). Lotus grows in place with the plants. People and parked cars do not drop: they pop up in place once
      what they stand on has landed (from the start where that stays still); cars on the roads pop up in place with the plants. Merged meshes are cut, for the reveal only, into the objects they hold (touching pieces joined);
      at the end every temporary piece is removed and the original meshes, transforms, children order, visibility and instance matrices come back exactly.
      Materials are never touched. With reduced motion the town is simply there. ---- */
@@ -7380,10 +7412,16 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
     const kids=[...W.children],items=[],splits=[],insts=[],hid=[],IN=N/2+.6,cars=[];
     /* a landmark's own ground (the flat parts lying on its lot: lawn, paving and its joints, paths, the car park and its lines) stays: for the reveal only it is lifted out of
        the landmark's group into the town as it stands, and put back in its place at the end */
-    const gnd=[],lmGround=o=>{o.children.map((c,i)=>[c,i]).filter(([c])=>{if(!c.isMesh||c.children.length)return false;const g=c.geometry;if(!g.boundingBox)g.computeBoundingBox();
-        const b=g.boundingBox.clone().applyMatrix4(o.matrix.clone().multiply(c.matrix)),[,g1]=gRange(b);return b.max.y<=g1+.07&&Math.max(b.max.x-b.min.x,b.max.z-b.min.z)>=.3})
-      .forEach(([c,i])=>{gnd.push([c,o,i,c.matrix.clone(),c.matrixAutoUpdate]);o.remove(c);c.matrixAutoUpdate=false;c.matrix.premultiply(o.matrix);W.add(c)})};
-    for(const o of kids){yield;if(!o.visible||o.userData.bird||o.userData.rvStill)continue;if(o.userData.rvCar){cars.push(o);continue}if(o.userData.rvLm)lmGround(o);
+    /* so does a bench standing on the ground (sat: its feet within 7 cm of the ground, on paving, a path or a plaza): it is there from the start, as the ground is,
+       and never drops on its own; on a landmark's lot it is lifted out with the lot's ground. out: one piece lifted out of its group into the town as it stands */
+    const gnd=[],bx=new THREE.Box3(),rel=new THREE.Matrix4(),sat=o=>!!o.userData.bench&&bx.setFromObject(o).min.y<=gRange(bx)[1]+.07,
+      out=c=>{const q=c.parent;gnd.push([c,q,q.children.indexOf(c),c.matrix.clone(),c.matrixAutoUpdate]);rel.copy(W.matrixWorld).invert().multiply(q.matrixWorld);q.remove(c);c.matrixAutoUpdate=false;c.matrix.premultiply(rel);W.add(c)},
+      lmGround=o=>{o.children.filter(c=>{if(!c.isMesh||c.children.length)return false;const g=c.geometry;if(!g.boundingBox)g.computeBoundingBox();
+        const b=g.boundingBox.clone().applyMatrix4(o.matrix.clone().multiply(c.matrix)),[,g1]=gRange(b);return b.max.y<=g1+.07&&Math.max(b.max.x-b.min.x,b.max.z-b.min.z)>=.3}).forEach(out);
+        /* and with each bench the flat pieces it stands on (a slab or pavers of the lot's paving kept in a group of the landmark's own) */
+        const bs=[];o.traverse(c=>{if(sat(c))bs.push(c)});if(!bs.length)return;const fs=bs.map(c=>bx.setFromObject(c).clone().expandByScalar(-.005)),fl=[];bs.forEach(out);
+        o.traverse(c=>{if(!c.isMesh||c.children.length)return;const b=bx.setFromObject(c);if(b.max.y<=gRange(b)[1]+.07&&fs.some(f=>b.max.y<=f.min.y+.01&&b.max.x>f.min.x&&b.min.x<f.max.x&&b.max.z>f.min.z&&b.min.z<f.max.z))fl.push(c)});fl.forEach(out)};
+    for(const o of kids){yield;if(!o.visible||o.userData.bird||o.userData.rvStill||sat(o))continue;if(o.userData.rvCar){cars.push(o);continue}if(o.userData.rvLm)lmGround(o);
       /* lamp glows near the ground wait until everything has landed */
       if(o.isSprite||o.isPoints){const p=o.position;if(Math.abs(p.x)<IN&&Math.abs(p.z)<IN&&p.y<3.2){hid.push(o);o.visible=false}continue}
       if(o.isInstancedMesh){insts.push(o);continue}
@@ -7464,7 +7502,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
     dirty.forEach(im=>im.instanceMatrix.needsUpdate=true);
     M.pops.forEach(p=>{if(p.d)return;const q=(t-p.t0)/.28;if(q>=1){p.o.scale.copy(p.s);p.d=1;return}p.o.scale.copy(p.s).multiplyScalar(q<=0?1e-4:pop(q))})};
   /* everything back exactly as it was built */
-  const land=M=>{const W=M.W;M.gnd.forEach(([c,o,i,m,au])=>{W.remove(c);c.matrix.copy(m);c.matrixAutoUpdate=au;o.children.splice(i,0,c);c.parent=o});
+  const land=M=>{const W=M.W;[...M.gnd].reverse().forEach(([c,o,i,m,au])=>{W.remove(c);c.matrix.copy(m);c.matrixAutoUpdate=au;o.children.splice(i,0,c);c.parent=o});
     M.units.forEach(u=>{[...u.pv.children].forEach(c=>{u.pv.remove(c);if(!M.wholes.has(c))c.geometry.dispose()})});
     M.temps.forEach(o=>{if(o.parent)o.parent.remove(o);if(o.isMesh)o.geometry.dispose()});
     const cur=new Set(W.children),list=M.kids.filter(o=>M.wholes.has(o)||cur.has(o));W.children.forEach(o=>{if(!M.kids.includes(o))list.push(o)});
