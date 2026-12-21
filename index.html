@@ -628,7 +628,7 @@ function meanings(n){
   keys.sort((a,b)=>b[2]-a[2]||b[0].length-a[0].length);
   for(const [k,e,,head] of keys){let i=low.indexOf(k);while(i>=0){if((!head||i===0)&&!used.slice(i,i+k.length).some(Boolean)){used.fill(true,i,i+k.length);hits.push({src:n.slice(i,i+k.length),pos:i,e})}i=low.indexOf(k,i+1)}}
   const seen=new Set();
-  return hits.sort((a,b)=>a.pos-b.pos).filter(h=>!seen.has(h.e)&&seen.add(h.e));
+  const srt=hits.sort((a,b)=>a.pos-b.pos),out=srt.filter(h=>!seen.has(h.e)&&seen.add(h.e));/* [aichip] for showing only: the other kanji of the name that bring a meaning already kept (結 and 愛 both bring the heart plaza) */out.show=srt.filter(h=>out.includes(h)||/^[\u3400-\u9fff]$/.test(h.src));return out;
 }
 const first=(hits,k)=>{const h=hits.find(h=>!h.e[5]&&h.e[4][k]!==undefined)||hits.find(h=>h.e[4][k]!==undefined);return h?h.e[4][k]:undefined};
 /* flowers named outright: the field grows that flower (longest match first, so 陽葵 is a sunflower and 葵 a hollyhock) */
@@ -662,7 +662,7 @@ function makeTown(mode,n1,b1,n2,b2){
   if(two&&B.lm.k===A.lm.k&&!B.lmFixed)B={...B,lm:LM[(LM.indexOf(A.lm)+1+hash(B.n+A.n)%4)%LM.length]};
   const key=two?A.n+'|'+A.b+'&'+B.n+'|'+B.b:A.n+'|'+A.b;
   const r=rng(hash(key));
-  const hA=A.hits,hB=two?B.hits:[],all=hA.concat(hB);
+  const hA=A.hits,hB=two?B.hits:[],all=hA.concat(hB),allShow=hA.show.concat(two?B.hits.show:[]);
   let ter=first(all,'ter')||(two?'川沿い':A.ter);
   /* a lighthouse belongs by the sea: a name that asks for one brings the sea along; otherwise an inland town gets another landmark */
   if(ter!=='海辺'&&[A,B].some(p=>p&&p.lm.k==='light')){
@@ -713,7 +713,7 @@ function makeTown(mode,n1,b1,n2,b2){
   let pop=800+popR*46000;if(fx.has('big'))pop*=2.5;if(fx.has('small'))pop/=6;
   /* one name with two landmark characters (演奏: a Ferris wheel and a music stage) gets both, if the town has room for the second */
   let lm2=!two&&A.lm2&&A.lm2.k!==A.lm.k&&!(A.lm2.k==='light'&&ter!=='海辺')?A.lm2:null;if(lm2&&lm2.k==='lookout'&&ter!=='丘の上')lm2=A.lm.k==='tower'?null:LMX.find(l=>l.k==='tower');if(lm2&&lm2.k==='zoo'&&fx.has('small'))lm2={...lm2,n:'ふれあい牧場'};
-  return {lm2,two,A,B,key,seed:hash('t|'+key),ter,season,/* the month the season was taken from (0 when a character names it) */mon:sH||sAlt?0:A.m,/* the town's one wind, the way it blows (downwind) as a unit [x,z]: boats, flags, the windsock, the windmill and drifting steam all follow it */wind:(a=>[Math.cos(a),Math.sin(a)])(hash('w|'+key)/4294967296*Math.PI*2),time,sWhy,tWhy,name,fx,flk,gk,wfield,b2fw,nbird,cv,hits:all,
+  return {lm2,two,A,B,key,seed:hash('t|'+key),ter,season,/* the month the season was taken from (0 when a character names it) */mon:sH||sAlt?0:A.m,/* the town's one wind, the way it blows (downwind) as a unit [x,z]: boats, flags, the windsock, the windmill and drifting steam all follow it */wind:(a=>[Math.cos(a),Math.sin(a)])(hash('w|'+key)/4294967296*Math.PI*2),time,sWhy,tWhy,name,fx,flk,gk,wfield,b2fw,nbird,cv,hits:all,hitsShow:allShow,
     pal:soften(palI!==undefined?PAL[palI]:pal),pop:Math.round(pop/10)*10,food,
     bridge:two?(B.first+A.first+'橋'):'',riverPh:r()*6};
 }
@@ -1742,12 +1742,12 @@ const bedWinter=mkW('w_viola',({w,d,h,r,P})=>{const {kh,A,B}=wBox(P,r,w,d,h),hf=
     slices=(g,on,done,ms=()=>12)=>{const step=()=>{if(!on())return;const t=performance.now(),b=ms();let r;do r=g.next();while(!r.done&&performance.now()-t<b);if(r.done)done(r.value);else setTimeout(step)};step()};
   /* the town is built by a generator that pauses (yield) between its parts, after each plot and inside the long loops, so it can be built a slice at a time
      behind the show (R3.make); R3.build runs it through at once (the opening's demo town) */
-  R3.buildGen=function*(T){WT.yc=0;RVT=0;window.__rfX=[];
+  R3.buildGen=function*(T){WT.yc=0;RVT=0;/* a build cut off before its end leaves its queued instances (IN) behind: start from an empty queue */IN=new Map();window.__rfX=[];
     R3.rvStop&&R3.rvStop();rvL=T.lay;
     if(world){scene.remove(world);world.traverse(o=>{if(o.userData.keep)return;if(o.geometry)o.geometry.dispose();/* a mesh may carry a list of materials (whose .map is the array's own method, not a texture) */[].concat(o.material||[]).forEach(m=>{if(m.map&&m.map.isTexture&&m.map!==glowTex)m.map.dispose()})})}
     yield;world=new THREE.Group();scene.add(world);COL=[];CLIP.forEach(p=>{p.constant=T.lay.N/2+.002});headMat.clippingPlanes=tailMat.clippingPlanes=CLIP;B=new Map();anim=[];fade=[];
     const L=T.lay;N=L.N;const C=L.C,STEP=.3,BOT=-.7,WY=.2,night=T.time==='夜',lit=night||T.time==='夕方',winter=T.season==='冬';WINTER=winter;SEASON=T.season;
-    const topY=c=>isW(c)?WY:c.e*STEP,WX=i=>i-N/2,lamp=[];let curRef=null;
+    const topY=c=>isW(c)?WY:c.e*STEP,WX=i=>i-N/2,lamp=[];let curRef=null;/* [camclip] the ground's height at a point (its cell's level; -1e9 off the island), read by the camera */world.userData.gy=(x,z)=>{const c=C[Math.floor(x+N/2)]?.[Math.floor(z+N/2)];return c?topY(c):-1e9};
     /* a street lamp stays on the walking strip; where a landmark's flight of steps lands on that strip the lamp is left out, and one standing close to the end of a flight along a wall is moved along the strip or left out (lampDu) */
     const lampOut=c=>{if(c.dir==='x')return false;const al=c.dir==='i',n=al?C[c.i]?.[c.j-1]:C[c.i-1]?.[c.j],e=n&&STAIRS.get(n);return !!(e&&typeof e==='object'&&!e.mid&&(al?e.a===0&&e.b===1:e.a===1&&e.b===0))||lampDu(c)===null};
     /* ---- landmark grounds: no pale slab under or in front of a landmark. One nobody drives to (a shrine gate, a tower, a garden ...) stands in the same ground as the plots round it
@@ -2342,7 +2342,7 @@ vec4 sdf(vec2 p){return texture2D(uSDF,(p+uHN)/(2.*uHN));}
       const surfOn=g=>(x,z)=>{const fu=(x+N/2)*RS,fv=(z+N/2)*RS,u=Math.min(NV-2,Math.max(0,Math.floor(fu))),v=Math.min(NV-2,Math.max(0,Math.floor(fv))),s=fu-u,t=fv-v;
         const h00=g(u,v),h10=g(u+1,v),h01=g(u,v+1),h11=g(u+1,v+1);
         if(diag(u,v))return t>s?h00+(h11-h01)*s+(h01-h00)*t:h00+(h10-h00)*s+(h11-h10)*t;
-        return s+t<1?h00+(h10-h00)*s+(h01-h00)*t:h11+(h01-h11)*(1-s)+(h10-h11)*(1-t)},surfY=surfOn(gH),surfB=surfOn(gB)/* the ground without the added flights' cuts */;
+        return s+t<1?h00+(h10-h00)*s+(h01-h00)*t:h11+(h01-h11)*(1-s)+(h10-h11)*(1-t)},surfY=surfOn(gH),surfB=surfOn(gB)/* the ground without the added flights' cuts */;/* [camclip] over the mountain's cells the ground is its slope */{const g0=world.userData.gy;world.userData.gy=(x,z)=>{const c=C[Math.floor(x+N/2)]?.[Math.floor(z+N/2)];return c&&MSET.has(c)?surfY(x,z):g0(x,z)}}
       const CROWN=[['#a8d46a','#8fca5e','#c4de7e'],['#4f9a4a','#3f8a44','#5fa852'],['#d9683a','#e3a33b','#c9452f','#d8c04a'],['#a39282','#8f7e70']][SEAS],CEDAR=['#466e44','#2f5e3b','#355d3c','#2f553a'][SEAS];
       /* emitters: everything sits on the lowest ground under its foot, and nothing that would be buried deep on its uphill side is placed */
       const footY=(x,z,r)=>{let m=surfY(x,z);for(let k=0;k<6;k++){const a=k*Math.PI/3;m=Math.min(m,surfY(x+Math.cos(a)*r,z+Math.sin(a)*r))}return m};
@@ -4071,7 +4071,7 @@ diffuseColor.rgb=mix(D<0.?uw2:uWet,wc,sheet);diffuseColor.a=max(max(max(sheet*(.
       const grass=winter?'#eef2f6':GR[T.season],pave='#e3dccd',RND=rng(T.seed^k.length*7919);
       if(k==='park'){/* neighbourhood park, low-poly (after a reference sheet): a white kerb and a hedge of square clipped blocks all round with a gap at the front; a sign board on wooden posts beside the gap; a paved path of pale tiles to a paved square in the middle; sand play areas behind: a slide (red deck with railings on a green post, blue steps with red handrails, a yellow double chute) on the left, an A-frame swing set with a red and a blue seat on the right; sand at the front right; lawns with white flower boxes, globe lamps, wooden benches, round low-poly trees */
         const PC={lawnSp:'#a2dc4e',crownSp:'#ff7daf',fl1:'#d85f6c',fl2:'#fbe9e4',fl3:'#d54a52',sand:winter?'#f1eee6':'#f6c47a',hedge:'#5ea245',hedge2:'#559b40',hedge3:'#5a9f43',kerb:'#ecebe6',tile:'#ecdbd3',tileLn:'#dbc8c0',
-          red:'#cd4942',yel:'#f7b900',blu:'#2c5091',post:'#3d9c4e',steel:'#c2cbde',chain:'#8d949c',seatR:'#f36554',seatB:'#407de4',lampC:'#666b7a',wood:'#966534',woodLeg:'#3f4655',
+          red:'#cd4942',yel:'#f7b900',blu:'#2c5091',steel:'#c2cbde',chain:'#8d949c',seatR:'#f36554',seatB:'#407de4',lampC:'#666b7a',wood:'#966534',woodLeg:'#3f4655',
           box:'#fffff9',bush:'#5d993d',signB:'#fffdf7',signP:'#a98671',bark:'#835f4a',};
         PC.lawn=winter?'#eef2f6':T.season==='春'?PC.lawnSp:GR[T.season];PC.crown=T.season==='秋'?'#e39a3e':T.season==='春'?PC.crownSp:T.season==='夏'?'#5fb84e':'#6cbf58';
         const GL=.042,GS=.046,GP=.05;/* surface heights: lawn, sand, paving (each a few mm apart, never coplanar) */
@@ -4096,18 +4096,18 @@ diffuseColor.rgb=mix(D<0.?uw2:uWet,wc,sheet);diffuseColor.a=max(max(max(sheet*(.
         {const bx=-.6,bz=.94;[-1,1].forEach(e=>B(.024,.24-GP,.024,PC.signP,bx+e*.135,GP,bz,{},false));B(.246,.12,.012,PC.signB,bx,.075,bz,{},false);sign((T.A.first||'みどり')+'公園',PC.signB,'#3a7d44',.23,.105,bx,.135,bz+.0105)}
         /* the slide */
         {const sx=-.46,sz=-.6,hD=.32,dh=.11;
-          B(.22,.025,.22,PC.red,sx,hD,sz);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a2,b2])=>B(.026,hD-GS,.026,a2>0&&b2>0?PC.post:PC.red,sx+a2*.097,GS,sz+b2*.097));
-          /* railings: back and left sides, bars and a top rail; the front is open for the chute, the right for the steps */
-          const top=hD+.025,rl=(x0,z0,x1,z1,n,q0=0)=>{rod(sx+x0,top+dh,sz+z0,sx+x1,top+dh,sz+z1,.009,PC.red);for(let q=q0;q<=n;q++){const t=q/n;rod(sx+x0+(x1-x0)*t,top,sz+z0+(z1-z0)*t,sx+x0+(x1-x0)*t,top+dh,sz+z0+(z1-z0)*t,.008,PC.red)}};
-          rl(-.1,-.1,.1,-.1,3);rl(-.1,-.1,-.1,.1,3,1);rod(sx+.1,top+dh,sz-.1,sx+.1,top+dh,sz-.07,.009,PC.red);
-          /* blue steps down to the right between red stringers, with red handrails */
-          const n=6,L0=sx+.11,L1=sx+.34;for(let q=1;q<=n;q++){const t=q/(n+1);B(.05,.014,.13,PC.blu,L0+t*(L1-L0),hD*(1-t)+GS*t,sz,{},true)}
-          [-1,1].forEach(e=>{const zz=sz+e*.075;rod(L0,hD+.02,zz,L1,GS+.01,zz,.012,PC.red);rod(L0,hD+.02+dh,zz,L1,GS+dh*.9,zz,.009,PC.red);rod(L1,GS,zz,L1,GS+dh*.9,zz,.009,PC.red);rod(L0+(L1-L0)*.5,(hD+GS)/2+.02,zz,L0+(L1-L0)*.5,(hD+GS)/2+.02+dh*.95,zz,.008,PC.red)});
+          /* [slidepost] one frame of square posts (PW), every rail centred on a post and ending inside it: the corner posts stand at +-PP, 3 mm proud of the deck's sides, from 5 mm down in the sand up past the deck to just above the rails (RY), each with a small cap (post); slant: a square bar between two points in the x-y plane */const PW=.026,PP=.1,RW=.016,top=hD+.025,RY=top+dh,y0=GS-.005,post=(x,z,h,c,b0=y0)=>{B(PW,h-b0,PW,c,x,b0,z);B(PW+.008,.008,PW+.008,c,x,h,z)},slant=(ax,ay,bx,by,z,h,w,c)=>{const m=add(new THREE.BoxGeometry(Math.hypot(bx-ax,by-ay),h,w),c,(ax+bx)/2,(ay+by)/2,z);m.rotation.z=Math.atan2(by-ay,bx-ax)};B(.22,.025,.22,PC.red,sx,hD,sz);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a2,b2])=>post(sx+a2*PP,sz+b2*PP,RY+.015,PC.red));
+          /* railings: back and left sides, a square top rail between the corner posts (3 mm into each) on two square balusters standing on the deck; the front is open for the chute, the right for the steps */
+          const RL=2*(PP-PW/2+.003);B(RL,RW,RW,PC.red,sx,RY-RW/2,sz-PP);B(RW,RW,RL,PC.red,sx-PP,RY-RW/2,sz);
+          [-1,1].forEach(e=>{const h=RY-RW/2+.002-(top-.001);B(.01,h,.01,PC.red,sx+e*PP/3,top-.001,sz-PP);B(.01,h,.01,PC.red,sx-PP,top-.001,sz+e*PP/3)});
+          /* blue steps down to the right between red stringers, with red handrails: the stair fills the opening between the two right-hand posts; its stringers and handrails run on the posts' centre lines, from inside the deck posts down into a square foot post on each side; the treads reach the stringers' inner faces, the stringers pass 1 cm above the treads' centres */
+          const n=6,L0=sx+.11,L1=sx+.34,SW=.014;for(let q=1;q<=n;q++){const t=q/(n+1);B(.05,.014,2*(PP-SW/2),PC.blu,L0+t*(L1-L0),hD*(1-t)+GS*t,sz,{},true)}
+          {const X0=sx+PP,YF=.14,ys=x=>hD+.017-(hD-GS)*(x-L0)/(L1-L0),hy=x=>RY+(YF-RY)*(x-X0)/(L1-X0),xm=L0+(L1-L0)*.5;[-1,1].forEach(e=>{const zz=sz+e*PP;slant(X0,ys(X0),L1,ys(L1),zz,.03,SW,PC.red);slant(X0,RY,L1,YF,zz,RW,RW,PC.red);post(L1,zz,YF+.04,PC.red);B(.01,hy(xm)-ys(xm),.01,PC.red,xm,ys(xm),zz)})}
           /* the yellow double chute toward the front */
           const C0=[hD+.02,sz+.11],C1=[.09,sz+.4],C2=[.075,sz+.5];
           const run=(P,Q)=>{const dy=Q[0]-P[0],dz=Q[1]-P[1],L=Math.hypot(dy,dz),th=Math.atan2(-dy,dz),cy=(P[0]+Q[0])/2,cz=(P[1]+Q[1])/2;
-            const bt=add(new THREE.BoxGeometry(.19,.016,L+.008),PC.yel,sx,cy,cz,{},true);bt.rotation.x=th;/* [parktrunk] the bed keeps no snow */bt.userData.nosnow=1;[-1,0,1].forEach(e=>{const w=add(new THREE.BoxGeometry(e?.018:.012,.04,L+.008),PC.yel,sx+e*.094,cy+.02*Math.cos(th),cz+.02*Math.sin(th),{},true);w.rotation.x=th})};
-          run(C0,C1);run(C1,C2);B(.19,.04,.03,PC.yel,sx,GS,sz+.49)}
+            const bt=add(new THREE.BoxGeometry(2*(PP-PW/2),.016,L+.008),PC.yel,sx,cy,cz,{},true);bt.rotation.x=th;/* [parktrunk] the bed keeps no snow */bt.userData.nosnow=1;[-1,0,1].forEach(e=>{const w=add(new THREE.BoxGeometry(e?.018:.012,.04,L+.008),PC.yel,sx+e*(PP-PW/2-.009),cy+.02*Math.cos(th),cz+.02*Math.sin(th),{},true);w.rotation.x=th})};
+          run(C0,C1);run(C1,C2);B(2*(PP-PW/2),.04,.03,PC.yel,sx,GS,sz+.49)}
         /* the A-frame swing set: one seat swings (the blue one); the empty red one only rocks a little in time with it, a quarter swing behind, through the shared top bar (later_list 377) */
         {/* [swingtree] .06 further along its sand toward the hedge, clear of the trees on either side (a swing keeps a clear area round it) */const wx=.42,wz=-.5,H=.52,hw=.24;[-1,1].forEach(a2=>{rod(wx+a2*hw,GS,wz-.13,wx+a2*hw,H,wz,.013,PC.steel);rod(wx+a2*hw,GS,wz+.13,wx+a2*hw,H,wz,.013,PC.steel)});rod(wx-hw-.02,H,wz,wx+hw+.02,H,wz,.015,PC.steel);
           [[PC.seatR,-.12],[PC.seatB,.12]].forEach(([c,a2],q)=>{const sw=new THREE.Group();sw.position.set(wx+a2,H,wz);g.add(sw);sw.userData.swing=1;[-1,1].forEach(e=>{const r=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.38,4),mat(PC.chain));r.position.set(e*.055,-.19,0);sw.add(r)});
@@ -5115,7 +5115,7 @@ diffuseColor.rgb=mix(D<0.?uw2:uWet,wc,sheet);diffuseColor.a=max(max(max(sheet*(.
         tree(-1.25,1.2,.38);tree(1.28,1.2,.36);
         [[-.1,.75,'#ff922b',.9],[.12,.6,'#4dabf7',.7],[-.18,.25,'#e86f9a',.9],[.16,-.5,'#69db7c',.9],[-.55,-.06,'#9775fa',.9],[.6,-.1,'#ffd43b',.7]].forEach(([x,z,c,s])=>person(x,z,c,s));}
       else if(k==='temple'){/* temple (after a reference sheet): a precinct paved in pale stone, level with the ground round it, entered through a strong roofed gate with vermilion pillars and a black name plaque, between short white walls with tiled caps; a main hall on a stone podium with a central flight, vermilion posts, white walls and wooden doors, under a great roof with deep eaves and swept-up corners, gold ornaments at the ridge ends; a five-storey pagoda whose five roofs share one shape, stepping in as it rises, under a gold finial; a bell pavilion; stone lanterns flanking the hall's steps; a pruned pine with rocks, cherry trees and low clipped hedges. Faces are kept apart so nothing flickers */
-        const wd='#c8402a',wd2='#6b3f26',tile=winter?'#e9edf1':'#474c57',stone='#d3cec4',stone2='#bdb7ab',gold='#e0b43a',wall='#f5f1e8',TOP=.03;
+        const wd='#c8402a',wd2='#6b3f26',tile='#474c57',stone='#d3cec4',stone2='#bdb7ab',gold='#e0b43a',wall='#f5f1e8',TOP=.03;
         /* the precinct, level with the ground round it: a lawn border in the ground's own colour (lawnSlab, as the castle's) round the paving, which is drawn on one plane
            at the ground's height, filling the border's opening exactly (pale slabs, a lighter walk from the gate to the hall) */
         {/* per plot cell along each side: where a river runs past, the border stops 2 cm short, against the inner face of the bank's coping stone, which reaches that far into the plot */
@@ -5123,14 +5123,15 @@ diffuseColor.rgb=mix(D<0.?uw2:uWet,wc,sheet);diffuseColor.a=max(max(max(sheet*(.
           [-1,1].forEach(s=>{[-1,1].forEach(h=>{const a=h<0?-lm(-1.02,s*.5):0,b=h<0?0:lm(1.02,s*.5),e=lm(h*.5,s*1.02);lawnSlab(x,y,z,face,a,b,s<0?-e:P,s<0?-P:e,TOP);
             const f=lm(s*1.02,h*.5);lawnSlab(x,y,z,face,s<0?-f:P,s<0?-P:f,h<0?-P:0,h<0?0:P,TOP)})})}
         {const c=document.createElement('canvas');c.width=512;c.height=512;const t=c.getContext('2d');t.fillStyle='#e6e2d9';t.fillRect(0,0,512,512);t.fillStyle='#efece5';t.fillRect(212,150,88,362);t.strokeStyle='#cfc9bd';t.lineWidth=2;for(let q=0;q<=24;q++){t.beginPath();t.moveTo(0,q*21.3);t.lineTo(512,q*21.3);t.stroke()}for(let r=0;r<24;r++)for(let q=0;q<=12;q++){const x=q*42.6+(r%2)*21.3;t.beginPath();t.moveTo(x,r*21.3);t.lineTo(x,(r+1)*21.3);t.stroke()}
-          const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.76,1.76).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:tx,roughness:.95}));pl.position.set(0,TOP,0);pl.receiveShadow=true;g.add(pl)}
+          const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.76,1.76).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:tx,roughness:.95}));pl.position.set(0,TOP,0);pl.receiveShadow=true;/* winter: the stone walk from the gate to the hall's steps is swept (the lighter band of the paving, |x|<.151): the paving is laid in four pieces instead of one, the walk's piece keeping no snow, with low rounded banks of the swept snow along both its sides from the steps to the gate's stone */if(winter){const pc=(x0,x1,z0,z1,ns)=>{const G=new THREE.PlaneGeometry(x1-x0,z1-z0).rotateX(-Math.PI/2).translate((x0+x1)/2,0,(z0+z1)/2),P=G.attributes.position,U=G.attributes.uv;for(let i=0;i<P.count;i++)U.setXY(i,(P.getX(i)+.88)/1.76,(.88-P.getZ(i))/1.76);const q=new THREE.Mesh(G,ns?wm:pl.material);q.position.y=TOP;q.receiveShadow=true;if(ns)q.userData.nosnow=1;g.add(q)},WK=.151;/* the swept stone is damp, a shade darker */const wm=new THREE.MeshStandardMaterial({map:tx,color:'#c9c5bd',roughness:.95});pc(-.88,-WK,-.88,.88);pc(WK,.88,-.88,.88);pc(-WK,WK,-.88,-.12);pc(-WK,WK,-.12,.88,1);const BK=[];[-1,1].forEach(s=>{const z0=.035+.02,z1=.505-.02,b=new THREE.CapsuleGeometry(.02,z1-z0,4,10).rotateX(Math.PI/2).scale(1,.5,1);BK.push(b.translate(s*(WK+.02*.6),TOP,(z0+z1)/2))});const bk=new THREE.Mesh(BGU.mergeGeometries(BK,false),new THREE.MeshStandardMaterial({color:'#f2f5f9',roughness:1}));bk.receiveShadow=true;bk.userData.nosnow=1;g.add(bk)}else g.add(pl)}
         /* a Japanese roof: four surfaces from the eaves up to a ridge (a point when rl is 0), each surface concave, its eave line sagging a little and its corners swept up.
            sk=[j,colour,y,X,Z]: a closing board (面戸) from the roof's j-th row of vertices (a ring round all four surfaces) down to y, straight down or to a rectangle of half-sizes X,Z, so the roof meets what carries it with no gap */
-        const jroof=(w,d,h,rl,lift,col,px,py,pz,ry=0,sk)=>{const NU=14,NV=7,P=[],S=[],v3=(x,y,z)=>new THREE.Vector3(x,y,z),E=[[v3(-w/2,0,d/2),v3(w/2,0,d/2),v3(-rl/2,h,0),v3(rl/2,h,0)],[v3(w/2,0,-d/2),v3(-w/2,0,-d/2),v3(rl/2,h,0),v3(-rl/2,h,0)],[v3(-w/2,0,-d/2),v3(-w/2,0,d/2),v3(-rl/2,h,0),v3(-rl/2,h,0)],[v3(w/2,0,d/2),v3(w/2,0,-d/2),v3(rl/2,h,0),v3(rl/2,h,0)]];
+        /* winter: a roof's own snow (the town's snow shader is not used on it): per vertex aSn = distance from the nearest hip line, from the eave, from the ridge (each over the roof's size, so a small roof's lines are as fine), and the position along the eave; white where the slope faces up, nothing on the underside of the eaves, dark lines at the eave's edge, the ridge and the hips, the swept-up corners dark, thinner where it steepens */const SNR=new Map(),snowRoof=c=>{let m=SNR.get(c);if(!m){const tl=c===tile;m=new THREE.MeshStandardMaterial({color:c,flatShading:true,roughness:.85,metalness:0,side:THREE.DoubleSide});m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aSn;varying vec4 vSn;varying float vSy;').replace('#include <project_vertex>','#include <project_vertex>\nvSn=aSn;vSy=inverseTransformDirection(transformedNormal,viewMatrix).y;');sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vSn;varying float vSy;').replace('#include <color_fragment>','#include <color_fragment>\n{float n=gl_FrontFacing?vSy:0.,f=smoothstep(.55,.8,n),s=smoothstep(.25,.5,n)*mix(.6,1.,f);'+(tl?'s*=1.-.45*(1.-f)*smoothstep(.9,1.,abs(cos(3.1416*vSn.w/.03)));':'')+'s*=smoothstep(.009,.009+.004,vSn.y)*smoothstep(.006,.006+.004,vSn.z)*smoothstep(.004,.004+.003,vSn.x)*(1.-(1.-smoothstep(.015,.05,vSn.y))*(1.-smoothstep(.015,.05,vSn.x)));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.95,.966,.985),s);}')};m.customProgramCacheKey=()=>'templeSnow'+tl;SNR.set(c,m)}return m};
+        const jroof=(w,d,h,rl,lift,col,px,py,pz,ry=0,sk)=>{const NU=14,NV=7,P=[],S=[],SA=winter?[]:null,sR=Math.min(1,w/.5),v3=(x,y,z)=>new THREE.Vector3(x,y,z),E=[[v3(-w/2,0,d/2),v3(w/2,0,d/2),v3(-rl/2,h,0),v3(rl/2,h,0)],[v3(w/2,0,-d/2),v3(-w/2,0,-d/2),v3(rl/2,h,0),v3(-rl/2,h,0)],[v3(-w/2,0,-d/2),v3(-w/2,0,d/2),v3(-rl/2,h,0),v3(-rl/2,h,0)],[v3(w/2,0,d/2),v3(w/2,0,-d/2),v3(rl/2,h,0),v3(rl/2,h,0)]];
           E.forEach(([a,b,c,dd])=>{const pt=(u,v)=>{const e=a.clone().lerp(b,u),r=c.clone().lerp(dd,u),p=e.lerp(r,v),t=Math.abs(2*u-1);p.y=h*Math.pow(v,1.7)+lift*Math.pow(t,3)*Math.pow(1-v,2)-lift*.25*(1-t*t)*(1-v);return p};
-            for(let i=0;i<NU;i++)for(let j=0;j<NV;j++){const p00=pt(i/NU,j/NV),p10=pt((i+1)/NU,j/NV),p01=pt(i/NU,(j+1)/NV),p11=pt((i+1)/NU,(j+1)/NV);P.push(p00,p10,p11,p00,p11,p01)}
+            for(let i=0;i<NU;i++)for(let j=0;j<NV;j++){const p00=pt(i/NU,j/NV),p10=pt((i+1)/NU,j/NV),p01=pt(i/NU,(j+1)/NV),p11=pt((i+1)/NU,(j+1)/NV);P.push(p00,p10,p11,p00,p11,p01);if(SA){/* distances on the slope: across it at v the side is lv long (the eave's length at v=0, the ridge's at 1), up it the slope is L long */const L=Math.hypot(a.clone().lerp(b,.5).setY(0).distanceTo(c.clone().lerp(dd,.5).setY(0)),h),q=(u,v)=>{const lv=(1-v)*a.distanceTo(b)+v*c.distanceTo(dd);return [(.5-Math.abs(u-.5))*lv/sR,v*L/sR,(1-v)*L/sR,(u-.5)*lv]};SA.push(...q(i/NU,j/NV),...q((i+1)/NU,j/NV),...q((i+1)/NU,(j+1)/NV),...q(i/NU,j/NV),...q((i+1)/NU,(j+1)/NV),...q(i/NU,(j+1)/NV))}}
             if(sk){const [j,,yb,X,Z]=sk,v=j/NV,xr=w/2*(1-v)+rl/2*v,zr=d/2*(1-v),lo=q=>v3(X?q.x*X/xr:q.x,yb,Z?q.z*Z/zr:q.z);for(let i=0;i<NU;i++){const a0=pt(i/NU,v),a1=pt((i+1)/NU,v);S.push(a0,lo(a0),lo(a1),a0,lo(a1),a1)}}});
-          const ge=new THREE.BufferGeometry().setFromPoints(P);ge.computeVertexNormals();const m=add(ge,col,px,py,pz,{side:THREE.DoubleSide});m.rotation.y=ry;
+          const ge=new THREE.BufferGeometry().setFromPoints(P);ge.computeVertexNormals();if(SA)ge.setAttribute('aSn',new THREE.Float32BufferAttribute(SA,4));const m=add(ge,SA?snowRoof(col):col,px,py,pz,{side:THREE.DoubleSide});m.rotation.y=ry;
           if(sk){const gs=new THREE.BufferGeometry().setFromPoints(S);gs.computeVertexNormals();add(gs,sk[1],px,py,pz,{side:THREE.DoubleSide}).rotation.y=ry}
           /* a thin fascia under the eaves so the roof has an edge, and the ridge beam */if(rl>0){const rb=add(new THREE.BoxGeometry(rl+.04,.03,.035),shade(col,.15),px,py+h+.01,pz);rb.rotation.y=ry}return m};
 
@@ -5141,7 +5142,7 @@ diffuseColor.rgb=mix(D<0.?uw2:uWet,wc,sheet);diffuseColor.a=max(max(max(sheet*(.
           [-1,1].forEach(s=>{/* the footing stone stands 4 mm proud of the wall's outer end and faces (its inner end 4 mm short of the gate's stone), so no faces coincide */B(.36,.19,.05,wall,s*.48,T6,gz);B(.36,.012,.058,stone2,s*.484,T6,gz);B(.4,.03,.1,tile,s*.48,T6+.19,gz);B(.4,.02,.05,shade(tile,.15),s*.48,T6+.22,gz)})}
         /* ---- the main hall ---- */
         {const hz=-.44,W=.8,D=.44,PZ=hz+D/2;B(1.02,.1,.64,stone,0,T6,hz);B(1.04,.012,.66,stone2,0,T6+.1,hz);
-          /* a central flight down the podium's front */for(let q=0;q<4;q++)B(.32,.1-q*.025,.035,stone,0,T6,hz+.32+.0175+q*.035);
+          /* a central flight down the podium's front */for(let q=0;q<4;q++){const sm=B(.32,.1-q*.025,.035,stone,0,T6,hz+.32+.0175+q*.035);/* swept in winter */if(winter)sm.userData.nosnow=1}
           const by=T6+.112;B(W,.27,D,wall,0,by,hz);
           for(let q=0;q<=6;q++){const x=-W/2+q*W/6;if(q!==3)CY(.018,.018,.3,10,wd,x,by,PZ+.014,{flatShading:false});CY(.018,.018,.3,10,wd,x,by,hz-D/2-.014,{flatShading:false})}[-1,1].forEach(s=>CY(.018,.018,.3,10,wd,s*(W/2+.014),by,hz,{flatShading:false}));
           /* wooden doors in the middle bay, lattice panels either side */B(W/3-.02,.2,.01,'#7a4a2e',0,by,PZ+.006,{},false);B(.004,.2,.014,'#5a321e',0,by,PZ+.008,{},false);
@@ -5150,7 +5151,7 @@ diffuseColor.rgb=mix(D<0.?uw2:uWet,wc,sheet);diffuseColor.a=max(max(max(sheet*(.
           B(W+.05,.05,D+.05,'#7a4a2e',0,by+.27,hz);for(let q=0;q<12;q++)B(.03,.036,D+.08,'#5a321e',-W/2+q*W/11,by+.29,hz);
           jroof(W+.28,D+.3,.33,.42,.075,tile,0,by+.32,hz,0,[3,'#3e2a20',-.015]);[-1,1].forEach(s=>B(.04,.05,.04,gold,s*.23,by+.32+.34,hz));
           B(.22,.07,.014,'#1f1a17',0,by+.2,PZ+.02);sign('本堂','#1f1a17',gold,.18,.055,0,by+.235,PZ+.0285);
-          /* stone lanterns flanking the flight */[-1,1].forEach(s=>{const px=s*.28,pz=hz+.42;B(.07,.025,.07,stone,px,T6,pz);CY(.016,.016,.11,8,stone,px,T6+.025,pz);B(.065,.03,.065,stone,px,T6+.135,pz);B(.05,.05,.05,lit?winLit:'#e9e3d6',px,T6+.165,pz,lit?lampE:{});jroof(.12,.12,.04,0,.015,stone2,px,T6+.215,pz,0,[5,stone2,-.005]);add(SPH(.012,8,6),stone,px,T6+.26,pz);
+          /* stone lanterns flanking the flight */[-1,1].forEach(s=>{const px=s*.28,pz=hz+.42;{const lp=[B(.07,.025,.07,stone,px,T6,pz),CY(.016,.016,.11,8,stone,px,T6+.025,pz),B(.065,.03,.065,stone,px,T6+.135,pz),B(.05,.05,.05,lit?winLit:'#e9e3d6',px,T6+.165,pz,lit?lampE:{})];jroof(.12,.12,.04,0,.015,stone2,px,T6+.215,pz,0,[5,stone2,-.005]);lp.push(add(SPH(.012,8,6),stone,px,T6+.26,pz));/* winter: the snow stays only as a round cap (綿帽子) on the hat, over the finial, its rim sunk a little into the hat; the base, post, firebox and its shelf keep none */if(winter){lp.forEach(m=>m.userData.nosnow=1);const R=.058,hf=r=>.04*Math.pow(Math.max(0,1-r/.06),1.7),cp=[new THREE.Vector2(R,hf(R)-.004)];for(let i=8;i>=0;i--){const r=R*i/8;cp.push(new THREE.Vector2(r,hf(r)+1.0*(.018*Math.sqrt(1-(r/R)**2)+.006)))}add(new THREE.LatheGeometry(cp,16),'#f4f7fa',px,T6+.215,pz,{flatShading:false,roughness:1,side:THREE.DoubleSide}).userData.nosnow=1}}
             if(lit){const sp=new THREE.Sprite(glowMat);sp.position.set(px,T6+.19,pz);sp.scale.setScalar(.3);g.add(sp)}})}
         /* ---- the five-storey pagoda: five roofs of one shape, stepping in as it rises ---- */
         {/* set out beyond the main hall's eaves, so its storeys stand clear of that roof */const px=-.66,pz=-.38,st=[];B(.42,.06,.42,stone,px,T6,pz);let y=T6+.06;
@@ -7334,9 +7335,16 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
         world.traverse(o=>{const mt=o.material;if(!o.isMesh||o.isSprite||!o.geometry.attributes.position||(mt&&(mt.blending===THREE.AdditiveBlending||mt.transparent&&mt.opacity<.6)))return;
           if(new THREE.Box3().setFromObject(o).min.y>=2.2)return;if(o.isInstancedMesh)for(let i=0;i<o.count;i++){o.getMatrixAt(i,m4);add(o,w.multiplyMatrices(o.matrixWorld,m4))}else add(o,o.matrixWorld)});
         surf={w:world,F:new Float32Array(F),O,G}}return surf};
-  /* a smooth floor for the eye: the top of everything on each .1 square (the building boxes, roofs, trees, the ground, the mountain), one square wider,
-     then let down round every top at a slope of 1 (a square is never more than .1, diagonally .14, below its neighbour), so the floor has no steps;
-     read between squares (bilinear), it rises and falls as smoothly as the eye moves. Built once per town, the first time it is needed */
+  /* a height field H on .1 squares (M × M) made smooth: one square wider, then let down round every top at a slope of 1 (a square is never more than .1,
+     diagonally .14, below its neighbour), so it has no steps; read between squares (bilinear, -1e9 off it), it rises and falls as smoothly as the eye moves */
+  const smoothHF=(H,M,R)=>{const W=new Float32Array(M*M);for(let i=0;i<M;i++)for(let j=0;j<M;j++){let m=-1e9;for(let a=Math.max(0,i-1);a<=Math.min(M-1,i+1);a++)for(let b=Math.max(0,j-1);b<=Math.min(M-1,j+1);b++)m=Math.max(m,H[a*M+b]);W[i*M+j]=m}
+      const D=R*1.415;for(let i=0;i<M;i++)for(let j=0;j<M;j++){const c=i*M+j;let m=W[c];if(i){m=Math.max(m,W[c-M]-R);if(j)m=Math.max(m,W[c-M-1]-D);if(j<M-1)m=Math.max(m,W[c-M+1]-D)}if(j)m=Math.max(m,W[c-1]-R);W[c]=m}
+      for(let i=M-1;i>=0;i--)for(let j=M-1;j>=0;j--){const c=i*M+j;let m=W[c];if(i<M-1){m=Math.max(m,W[c+M]-R);if(j<M-1)m=Math.max(m,W[c+M+1]-D);if(j)m=Math.max(m,W[c+M-1]-D)}if(j<M-1)m=Math.max(m,W[c+1]-R);W[c]=m}
+      return W},
+    readHF=(g,x,z)=>{const M=g.M,fx=(x-g.x0)/g.R,fz=(z-g.x0)/g.R,i=Math.floor(fx),j=Math.floor(fz);if(i<0||j<0||i>=M-1||j>=M-1)return -1e9;const u=fx-i,v=fz-j,H=g.H;
+      return (H[i*M+j]*(1-u)+H[(i+1)*M+j]*u)*(1-v)+(H[i*M+j+1]*(1-u)+H[(i+1)*M+j+1]*u)*v};
+  /* a smooth floor for the eye: the top of everything on each .1 square (the building boxes, roofs, trees, the ground, the mountain), made smooth as above.
+     Built once per town, the first time it is needed */
   let flo=null;
   const floorAt=(x,z)=>{if(!flo||flo.w!==world){const S=tris(),F=S.F,R=.1,x0=-N/2-2,M=Math.ceil((N+4)/R)+1,H=new Float32Array(M*M).fill(-1e9),ix=x=>(x-x0)/R,
         put=(i,j,y)=>{if(i>=0&&j>=0&&i<M&&j<M&&y>H[i*M+j])H[i*M+j]=y};
@@ -7347,12 +7355,24 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
         for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const px=x0+i*R,pz=x0+j*R,a=((bz-cz)*(px-cx)+(cx-bx)*(pz-cz))/d,b=((cz-az)*(px-cx)+(ax-cx)*(pz-cz))/d,e=1-a-b;
           if(a>=-1e-6&&b>=-1e-6&&e>=-1e-6)put(i,j,a*F[q+1]+b*F[q+4]+e*F[q+7])}}
       for(const b of COL)for(let i=Math.max(0,Math.floor(ix(b[0])));i<=Math.min(M-1,Math.ceil(ix(b[3])));i++)for(let j=Math.max(0,Math.floor(ix(b[2])));j<=Math.min(M-1,Math.ceil(ix(b[5])));j++)put(i,j,b[4]);
-      const W=new Float32Array(M*M);for(let i=0;i<M;i++)for(let j=0;j<M;j++){let m=-1e9;for(let a=Math.max(0,i-1);a<=Math.min(M-1,i+1);a++)for(let b=Math.max(0,j-1);b<=Math.min(M-1,j+1);b++)m=Math.max(m,H[a*M+b]);W[i*M+j]=m}
-      const D=R*1.415;for(let i=0;i<M;i++)for(let j=0;j<M;j++){const c=i*M+j;let m=W[c];if(i){m=Math.max(m,W[c-M]-R);if(j)m=Math.max(m,W[c-M-1]-D);if(j<M-1)m=Math.max(m,W[c-M+1]-D)}if(j)m=Math.max(m,W[c-1]-R);W[c]=m}
-      for(let i=M-1;i>=0;i--)for(let j=M-1;j>=0;j--){const c=i*M+j;let m=W[c];if(i<M-1){m=Math.max(m,W[c+M]-R);if(j<M-1)m=Math.max(m,W[c+M+1]-D);if(j)m=Math.max(m,W[c+M-1]-D)}if(j<M-1)m=Math.max(m,W[c+1]-R);W[c]=m}
-      flo={w:world,x0,M,R,H:W}}
-    const g=flo,M=g.M,fx=(x-g.x0)/g.R,fz=(z-g.x0)/g.R,i=Math.floor(fx),j=Math.floor(fz);if(i<0||j<0||i>=M-1||j>=M-1)return -1e9;const u=fx-i,v=fz-j,H=g.H;
-    return (H[i*M+j]*(1-u)+H[(i+1)*M+j]*u)*(1-v)+(H[i*M+j+1]*(1-u)+H[(i+1)*M+j+1]*u)*v};
+      flo={w:world,x0,M,R,H:smoothHF(H,M,R)}}
+    return readHF(flo,x,z)};
+  /* [camclip] the ground alone, made smooth as the floor: the island's cells at their levels and the mountain's slopes (no buildings, trees or landmarks).
+     Built once per town, the first time it is needed */
+  let gfld=null;
+  const groundAt=(x,z)=>{if(!gfld||gfld.w!==world){const R=.1,x0=-N/2-2,M=Math.ceil((N+4)/R)+1,H=new Float32Array(M*M),gy=world.userData.gy;
+      for(let i=0;i<M;i++)for(let j=0;j<M;j++)H[i*M+j]=gy(x0+i*R,x0+j*R);gfld={w:world,x0,M,R,H:smoothHF(H,M,R)}}return readHF(gfld,x,z)},
+    /* the line of sight from the point t to the eye t+o: it starts at t, or above the ground where t is under it (the low point the app looks at from afar),
+       and keeps a room m above the ground that grows with the distance (as the near plane does). Read at 65 points spread over it, so it changes as smoothly
+       as the view turns. y0: its start; k: the least slope that clears all the ground under it; hit: the eye does not see t over the ground */
+    losAt=(t,o)=>{const R=Math.hypot(o.x,o.z),m=.1+o.length()*.03,y0=Math.max(t.y,groundAt(t.x,t.z)+m);let k=-Infinity;
+      if(R>=.4)for(let i=0;i<=64;i++){const s=.3+(R-.3)*i/64,g=groundAt(t.x+o.x/R*s,t.z+o.z/R*s);if(g>-1e8)k=Math.max(k,(g+m-y0)/s)}
+      return {y0,k,hit:o.y-(y0-t.y)<k*R}};
+  /* [camclip 案1] where the line of sight would pass through a mountain or a hill, the eye slides up over it at the same distance and turn (as an orbit
+     camera rides up over a hill; Google Earth lifts the view near a mountain), just as far as clears it: for this frame only, as the lift below. True when it moved */
+  const clearSight=()=>{const t=controls.target,o=camera.position.clone().sub(t),{y0,k,hit}=losAt(t,o);if(!hit)return false;
+    const d=o.length(),a=y0-t.y,ph=THREE.MathUtils.clamp(Math.acos(Math.min(1,a/(d*Math.hypot(1,k))))-Math.atan(k),.05,Math.acos(o.y/d)),th=Math.atan2(o.x,o.z);
+    camera.position.set(t.x+d*Math.sin(ph)*Math.sin(th),t.y+d*Math.cos(ph),t.z+d*Math.sin(ph)*Math.cos(th));return true};
   const panTick=()=>{const t=controls.target;{const d=camera.position.distanceTo(t);if(zf&&zd&&(zoomTo!==null||performance.now()-zf.t<400)&&Math.abs(d-zd)>1e-6){const k=1-d/zd;slide((zf.x-t.x)*k,(zf.z-t.z)*k)}zd=d}if(glide){const p=Math.min(1,(performance.now()-glide.t0)/glide.dur),e=1-ease(p);slide(glide.x*e-t.x,glide.z*e-t.z);if(p>=1)glide=null}
     const d=camera.position.distanceTo(t),a=reach(d);slide(THREE.MathUtils.clamp(t.x,-a,a)-t.x,THREE.MathUtils.clamp(t.z,-a,a)-t.z);
     const off=Math.max(Math.abs(t.x),Math.abs(t.z))<.3&&d>fitD*.97;if($('home').classList.contains('off')!==off)$('home').classList.toggle('off',off)};
@@ -7544,10 +7564,10 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
     R3.rvTick();if(world)TUNU.uInvW.value.copy(world.matrixWorld).invert();
     if(!reduce.matches)(R3.still?anim.filter(f=>f.live):anim).forEach(f=>f(t));fade.forEach(f=>f());
     const keep=camera.position.clone();
-    /* keep the eye out of everything without jumps: for this frame only it never goes below the smooth floor (+.12); it is lifted straight up and
-       turned to the target again, so it rises and sinks as smoothly as it moves (never while the town is still coming down) */
-    if(!RV){const lift=floorAt(camera.position.x,camera.position.z)+.12-camera.position.y;
-      if(lift>0){camera.position.y+=lift;camera.lookAt(controls.target);const lo=THREE.MathUtils.smoothstep(controls.getPolarAngle(),THREE.MathUtils.degToRad(66),controls.maxPolarAngle);if(lo>0)camera.rotateX(lo*.15)}}
+    /* keep the eye out of everything without jumps: for this frame only it sees the target over the ground ([camclip]) and never goes below the smooth
+       floor (+.12); moved, it is turned to the target again, so it rises and sinks as smoothly as it moves (never while the town is still coming down) */
+    if(!RV){const moved=clearSight(),lift=floorAt(camera.position.x,camera.position.z)+.12-camera.position.y;if(lift>0)camera.position.y+=lift;
+      if(moved||lift>0){camera.lookAt(controls.target);const lo=THREE.MathUtils.smoothstep(controls.getPolarAngle(),THREE.MathUtils.degToRad(66),controls.maxPolarAngle);if(lo>0)camera.rotateX(lo*.15)}}
     /* near and far planes follow the eye's distance, so depth precision stays the same at every zoom */
     {const d=camera.position.distanceTo(controls.target);camera.near=Math.max(.02,d*.02);camera.far=d*4+N*3;camera.updateProjectionMatrix()}
     if(skyDome){skyDome.position.copy(camera.position);skyDome.scale.setScalar(camera.far*.9)}
@@ -8162,20 +8182,12 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
           p.o.position.set(p.x+Math.cos(p.a)*p.dr*e+Math.sin(u*5+p.ph)*.012,p.y+p.h*e,p.z+Math.sin(p.a)*p.dr*e);p.m.opacity=Math.min(1,u*5)*(1-rxSm(.6,1,u))*.95;
           if(kind==='bird'){p.o.rotation.y=-p.a;p.o.userData.w.forEach((w,j)=>w.rotation.x=(j?1:-1)*.7*Math.sin(a*16+p.ph));p.o.scale.setScalar(Math.min(1,u*4)*2.6)}else{p.o.rotation.set(a*3+p.ph,a*2,a*4)}});return on},
         end:()=>{world.remove(g);M.forEach(p=>p.m.dispose())}}),(e,n2)=>{e.t0=n2})}
-    /* 木: the tree a tap is on: a town tree (its cell's list, where the app put it) or a landmark's tree (a group): {x,z,y (its crown), g (ground), pink} in the world's frame */
-    function rxTree(T,lp,up){const tg=up.find(q=>q.userData.tree);if(tg){const p=rxWP(tg),b=new THREE.Box3().setFromObject(tg),h=world.worldToLocal(b.max.clone()).y;let pk=false;const hsl={};tg.traverse(m=>{const c=m.material&&m.material.color;if(c){c.getHSL(hsl);if((hsl.h>.85||hsl.h<.02)&&hsl.s>.4&&hsl.l>.55)pk=true}});return {x:p.x,z:p.z,y:h,g:p.y,pink:pk}}
-      const N=T.lay.N,C=T.lay.C,ii=Math.floor(lp.x+N/2),jj=Math.floor(lp.z+N/2),pal=LEAF[T.season]||[];let best=null,bd=.36;
+    /* 木: the tree a tap is on: a town tree (its cell's list, where the app put it) or a landmark's tree (a group): {x,z,y (its crown), g (ground)} in the world's frame */
+    function rxTree(T,lp,up){const tg=up.find(q=>q.userData.tree);if(tg){const p=rxWP(tg),b=new THREE.Box3().setFromObject(tg),h=world.worldToLocal(b.max.clone()).y;return {x:p.x,z:p.z,y:h,g:p.y}}
+      const N=T.lay.N,C=T.lay.C,ii=Math.floor(lp.x+N/2),jj=Math.floor(lp.z+N/2);let best=null,bd=.36;
       for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const c=C[ii+a]?.[jj+b];if(!c||c.o?.k!=='t')continue;(c.o.tr||[]).forEach(t=>{const x=c.i-N/2+t.u,z=c.j-N/2+t.v,d=Math.hypot(x-lp.x,z-lp.z);
-        if(d<bd){bd=d;const s=Math.max(t.s,.92);best={x,z,g:c.e*.3,y:c.e*.3+.62*s,pink:T.season==='春'&&!t.con&&(t.col===pal[0]||t.col===pal[1])}}})}
+        if(d<bd){bd=d;const s=Math.max(t.s,.92);best={x,z,g:c.e*.3,y:c.e*.3+.62*s}}})}
       return best&&lp.y>best.g+.05?best:null}
-    /* 桜（春）: a flurry of petals drifts down from the crown, turning as it falls, and fades */
-    const RXPT=new THREE.PlaneGeometry(.034,.024);
-    function rxPetals(tr){const n=46,im=new THREE.InstancedMesh(RXPT,new THREE.MeshBasicMaterial({color:'#f9b8cf',side:THREE.DoubleSide,transparent:true,depthWrite:false}),n),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),S=new THREE.Vector3(1,1,1),V=new THREE.Vector3();
-      const P=[...Array(n)].map(()=>{const a=Math.random()*6.283,r=Math.sqrt(Math.random())*.22;return {x:tr.x+Math.cos(a)*r,z:tr.z+Math.sin(a)*r,y:tr.y-.05-Math.random()*.25,v:.09+Math.random()*.07,w:2+Math.random()*2,ph:Math.random()*6.283,d:.9+Math.random()*.9}});
-      im.renderOrder=3;im.frustumCulled=false;world.add(im);
-      rxGo({},()=>({t0:0,f(dt,n2){const a=(n2-this.t0)/1000;P.forEach((p,k)=>{const t=Math.max(0,a-p.d*.25);const y=Math.max(tr.g+.008,p.y-p.v*t);const s=Math.sin(t*p.w+p.ph)*.06;
-          E.set(t*p.w*.9+p.ph,t*1.3+p.ph,y>tr.g+.01?Math.sin(t*p.w)*.8:Math.PI/2);M.compose(V.set(p.x+s+t*.03,y,p.z+Math.cos(t*p.w*.7+p.ph)*.04),Q.setFromEuler(E),S);im.setMatrixAt(k,M)});
-          im.instanceMatrix.needsUpdate=true;im.material.opacity=Math.min(1,a*4)*(1-rxSm(3,4,a));return a<4},end:()=>rxGone(im)}),(e,n2)=>{e.t0=n2})}
     /* 雪の木（冬）: a clump of snow drops from the branches at once, falls to the ground and bursts in a small white puff (the tree keeps its snow: what is drawn on it stays) */
     const RXSN=new THREE.IcosahedronGeometry(1,0);
     function rxSnow(tr){const g=new THREE.Group(),sm2=new THREE.MeshStandardMaterial({color:'#f6f9fc',roughness:.9,flatShading:true}),cm=rxWL(camera.position),cx=cm.x-tr.x,cz=cm.z-tr.z,cl=Math.hypot(cx,cz)||1;
@@ -8261,9 +8273,9 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       const c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3()),y=b.min.y+s.y*.42,X=s.x>=s.z;
       return {f:X?[new THREE.Vector3(b.max.x+.004,y,c.z-s.z*.28),new THREE.Vector3(b.max.x+.004,y,c.z+s.z*.28)]:[new THREE.Vector3(c.x-s.x*.28,y,b.max.z+.004),new THREE.Vector3(c.x+s.x*.28,y,b.max.z+.004)],
         r:X?[new THREE.Vector3(b.min.x-.004,y,c.z-s.z*.28),new THREE.Vector3(b.min.x-.004,y,c.z+s.z*.28)]:[new THREE.Vector3(c.x-s.x*.28,y,b.min.z-.004),new THREE.Vector3(c.x+s.x*.28,y,b.min.z-.004)],w:Math.min(s.x,s.z)}}
-    /* 電車: its lights blink twice; 車: its lamps flash once (チカッ) */
-    function rxLamps(g,train){const E=rxEnds(g),s=E.w*(train?2.2:2.6),blink=train?a=>Math.max(Math.exp(-(((a-.25)/.12)**2)),Math.exp(-(((a-.75)/.12)**2))):a=>Math.exp(-(((a-.2)/.1)**2));
-      E.f.forEach(p=>rxGlow(g,p,'#fff4d6',s,blink,1.2));E.r.forEach(p=>rxGlow(g,p,train?'#fff4d6':'#ff8a7a',s*(train?1:.7),blink,1.2))}
+    /* 電車: its lights blink twice */
+    function rxLamps(g){const E=rxEnds(g),s=E.w*2.2,blink=a=>Math.max(Math.exp(-(((a-.25)/.12)**2)),Math.exp(-(((a-.75)/.12)**2)));
+      E.f.concat(E.r).forEach(p=>rxGlow(g,p,'#fff4d6',s,blink,1.2))}
     /* 屋形船: its lanterns (the small red ones on it) swing */
     function rxLanterns(b){const L=[],hsl={};b.traverse(m=>{const c=m.isMesh&&m.material&&m.material.color;if(!c)return;c.getHSL(hsl);m.geometry.computeBoundingSphere();if((hsl.h<.05||hsl.h>.95)&&hsl.s>.5&&m.geometry.boundingSphere.radius<.03)L.push(m)});
       rxCh(b.uuid+'l',3,L.map((m,i)=>[m,'position','x',a=>.008*Math.sin(a*6+i*.9)*rxBump(a,0,.3,1.8,2.8),30]));return L.length}
@@ -8337,8 +8349,8 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       const i=f.i;if(!i)return null;const up=[];for(let q=i.object;q&&q!==world;q=q.parent)up.push(q);const top=up[up.length-1],lp=rxWL(i.point);
       const b=up.find(q=>q.userData.boat||q.userData.yakata||q.userData.barge);if(b){rxBoat(b);if(b.userData.yakata)rxLanterns(b);if(b.userData.barge&&night)rxShell();return {n:tt(k)||'ふね',bb:rxBB([b])}}
       const A=up.find(q=>q.userData.sp);if(A&&rxAnimal(A))return {n:tt(k)||'どうぶつ',bb:rxBB([A])};
-      const tr=up.find(q=>q.userData.train);if(tr){rxLamps(tr,true);return {n:'電車',bb:rxBB([tr])}}
-      const car=up.find(q=>q.userData.rvCar);if(car||/^car_/.test(k)&&k!=='car_ambulance'){const g=car||up.find(q=>q.isGroup&&q.parent===top)||up[0];rxLamps(g,false);return {n:'車',bb:rxBB([g])}}
+      const tr=up.find(q=>q.userData.train);if(tr){rxLamps(tr);return {n:'電車',bb:rxBB([tr])}}
+      const car=up.find(q=>q.userData.rvCar);if(car||/^car_/.test(k)&&k!=='car_ambulance'){return null/* [nocartap] a car gets no tap reaction (later_list 484) */}
       if(k==='hall_fountain'){let jt=null;top.traverse(o=>{if(o.userData.jet)jt=o});if(jt){rxJet(jt);return {n:'噴水',bb:f.pt&&f.pt.bb||rxBB([jt])}}return null}
       if(k==='fountain'&&top.userData.rvLm){const l=top.worldToLocal(i.point.clone());if(Math.hypot(l.x,l.z)<.55){rxFountain(top);return {n:'噴水',bb:f.pt&&f.pt.bb||rxBB([top])}}return null}
       if(k==='library'){const bk=top.children.find(o=>o.userData.book);if(bk){const l=bk.worldToLocal(i.point.clone());if(Math.hypot(l.x,l.z)<.2){rxBook(bk);return {n:'本の像',bb:rxBB([bk])}}}return null}
@@ -8352,8 +8364,8 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       if((k==='flowers'||/^fl_/.test(k))&&T.season!=='冬'){rxFlowers(lp,T);return {n:'花畑',bb:rxPB(lp,.2)}}
       if(night&&/^(house|b_house|b_apt|b_shop)$/.test(k)){rxWindow(i);return {n:'家の明かり',bb:rxPB(lp,.15)}}
       if(k==='park'||k==='lot_park'){const S=rxSwing(lp);if(S.length)return {n:'ブランコ',bb:rxBB(S)}}
-      if(T.season==='春'||T.season==='冬'){const tr=(k==='tree'||k==='snow'||k==='forest'||up.some(q=>q.userData.tree))?rxTree(T,lp,up):null;
-        if(tr){if(T.season==='冬'){rxSnow(tr);return {n:'雪の木',bb:rxTB(tr)}}if(tr.pink){rxPetals(tr);return {n:'桜',bb:rxTB(tr)}}}}
+      if(T.season==='冬'){const tr=(k==='tree'||k==='snow'||k==='forest'||up.some(q=>q.userData.tree))?rxTree(T,lp,up):null;
+        if(tr){rxSnow(tr);return {n:'雪の木',bb:rxTB(tr)}}}
       return null}
     /* 8 カメラで案内＋紹介カード (a museum audio guide, a picture-book encyclopedia's entries): the tour of 3 — a little after 「できました」 the view glides to each
        character's thing in turn, then to the town's other landmarks, and at last back to the whole island — with that thing's card of 5 at each stop instead of the bubble. The glides take 2.1 s to a
@@ -8410,7 +8422,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
         ce=cardEl(it.k);if(!ce)return null;ce.style.setProperty('--coh',h+'px');const yt=6+G+Math.min(ce.offsetHeight,h/2-G-6);ce.remove();
       const q=pose(it,P0,1),ph=Math.min(q.ph,THREE.MathUtils.degToRad(66));let best=null;
       const r0=controls.minDistance*1.05,r1=controls.maxDistance*.95,tr=(r,dt)=>{if(r<r0||r>r1)return;const e=reach(r);let yb=h-8,P,R,o;for(let k=0;k<2;k++){P=aim(B,r,ph,q.th+dt,w/2,(yt+yb)/2,mc);P.x=THREE.MathUtils.clamp(P.x,-e,e);P.z=THREE.MathUtils.clamp(P.z,-e,e);R=rectOf(B,P);o=ko.filter(b=>hit(R,b));if(!o.length)break;yb=Math.min(...o.map(b=>b[1]))}
-        if(o.length||R[0]<8||R[2]>w-8||R[1]<yt||R[3]>h-8||cam.position.y<floorAt(cam.position.x,cam.position.z)+.2)return;
+        if(o.length||R[0]<8||R[2]>w-8||R[1]<yt||R[3]>h-8||cam.position.y<floorAt(cam.position.x,cam.position.z)+.2||losAt(mc,cam.position.clone().sub(mc)).hit)return;
         const s=Math.abs((R[3]-R[1])/h-.3)+.1*Math.abs(dt)+.3*Math.abs((R[0]+R[2])/w-1);if(!best||s<best.s)best={s,P}};
       /* each turn (while it could still do better): near to far in steps of a fifth, then finer round the best */
       for(let i=0;i<18;i++){const dt=(i&1?-1:1)*Math.ceil(i/2)*Math.PI/9;if(best&&.1*Math.abs(dt)>=best.s)break;const b0=best;
@@ -8460,11 +8472,11 @@ function apply(T){
     if(cl&&(!cl[0]||T.cv.has(cl[0]))){if(cl[0]==='estar'&&T.time!=='夕方')return null;if(['crescent','nomoon','dipper','comet'].includes(cl[0])&&T.time!=='夜')return null;return cl[1]}
     /* a landmark character whose landmark is not in the town (no room, or another took its place) shows nothing */if(h.e[4].lm&&T.lay&&T.lay.lms&&!T.lay.lms.includes(h.e[4].lm))return null;
     if((f.includes('big')&&!T.fx.has('big'))||(f.includes('small')&&!T.fx.has('small')))return null;/* a time of day that lost to an earlier character shows nothing of its own */const e4=h.e[4];if(e4.time&&e4.time!==T.time&&!Object.keys(e4).some(k=>k!=='time'))return null;if(e4.fx&&e4.fx.includes('stars')&&T.time!=='夜')return null;if(f.includes('fields'))return FLD[T.season];if(T.nbird&&f.includes('birds'))return null;if(f.includes('rainbow')&&T.time!=='昼')return null;if(f.includes('nocloud')&&T.time==='夜')return '雲ひとつない夜空';if(f.includes('nocloud')&&T.fx.has('brokencloud'))return '雪雲の切れ間の青空';return t==='夏祭りの花火'?(T.season==='冬'?'冬花火':T.season==='夏'?t:'花火'):t};/* item 60: the fireworks' name follows the season */
-  window.__lab=lab;const HS=T.hits.filter(h=>lab(h)!==null);
+  window.__lab=lab;const HS=(T.hitsShow||T.hits).filter(h=>lab(h)!==null);
   const mh=HS.map(h=>`<span class="chip"><b>${esc(h.src)}</b> → ${esc(lab(h))}</span>`).join('');
   $('mean').innerHTML=mh||'<span class="none">意味の手がかりになる字は見つかりませんでした。誕生月と名前の響きでまちが決まっています。</span>';
   $('prof').innerHTML=rows.map(([k,v])=>`<dt>${k}</dt><dd>${k==='街並み'?v:esc(v)}</dd>`).join('');
-  const ms=HS.length?'名前の'+HS.map(h=>`「${h.src}」が${lab(h)}`).join('、')+'を連れてきました。':'';
+  /* [aichip] characters that bring the same thing are named together */const msG=[];HS.forEach(h=>{const l=lab(h),g=msG.find(x=>x.l===l);if(g)g.s.push(h.src);else msG.push({l,s:[h.src]})});const ms=msG.length?'名前の'+msG.map(g=>g.s.map(s=>`「${s}」`).join('と')+`が${g.l}`).join('、')+'を連れてきました。':'';
   $('story').textContent=ms+(T.two
     ?`${T.season}の${T.time}、川の西には${T.A.n}の${T.A.lm.n}、東には${T.B.n}の${T.B.lm.n}。ふたつの地区は「${T.bridge}」でつながり、${T.pop.toLocaleString('ja-JP')}人がくらしています。町の花は${flower}、名物は${T.food}。${T.name}は、ふたりが出会わなければ地図に載らなかったまちです。`
     :`${T.season}の${T.time}、${T.ter}にひろがる${T.name}。${T.A.lm.n}${has2?'と'+T.lm2.n:''}が見守るこの町には${T.pop.toLocaleString('ja-JP')}人がくらしています。町の花は${FLOWERS[T.A.m-1]}、名物は${T.food}。`);
@@ -8480,7 +8492,7 @@ function update(){$('go').classList.toggle('wait',!ok());const g=$('gonote');g.t
 function tellMissing(){const v=read(),two=v.mode==='two',miss=[];[['1',v.n1,v.b1],...(two?[['2',v.n2,v.b2]]:[])].forEach(([k,n,b])=>{const who=two?k+'人目の':'';if(!n)miss.push([$('n'+k),who+'名前が入っていません']);if(!b)miss.push([$('b'+k+'m'),who+'誕生月が選ばれていません'])});/* every field of the mode empty: one sentence */const g=$('gonote');g.textContent=miss.length===(two?4:2)?'名前と誕生月を入れてください。':miss.map(m=>m[1]).join('。')+'。';g.classList.add('warn');miss.forEach(m=>m[0].classList.add('need'));miss[0][0].focus()}
 function go(){if(!ok()){tellMissing();return}if(mode==='two')madeTwo=true;const it=$('intro');if($('stage').parentNode!==$('fig')){$('fig').insertBefore($('stage'),$('load'));R3.reobserve&&R3.reobserve();R3.still=false;R3.spin&&R3.spin(false);R3.resetView&&R3.resetView()}if(!it.hidden){it.style.opacity=0;setTimeout(()=>{it.hidden=true},500);$('fig').classList.remove('pre')}clearInterval(introT);$('keep').disabled=false;$('pcard').classList.remove('pre');build();{const f=$('fig').getBoundingClientRect();if(f.top<0||f.bottom>innerHeight)$('fig').scrollIntoView({behavior:'smooth',block:'center'})}}
 function build(){const tok=++mkTok;const v=read();town=makeTown(v.mode,v.n1,v.b1,v.n2,v.b2);town.lay=layout(town);const T=town;
-  const lab=labFor(T),mk=$('mk'),ul=$('mkl'),kc=$('mkc'),seen=new Set(),hits=T.hits.filter(h=>{if(lab(h)===null)return false;const k=h.src+'|'+lab(h);return !seen.has(k)&&seen.add(k)}).slice(0,8);
+  const lab=labFor(T),mk=$('mk'),ul=$('mkl'),kc=$('mkc'),seen=new Set(),hits=(T.hitsShow||T.hits).filter(h=>{if(lab(h)===null)return false;const k=h.src+'|'+lab(h);return !seen.has(k)&&seen.add(k)}).slice(0,8);
   /* one character at a time: it pops up large with what it means beneath, then drops into the row of chips below */
   const n=Math.max(1,hits.length),step=Math.min(1.15,3.5/n),t0s=.35,cards=hits.length?hits:[{src:'♪',none:1}];
   kc.innerHTML=cards.map((h,i)=>`<div class="kc" style="--d:${step.toFixed(2)}s;animation-delay:${(t0s+i*step).toFixed(2)}s"><b>${esc(h.src)}</b><span>${h.none?'名前の響きと誕生月から':esc(lab(h))}</span></div>`).join('')+
