@@ -91,7 +91,7 @@ r"""    function fxSize(w){const d=card.el,ib=d.firstChild;ib.style.maxHeight=''
       /* the room from top to bottom over x..x+bw, on the screen: the view buttons and 「まん中に戻る」 (S[1], S[2]) are never under the card; the name card (S[0]) may be, for the while it is open */
       const lim=(x,bw)=>{let t=V[0]+M,b=V[1]-M;S.slice(1).forEach(r=>{if(r[0]<x+bw&&r[2]>x){if(r[1]+r[3]<h)t=Math.max(t,r[3]);else b=Math.min(b,r[1])}});return [t,b]};
       const add=(s,[wd,bw,nh,pen],x,y,ih)=>{ih=Math.ceil(ih);x=Math.round(x);y=Math.round(y);const r=[x,y,x+bw,y+ih];C.push({s,w:wd,r,ih,ov:ovs(r,Rs),ko:ovl(r,S[0]),pen,
-        tx:Math.round(Math.min(bw-18,Math.max(18,cx-x))),ty:Math.round(Math.min(ih-16,Math.max(16,cy-y)))})};
+        /* the tail (7 px each way from its middle) keeps clear of the card's rounded corners (16 px), so it never sits half on a corner */tx:Math.round(Math.min(bw-26,Math.max(26,cx-x))),ty:Math.round(Math.min(ih-26,Math.max(26,cy-y)))})};
       card.sz.forEach(z=>{const bw=z[1],nh=z[2],x=Math.min(w-M-bw,Math.max(M,cx-bw/2)),[t,b]=lim(x,bw);let y0=t;const gs=[];
         Rs.filter(r=>r[0]<x+bw&&r[2]>x).sort((a,c)=>a[1]-c[1]).forEach(r=>{if(r[1]>y0)gs.push([y0,r[1]]);y0=Math.max(y0,r[3])});if(b>y0)gs.push([y0,b]);
         if(U){gs.forEach(([g0,g1])=>{const up=g1<=cy,a0=g0+(g0>t?G:0),a1=g1-(g1<b?G:0),ih=nh;/* [noscroll] only where the whole card fits: it is never cut short */if(a1-a0>=nh)add(up?'':'dn',z,x,up?a1-ih:a0,ih)});
