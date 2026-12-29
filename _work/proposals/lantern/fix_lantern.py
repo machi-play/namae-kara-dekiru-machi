@@ -7,12 +7,16 @@ a tall barrel lens (フレネルレンズ) with brass bands on a pedestal, pale 
 the roof has a ball finial. A tap anywhere on the lighthouse makes the lens itself flash twice, with a warm glow drawn over everything (by day and by night; at night the beam sweeps as before).
   --variant 1  灯室だけ: the glazed lantern room, the lens, the rails and the finial
   --variant 2  灯室＋塔の窓: variant 1, and two small square windows up the tower on the door's side (the stair's windows), lit at night
-usage: fix_lantern.py --variant 1|2 (--check | [--src IN] -o OUT)   (never writes inside /home/user/name-town/)"""
+  --variant 3  シンプル (12/29, after the user's own picture): no see-through glass; the lantern is one softly glowing drum with dark bars, the gallery with rails,
+               a wider roof with a small spike, and two plain blue windows on the tower. A tap makes the drum flash twice
+usage: fix_lantern.py --variant 1|2|3 (--check | [--src IN] -o OUT)   (never writes inside /home/user/name-town/)"""
 import argparse, os, sys
 OLD_L = "        cyl(.18,.18,.3,10,x,gy+.06,z,lit?winLit:'#bfe6f5',lit?emis:{roughness:.2});\n"
 NEW_L = r"""        /* [lantern] the lantern room (灯室): a low dark base wall, eight glazing bars, clear glass all round and a dark head ring under the roof; inside, the lamp: a barrel lens
            (フレネルレンズ) with brass bands on a pedestal, pale gold by day, lit warm at dusk and at night. Meshes of their own that keep no snow (they stand under the roof) */
-        {/* one group for the whole lantern room, so that it comes down in one piece when the town is made (each mesh of its own would drop by itself) */const LG=new THREE.Group();LG.userData.nosnow=1;world.add(LG);
+        /* one group for the whole top of the lighthouse (the lantern room and, below, its roof), so that it comes down and bounces in one piece with the tower when the town is made:
+           each mesh of its own would drop by itself, and the roof alone, starting 2.6 above the ground, was at the very limit of what the reveal leaves standing in the sky */
+        const LG=new THREE.Group();LG.userData.nosnow=1;world.add(LG);{
           const LM=(geo,c,o,cast=true)=>{const m=new THREE.Mesh(geo,mat(c,o));m.castShadow=cast;m.receiveShadow=true;m.userData.nosnow=1;LG.add(m);return m},dk='#353c47',ly=gy+.06,TAU=Math.PI*2;
           LM(TR(new THREE.CylinderGeometry(.19,.19,.05,16),x,ly+.025,z),dk);LM(TR(new THREE.CylinderGeometry(.195,.195,.02,16),x,ly+.29,z),dk);
           for(let q=0;q<8;q++){const a=q/8*TAU;LM(TR(new THREE.BoxGeometry(.012,.23,.012),x+Math.cos(a)*.183,ly+.165,z+Math.sin(a)*.183,-a),dk)}
@@ -24,10 +28,29 @@ NEW_L = r"""        /* [lantern] the lantern room (灯室): a low dark base wall
           /* the gallery's rails on its posts, and the roof's ball finial */
           [.2,.13].forEach((h,i)=>LM(TR(new THREE.TorusGeometry(.3,i?.005:.007,5,24).rotateX(Math.PI/2),x,gy+h,z),dk));LM(TR(new THREE.SphereGeometry(.028,10,8),x,gy+.36+.265,z),'#e04848')}
 """
+NEW_L3 = r"""        /* [lantern] 案3 シンプル (after the user's picture): the lantern is one softly glowing pale-gold drum with six dark glazing bars and a dark ring at its foot and head,
+           a dark gallery with a top rail and a knee rail on its posts, a wide red cone roof with a small dark spike. One group for the whole top (the roof too, below),
+           so that it comes down and bounces in one piece with the tower when the town is made */
+        const LG=new THREE.Group();LG.userData.nosnow=1;world.add(LG);{
+          const LM=(geo,c,o)=>{const m=new THREE.Mesh(geo,mat(c,o));m.castShadow=m.receiveShadow=true;m.userData.nosnow=1;LG.add(m);return m},dk='#353c47',ly=gy+.06,TAU=Math.PI*2;
+          /* the drum has a material of its own: a tap makes it flash (rxLens) */
+          const lz=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.3,12),new THREE.MeshStandardMaterial({color:'#fbf3c4',emissive:'#ffd24d',emissiveIntensity:lit?1.5:.25,roughness:.4}));
+          lz.position.set(x,ly+.15,z);lz.castShadow=lz.receiveShadow=true;lz.userData.nosnow=1;lz.userData.lhLens=lz.material.emissiveIntensity;LG.add(lz);
+          for(let q=0;q<6;q++){const a=(q+.5)/6*TAU;LM(TR(new THREE.BoxGeometry(.014,.3,.014),x+Math.cos(a)*.182,ly+.15,z+Math.sin(a)*.182,-a),dk)}
+          [.012,.288].forEach(h=>LM(TR(new THREE.CylinderGeometry(.19,.19,.024,12),x,ly+h,z),dk));
+          [.2,.13].forEach((h,i)=>LM(TR(new THREE.TorusGeometry(.3,i?.005:.007,5,24).rotateX(Math.PI/2),x,gy+h,z),dk));LM(TR(new THREE.CylinderGeometry(.004,.008,.09,6),x,gy+.36+.26+.035,z),dk)}
+"""
+NEW_W3 = r"""        /* [lantern] 案3: two small square blue windows up the tower on the door's side, no frames (lit at night) */
+        {const fx=Math.round(Math.sin(face)),fz=Math.round(Math.cos(face)),ry=Math.atan2(fx,fz);[.72,1.38].forEach(t=>{const r=.34-.12*t/H;box(.062,.068,.02,x+fx*(r-.004),y+.14+t,z+fz*(r-.004),lit?winLit:'#2f6fae',lit?emis:{roughness:.3},ry)})}
+"""
+OLD_R3 = "{const m=new THREE.Mesh(TR(new THREE.ConeGeometry(.24,.26,10),x,gy+.36+.13,z),mat('#e04848'));"
+NEW_R3 = "{const m=new THREE.Mesh(TR(new THREE.ConeGeometry(.275,.26,12),x,gy+.36+.13,z),mat('#e04848'));"
 NEW_W = r"""        /* [lantern] 案2: the stair's windows, two small square ones up the tower on the door's side (white frames, panes lit at night) */
         {const fx=Math.round(Math.sin(face)),fz=Math.round(Math.cos(face)),ry=Math.atan2(fx,fz);[.72,1.38].forEach(t=>{const r=.34-.12*t/H;
           box(.075,.085,.02,x+fx*(r-.004),y+.14+t,z+fz*(r-.004),'#f3f0ea',{},ry);box(.052,.062,.02,x+fx*(r+.001),y+.14+t+.0115,z+fz*(r+.001),lit?winLit:'#5d7f9c',lit?emis:{roughness:.25},ry)})}
 """
+OLD_R = "m.castShadow=m.receiveShadow=true;m.userData.nosnow=1;world.add(m)}/* the halo is kept: the sky's stars fade behind it"
+NEW_R = "m.castShadow=m.receiveShadow=true;m.userData.nosnow=1;LG.add(m)}/* the halo is kept: the sky's stars fade behind it"
 OLD_T = ("      if(k==='light'){const pv=rxNear(o=>!!o.userData.lbeam,lp,1.2);if(pv){if(lp.y>rxWP(pv).y-.45){rxLight(pv);return {bb:rxBox(pv,.22)}}return null}\n"
          "        /* by day there is no beam: the lamp blinks on twice, softly, as if being tried out */\n"
          "        if(!top){top=i.object;while(top.parent&&top.parent!==world)top=top.parent;if(top.parent!==world)return null}\n"
@@ -44,17 +67,21 @@ NEW_D = ("    /* [lantern] 灯台のレンズ: the lens itself flashes twice (it
          "      rxGo(lz,()=>({t0:0,f(dt,n){const a=(n-this.t0)/1000,fl=Math.max(Math.exp(-(((a-.4)/.2)**2)),Math.exp(-(((a-1.2)/.22)**2)));lz.material.emissiveIntensity=e0+2.6*fl;sp.visible=fl>.01;sp.material.opacity=.85*fl;sp.scale.setScalar(.35+.75*fl);return a<1.9},\n"
          "        end(){lz.material.emissiveIntensity=e0;sp.visible=false}}),(e,n)=>{if(!e.t0||n-e.t0>1900)e.t0=n})}\n")
 def apply(t, v):
-    for a in (OLD_L, OLD_T, OLD_D0):
+    for a in (OLD_L, OLD_T, OLD_D0, OLD_R):
         if t.count(a) != 1:
             sys.exit('anchor x%d: %s' % (t.count(a), a[:60]))
-    t = t.replace(OLD_L, NEW_L + (NEW_W if v == 2 else ''))
-    t = t.replace(OLD_T, NEW_T)
+    t = t.replace(OLD_L, NEW_L3 + NEW_W3 if v == 3 else NEW_L + (NEW_W if v == 2 else ''))
+    if v == 3:
+        if t.count(OLD_R3) != 1:
+            sys.exit('roof anchor')
+        t = t.replace(OLD_R3, NEW_R3)
+    t = t.replace(OLD_T, NEW_T).replace(OLD_R, NEW_R)
     i = t.index(OLD_D0); j = t.index(OLD_D1, i) + len(OLD_D1)
     t = t[:i] + NEW_D.lstrip('\n') + t[j:]
     if 'rxLightDay' in t:
         sys.exit('rxLightDay still used')
     return t
-ap = argparse.ArgumentParser(); ap.add_argument('--variant', type=int, choices=[1, 2], required=True); ap.add_argument('--src', required=True); ap.add_argument('-o'); ap.add_argument('--check', action='store_true')
+ap = argparse.ArgumentParser(); ap.add_argument('--variant', type=int, choices=[1, 2, 3], required=True); ap.add_argument('--src', required=True); ap.add_argument('-o'); ap.add_argument('--check', action='store_true')
 a = ap.parse_args()
 t = apply(open(a.src, encoding='utf-8').read(), a.variant)
 if a.check:
