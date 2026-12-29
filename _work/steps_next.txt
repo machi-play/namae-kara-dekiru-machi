@@ -24,3 +24,6 @@ conifersnow conifersnow/fix_conifersnow.py --variant 1
 hilllookout hilllookout/fix_hilllookout.py
 lookoutparts hilllookout/fix_lookoutparts.py
 lstairtop lstairtop/fix_lstairtop.py
+park lotscale/park/fix_park.py --variant 1
+swingpush swingpush/fix_swingpush.py
+clockhour clockhour/fix_clockhour.py

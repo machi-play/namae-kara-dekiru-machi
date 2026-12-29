@@ -63,6 +63,10 @@ FX_HEAD = r"""    /* [tapcard] a tap opens the whole card at once (a thing that 
     const ovl=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1])),ovs=(r,Rs)=>Rs.reduce((a,R)=>a+ovl(r,R),0),FXV=new THREE.Vector3();
     /* the thing's rectangles on the stage now (of its box or boxes, else a little square round its point), with a margin; none out of view */
     function fxRects(){const w=cvs.clientWidth,h=cvs.clientHeight,b=card.bb&&card.bb();let rs=b?[].concat(b).map(scrRect).filter(Boolean).map(R=>[R.l,R.t,R.r,R.b]):[];
+      /* a 名所, or a thing on its plot, whether it reacts or not (「名所が隠れないようにカードは出す」): the card keeps clear of the whole of it (the middle of its plot, .22 of it in from each edge, from its ground up to its top), so it never stands over the landmark it tells of */
+      if(card.pt&&TT){if(card.lb===undefined){const lc=lmCellAt(TT,world.worldToLocal(card.pt().clone()));card.lb=lc?(()=>{const r=lc.o.ref,S=r.S||2,n=TT.lay.N,x0=r.gi-1-n/2,z0=r.gj-1-n/2,m=S*.22;
+          return new THREE.Box3().setFromPoints([[x0+m,lc.e*.3,z0+m],[x0+S-m,lmPin(lc)().y,z0+S-m]].map(([a,b,c])=>world.localToWorld(new THREE.Vector3(a,b,c))))})():null}
+        if(card.lb){const R=scrRect(card.lb);if(R)rs.push([R.l,R.t,R.r,R.b])}}
       if(!rs.length){const p=card.pt&&card.pt(),q=p&&proj(p,0);if(q)rs=[[q.x-16,q.y-16,q.x+16,q.y+16]]}
       return rs.filter(r=>r[2]>0&&r[0]<w&&r[3]>0&&r[1]<h).map(r=>[r[0]-6,r[1]-6,r[2]+6,r[3]+6])}
     /* the part of the stage on the screen, top to bottom (a stage taller than a phone held sideways is seen in part) */

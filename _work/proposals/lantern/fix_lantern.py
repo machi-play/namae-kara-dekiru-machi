@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""[lantern] 灯台のガラスの中を見せる (12/29: 「灯台のガラスの中をみせる案」, the user's sheet of six lighthouses; and 「タップしても光っているように見えない」).
+Before: the lantern was one solid pale-blue drum under the red roof, the gallery had posts but no rail, and a tap by day laid a faint additive glow inside the roof
+(it could not be seen against the daylight, and only a tap on the roof itself found the place).
+Now the lantern room (灯室) is glazed: a low dark base wall, eight dark glazing bars, clear glass all round, a dark head ring under the roof, and inside it the lamp:
+a tall barrel lens (フレネルレンズ) with brass bands on a pedestal, pale gold by day and lit warm at dusk and at night. The gallery has a top rail and a knee rail;
+the roof has a ball finial. A tap anywhere on the lighthouse makes the lens itself flash twice, with a warm glow drawn over everything (by day and by night; at night the beam sweeps as before).
+  --variant 1  灯室だけ: the glazed lantern room, the lens, the rails and the finial
+  --variant 2  灯室＋塔の窓: variant 1, and two small square windows up the tower on the door's side (the stair's windows), lit at night
+usage: fix_lantern.py --variant 1|2 (--check | [--src IN] -o OUT)   (never writes inside /home/user/name-town/)"""
+import argparse, os, sys
+OLD_L = "        cyl(.18,.18,.3,10,x,gy+.06,z,lit?winLit:'#bfe6f5',lit?emis:{roughness:.2});\n"
+NEW_L = r"""        /* [lantern] the lantern room (灯室): a low dark base wall, eight glazing bars, clear glass all round and a dark head ring under the roof; inside, the lamp: a barrel lens
+           (フレネルレンズ) with brass bands on a pedestal, pale gold by day, lit warm at dusk and at night. Meshes of their own that keep no snow (they stand under the roof) */
+        {const LM=(geo,c,o,cast=true)=>{const m=new THREE.Mesh(geo,mat(c,o));m.castShadow=cast;m.receiveShadow=true;m.userData.nosnow=1;world.add(m);return m},dk='#353c47',ly=gy+.06,TAU=Math.PI*2;
+          LM(TR(new THREE.CylinderGeometry(.19,.19,.05,16),x,ly+.025,z),dk);LM(TR(new THREE.CylinderGeometry(.195,.195,.02,16),x,ly+.29,z),dk);
+          for(let q=0;q<8;q++){const a=q/8*TAU;LM(TR(new THREE.BoxGeometry(.012,.23,.012),x+Math.cos(a)*.183,ly+.165,z+Math.sin(a)*.183,-a),dk)}
+          LM(TR(new THREE.CylinderGeometry(.18,.18,.23,24,1,true),x,ly+.165,z),'#e6f6fb',{transparent:true,opacity:.2,roughness:.08,metalness:.1,depthWrite:false,side:THREE.DoubleSide},false);
+          LM(TR(new THREE.CylinderGeometry(.03,.05,.05,10),x,ly+.075,z),dk);[.12,.185,.25].forEach(h=>LM(TR(new THREE.CylinderGeometry(.079,.079,.006,16),x,ly+h,z),'#c9a650',{metalness:.5,roughness:.35}));
+          /* the lens has a material of its own: a tap makes it flash (rxLens) */
+          const lz=new THREE.Mesh(new THREE.SphereGeometry(.076,16,12).scale(1,1.2,1),new THREE.MeshStandardMaterial({color:'#ffe9a8',emissive:'#ffc23d',emissiveIntensity:lit?1.7:.3,roughness:.3}));
+          lz.position.set(x,ly+.185,z);lz.castShadow=true;lz.userData.nosnow=1;lz.userData.lhLens=lz.material.emissiveIntensity;world.add(lz);
+          /* the gallery's rails on its posts, and the roof's ball finial */
+          [.2,.13].forEach((h,i)=>LM(TR(new THREE.TorusGeometry(.3,i?.005:.007,5,24).rotateX(Math.PI/2),x,gy+h,z),dk));LM(TR(new THREE.SphereGeometry(.028,10,8),x,gy+.36+.265,z),'#e04848')}
+"""
+NEW_W = r"""        /* [lantern] 案2: the stair's windows, two small square ones up the tower on the door's side (white frames, panes lit at night) */
+        {const fx=Math.round(Math.sin(face)),fz=Math.round(Math.cos(face)),ry=Math.atan2(fx,fz);[.72,1.38].forEach(t=>{const r=.34-.12*t/H;
+          box(.075,.085,.02,x+fx*(r-.004),y+.14+t,z+fz*(r-.004),'#f3f0ea',{},ry);box(.052,.062,.02,x+fx*(r+.001),y+.14+t+.0115,z+fz*(r+.001),lit?winLit:'#5d7f9c',lit?emis:{roughness:.25},ry)})}
+"""
+OLD_T = ("      if(k==='light'){const pv=rxNear(o=>!!o.userData.lbeam,lp,1.2);if(pv){if(lp.y>rxWP(pv).y-.45){rxLight(pv);return {bb:rxBox(pv,.22)}}return null}\n"
+         "        /* by day there is no beam: the lamp blinks on twice, softly, as if being tried out */\n"
+         "        if(!top){top=i.object;while(top.parent&&top.parent!==world)top=top.parent;if(top.parent!==world)return null}\n"
+         "        let hm=null,hy=-1e9;top.traverse(m=>{if(!m.isMesh)return;const b=new THREE.Box3().setFromObject(m);if(b.max.y>hy){hy=b.max.y;hm=b}});const lb=hm||new THREE.Box3().setFromObject(top),wl=top.parent.worldToLocal(lb.getCenter(rxV())),ly=top.parent.worldToLocal(rxV(0,lb.max.y,0).add(lb.getCenter(rxV()).setY(0))).y;\n"
+         "        const pd=top.userData.rxPv||(top.userData.rxPv=(()=>{const g=new THREE.Group();g.position.set(wl.x,ly-.1,wl.z);top.parent.add(g);return g})());\n"
+         "        if(lp.y>rxWP(pd).y-.45){rxLightDay(pd);return {bb:rxBox(pd,.22)}}return null}\n")
+NEW_T = ("      if(k==='light'){/* [lantern] a tap anywhere on the lighthouse: its lens flashes twice (by day and by night); at night the beam sweeps round as well */\n"
+         "        const lz=rxNear(o=>o.userData.lhLens!==undefined,lp,1.2),pv=rxNear(o=>!!o.userData.lbeam,lp,1.2);if(!lz)return null;rxLens(lz);if(pv)rxLight(pv);return {bb:rxBox(lz,.3)}}\n")
+OLD_D0 = "    function rxLightDay(pd){"
+OLD_D1 = "        end(){sp.visible=false}}),(e,n)=>{if(!e.t0||n-e.t0>2000)e.t0=n})}\n"
+NEW_D = ("    /* [lantern] 灯台のレンズ: the lens itself flashes twice (its own glow rises and falls), and a warm glow blooms over it, drawn over everything so it shows in daylight too */\n"
+         "    function rxLens(lz){const sp=lz.userData.rxF||(lz.userData.rxF=(()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:rxGlowT(),color:'#ffd35c',transparent:true,depthWrite:false,depthTest:false,opacity:0}));s.visible=false;s.renderOrder=6;\n"
+         "        s.position.copy(lz.position);lz.parent.add(s);return s})()),e0=lz.userData.lhLens;\n"
+         "      rxGo(lz,()=>({t0:0,f(dt,n){const a=(n-this.t0)/1000,fl=Math.max(Math.exp(-(((a-.4)/.2)**2)),Math.exp(-(((a-1.2)/.22)**2)));lz.material.emissiveIntensity=e0+2.6*fl;sp.visible=fl>.01;sp.material.opacity=.85*fl;sp.scale.setScalar(.35+.75*fl);return a<1.9},\n"
+         "        end(){lz.material.emissiveIntensity=e0;sp.visible=false}}),(e,n)=>{if(!e.t0||n-e.t0>1900)e.t0=n})}\n")
+def apply(t, v):
+    for a in (OLD_L, OLD_T, OLD_D0):
+        if t.count(a) != 1:
+            sys.exit('anchor x%d: %s' % (t.count(a), a[:60]))
+    t = t.replace(OLD_L, NEW_L + (NEW_W if v == 2 else ''))
+    t = t.replace(OLD_T, NEW_T)
+    i = t.index(OLD_D0); j = t.index(OLD_D1, i) + len(OLD_D1)
+    t = t[:i] + NEW_D.lstrip('\n') + t[j:]
+    if 'rxLightDay' in t:
+        sys.exit('rxLightDay still used')
+    return t
+ap = argparse.ArgumentParser(); ap.add_argument('--variant', type=int, choices=[1, 2], required=True); ap.add_argument('--src', required=True); ap.add_argument('-o'); ap.add_argument('--check', action='store_true')
+a = ap.parse_args()
+t = apply(open(a.src, encoding='utf-8').read(), a.variant)
+if a.check:
+    print('ok'); sys.exit()
+if not a.o or os.path.abspath(a.o).startswith('/home/user/name-town'):
+    sys.exit('give -o outside the main folder')
+open(a.o, 'w', encoding='utf-8').write(t)

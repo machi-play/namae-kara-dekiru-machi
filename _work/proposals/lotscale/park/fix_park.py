@@ -3,7 +3,7 @@
   the slide: a 1.6 m platform with guard rails on both sides and a sit-down bar over the start (open only at the ladder and the chute);
     the ladder with a handrail on each side up to the rails; the chute in three parts as on a real slide: a short level start (20 cm)
     with high side guards, a 38-degree run (2.2 m) with low edges, a level exit (45 cm) 25 cm off the ground; 2.8 m in all against the
-    old 3.3 m at 30 degrees; the exit points into open ground (2 m clear in front of it)
+    old 3.3 m at 30 degrees; the exit points into open ground (2 m clear in front of it); the whole slide stands 60 cm nearer the entrance than in the first version (next_week B23)
   the swing: moved a little back, a low guard rail (60 cm, ブランコの安全柵) along its front and open side, outside the seats' reach
   the sandbox: gone (the user: 公園は砂場はなくしていい), so the slide's run-out and the swing's safety space have room
   v1: the bench near the entrance, beside the entrance paving on the swings' side, facing the swings (parents watch); nothing in a play path or the way in
@@ -34,7 +34,7 @@ SWING = ("/* swings (ブランコ): an A-frame (top bar 2.4 m), two seats on cha
 
 SLIDE = ("/* the slide (すべり台): a 1.6 m platform on four posts that run up into its guard rails (70 cm, both sides, a sit-down bar over the start; open only where the ladder arrives\n"
 "       and where the chute starts); a ladder at the back with a handrail each side; the chute in three parts: a short level start, a 38-degree run, a level exit 25 cm up */\n"
-"    {const S=.22,T=-.26,PT=g+.16,GH=.07,PC='#3f86c9',e4=.034;/* the deck, the chute's bed and edges are meshes of their own that shelter nothing (noroof): snow lies evenly under the slide as under its thin bars */const nr=(g,col,ns)=>{const m=new THREE.Mesh(g,mat(col));m.castShadow=m.receiveShadow=true;m.userData.noroof=1;if(ns)m.userData.nosnow=1;world.add(m)};nr(at(new THREE.BoxGeometry(.08,.01,.08).translate(0,.005,0),S,PT-.01,T),PC);\n"
+"    {const S=.22,T=-.2/* [B23] 60 cm nearer the entrance than at first (-.26), so the ladder is easy to walk round to and reach from the way in */,PT=g+.16,GH=.07,PC='#3f86c9',e4=.034;/* the deck, the chute's bed and edges are meshes of their own that shelter nothing (noroof): snow lies evenly under the slide as under its thin bars */const nr=(g,col,ns)=>{const m=new THREE.Mesh(g,mat(col));m.castShadow=m.receiveShadow=true;m.userData.noroof=1;if(ns)m.userData.nosnow=1;world.add(m)};nr(at(new THREE.BoxGeometry(.08,.01,.08).translate(0,.005,0),S,PT-.01,T),PC);\n"
 "      /* [parkjoint] the posts stand 5 mm above the top rail, so every rail and bar ends inside a post */[-1,1].forEach(a=>[-1,1].forEach(b=>Cy(.005,PT+GH+.005-g,6,S+a*e4,g,T+b*e4,PC)));\n"
 "      [-1,1].forEach(a=>[GH,GH/2].forEach((y,i)=>rod([S+a*e4,PT+y,T-e4],[S+a*e4,PT+y,T+e4],.004,PC,6,i*.4)));rod([S-e4,PT+GH-.004,T+e4],[S+e4,PT+GH-.004,T+e4],.0045,PC,6,.2);\n"
 "      /* the ladder: stringers from 11 cm behind the posts (their feet in the ground, their tops into the deck's back edge), yellow rungs between them;\n"
