@@ -34,4 +34,4 @@ cobbletunnel cobbletunnel/fix_cobbletunnel.py
 treeearly treeearly/fix_treeearly.py
 lampreal lampreal/fix_lampreal.py
 sleeperpitch sleeperpitch/fix_sleeperpitch.py
-xingfile xingfile/fix_xingfile.py
+railbridge railbridge/fix_railbridge.py --variant 2

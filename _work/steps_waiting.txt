@@ -1,0 +1,3 @@
+xingfile xingfile/fix_xingfile.py
+stationname stationname/fix_stationname.py
+towerdoor3 towerdoor/fix_towerdoor3.py --variant ?
