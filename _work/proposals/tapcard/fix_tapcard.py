@@ -137,8 +137,8 @@ def apply(t, v):
     t = rep(t, "(for the name tag of 11 and for keeping a card off them)", "(for keeping a card off them and off what they do)")
     t = rep(t, "Gives what reacted ({n: its short name, bb: its box}) or nothing", "Gives what reacted ({bb: its box, with its motion}) or nothing")
     t = rep(t, "const k=f.k,tt=x=>(CARD[x]&&CARD[x].t)||null,night=", "const k=f.k,night=")
-    t = rep(t, "if(k==='fountain'&&top.userData.rvLm){const l=top.worldToLocal(i.point.clone());if(Math.hypot(l.x,l.z)<.55){rxFountain(top);return {n:'噴水',bb:f.pt&&f.pt.bb||rxBB([top])}}return null}",
-            "if(k==='fountain'&&top.userData.rvLm){const l=top.worldToLocal(i.point.clone());if(Math.hypot(l.x,l.z)<.55){rxFountain(top);return {bb:rxFB(top)}}return null}")
+    t = rep(t, "if(Math.hypot(l.x,l.z)<.55){rxFountain(top);return {n:'噴水',bb:f.pt&&f.pt.bb||rxBB([top])}}return null}",
+            "if(Math.hypot(l.x,l.z)<.55){rxFountain(top);return {bb:rxFB(top)}}return null}")
     t = rep(t, "if(k==='fireworks'){const b=rxShell();return b?{n:'花火',bb:rxBB([b])}:null}", "if(k==='fireworks'){const b=rxShell();return b?{bb:rxFW(b)}:null}")
     t = rep(t, "if(b.userData.barge&&night)rxShell();return {n:tt(k)||'ふね',bb:rxBB([b])}}", "if(b.userData.barge&&night)rxShell();return {bb:b.userData.barge&&night?rxFW(b):rxBB([b])}}")
     t = rep(t, "    const rxBB=os=>()=>{",

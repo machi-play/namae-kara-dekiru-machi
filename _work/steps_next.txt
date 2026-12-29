@@ -1,0 +1,19 @@
+stationinside stationinside/fix_stationinside.py --variant 1
+stationdoor stationdoor/fix_stationdoor.py --variant 2
+trainrun trainrun/fix_trainrun.py --variant 1
+onsendeep onsendeep/fix_onsendeep.py --variant 1
+towerbase towerbase/fix_towerbase.py --variant 1
+shopday shopfront/fix_shopday.py --variant 1
+towerbottom towerbottom/fix_towerbottom.py
+coretop coretop/fix_coretop.py --variant 2
+palettes2 palettes2/fix_palettes2.py --variant C
+roseedge sunflower/roseedge/fix_roseedge.py --variant 1
+rosearch sunflower/roseedge/fix_rosearch.py --variant 2
+islandcorner islandcorner/fix_islandcorner.py
+craneshadow craneshadow/fix_craneshadow.py
+shadowjag shadowjag/fix_shadowjag.py --variant 2
+penguintap penguintap/fix_penguintap.py --variant 1
+tapcardpre tapcard/fix_tapcard_pre.py
+tapcard tapcard/fix_tapcard.py --variant 1
+nashi nashi/fix_nashi.py --variant 6
+walkers walkers/fix_walkers.py

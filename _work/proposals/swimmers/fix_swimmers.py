@@ -27,15 +27,18 @@ PARAM = {1: '{tw:[.3,2,5],sw:[.3,2,5],sm:1,edge:1,eve:2}',
 STROKE = {
     # クロール (front crawl): flat at the surface, face in the water, arms over the water in turn in big arcs, rolling with them and turning the face up to breathe every
     # third stroke on one side; a flutter kick; a splash where each hand goes in and foam at the feet
-    'crawl': r'''{const H=new THREE.Group(),ya=Math.atan2(e.tx,e.tz);H.userData.person=1;H.userData.swim=1;g.userData={};H.add(g);world.add(H);g.rotation.order='XYZ';
-            const sp=splash(H),fm=foam(H);AN.push(t=>{const c=t*.00026+ph,v=.25*Math.sin(c),st=t*.0048+ph,n=Math.floor(st/6.2832),br=n%3===0?.75:0,
-                r=Math.sin(st)*(.35+br);H.position.set(x+e.tx*v,WL,z+e.tz*v);H.rotation.y=ya+Math.PI*SS(-Math.cos(c),-.25,.25);
-                g.rotation.set(Math.PI/2,r,0);g.position.set(0,-.024*s,0);
+    'crawl': r'''{const H=new THREE.Group();H.userData.person=1;H.userData.swim=1;g.userData={};H.add(g);world.add(H);g.rotation.order='XYZ';
+            /* the turn (「ターンの仕方がおかしい」: it used to stop and spin about its feet): it swims a long thin loop at one even pace, out along the shore, round a small half circle
+               (RT) and back beside its own track, always heading the way it goes; the holder is at the middle of its body, so it turns about its waist */
+            const LS=.5,RT=.045,PER=2*LS+2*Math.PI*RT,sp=splash(H),fm=foam(H);AN.push(t=>{const d=(t*.00005+ph*.3)%PER,k=d<LS?0:d<LS+Math.PI*RT?1:d<2*LS+Math.PI*RT?2:3,
+                th=k===0?0:k===1?(d-LS)/RT:k===2?Math.PI:Math.PI+(d-2*LS-Math.PI*RT)/RT,a=k===0?d-LS/2:k===2?LS/2-(d-LS-Math.PI*RT):(k===1?LS/2:-LS/2)+RT*Math.sin(th),b=k===0?-RT:k===2?RT:-RT*Math.cos(th),st=t*.0048+ph,n=Math.floor(st/6.2832),br=n%3===0?.75:0,
+                r=Math.sin(st)*(.35+br);H.position.set(x+e.tx*a+e.tz*b,WL,z+e.tz*a-e.tx*b);H.rotation.y=Math.atan2(e.tx*Math.cos(th)+e.tz*Math.sin(th),e.tz*Math.cos(th)-e.tx*Math.sin(th));
+                g.rotation.set(Math.PI/2,r,0);g.position.set(0,-.024*s,-.05*s);
                 f.arms.forEach((a,i)=>{a.rotation.x=st+i*Math.PI;a.rotation.z=0});f.legs.forEach((l,i)=>{l.rotation.x=.4*Math.sin(st*3+i*Math.PI)});
                 /* a hand goes in ahead of the head as its arm comes down past the front (st+i*PI near PI) */
                 let o=0,sd=0;[0,1].forEach(i=>{const u=((st+i*Math.PI)%6.2832+6.2832)%6.2832,k=u>2.9&&u<4.2?(u-2.9)/1.3:-1;if(k>=0&&1-k>o){o=1-k;sd=i?1:-1}});
-                sp.position.set(sd*.03*s,.003,.19*s);sp.scale.setScalar(.5+(1-o)*.7);sp.material.opacity=.7*o;
-                fm.position.set(0,.002,-.01*s);fm.scale.set(1,1,1+.3*Math.sin(st*3));fm.material.opacity=.3+.12*Math.sin(st*6)})}''',
+                sp.position.set(sd*.03*s,.003,.14*s);sp.scale.setScalar(.5+(1-o)*.7);sp.material.opacity=.7*o;
+                fm.position.set(0,.002,-.06*s);fm.scale.set(1,1,1+.3*Math.sin(st*3));fm.material.opacity=.3+.12*Math.sin(st*6)})}''',
     # 平泳ぎ (breaststroke): the arms sweep out and round under the water while the head and shoulders rise to breathe, then the arms shoot forward, the legs kick
     # out and together (frog kick) and the head dips into the water for the glide; a splash at the head as it dips and a little foam behind
     'breast': r'''{const H=new THREE.Group(),ya=Math.atan2(e.tx,e.tz);H.userData.person=1;H.userData.swim=1;g.userData={};H.add(g);world.add(H);g.rotation.order='XYZ';
@@ -151,7 +154,7 @@ def block(v, stroke='crawl'):
           const f=fig(.56+q()*.06,pk(SUIT),'stand',{hat:q()<.3}),ph=q()*6,y0=topY(cellAt(x,z));f.g.position.set(x,y0,z);f.g.rotation.y=toSea(e)+(q()-.5)*.8;world.add(f.g);
           AN.push(t=>{f.arms.forEach((a,i)=>{a.rotation.x=-.3-1.9*Math.max(0,Math.sin(t*.0075+ph+i*Math.PI))});f.g.position.y=y0+.012*Math.max(0,Math.sin(t*.015+ph))})}
         /* swimmers: heads and shoulders above the water, arms sculling under the surface, or resting on a swim ring; a child more often in a ring */
-        /* K.sm of them (never in a ring) swim along the shore and back, .25 each way, turning round at each end (STROKE) */
+        /* K.sm of them (never in a ring) swim along the shore and back, .25 each way (STROKE; the crawl swims a thin loop, .045 to each side of that line) */
         for(let m=0,k=0,sm=0;m<n(K.sw)&&k<160;k++){const [e,u,D]=at(-.53,-.34),[x,z]=pt(e,u,D),kid=q()<.4,rg=m===0||q()<(kid?.75:.3),go=!rg&&sm<K.sm&&k<120;
           if(go?!roam(e,u,D,.07,.25)||![-1,-.5,0,.5,1].every(j=>free(x+e.tx*.25*j,z+e.tz*.25*j,.1)):!roam(e,u,D,.07,0)||!free(x,z,.16))continue;
           if(go){sm++;[-1,-.5,0,.5,1].forEach(j=>take(x+e.tx*.25*j,z+e.tz*.25*j,.1))}else take(x,z,.16);m++;

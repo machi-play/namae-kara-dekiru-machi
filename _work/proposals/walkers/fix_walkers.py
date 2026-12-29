@@ -11,8 +11,8 @@
        next half second (another canopy, each leaning half; a head or hat as high as its rim), easing in and out; never in toward its own head (the shaft passes in front of the face
        or behind the head instead), never more than .45 of its rim's height over the hand.
   2. 「人は海の行き止まりの所は一番海の近くまで行かずにここらへんで引き返す」: at a street that ends at the sea or a river (its barrier), walkers no longer
-     go to the pavement's very end at the water: each slows to its own turning spot 12-22 cm short of the end (1.2-2.2 m: level with the barrier or a
-     little before it, different each time), stands 1.5-3.5 s looking out to the water, then turns round and walks back (a line of schoolchildren
+     go to the pavement's very end at the water: each eases to half its pace toward its own turning spot 12-22 cm short of the end (1.2-2.2 m: level with the barrier or a
+     little before it, different each time) and turns round there without stopping (「止まらずにそのまま向きを変えて引き返す」) (a line of schoolchildren
      turns there as a line). Other dead ends (a tunnel's mouth, a bridge's head) are as before.
 
   python3 fix_walkers.py [--check] [--src IN] [-o OUT]
@@ -43,9 +43,9 @@ R = [
               /* an umbrella (ref. a 65 cm 長傘, 1.1 m across): a dome of 8 panels (a sphere's cap, .2 across, .045 deep), its rim a little over the head, upright in the hand (its shaft clear of the head) */
               {part(new THREE.CylinderGeometry(.0025*sc,.0025*sc,.21*sc,5),mat('#5b5f66'),0,.095*sc,0,u);part(new THREE.SphereGeometry(.133*sc,8,4,0,2*Math.PI,0,.846),mat(o.umb,{side:THREE.DoubleSide}),0,.06*sc,0,u);g.userData.ub={u,bx:0,bz:0,r:.1*sc,L:.148*sc,lo:.228*sc}}
               u.rotation.set(g.userData.ub.bx,0,g.userData.ub.bz)}"""),
-    # 1. 傘かしげ, in the pose; 2. looking out to the water does not tip the figure back (as looking up at a cherry does)
+    # 1. 傘かしげ, in the pose
     ("w.g.rotation.x=w.pz>0&&w.lk!==undefined?-.12:0;};",
-     """w.g.rotation.x=w.pz>0&&w.lk!==undefined&&!w.ls?-.12:0;
+     """w.g.rotation.x=w.pz>0&&w.lk!==undefined?-.12:0;
             /* [umbrella] 傘かしげ (ref. the Edo manner of tilting one's umbrella away from someone passing): the canopy leans away from anyone it would touch within the next
                half second (another's canopy: each leans half; a head or a hat as high as its rim) and from the town's things at its height (cn, below), easing in and out over a quarter second, at most .45 of its rim's height over the hand */
             const ub=w.g.userData.ub;if(ub){const yc=Math.cos(w.yaw),ys=Math.sin(w.yaw),q=cn(w.x+.03*w.sc*(yc+ys),w.y,w.z+.03*w.sc*(yc-ys));let ax=0,az=0;for(let a=0;a<8;a++){const c=-Math.cos(a*Math.PI/4),n=-Math.sin(a*Math.PI/4),m=ub.r+.005-q[a]-ax*c-az*n;if(m>0){ax+=c*m;az+=n*m}}const vx=ys*w.cv,vz=yc*w.cv;
@@ -60,8 +60,6 @@ R = [
            on a 2 cm grid, worked out where first needed. A canopy leans away from each way, as far as it would reach into it (and 5 mm) */
         const CNC=new Map(),cn=(x,y,z)=>{const i=Math.round(x*50),j=Math.round(z*50),key=i+','+j+','+Math.round(y*50);let v=CNC.get(key);if(!v){x=i/50;z=j/50;
             v=Array.from({length:8},(_,a)=>{const c=Math.cos(a*Math.PI/4),n=Math.sin(a*Math.PI/4);let d=0;while(d<.11&&free(x+c*d,z+n*d,y+.109,.01,.126))d+=.01;return d});CNC.set(key,v)}return v};"""),
-    ("if(w.pz>0){w.pz-=dt;go=false}else w.lk=undefined;",
-     "if(w.pz>0){w.pz-=dt;go=false}else w.lk=w.ls=undefined;"),
     # 2. the pavements that run only to the end of a street at the water
     ("        const CN=nodes.filter(m=>(m.kd==='corner'||m.kd==='junc')&&m.e.some(e=>e.k==='p'));\n",
      """        const CN=nodes.filter(m=>(m.kd==='corner'||m.kd==='junc')&&m.e.some(e=>e.k==='p'));
@@ -72,12 +70,12 @@ R = [
 """),
     # 2. slowing to the turning spot, looking out to the water, turning back
     ("""            /* [considerate] two whose ways cross""",
-     """            /* [seaend] going toward the end of a street at the water (on its own way, not giving way, backing off or going home): it slows over its last 6 cm to its own
+     """            /* [seaend] going toward the end of a street at the water (on its own way, not giving way, backing off or going home): it eases to half its pace over its last 6 cm to its own
                turning spot, 12-22 cm short of the end (1.2-2.2 m: level with the barrier or a little before it; set from its number and how many times it has come,
-               not the town's dice), stands there 1.5-3.5 s looking out to the water and turns round (a line of schoolchildren turns there as a line, as soon as it can) */
-            {const se=w.s.se;if(se&&se.d===w.d&&w.m==='net'&&!w.rt&&!w.yf&&w.yb===undefined&&!(w.gb&&w.gb.length)){if(w.sb===undefined){const f=(P.indexOf(w)*7919+(w.sn=(w.sn||0)+1)*104729)%1000/1000;w.sb=.12+.1*f;w.sp=1500+2000*f}
-              const r=(w.d>0?w.s.len-w.u:w.u)+se.x-w.sb;if(r>.004)va=Math.min(va,Math.sqrt(Math.min(1,(r-.002)/.06)));
-              else if(w.G?rev(w.G):(w.lk=Math.atan2((w.s.q[0]-w.s.p[0])*w.d,(w.s.q[1]-w.s.p[1])*w.d),w.ls=1,w.pz=w.sp,w.d=-w.d,w.hs=[],go=false,true))w.sb=undefined}}
+               not the town's dice), and turns round there without stopping (a line of schoolchildren turns there as a line, as soon as it can) */
+            {const se=w.s.se;if(se&&se.d===w.d&&w.m==='net'&&!w.rt&&!w.yf&&w.yb===undefined&&!(w.gb&&w.gb.length)){if(w.sb===undefined){const f=(P.indexOf(w)*7919+(w.sn=(w.sn||0)+1)*104729)%1000/1000;w.sb=.12+.1*f}
+              const r=(w.d>0?w.s.len-w.u:w.u)+se.x-w.sb;if(r>.004)va=Math.min(va,.5+.5*Math.min(1,r/.06));
+              else if(w.G?rev(w.G):(w.d=-w.d,w.hs=[],true))w.sb=undefined}}
             /* [considerate] two whose ways cross"""),
 ]
 
