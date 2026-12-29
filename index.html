@@ -9851,7 +9851,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
     /* ---- [callout] 名所紹介 8: the texts of 7, rewritten as flowing prose (a picture-book encyclopedia entry, a museum curator's word on an exhibit):
        each line is a whole sentence ending in 。, and the lines that hold for the town are read as one paragraph. Same keys and conditions as cards.js; each line still true of the app ---- */
     const CARD={
-      light:{t:'灯台',l:['岬のはしに立つ、赤と白の灯台です。',['lit','日が暮れると、てっぺんのランタンに灯りがともり、海を行く船の目じるしになります。'],['!lit','夕方になると、てっぺんのランタンに灯りがともります。']]},
+      light:{t:'灯台',l:['岬のはしに立つ、赤と白の灯台です。\n',['lit','日が暮れると、てっぺんのランタンに灯りがともり、海を行く船の目じるしになります。'],['!lit','夕方になると、てっぺんのランタンに\n灯りがともります。']]},
       clock:{t:'時計台',l:['青い屋根に金のふちの時計をのせた、町の時計台です。',['noon','じつはこの針、あなたの町が生まれたときの時刻をさしたまま、ずっと町を見守っているのです。'],['tw','じつはこの長い針、あなたの町が生まれたときの「分」をさしているのです。'],['night','夜には文字盤と窓にあかりがともって、帰り道の目じるしになります。']]},
       mill:{t:'風車',l:['白い塔の風車が、羽根をゆっくりと回しています。','帽子ごとくるりと風上を向いて、町に吹く風をいっぱいに受けとめているのです。']},
       wheel:{t:'観覧車',l:['町のどこからでも見える、大きな観覧車です。',['!lit','ゆっくり回るので、ひとめぐりするあいだに、おしゃべりもはずみます。'],['lit','夜にはゴンドラがひとつ残らず灯って、空に光の輪がうかびます。']]},
@@ -10201,7 +10201,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       /* plain divs and spans only (the app styles some bare elements); the inner box scrolls, so the tail outside the card is not clipped */
       d.innerHTML=`<div class="coin"><div class="coH">${src.map(s=>`<b>${esc(s.src)}</b>`).join('')}<span class="coN">${esc(title)}</span></div>`+
         (src.length&&src[0].lab!==title?`<div class="cot">${src.map(s=>`「${esc(s.src)}」→ ${esc(s.lab)}`).join('　')}</div>`:'')+
-        (ls.length?`<div class="coP">${/* [smallfix] each sentence of a card starts on a line of its own */ls.map(esc).join('<br>')}</div>`:'')+'</div>';
+        (ls.length?`<div class="coP">${esc(ls.join('')).replace(/\n/g,'<br>')/* [smallfix] a card's text may ask for a new line */}</div>`:'')+'</div>';
       L.appendChild(d);return d}
     /* [tapcard] a tap opens the whole card at once (a thing that reacts reacts as it opens). The card is set where it covers neither the thing nor what it does
        (its box on the stage, or its boxes: the thing and its motion, when it is tapped), and stays there while the thing moves: it is set again only when the view
