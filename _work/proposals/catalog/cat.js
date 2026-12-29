@@ -14,7 +14,7 @@
    return {...p,az:(f.abs?0:face)+(f.az??35)*deg,el:(f.el??32)*deg,d:f.d??(f.lm?S*2.1:4)}};
  const toc=document.getElementById('toc'),secs=document.getElementById('secs');
  toc.innerHTML=SEC.map(s=>`<li><a href="#s-${s.k}">${esc(s.n)}</a></li>`).join('');
- secs.innerHTML=SEC.map(s=>{const its=IT.filter(i=>i.g===s.k);return `<div class="sec" id="s-${s.k}"><h2>${esc(s.n)}<small>${its.length}</small></h2>${s.note?`<p class="note">${esc(s.note)}</p>`:''}<div class="cards">${its.map(i=>`<button type="button" data-i="${IT.indexOf(i)}" aria-pressed="false"><b>${esc(i.n)}</b><span>${esc(i.c||'')}</span></button>`).join('')}</div></div>`}).join('');
+ secs.innerHTML=SEC.map(s=>{const its=IT.filter(i=>i.g===s.k);return `<div class="sec" id="s-${s.k}"><h2>${esc(s.n)}<small>${its.length}</small></h2>${s.note?`<p class="note">${esc(s.note)}</p>`:''}<div class="cards">${its.map(i=>`<button type="button" data-i="${IT.indexOf(i)}" aria-pressed="false"><b>${esc(i.n)}</b><span>${esc(i.c||'')}</span>${CAT_TAP[i.n]?'<em>タップで動く</em>':''}</button>`).join('')}</div></div>`}).join('');
  let cur=null;const ST={s:'',t:''},bar=document.getElementById('stbar');
  bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const key='s' in b.dataset?'s':'t';ST[key]=b.dataset[key];b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));if(window.__catK!=null)show(window.__catK)});
 
@@ -23,8 +23,11 @@
    if(o.ter)town.ter=o.ter;if(o.season)town.season=o.season;if(o.time)town.time=o.time;if(ST.s)town.season=ST.s;if(ST.t)town.time=ST.t;/* the bar above the list: a season and a time for every card */(o.fx||[]).forEach(f=>town.fx.add(f));(o.nofx||[]).forEach(f=>town.fx.delete(f));(o.cv||[]).forEach(f=>town.cv.add(f));
    if(o.lm){const e=[...LM,...LMX].find(l=>l.k===o.lm);town.A={...town.A,lm:e}}if('lm2' in o)town.lm2=o.lm2?[...LM,...LMX].find(l=>l.k===o.lm2):null;if('flk' in o)town.flk=o.flk;
    town.lay=layout(town);apply(town);R3.cat(town,focus(it.f));
-   $('tn').textContent=it.n;$('ts').textContent=it.c||'';
+   $('tn').textContent=it.n;$('ts').textContent=it.c||'';$('tk').textContent=(k+1)+' / '+IT.length;{const t=CAT_TAP[it.n],e=$('ta');e.hidden=!t;e.textContent=t?'タップすると：'+t:''}
    if(cur)cur.setAttribute('aria-pressed','false');cur=secs.querySelector(`button[data-i="${k}"]`);cur.setAttribute('aria-pressed','true');window.__catK=k};
  window.__catShow=show;window.CAT_ITEMS_N=IT.length;window.CAT_ITEMS_ALL=IT;
- secs.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)show(+b.dataset.i)});
+ /* a card in the list: show it and bring the 3D view back on screen; 前 / 次 under the view step through every card in order */
+ const toFig=()=>{const f=$('fig'),r=f.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.4)f.scrollIntoView({behavior:reduce.matches?'auto':'smooth',block:'start'})};
+ secs.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){show(+b.dataset.i);toFig()}});
+ const step=d=>{const n=IT.length;show(((window.__catK??0)+d+n)%n);toFig()};$('cprev').addEventListener('click',()=>step(-1));$('cnext').addEventListener('click',()=>step(1));
  const first=()=>{if(R3.ready&&R3.cat)show(0);else setTimeout(first,50)};first()}

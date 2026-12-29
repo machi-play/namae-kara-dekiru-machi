@@ -353,8 +353,8 @@ const FOODFX=[['bamboo',['たけのこご飯','若竹煮','たけのこの天ぷ
 const FOODK=[[/苺|いちご/,'いちごの大福'],[/栗|くり/,'栗どら焼き'],[/茶/,'ほうじ茶プリン'],[/桃|もも/,'桃のパフェ'],[/梅|うめ/,'梅干しおにぎり'],[/柚|ゆず/,'ゆず塩ラーメン'],[/杏|あんず/,'あんずパン'],
   [/蜜|みつ/,'はちみつ牛乳'],[/鮎|あゆ/,'鮎の塩焼き'],[/鯛/,'鯛めし'],[/星|ほし/,'星形クッキー'],[/桜|櫻|さくら/,'桜餅'],[/柿/,'干し柿'],[/葡|萄|ぶどう/,'ぶどうジュース'],[/穂|稲|米/,'新米のおにぎり'],
   [/豆/,'豆腐田楽'],[/麦|むぎ/,'焼きたて麦パン'],[/胡/,'くるみ餅'],[/林檎|りんご/,'焼きりんご'],[/蕎/,'山菜そば'],[/芋|いも/,'大学いも'],[/蓮|はす/,'れんこんのはさみ揚げ'],[/竹|笹/,'たけのこご飯'],[/筍/,'たけのこの天ぷら'],[/茸|きのこ/,'きのこ汁'],[/森/,'木の実のタルト'],[/雪/,'雪見だんご'],[/菊/,'菊の花のおひたし'],[/海|うみ/,'海鮮丼'],[/魚/,'炭火焼きの川魚'],[/鶴/,'つるの子まんじゅう']];
-const PAL=[{n:'れんが通り',w:['#e3b39a','#d99f84','#e8c2a8','#cf9478'],r:['#9a5a44','#7d6f6a','#8a5a40'],tx:{'#e3b39a':1,'#d99f84':1,'#e8c2a8':1,'#cf9478':1}},
-  {n:'港の白壁',w:['#ffffff','#e9eef4','#f6f2ea','#e3ece6'],r:['#4f74a6','#3f7a88','#5a6f8a']},
+const PAL=[{n:'れんが通り',w:['#a9533d','#b45f47','#9d4c38','#b0583f'],r:['#8a4f3c','#915a48','#834b3b'],raw:1,tr:'#eadfc8',tx:{'#a9533d':1,'#b45f47':1,'#9d4c38':1,'#b0583f':1}},
+  {n:'港の白壁',w:['#fbfaf6','#f4f1e8','#f7f5ef','#efece2'],r:['#5f8f7e','#699686','#5b8879'],raw:1,tr:'#f4f1ea'},
   {n:'パステル横丁',w:['#fff4d6','#ffd6a5','#cdeac0','#bde0fe'],r:['#ef476f','#118ab2','#1f6f86'],rof:{'#fff4d6':'#e0b040','#ffd6a5':'#e08a5a','#cdeac0':'#5fa878','#bde0fe':'#4f8cc8'}},
   {n:'石畳の旧市街',w:['#efe6dd','#d8c3a5','#eae7dc','#c9d6df'],r:['#8e3b46','#6a6f92','#4a4a6e']},
   {n:'藍染めの町',w:['#eef3fa','#cfdcef','#f7f4ec','#b3c8e6'],r:['#2f4f8f','#3d6cb0','#27406f']},
@@ -362,10 +362,14 @@ const PAL=[{n:'れんが通り',w:['#e3b39a','#d99f84','#e8c2a8','#cf9478'],r:['
   {n:'黄色の町',w:['#fff3b8','#ffe58a','#fff8dc','#f9dd7a'],r:['#d98e1f','#8a6a2a','#c96f2a']},
   {n:'緑の町',w:['#e6f4e2','#cfe8cf','#f4f7ee','#bfe0c8'],r:['#2f7d4f','#3f9a6a','#1f5e46']},
   {n:'紫の町',w:['#f1eaf8','#ddd0f0','#f7f2fa','#cdbbe8'],r:['#6a4fa3','#8a5fc2','#4b3a7a']},
-  {n:'黒壁の町',w:['#4a403a','#564b44','#3f3632','#5a4f47'],r:['#6e6f74','#7a7b80','#66676c'],tr:'#7a716a'},
+  {n:'黒壁の町',w:['#3e3632','#47403b','#38312e','#4a423c'],r:['#707176','#7a7b80','#68696e'],raw:1,st1:1,tr:'#5e5650',dc:'#6a4a34',tx:{'#3e3632':3,'#38312e':3}},
   {n:'茶色の町',w:['#d9b892','#c79a6b','#efe1cc','#b88a5e'],r:['#6b4430','#5a3a2a','#7d5238']},
   {n:'オレンジの町',w:['#ffe2c4','#ffc999','#fff1e0','#ffb877'],r:['#e8742a','#d45d1c','#b8501a']},
   {n:'ピンクの町',w:['#ffe8ef','#ffd1df','#fff4f7','#f9c0d2'],r:['#e05a85','#c94a75','#f07aa0']}];
+const PAL0=[{n:'れんが通り',w:['#e3b39a','#d99f84','#e8c2a8','#cf9478'],r:['#9a5a44','#7d6f6a','#8a5a40'],tx:{'#e3b39a':1,'#d99f84':1,'#e8c2a8':1,'#cf9478':1}},
+  {n:'港の白壁',w:['#ffffff','#e9eef4','#f6f2ea','#e3ece6'],r:['#4f74a6','#3f7a88','#5a6f8a']},
+  {n:'パステル横丁',w:['#fff4d6','#ffd6a5','#cdeac0','#bde0fe'],r:['#ef476f','#118ab2','#1f6f86'],rof:{'#fff4d6':'#e0b040','#ffd6a5':'#e08a5a','#cdeac0':'#5fa878','#bde0fe':'#4f8cc8'}},
+  {n:'石畳の旧市街',w:['#efe6dd','#d8c3a5','#eae7dc','#c9d6df'],r:['#8e3b46','#6a6f92','#4a4a6e']}];
 
 /* 名前の意味辞典: 漢字 | ひらがな読み | ローマ字・英語 → 効果 */
 const MEAN=[['一壱','','','夕やけと一番星',{time:'夕方'}],
@@ -437,7 +441,7 @@ const MEAN=[['一壱','','','夕やけと一番星',{time:'夕方'}],
  ['黄','','','黄色の街並み',{pal:6}],
  ['翠','','','緑の街並み',{pal:7}],
  ['紫','むらさき','','紫の街並み',{pal:8}],
- ['黒玄墨漆','','','黒壁の街並み',{pal:9}],
+ ['黒玄墨漆','','','黒壁通り',{pal:9}],
  ['茶','','','茶色の街並み',{pal:10}],
  ['橙','だいだい','','オレンジの街並み',{pal:11}],
  ['','','umi,kai,nami,mio,nagi,marina,ocean,sea,mare,pearl','海辺のまち',{ter:'海辺'}],
@@ -481,7 +485,7 @@ const MEAN=[['一壱','','','夕やけと一番星',{time:'夕方'}],
  ['','','yellow,lemon','黄色の街並み',{pal:6}],
  ['','','green,verde','緑の街並み',{pal:7}],
  ['','','purple','紫の街並み',{pal:8}],
- ['','','black,noir','黒壁の街並み',{pal:9}],
+ ['','','black,noir','黒壁通り',{pal:9}],
  ['','','brown,cocoa','茶色の街並み',{pal:10}],
  ['','','orange','オレンジの街並み',{pal:11}],
  ['','ぴんく','pink','ピンクの街並み',{pal:12}],
@@ -607,7 +611,7 @@ const KM=[
  ['継褒染綿縫繡縞絹糸布緖旗幡繭錦衿襟袴裳袖帯帶装裝服巾綸繊纖績紐翻褐素細繁機摺革緩級給繰系経絞綱索纂終縦縮紹繕総続締纏縄納紛約絡累練緻縱繫襖裁襲製袋表複裏裡蚕','意味','染め物の旗がはためく通り',{fx:['banners']}],
  ['縁緣慕寵婚逢感惚惹恕憐伴侶契誓姻嫁婿妻婦','意味','ハートの広場',{lm:'heart'}],
  ['黃','意味','黄色の街並み',{pal:6}],
- ['黑','意味','黒壁の街並み',{pal:9}],
+ ['黑','意味','黒壁通り',{pal:9}],
  ['榮亭串品巷儲価貨喫料値卸靴厨肴饗價珈','意味','商店街',{lm:'arcade'}],
  ['覽階眼喬尖弐眸','意味','展望タワー',{lm:'tower'}],
  ['氣凉扇疾凧','意味','丘の風車',{lm:'mill'}],
@@ -714,22 +718,22 @@ function makeTown(mode,n1,b1,n2,b2){
   else{const stem=two?A.first+B.ch:A.first+(A.ch!==A.first?A.ch:''),sf=SUFFIX[ter],i=Math.floor(r()*sf.length);
     /* a suffix whose characters are already in the stem gives way to the next one (丘山が丘 → 丘山台) */
     name=stem+(fx.has('small')?'村':[0,1,2].map(k=>sf[(i+k)%sf.length]).find(s=>![...s].some(c=>stem.includes(c)))||sf[i])}
-  const pal=pick(r,PAL.slice(0,4)),popR=r(),food=(()=>{const fe=FOODFX.find(([k])=>fx.has(k)),fl=fe?fe[1]:(FOODT[ter]||FOODT.丘の上),f=fl[Math.floor(r()*fl.length)],nm=(n1||'')+(two?(n2||''):''),k=FOODK.find(([re])=>re.test(nm));return k?k[1]:f})();
+  const pal=pick(r,PAL0),popR=r(),food=(()=>{const fe=FOODFX.find(([k])=>fx.has(k)),fl=fe?fe[1]:(FOODT[ter]||FOODT.丘の上),f=fl[Math.floor(r()*fl.length)],nm=(n1||'')+(two?(n2||''):''),k=FOODK.find(([re])=>re.test(nm));return k?k[1]:f})();
   let pop=800+popR*46000;if(fx.has('big'))pop*=2.5;if(fx.has('small'))pop/=6;
   /* one name with two landmark characters (演奏: a Ferris wheel and a music stage) gets both, if the town has room for the second */
   let lm2=!two&&A.lm2&&A.lm2.k!==A.lm.k&&!(A.lm2.k==='light'&&ter!=='海辺')?A.lm2:null;if(lm2&&lm2.k==='lookout'&&ter!=='丘の上')lm2=A.lm.k==='tower'?null:LMX.find(l=>l.k==='tower');if(lm2&&lm2.k==='zoo'&&fx.has('small'))lm2={...lm2,n:'ふれあい牧場'};
   return {lm2,two,A,B,key,seed:hash('t|'+key),ter,season,/* the month the season was taken from (0 when a character names it) */mon:sH||sAlt?0:A.m,/* the town's one wind, the way it blows (downwind) as a unit [x,z]: boats, flags, the windsock, the windmill and drifting steam all follow it */wind:(a=>[Math.cos(a),Math.sin(a)])(hash('w|'+key)/4294967296*Math.PI*2),time,sWhy,tWhy,name,fx,flk,gk,wfield,b2fw,nbird,cv,hits:all,hitsShow:allShow,
-    pal:soften(palI!==undefined?PAL[palI]:pal),pop:Math.round(pop/10)*10,food,
+    pal:palI!==undefined?(PAL[palI].st1?{...soften(pal),n:PAL[palI].n,st:soften(PAL[palI])}:soften(PAL[palI])):soften(pal),pop:Math.round(pop/10)*10,food,
     bridge:two?(B.first+A.first+'橋'):'',riverPh:r()*6};
 }
 
 /* ---------- palette helpers ----------*/
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 /* deep roof colours are softened toward pastel, the darker the more, so the town reads light and gentle rather than heavy (the walls are already light) */
-const soften=p=>({...p,r0:p.r[0],r:p.r.map(c=>{const h=hex(c),l=(.299*h[0]+.587*h[1]+.114*h[2])/255;return l<.6?mix(c,'#ffffff',Math.min(.3,(.6-l)*.6+.06)):c})});
+const soften=p=>p.raw?{...p,r0:p.r[0]}:({...p,r0:p.r[0],r:p.r.map(c=>{const h=hex(c),l=(.299*h[0]+.587*h[1]+.114*h[2])/255;return l<.6?mix(c,'#ffffff',Math.min(.3,(.6-l)*.6+.06)):c})});
 const mix=(a,b,t)=>{const A=hex(a),B=hex(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 /* [palettes2] the palette a house is drawn from, and its wall surface (tx: 1 brick, 2 lap boards, 3 vertical boards) as a material option */
-const palH=T=>T.pal,wallO=(T,o)=>{const t=palH(T,o).tx?.[o.wall];return t?{wtx:t}:undefined};
+const palH=(T,o)=>o.st?T.pal.st:T.pal,wallO=(T,o)=>{const t=palH(T,o).tx?.[o.wall];return t?{wtx:t}:undefined};
 const shade=(c,k)=>mix(c,'#1a1430',k);
 /* [wintermorning] a morning town in winter has hours, light and sky of its own (after the winter sunrise: 8–9時, the sun 12° up toward the south-east): its key is '冬の朝' */const tkey=T=>T.time==='朝'&&T.season==='冬'?'冬の朝':T.time;const SKY={'朝':['#8ccbef','#ffe2c2'],'冬の朝':['#9cc8ea','#ffe0bf'],'昼':['#45a7e6','#d2efff'],'夕方':['#574d9c','#e8a59c'],'夜':['#22407f','#6a88c6']};
 const GR={'春':'#9fd46f','夏':'#6cbb4e','秋':'#b2aa55'/* [groundlook] 秋: the lawn just turning (芝が色づき始めた頃), light golden olive, clearly not the beach's sand */,'冬':'#eef3f6'};
@@ -887,6 +891,7 @@ function layout(T){const PV=1;
     if(c.e<=2&&R()<pb){const apt=d===1&&R()<(T.fx.has('big')?.5:.3);
       const ridge=near.dir==='x'?(R()<.5?'i':'j'):near.dir;
       c.o={k:'b',apt,fl:apt?2+Math.floor(R()*3):1+(R()<.3?1:0),ridge,...(w=>({wall:w,roof:(q=>T.pal.rof?.[w]||q)(pick(R,T.pal.r))}))(pick(R,T.pal.w)),a:.3+R()*.07,b:.3+R()*.07,ws:Math.floor(R()*1e9),lv,chim:!apt&&R()<.08&&(T.ter==='山あい'||T.season==='冬'||T.fx.has('snow'))/* a wood-stove chimney only in mountain and snow towns (the R() draw stays first, so the rest of the layout is unchanged) */,shop:apt&&R()<.6,aw:pick(R,['#ff5a3c','#2b8a6e','#2b6fff','#e8a33b'])};
+      /* [palettes2] 一本の通り: a town with a street colour has it on its main street only, on the houses that face it at its level */if(T.pal.st&&(c.j===r0-1||c.j===r0+1)&&C[c.i][r0].t==='road'&&C[c.i][r0].e===c.e){const S=T.pal.st,w=S.w[c.o.ws%S.w.length];c.o.st=1;c.o.shop=false;c.o.sd=[0,r0-c.j];c.o.wall=w;c.o.roof=S.rof?.[w]||S.r[Math.floor(c.o.ws/7)%S.r.length]}
       /* beside a bridge the railing blocks the way in, so no building there: a single tree instead (same random draws, other plots unchanged) */
       if([[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>C[c.i+a]?.[c.j+b]?.t==='bridge'))c.o={k:'t',tr:[{u:.5,v:.5,s:.85,con:false,col:LEAF[T.season][0]}]};return}
     const pt=(T.fx.has('forest')?.85:c.e>2?.4:pb===0&&c.e<=2?.5:.32)*(T.fx.has('flowers')&&!T.fx.has('forest')?.3:1);
@@ -2107,7 +2112,7 @@ const WBH=new Map(),wBlossom=m=>{const geo=m.geometry;let G=WBH.get(geo);
     const doorOK=(c,[a,b])=>{const q=C[c.i+a]?.[c.j+b];if(!q||isW(q)||q.wet||q.t==='bridge'||q.rail)return false;const dh=topY(c)-topY(q);return dh>-.05&&dh<=.65&&(q.t==='road'||!(q.o&&q.o.k!=='t'))};
     /* a house boxed in on every side has no way out, so it is simply not built; clearing one can free a neighbour, so repeat */
     yield;R3.boxed=0;for(let ch=1;ch;){ch=0;L.all.forEach(c=>{if(c.o?.k==='b'&&![[0,1],[1,0],[-1,0],[0,-1]].some(d=>doorOK(c,d))){c.o=null;ch=1;R3.boxed=(R3.boxed||0)+1}})}
-    const doorOf=c=>{if(c.door)return c.door.d;const D=[[0,1],[1,0],[-1,0],[0,-1]],at=([a,b])=>{const q=C[c.i+a]?.[c.j+b];return q&&!q.rail?q:null}/* never onto the railway: not its track, not a cutting dug for it, not a level crossing */;/* no level street: face open ground at the same level, else ground lower down, never the face of a higher cliff */const lvl=q=>Math.abs(topY(q)-topY(c))<.05,low=q=>topY(q)<topY(c)+.05&&topY(q)>topY(c)-.2;/* a step down at most: a door over a drop leads nowhere */return D.find(d=>{const q=at(d);return q?.t==='road'&&lvl(q)})||D.find(d=>{const q=at(d);return q&&q.t!=='bridge'&&!isW(q)&&q.t!=='road'&&lvl(q)&&!(q.o&&q.o.k!=='t')})/* then open ground lower down; a neighbour's wall comes only when nothing else is left */||D.find(d=>{const q=at(d);return q&&q.t!=='bridge'&&!isW(q)&&low(q)&&!(q.o&&q.o.k!=='t')})||D.find(d=>doorOK(c,d))||D.find(d=>{const q=at(d);return q&&q.t!=='bridge'&&!isW(q)&&q.t!=='road'&&lvl(q)})||D.find(d=>{const q=at(d);return q&&q.t!=='bridge'&&!isW(q)&&low(q)})||D.find(d=>at(d)?.t==='road')||D.find(d=>{const q=at(d);return q&&q.t!=='bridge'&&!isW(q)})||[0,1]};
+    const doorOf=c=>{if(c.door)return c.door.d;/* [palettes2] a house of the one coloured street faces it */if(c.o&&c.o.sd)return c.o.sd;const D=[[0,1],[1,0],[-1,0],[0,-1]],at=([a,b])=>{const q=C[c.i+a]?.[c.j+b];return q&&!q.rail?q:null}/* never onto the railway: not its track, not a cutting dug for it, not a level crossing */;/* no level street: face open ground at the same level, else ground lower down, never the face of a higher cliff */const lvl=q=>Math.abs(topY(q)-topY(c))<.05,low=q=>topY(q)<topY(c)+.05&&topY(q)>topY(c)-.2;/* a step down at most: a door over a drop leads nowhere */return D.find(d=>{const q=at(d);return q?.t==='road'&&lvl(q)})||D.find(d=>{const q=at(d);return q&&q.t!=='bridge'&&!isW(q)&&q.t!=='road'&&lvl(q)&&!(q.o&&q.o.k!=='t')})/* then open ground lower down; a neighbour's wall comes only when nothing else is left */||D.find(d=>{const q=at(d);return q&&q.t!=='bridge'&&!isW(q)&&low(q)&&!(q.o&&q.o.k!=='t')})||D.find(d=>doorOK(c,d))||D.find(d=>{const q=at(d);return q&&q.t!=='bridge'&&!isW(q)&&q.t!=='road'&&lvl(q)})||D.find(d=>{const q=at(d);return q&&q.t!=='bridge'&&!isW(q)&&low(q)})||D.find(d=>at(d)?.t==='road')||D.find(d=>{const q=at(d);return q&&q.t!=='bridge'&&!isW(q)})||[0,1]};
     const winLit='#ffe2b0',glass=night?'#3a4f80':'#6f94b8';
 
     /* ---- water: the sea is deep blue with slow swell and surf; the river is clear turquoise and flows ---- */
@@ -8458,6 +8463,115 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
           FU.upd(tq,t);{FWLF[b*4]=sx;FWLF[b*4+1]=y0;FWLF[b*4+2]=sz;FWLF[b*4+3]=tq<.15?2*Math.pow(1-tq/.15,1.5):0;FWsmoke(b,tq,sx,y0,sz,sx,BY,sz,R,cT,FWLB[b*8+7],FWLF[b*4+3])}
 })}FWspect();FW2post()}
 
+    /* [swimmers] 海水浴 (a summer bathing beach, 夏の海水浴場): on a summer morning or day the beach is busy, as its card says: people on beach towels under and beside the parasols,
+       lying or sitting to face the sea, children at a sand pile and at the water's edge, and swimmers a short way out in the shallows, some in striped swim rings, rising, falling
+       and tipping as each breaker passes them (the breaker's own timing), carried to and fro and drifting slowly, a few swimming along the shore and back; only their heads
+       and shoulders show above the water. On a summer evening a few stay at the water's edge;
+       nobody at night or in another season. Room is found by rule: on level sand (no landmark, railway, kerb or wall foot near), beyond the swash's reach (.58 from the waterline)
+       and clear of the parasols' poles (standing people stay out from under the canopies); in the water .3 to .55 out from a low sandy shore only (never off a quay, a cliff or a
+       road's end), .4 inside the island's edge and well clear of any boat. Each figure is one merged mesh (one shared material) with its arms apart; the towels, the pile and the
+       bucket are one still mesh. Its own random stream, so nothing else in the town moves. L.swR: how many swim rings there are (the beach card's ring line) */
+    yield;L.swR=0;if(T.season==='夏'&&!night){const q=rng(T.seed^0x5e1a5c),K={tw:[.3,2,5],sw:[.3,2,5],sm:1,edge:1,eve:2},dusk=T.time==='夕方',SKIN='#f1c9a5',
+        SUIT=['#e03131','#1971c2','#f08c00','#2b8a3e','#d6336c','#1098ad','#343a40','#f76707'],TOW=['#ff6b6b','#ffd43b','#4dabf7','#69db7c','#ff922b','#f783ac'],RING=[['#ff6b6b','#ffffff'],['#ffd43b','#ff922b'],['#38d9a9','#ffffff'],['#4dabf7','#ffd43b']],
+        SMt=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0}),pk=a=>a[Math.floor(q()*a.length)],
+        /* a part: its own colour on every vertex, turned (x, then y) and set in place */
+        cg=(g,c,x=0,y=0,z=0,rx=0,ry=0)=>{g=g.index?g.toNonIndexed():g;g.deleteAttribute('uv');g.rotateX(rx);g.rotateY(ry);g.translate(x,y,z);const k=new THREE.Color(c),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)k.toArray(a,i*3);g.setAttribute('color',new THREE.BufferAttribute(a,3));return g},
+        mesh=(gs,p)=>{const m=new THREE.Mesh(BGU.mergeGeometries(gs),SMt);m.castShadow=true;p.add(m);return m},
+        /* a figure in a swimsuit, as tall as the town's walkers at scale s: 'stand'; 'sit' (on the ground, legs forward along +z); 'lie' (on its back along z, head to -z);
+           'swim' (the water reaches its shoulders at .115 s; the body and the legs, each leg on its own hip, are under the surface and are seen through the water's tint). hat: a straw hat; cap: a swim cap's colour; ring: a swim ring's two colours, round the chest at the waterline */
+        fig=(s,su,pose,o={})=>{const g=new THREE.Group(),P=[];g.userData.person=1;g.userData.swim=1;let arms=[],legs=[];
+          if(pose==='lie'){P.push(cg(new THREE.CapsuleGeometry(.033*s,.045*s,3,8),su,0,.033*s,0,Math.PI/2),cg(new THREE.SphereGeometry(.032*s,10,8),SKIN,0,.032*s,-.0815*s));
+            [-1,1].forEach(e=>P.push(cg(new THREE.CylinderGeometry(.012*s,.011*s,.06*s,6),SKIN,e*.014*s,.012*s,.07*s,Math.PI/2),/* the arms lie along the sides, each sunk a little into the side of the body at the shoulder so no gap shows between them */cg(new THREE.CapsuleGeometry(.009*s,.034*s,2,6),SKIN,e*.034*s,.018*s,-.005*s,Math.PI/2)))}
+          else{const by=pose==='sit'?.0555*s:.085*s,sw=pose==='swim';P.push(cg(new THREE.CapsuleGeometry(.033*s,.045*s,3,8),su,0,by),cg(new THREE.SphereGeometry(.032*s,10,8),SKIN,0,by+.085*s));
+            if(pose==='stand')[-1,1].forEach(e=>P.push(cg(new THREE.CylinderGeometry(.011*s,.012*s,.05*s,6),SKIN,e*.014*s,.025*s)));
+            if(sw)legs=[-1,1].map(e=>{const a=new THREE.Group();a.position.set(e*.014*s,.05*s,0);mesh([cg(new THREE.CylinderGeometry(.011*s,.012*s,.055*s,6),SKIN,0,-.0275*s)],a);g.add(a);return a});
+            if(pose==='sit')[-1,1].forEach(e=>P.push(cg(new THREE.CylinderGeometry(.012*s,.011*s,.07*s,6),SKIN,e*.014*s,.012*s,.04*s,Math.PI/2)));
+            if(o.hat)P.push(cg(new THREE.CylinderGeometry(.046*s,.046*s,.005*s,14),'#e9d6a0',0,by+.103*s),cg(new THREE.CylinderGeometry(.026*s,.03*s,.026*s,12),'#e9d6a0',0,by+.115*s),cg(new THREE.CylinderGeometry(.0305*s,.0305*s,.006*s,12),'#c8553d',0,by+.108*s));
+            if(o.cap)P.push(cg(new THREE.SphereGeometry(.034*s,10,5,0,Math.PI*2,0,Math.PI/2),o.cap,0,by+.087*s));
+            if(o.ring)for(let k=0;k<8;k++)P.push(cg(new THREE.TorusGeometry(.05*s,.016*s,6,3,Math.PI/4).rotateZ(k*Math.PI/4),o.ring[k%2],0,.115*s,0,Math.PI/2));
+            arms=[-1,1].map(e=>{const a=new THREE.Group();a.position.set(e*.036*s,by+.037*s,0);mesh([cg(new THREE.CapsuleGeometry(.009*s,.034*s,2,6),SKIN,0,-.024*s)],a);g.add(a);return a})}
+          mesh(P,g);g.rotation.order='YXZ';return {g,arms,legs,s}};
+      /* the shore: each edge between a low sand cell and the sea (e: its middle, t: along it, a/b: toward the sea) */
+      const E=[],sea=c=>c&&c.t==='sea',cellAt=(x,z)=>C[Math.floor(x+N/2)]?.[Math.floor(z+N/2)],sandOK=c=>!!c&&c.t==='sand'&&!c.clear&&!c.rail&&!c.lkp&&(!c.o||c.o.k==='umb');
+      L.all.forEach(c=>{if(c.t==='sand'&&topY(c)<=WY+.15)[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{if(sea(C[c.i+a]?.[c.j+b]))E.push({ex:WX(c.i)+.5+a*.5,ez:WX(c.j)+.5+b*.5,tx:b?1:0,tz:a?1:0,a,b})})});
+      if(E.length){const seaC=L.all.filter(sea),land=L.all.filter(c=>!isW(c)),hard=land.filter(c=>!sandOK(c)),poles=L.all.filter(c=>c.o?.k==='umb').map(c=>[WX(c.i)+.5,WX(c.j)+.5]),
+          boats=world.children.filter(o=>o.userData.boat||o.userData.barge||o.userData.yakata).map(o=>[o.position.x,o.position.z]),
+          near=(x,z,cs)=>{let d=9,n=null;for(const c of cs){const e=Math.hypot(Math.max(Math.abs(x-WX(c.i)-.5)-.5,0),Math.max(Math.abs(z-WX(c.j)-.5)-.5,0));if(e<d){d=e;n=c}}return [d,n]},
+          inCOL=(x,z,m)=>COL.some(b=>x>b[0]-m&&x<b[3]+m&&z>b[2]-m&&z<b[5]+m),
+          /* on the sand: every point within r on sand of one level, nothing but sand and sea within r+.06, d0..d1 from the sea, pr clear of every parasol pole */
+          onSand=(x,z,r,d0,d1,pr)=>{const c=cellAt(x,z);if(!sandOK(c)||inCOL(x,z,.05)||near(x,z,hard)[0]<r+.06)return false;
+            for(const [a,b] of [[r,0],[-r,0],[0,r],[0,-r]]){const n=cellAt(x+a,z+b);if(!sandOK(n)||n.e!==c.e)return false}
+            const d=near(x,z,seaC)[0];return d>=d0&&d<=d1&&poles.every(([a,b])=>Math.hypot(x-a,z-b)>=pr)},
+          /* in the water: .3 to .55 out (.4 where a whale swims) from a low sandy shore with no other kind of land near, .4 inside the island's edge, 1 from any boat */
+          inSea=(x,z,r)=>{if(!sea(cellAt(x,z))||Math.max(Math.abs(x),Math.abs(z))>N/2-.4-r||inCOL(x,z,.25))return false;const d=near(x,z,land)[0];
+            return d>=.3&&d<=(T.cv.has('whale')?.4:.55)&&land.every(c=>near(x,z,[c])[0]>d+.45||c.t==='sand'&&(!c.o||c.o.k==='umb')&&topY(c)<=WY+.15)&&boats.every(([a,b])=>Math.hypot(x-a,z-b)>1)},
+          taken=[],free=(x,z,r)=>taken.every(([a,b,rr])=>Math.hypot(x-a,z-b)>=r+rr),take=(x,z,r)=>taken.push([x,z,r]),
+          at=(d0,d1)=>[pk(E),(q()-.5)*.9,d0+q()*(d1-d0)],pt=(e,u,D)=>[e.ex+e.tx*u-e.a*D,e.ez+e.tz*u-e.b*D],toSea=e=>Math.atan2(e.a,e.b),
+          n=([f,a,b])=>Math.max(a,Math.min(b,Math.round(E.length*f))),
+          WL=WY+.002,SP=T.cv.has('calm')?.075:.13,AMP=T.cv.has('calm')?.005:.016,
+          /* where the breaker passing here is in its round (0 as its white line goes by), from the same timing as the sea's shader: the water there rises by AMP*(1+cos)/2 and tilts with sin */
+          heave=(x,z,D,t)=>6.2832*(WPH(x,z)+t*.001*SP-.25-D*1.4-.1),SS=THREE.MathUtils.smoothstep,
+          /* room to move in the water: every point it reaches (.045 to and from the shore, ±(w+.06) along it) is good water */
+          roam=(e,u,D,r,w)=>[-1,-.5,0,.5,1].every(k=>[-.045,.045].every(o=>inSea(...pt(e,u+k*(w+.06),D+o),r))),
+          /* something afloat: lifted and tipped by each breaker as it passes (in time with the sea's white line), with a shorter swell of its own over it, carried a little
+             to and fro by the water and slowly drifting along the shore and turning; hv: how far it rises and falls, tl: how far it tips */
+          flo=(g,x,z,D,e,y0,hv,tl,yw,ph)=>t=>{const w=heave(x,z,D,t),w2=t*.0021+ph,o=.03*Math.sin(w)+.012*Math.sin(w2*.8),v=.06*Math.sin(t*.00025+ph);
+            g.position.set(x+e.a*o+e.tx*v,y0+hv*(.55*Math.cos(w)+.45*Math.sin(w2)),z+e.b*o+e.tz*v);g.rotation.set(tl*Math.sin(w2+.6)+.4*tl*Math.sin(w),yw+.25*Math.sin(t*.0003+ph),tl*.7*Math.sin(w2*.73+ph))},
+          /* white water for the swimmers: a small dome of spray and a flat patch of foam on the surface, each its own see-through white, drawn over the sea */
+          wh=()=>new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:0,depthWrite:false}),
+          splash=H=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.018,10,5,0,Math.PI*2,0,Math.PI/2).scale(1,.6,1),wh());m.renderOrder=4;H.add(m);return m},
+          foam=H=>{const m=new THREE.Mesh(new THREE.CircleGeometry(.016,12).rotateX(-Math.PI/2).scale(1,1,1.5),wh());m.renderOrder=4;H.add(m);return m},
+          ST=[],AN=[],ring=()=>{L.swR++;return pk(RING)};
+        if(!dusk){
+        /* a sand pile with a bucket, a child sitting at it on the land side scooping with one hand */
+        for(let k=0;k<40;k++){const [e,u,D]=at(.68,.9),[x,z]=pt(e,u,D),kx=x-e.a*.1,kz=z-e.b*.1;if(!onSand(x,z,.13,.62,1.6,.13)||!free(x,z,.13))continue;take(x,z,.13);const ty=topY(cellAt(x,z));
+          ST.push(cg(new THREE.ConeGeometry(.05,.045,10),'#cfae74',x,ty+.0195,z),cg(new THREE.CylinderGeometry(.013,.011,.02,10),pk(['#e8590c','#fab005','#1c7ed6']),x+e.tx*.075,ty+.008,z+e.tz*.075));
+          const f=fig(.58+q()*.04,pk(SUIT),'sit',{hat:q()<.5});f.g.position.set(kx,ty,kz);f.g.rotation.y=toSea(e);world.add(f.g);const ph=q()*6;
+          AN.push(t=>{const c=.5+.5*Math.sin(t*.0042+ph);f.arms[1].rotation.x=-.25-1.3*c;f.arms[0].rotation.x=-.4-.35*(.5+.5*Math.sin(t*.0042+ph+1));f.g.rotation.x=.12*(1-c)});break}
+        /* towels: first under the parasols (the towel along the way to the sea, beside the pole), then out on the open sand; on each one lying in the sun or sitting to face the sea */
+        const tw=[];{const P=poles.slice();for(let i=P.length-1;i>0;i--){const j=Math.floor(q()*(i+1));[P[i],P[j]]=[P[j],P[i]]}
+          const fits=(x,z,yw)=>{const ca=Math.cos(yw),sa=Math.sin(yw),c=[[-.0425,-.105],[.0425,-.105],[-.0425,.105],[.0425,.105],[0,0]].map(([a,b])=>[x+a*ca+b*sa,z-a*sa+b*ca]);
+            return c.every(([a,b])=>onSand(a,b,0,.58,2.2,0))&&poles.every(([a,b])=>{const dx=a-x,dz=b-z,lx=dx*ca-dz*sa,lz=dx*sa+dz*ca;return Math.hypot(Math.max(Math.abs(lx)-.0425,0),Math.max(Math.abs(lz)-.105,0))>=.035})&&free(x,z,.115)};
+          /* beside the pole on either side (the towel pointing to the sea), else on its land side (the towel along the shore) */
+          for(const [px,pz] of P){const y0=toSea(E.reduce((b,e)=>Math.hypot(e.ex-px,e.ez-pz)<Math.hypot(b.ex-px,b.ez-pz)?e:b)),sd=q()<.5?1:-1;
+            for(const [th,yw] of [[y0+sd*(Math.PI/2+(q()-.5)*.5),y0],[y0-sd*(Math.PI/2+(q()-.5)*.5),y0],[y0+Math.PI,y0+Math.PI/2]]){if(tw.length>=n(K.tw))break;const x=px+Math.sin(th)*.13,z=pz+Math.cos(th)*.13;if(fits(x,z,yw)){take(x,z,.115);tw.push([x,z,yw])}}}
+          for(let k=0;k<80&&tw.length<n(K.tw);k++){const [e,u,D]=at(.78,1.7),[x,z]=pt(e,u,D),yw=toSea(e)+(q()-.5)*.5;if(fits(x,z,yw)){take(x,z,.115);tw.push([x,z,yw])}}}
+        tw.forEach(([x,z,yw])=>{const ty=topY(cellAt(x,z)),ca=Math.cos(yw),sa=Math.sin(yw),c0=pk(TOW),c1=q()<.5?'#ffffff':pk(TOW);
+          [[-.09,.03,c1],[0,.15,c0],[.09,.03,c1]].forEach(([o,l,c])=>ST.push(cg(new THREE.BoxGeometry(.085,.005,l),c,x+o*sa,ty+.0005,z+o*ca,0,yw)));
+          const lie=q()<.55,f=fig(.76+q()*.08,pk(SUIT),lie?'lie':'sit',{hat:!lie&&q()<.4});f.g.position.set(x-(lie?0:.03)*sa,ty+.003,z-(lie?0:.03)*ca);f.g.rotation.y=yw+(lie?Math.PI*(q()<.5?1:0):0);world.add(f.g);
+          if(!lie){const ph=q()*6,y0=f.g.rotation.y;f.arms[0].rotation.x=-.35;AN.push(t=>{f.g.rotation.y=y0+.18*Math.sin(t*.0007+ph);f.arms[1].rotation.x=-.35-1.1*Math.pow(Math.max(0,Math.sin(t*.0011+ph)),4)})}});
+        /* children playing at the water's edge, just above the swash's reach, splashing with their arms */
+        for(let m=0,k=0;m<K.edge&&k<60;k++){const [e,u,D]=at(.54,.6),[x,z]=pt(e,u,D);if(!onSand(x,z,.05,.54,.66,.27)||!free(x,z,.08))continue;take(x,z,.08);m++;
+          const f=fig(.56+q()*.06,pk(SUIT),'stand',{hat:q()<.3}),ph=q()*6,y0=topY(cellAt(x,z));f.g.position.set(x,y0,z);f.g.rotation.y=toSea(e)+(q()-.5)*.8;world.add(f.g);
+          AN.push(t=>{f.arms.forEach((a,i)=>{a.rotation.x=-.3-1.9*Math.max(0,Math.sin(t*.0075+ph+i*Math.PI))});f.g.position.y=y0+.012*Math.max(0,Math.sin(t*.015+ph))})}
+        /* swimmers: heads and shoulders above the water, arms sculling under the surface, or resting on a swim ring; a child more often in a ring */
+        /* K.sm of them (never in a ring) swim along the shore and back, .25 each way (STROKE; the crawl swims a thin loop, .045 to each side of that line) */
+        for(let m=0,k=0,sm=0;m<n(K.sw)&&k<160;k++){const [e,u,D]=at(-.53,-.34),[x,z]=pt(e,u,D),kid=q()<.4,rg=m===0||q()<(kid?.75:.3),go=!rg&&sm<K.sm&&k<120;
+          if(go?!roam(e,u,D,.07,.25)||![-1,-.5,0,.5,1].every(j=>free(x+e.tx*.25*j,z+e.tz*.25*j,.1)):!roam(e,u,D,.07,0)||!free(x,z,.16))continue;
+          if(go){sm++;[-1,-.5,0,.5,1].forEach(j=>take(x+e.tx*.25*j,z+e.tz*.25*j,.1))}else take(x,z,.16);m++;
+          const s=kid?.58+q()*.06:.76+q()*.08,f=fig(s,pk(SUIT),'swim',{ring:rg&&ring(),cap:!kid&&q()<.4&&pk(['#ffffff','#ffd43b','#e03131'])}),g=f.g,b0=WL-.115*s,ph=q()*6,dd=-near(x,z,land)[0];
+          g.position.set(x,b0,z);world.add(g);
+          if(go){const H=new THREE.Group();H.userData.person=1;H.userData.swim=1;g.userData={};H.add(g);world.add(H);g.rotation.order='XYZ';
+            /* the turn (「ターンの仕方がおかしい」: it used to stop and spin about its feet): it swims a long thin loop at one even pace, out along the shore, round a small half circle
+               (RT) and back beside its own track, always heading the way it goes; the holder is at the middle of its body, so it turns about its waist */
+            const LS=.5,RT=.045,PER=2*LS+2*Math.PI*RT,sp=splash(H),fm=foam(H);AN.push(t=>{const d=(t*.00005+ph*.3)%PER,k=d<LS?0:d<LS+Math.PI*RT?1:d<2*LS+Math.PI*RT?2:3,
+                th=k===0?0:k===1?(d-LS)/RT:k===2?Math.PI:Math.PI+(d-2*LS-Math.PI*RT)/RT,a=k===0?d-LS/2:k===2?LS/2-(d-LS-Math.PI*RT):(k===1?LS/2:-LS/2)+RT*Math.sin(th),b=k===0?-RT:k===2?RT:-RT*Math.cos(th),st=t*.0048+ph,n=Math.floor(st/6.2832),br=n%3===0?.75:0,
+                r=Math.sin(st)*(.35+br);H.position.set(x+e.tx*a+e.tz*b,WL,z+e.tz*a-e.tx*b);H.rotation.y=Math.atan2(e.tx*Math.cos(th)+e.tz*Math.sin(th),e.tz*Math.cos(th)-e.tx*Math.sin(th));
+                g.rotation.set(Math.PI/2,r,0);g.position.set(0,-.024*s,-.05*s);
+                f.arms.forEach((a,i)=>{a.rotation.x=st+i*Math.PI;a.rotation.z=0});f.legs.forEach((l,i)=>{l.rotation.x=.4*Math.sin(st*3+i*Math.PI)});
+                /* a hand goes in ahead of the head as its arm comes down past the front (st+i*PI near PI) */
+                let o=0,sd=0;[0,1].forEach(i=>{const u=((st+i*Math.PI)%6.2832+6.2832)%6.2832,k=u>2.9&&u<4.2?(u-2.9)/1.3:-1;if(k>=0&&1-k>o){o=1-k;sd=i?1:-1}});
+                sp.position.set(sd*.03*s,.003,.14*s);sp.scale.setScalar(.5+(1-o)*.7);sp.material.opacity=.7*o;
+                fm.position.set(0,.002,-.06*s);fm.scale.set(1,1,1+.3*Math.sin(st*3));fm.material.opacity=.3+.12*Math.sin(st*6)})}
+          else{const fl=flo(g,x,z,dd,e,b0,rg?.01:.022,rg?.13:.1,toSea(e)+Math.PI+(q()-.5)*2.4,ph);
+            AN.push(t=>{fl(t);f.legs.forEach((l,i)=>{const k=Math.sin(t*(rg?.0018:.0032)+ph+i*Math.PI);l.rotation.x=(rg?.18:.4)*k;l.rotation.z=(i?1:-1)*.08});f.arms.forEach((a,i)=>{const e=i?1:-1;if(rg){a.rotation.x=-1.35+.3*Math.max(0,Math.sin(t*.003+ph+i*Math.PI));a.rotation.z=e*.75}
+              else{a.rotation.x=-1.2+.2*Math.sin(t*.0035+ph);a.rotation.z=e*(.4+.35*Math.sin(t*.0035+ph+i))}})})}}}
+        else{/* the evening: a few stay at the water's edge, looking out to sea */
+          for(let m=0,k=0;m<K.eve&&k<60;k++){const [e,u,D]=at(.54,.62),[x,z]=pt(e,u,D);if(!onSand(x,z,.05,.54,.68,.27)||!free(x,z,.1))continue;take(x,z,.1);
+            const kid=m===1,f=fig(kid?.58:.76+q()*.08,pk(SUIT),'stand',{hat:!kid&&q()<.5}),ph=q()*6;m++;f.g.position.set(x,topY(cellAt(x,z)),z);f.g.rotation.y=toSea(e)+(q()-.5)*.5;world.add(f.g);
+            const y0=f.g.rotation.y;AN.push(t=>{f.arms.forEach((a,i)=>{a.rotation.x=kid?-.3-1.2*Math.max(0,Math.sin(t*.006+ph+i*Math.PI)):.1*Math.sin(t*.0015+ph+i)});f.g.rotation.y=y0+.15*Math.sin(t*.0006+ph)})}}
+        if(ST.length){const m=new THREE.Mesh(BGU.mergeGeometries(ST),SMt);m.receiveShadow=true;world.add(m)}
+        if(AN.length)anim.push(t=>AN.forEach(f=>f(t)))}}
     yield;/* a landmark's tree (treeM) reaching past the island's edge would be cut open by its clipping planes: it is drawn a little smaller about its foot (the middle of its lowest 3 cm), ending .02 inside */{world.updateMatrixWorld(true);const Wm=world.matrixWorld,Wi=Wm.clone().invert(),L=T.lay.N/2-.02,v=new THREE.Vector3();world.traverse(o=>{if(!o.userData.tree)return;const b=new THREE.Box3().setFromObject(o).applyMatrix4(Wi);if(b.max.x<=L&&b.max.z<=L&&b.min.x>=-L&&b.min.z>=-L)return;let fx=0,fz=0,n=0,k=1;o.traverse(m=>{if(!m.isMesh)return;const a=m.geometry.attributes.position;for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(m.matrixWorld).applyMatrix4(Wi);if(v.y<b.min.y+.03){fx+=v.x;fz+=v.z;n++}}});if(!n)return;fx/=n;fz/=n;[[b.max.x-fx,L-fx],[fx-b.min.x,L+fx],[b.max.z-fz,L-fz],[fz-b.min.z,L+fz]].forEach(([r,room])=>{if(r>room&&room>0)k=Math.min(k,room/r)});if(k<1){const p=o.getWorldPosition(new THREE.Vector3()).applyMatrix4(Wi),q=new THREE.Vector3(fx+(p.x-fx)*k,p.y,fz+(p.z-fz)*k).applyMatrix4(Wm);o.scale.multiplyScalar(k);o.position.copy(o.parent.worldToLocal(q))}})}flush(world);flushI(world);
     /* any ball made as its own mesh is smooth-shaded too */
     yield;{const SM=new Map();world.traverse(m=>{if(!m.isMesh||m.geometry?.type!=='SphereGeometry')return;const fix=x=>{if(!x||!x.flatShading)return x;if(!SM.has(x)){const y=x.clone();y.flatShading=false;y.needsUpdate=true;SM.set(x,y)}return SM.get(x)};m.material=Array.isArray(m.material)?m.material.map(fix):fix(m.material)})}
@@ -8790,6 +8904,10 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
         nodes.forEach(m=>{const pe=m.e.filter(e=>e.k==='p'||e.k==='x');if(m.out)m.kd='edge';else if(pe.length<=1)m.kd='end';else if(pe.length>2||pe.some(e=>e.k==='x'))m.kd='junc';
           else{const d=pe.map(e=>{const o=e.A===m?e.q:e.p,a=e.A===m?e.p:e.q,l=Math.hypot(o[0]-a[0],o[1]-a[1]);return [(o[0]-a[0])/l,(o[1]-a[1])/l]});m.kd=d[0][0]*d[1][0]+d[0][1]*d[1][1]<-.87?'mid':'corner'}});
         const CN=nodes.filter(m=>(m.kd==='corner'||m.kd==='junc')&&m.e.some(e=>e.k==='p'));
+        /* [seaend] a pavement that runs on (through middles) only to the end of a street at the sea or a river (by its barrier): se on each of its walks
+           (d: the way toward that end, x: how far the end lies past the walk's own end that way) */
+        nodes.forEach(m=>{const s=m.e[0];if(m.kd!=='end'||s.k!=='p')return;const o=s.A===m?s.B:s.A,l=Math.hypot(m.x-o.x,m.z-o.z),c=cOf(m.x+(m.x-o.x)/l*.12,m.z+(m.z-o.z)/l*.12);
+          if(!c||c.t!=='sea'&&c.t!=='river')return;for(let e=s,n=m,x=0;e&&x<.5;){e.se={d:e.B===n?1:-1,x};x+=e.len;n=e.A===n?e.B:e.A;if(n.kd!=='mid')break;e=n.e.find(q=>q!==e&&q.k==='p')}});
         /* a pavement's run from corner to corner (through its middles) is wide enough for a hat or a parasol (wr) only if it is all along: one with one chooses only those at a corner, so it does not meet a narrow stretch in a middle and turn back there */
         for(const s of WS)if(s.k==='p'&&s.wr===undefined){const r=[s];for(let k=0;k<r.length;k++)for(const m of [r[k].A,r[k].B])if(m.kd==='mid')for(const e of m.e)if(e.k==='p'&&!r.includes(e))r.push(e);const ok=r.every(e=>e.wd);r.forEach(e=>e.wr=ok)}
         const pv=WS.filter(s=>s.k==='p'),tot=pv.reduce((a,s)=>a+s.len,0),R=rng(T.seed^0x5a17),
@@ -8800,8 +8918,8 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
              under them and its edge cut in a curve from tip to tip, a paler lining under it, a tip, a thin shaft and a crook handle; its foot (y 0) is the hand, the rim
              Y0 over it, at a figure's scale 1 (R: the canopy's radius, H: its rise, SG: the cloth's sag, SC: how far the edge curves in between tips, F: the lace frill's depth) */
           PC=new Map(),PM=mat('#ffffff',{vertexColors:true,flatShading:false}),PAR=c=>{let g=PC.get(c);if(g)return g;
-            const N=8,R=.055,H=.026,PW=1.7,SG=.0035,SC=.05,Y0=.1575,
-              F=.009,LN=mix(c,'#ffffff',.6),
+            const N=8,R=.075,H=.034,PW=1.7,SG=.0045,SC=.05,Y0=.165,
+              F=.011,LN=mix(c,'#ffffff',.6),
               /* a point of the canopy at angle a, t of the way out: ph is where it is between two ribs (0 at one, 1 at the next) */
               cp=(a,t,dy=0)=>{const ph=a/(2*Math.PI)*N%1,sg=Math.sin(Math.PI*ph),r=R*t*(1-SC*sg*t**6);return [r*Math.sin(a),Y0+H*(1-t**PW)-SG*sg*Math.sin(Math.PI*t*.9)+dy,r*Math.cos(a)]},
               /* a grid of rows (ring by ring) round the axis, wrapped, in the colour col gives it; under: its faces turned down */
@@ -8828,9 +8946,14 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
             if(o.coat){part(new THREE.CapsuleGeometry(.036*sc,.06*sc,3,8),cm,0,.078*sc);part(new THREE.TorusGeometry(.021*sc,.008*sc,5,12).rotateX(Math.PI/2),mat(o.coat),0,.137*sc)}
             if(o.hat){part(new THREE.CylinderGeometry(.046*sc,.046*sc,.005*sc,14),mat('#e9d6a0'),0,.188*sc);part(new THREE.CylinderGeometry(.026*sc,.03*sc,.026*sc,12),mat('#e9d6a0'),0,.2*sc);part(new THREE.CylinderGeometry(.0305*sc,.0305*sc,.006*sc,12),mat('#c8553d'),0,.193*sc)}
             if(o.umb){g.userData.umb=1;arms[1].rotation.x=-.75;
-              /* a summer parasol in the hand, leant back and out a little over the shoulder */
-              if(o.par){const m=part(PAR(o.umb),PM,.03*sc,.08*sc,.03*sc);m.scale.setScalar(sc);m.rotation.set(-.18,0,-.08)}else
-              {part(new THREE.CylinderGeometry(.0025*sc,.0025*sc,.2*sc,5),mat('#5b5f66'),.03*sc,.17*sc,.03*sc);part(new THREE.ConeGeometry(o.r*sc,.035*sc,10,1,true),mat(o.umb,{side:THREE.DoubleSide}),.03*sc,.255*sc,.03*sc)}}
+              /* [umbrella] held in the right hand (u turns about it), its canopy at a real one's size beside the figure: about twice its shoulders across.
+                 ub: u, its resting lean (bx, bz), the canopy's radius r, its rim L up the shaft from the hand, and lo: its rim's lowest point over the feet */
+              const u=new THREE.Group();u.position.set(.03*sc,.08*sc,.03*sc);g.add(u);
+              /* a summer parasol (85 cm across), leant back and out a little over the shoulder */
+              if(o.par){part(PAR(o.umb),PM,0,0,0,u).scale.setScalar(sc);g.userData.ub={u,bx:-.18,bz:-.08,r:.078*sc,L:.165*sc,lo:.22*sc}}else
+              /* an umbrella (ref. a 65 cm 長傘, 1.1 m across): a dome of 8 panels (a sphere's cap, .2 across, .045 deep), its rim a little over the head, upright in the hand (its shaft clear of the head) */
+              {part(new THREE.CylinderGeometry(.0025*sc,.0025*sc,.21*sc,5),mat('#5b5f66'),0,.095*sc,0,u);part(new THREE.SphereGeometry(.133*sc,8,4,0,2*Math.PI,0,.846),mat(o.umb,{side:THREE.DoubleSide}),0,.06*sc,0,u);g.userData.ub={u,bx:0,bz:0,r:.1*sc,L:.148*sc,lo:.228*sc}}
+              u.rotation.set(g.userData.ub.bx,0,g.userData.ub.bz)}
             /* a schoolchild's randoseru and yellow cap */
             if(o.kid){part(new THREE.BoxGeometry(.05*sc,.056*sc,.03*sc),mat(o.kid),0,.1*sc,-.044*sc);const cp=mat('#ffd43b');part(new THREE.SphereGeometry(.034*sc,12,6,0,Math.PI*2,0,Math.PI/2),cp,0,.175*sc);part(new THREE.CylinderGeometry(.026*sc,.026*sc,.004*sc,10,1,false,-Math.PI/2,Math.PI),cp,0,.177*sc,.012*sc)}
             /* clipped at the island's edge, like the cars, so one going out over it is cut off there */g.traverse(o=>{if(o.isMesh)o.material=clipM(o.material)});
@@ -8839,7 +8962,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
         const P=[],pos=(s,u,o)=>{const k=Math.max(0,Math.min(s.K-1.001,u/s.len*(s.K-1))),i=Math.floor(k),f=k-i,a=s.f;for(let c=0;c<3;c++)o[c]=a[i*3+c]+(a[i*3+3+c]-a[i*3+c])*f;if(Math.abs(a[i*3+4]-a[i*3+1])>.008)o[1]=a[i*3+(f<.5?1:4)];return o},
           add=(s,u,d,F,v)=>{const q=pos(s,u,[0,0,0]);const w={...F,s,u,d,x:q[0],y:q[1],z:q[2],v,cv:0,ox:0,oz:0,ovx:0,ovz:0,hs:[],yaw:Math.atan2((s.q[0]-s.p[0])*d,(s.q[1]-s.p[1])*d),ph:R()*6,amp:0,st:0,pz:0,m:'net'};P.push(w);shade(w);return w},
           room=(q,r)=>!P.some(w=>w.g.visible&&Math.hypot(w.x-q[0],w.z-q[2])<r);
-        const S=T.season,day=T.time==='朝'||T.time==='昼',CW=['#3b4a6b','#6b4a3a','#4a4f57','#8a6d4b','#7a2f3a','#2f5a4a'],dress=()=>S==='冬'?{coat:['#d84a3a','#f2efe6','#e8c34a','#5a8ac0'][Math.floor(R()*4)],umb:T.fx.has('snow')&&R()<.6?['#e9eef2','#d84a3a','#3d6fb0','#f2c94c'][Math.floor(R()*4)]:null,r:.06}
+        const S=T.season,day=T.time==='朝'||T.time==='昼',CW=['#3b4a6b','#6b4a3a','#4a4f57','#8a6d4b','#7a2f3a','#2f5a4a'],dress=()=>S==='冬'?{coat:['#d84a3a','#f2efe6','#e8c34a','#5a8ac0'][Math.floor(R()*4)],umb:T.fx.has('snow')&&R()<.6?['#e9eef2','#d84a3a','#3d6fb0','#f2c94c'][Math.floor(R()*4)]:null}
             :S==='夏'&&day?(R()<.35?{hat:1}:R()<.45?{umb:['#ffffff','#f2c4d2','#cddff0','#f4e2ad'][Math.floor(R()*4)],par:1}:{}):{};
         /* the pace: 12.75-16.5 cm a second (a figure is 16 cm tall, so 1.3-1.65 m/s: a brisk, natural walk; was two thirds of it) */
         for(let k=0,tries=0;k<nW&&tries<200;tries++){const o=dress(),ps=o.hat||o.umb?pv.filter(s=>s.wd):pv;if(!ps.length)continue;const sl=ps||pv,s=sl[Math.floor(R()*sl.length)],u=R()*s.len;/* (spread out: 60 cm from anyone, after many tries 20 cm) */if(!room(pos(s,u,[0,0,0]),tries<150?.6:.2))continue;
@@ -8968,7 +9091,21 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
           /* the figure where it stands, its legs and arms swinging with its steps (cv: how far it went this frame) */
           pose=(w,dt)=>{w.amp+=((w.cv>0?.55:0)-w.amp)*Math.min(1,dt/120);const a=w.amp*Math.sin(w.ph),L=.05*w.sc;
             w.legs[0].rotation.x=a;w.legs[1].rotation.x=-a;w.arms[0].rotation.x=-a*.8;if(!w.g.userData.umb)w.arms[1].rotation.x=a*.8;
-            /* the legs swing up to .55 rad (31 deg) each way at full pace; the body rides low by as much as the swinging legs lift it, so both feet stay on the ground */w.g.position.set(w.x,w.y-L*(1-Math.cos(a)),w.z);w.g.rotation.y=w.yaw+(w.gl||0);w.g.rotation.x=w.pz>0&&w.lk!==undefined?-.12:0;};
+            /* the legs swing up to .55 rad (31 deg) each way at full pace; the body rides low by as much as the swinging legs lift it, so both feet stay on the ground */w.g.position.set(w.x,w.y-L*(1-Math.cos(a)),w.z);w.g.rotation.y=w.yaw+(w.gl||0);w.g.rotation.x=w.pz>0&&w.lk!==undefined?-.12:0;
+            /* [umbrella] 傘かしげ (ref. the Edo manner of tilting one's umbrella away from someone passing): the canopy leans away from anyone it would touch within the next
+               half second (another's canopy: each leans half; a head or a hat as high as its rim) and from the town's things at its height (cn, below), easing in and out over a quarter second, at most .45 of its rim's height over the hand */
+            const ub=w.g.userData.ub;if(ub){const yc=Math.cos(w.yaw),ys=Math.sin(w.yaw),q=cn(w.x+.03*w.sc*(yc+ys),w.y,w.z+.03*w.sc*(yc-ys));let ax=0,az=0;for(let a=0;a<8;a++){const c=-Math.cos(a*Math.PI/4),n=-Math.sin(a*Math.PI/4),m=ub.r+.005-q[a]-ax*c-az*n;if(m>0){ax+=c*m;az+=n*m}}const vx=ys*w.cv,vz=yc*w.cv;
+              for(const o of P){if(o===w||!o.g.visible)continue;const dx=o.x-w.x,dz=o.z-w.z,ob=o.g.userData.ub;if(dx*dx+dz*dz>.09||!ob&&o.sc*(o.wide?.213:.202)<ub.lo-.004)continue;
+                const rx=Math.sin(o.yaw)*o.cv-vx,rz=Math.cos(o.yaw)*o.cv-vz,r2=rx*rx+rz*rz,t=r2>1e-12?Math.max(0,Math.min(500,-(dx*rx+dz*rz)/r2)):0,
+                  nd=(ub.r+(ob?ob.r:(o.wide?.046:.032)*o.sc)+.004-Math.hypot(dx+rx*t,dz+rz*t))*(ob?.5:1),l=Math.hypot(dx,dz)||1;if(nd>0){ax-=dx/l*nd;az-=dz/l*nd}}
+              const k=Math.min(1,dt/250);w.ux=(w.ux||0)+(ax-(w.ux||0))*k;w.uz=(w.uz||0)+(az-(w.uz||0))*k;const c=Math.cos(w.g.rotation.y),s=Math.sin(w.g.rotation.y);let lx=w.ux*c-w.uz*s,lz=w.ux*s+w.uz*c;
+              /* (never in toward its own head, which is in from the hand: that part of the lean goes forward or back instead, so the shaft passes in front of the face or behind the head) */
+              const hd=-(lx+lz)*Math.SQRT1_2;if(hd>0){const qx=lx+hd*Math.SQRT1_2,qz=lz+hd*Math.SQRT1_2,qd=qx*lx+qz*lz,f=qd>1e-12?Math.min(3,(lx*lx+lz*lz)/qd):0;lx=qx*f;lz=qz*f}
+              const ml=Math.hypot(lx,lz),mx=.45*ub.L;if(ml>mx){lx*=mx/ml;lz*=mx/ml}ub.u.rotation.set(ub.bx+Math.asin(lz/ub.L),0,ub.bz-Math.asin(lx/ub.L))}};
+        /* [umbrella] the room for a canopy about (x,z) at its height (16.5-23.5 cm over the feet: clear of a wall, a signal's head, a branch): in each of 8 ways, how far it is clear, out to 11 cm;
+           on a 2 cm grid, worked out where first needed. A canopy leans away from each way, as far as it would reach into it (and 5 mm) */
+        const CNC=new Map(),cn=(x,y,z)=>{const i=Math.round(x*50),j=Math.round(z*50),key=i+','+j+','+Math.round(y*50);let v=CNC.get(key);if(!v){x=i/50;z=j/50;
+            v=Array.from({length:8},(_,a)=>{const c=Math.cos(a*Math.PI/4),n=Math.sin(a*Math.PI/4);let d=0;while(d<.11&&free(x+c*d,z+n*d,y+.109,.01,.126))d+=.01;return d});CNC.set(key,v)}return v};
         let last=0;anim.push(t=>{const dt=last?Math.max(0,Math.min(60,t-last)):0;last=t;const m=t%SC;
           for(const w of P){if(w.G&&w.G.m[0]!==w)continue;
             if(w.m==='in'){if((w.tin-=dt)<=0&&room(w.home.p,.12)){w.m='net';w.g.visible=true;w.s=w.home;w.d=1;w.u=0;w.ox=w.oz=w.ovx=w.ovz=0;w.out=12000+R()*18000;/* (one who only went in for a while does not live there) */if(w.dv)w.home=w.dv=null}else continue}if(w.home)w.out-=dt;
@@ -9044,6 +9181,12 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
             let va=1;for(const o of P){if(o===w||!o.g.visible||w.G&&o.G===w.G)continue;const dx=o.x-w.x,dz=o.z-w.z,ah=dx*hx+dz*hz;if(ah<=0||ah>.3||Math.sin(o.yaw)*hx+Math.cos(o.yaw)*hz>.5||Math.abs(dx*hz-dz*hx)>pd(w,o))continue;va=Math.min(va,Math.max(.3,Math.min(1,.3+.7*(ah-.09)/.15)))}
             /* [yield] the one giving way eases to a stop at its spot (slowing over its last 6 cm, as one braking evenly) */
             if(w.yf){let r=0;for(const p of way(w))if(p.s===w.ys.s){r=Math.max(0,p.t0+(w.ys.u-p.u0)*p.d);break}va=Math.min(va,Math.sqrt(Math.max(0,Math.min(1,(r-.002)/.06))))}
+            /* [seaend] going toward the end of a street at the water (on its own way, not giving way, backing off or going home): it eases to half its pace over its last 6 cm to its own
+               turning spot, 12-22 cm short of the end (1.2-2.2 m: level with the barrier or a little before it; set from its number and how many times it has come,
+               not the town's dice), and turns round there without stopping (a line of schoolchildren turns there as a line, as soon as it can) */
+            {const se=w.s.se;if(se&&se.d===w.d&&w.m==='net'&&!w.rt&&!w.yf&&w.yb===undefined&&!(w.gb&&w.gb.length)){if(w.sb===undefined){const f=(P.indexOf(w)*7919+(w.sn=(w.sn||0)+1)*104729)%1000/1000;w.sb=.12+.1*f}
+              const r=(w.d>0?w.s.len-w.u:w.u)+se.x-w.sb;if(r>.004)va=Math.min(va,.5+.5*Math.min(1,r/.06));
+              else if(w.G?rev(w.G):(w.d=-w.d,w.hs=[],true))w.sb=undefined}}
             /* [considerate] two whose ways cross (round a corner, at a kerb, over a crossing; not one coming straight at it, kept to the left above, nor one going its way) look 1.5 s ahead:
                where they would come within their bodies and 2 cm of each other, the one that would get there later eases off (to a stop 0.3 s short) and lets the other by first,
                glancing at it; one standing still is gone round as above, and one out on a crossing keeps going (the others wait for it) */
@@ -9731,10 +9874,11 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       train_com:{t:'通勤電車',l:['ぎん色の車体に青緑の帯の、ドアがたくさんある通勤電車です。',['!冬','町の外から帰ってくる人、町を出ていく人。いろいろな人の「行ってきます」と「ただいま」をのせて、今日も走ります。'],['冬','雪の日も、屋根に雪を積もらせず、元気に走っています。']]},
       earth:{t:'島の土',l:['空にうかぶ、この島のがけの土です。','何層にも重なった土は、町ができるずっと前からの、長い時間の積み重ねなのかもしれません。']},
       rock:{t:'島の底の岩',l:['町をまるごと持ち上げている、大きな岩です。','下から見上げる人はいませんが、この岩がいちばんの力持ち。今日も黙って、町を支えています。']},
-      beach:{t:'砂浜',l:[['夏&!night','町のはしに広がる、白い砂浜です。'],['夏&!night','夏には、海水浴の人でにぎわいます。'],['!夏','海ぞいに広がる、砂浜です。'],['!夏','沖からやってきた波が、砂の上をすべるように寄せては返しています。'],['夏&night','海ぞいに広がる、砂浜です。'],['夏&night','沖からやってきた波が、砂の上をすべるように寄せては返しています。']]},
+      beach:{t:'砂浜',l:[['夏&!night','町のはしに広がる、白い砂浜です。'],['夏&!night','夏には、海水浴の人でにぎわいます。'],['夏&!lit&ring','浮き輪につかまって、波にゆられている人もいます。'],['!夏','海ぞいに広がる、砂浜です。'],['!夏','沖からやってきた波が、砂の上をすべるように寄せては返しています。'],['夏&night','海ぞいに広がる、砂浜です。'],['夏&night','沖からやってきた波が、砂の上をすべるように寄せては返しています。']]},
       umb:{t:'ビーチパラソル',l:['夏の砂浜にひらいた、ビーチパラソルです。','強い日ざしも、パラソルの下ならすずしそうです。']},
       lamp:{t:'街灯',l:[]},
       bench:{t:'ベンチ',l:[]},
+      person_swim:{t:'海水浴の人',l:['夏の浜で、海水浴を楽しんでいる人です。',['!dusk','泳いだり、砂で遊んだり、タオルの上でひと休みしたり、みんな思い思いにすごしています。'],['dusk','日がかたむいてきました。波打ちぎわで、もう少しだけ海をながめています。']]},
       person:{t:'まちの人',l:['この町でくらしている人です。','どこへ行くところなのでしょう。今日の晩ごはんは何でしょう。','あなたの名前からできた町で、もう、だれかの毎日がはじまっています。']},
       car_sedan:{t:'車',l:[]},
       car_hatchback:{t:'車',l:[]},
@@ -9816,7 +9960,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
        (as in 4): a chip opens the same card at its thing. In 9 almost every thing has a card: the town's ordinary things (trees, lawns, streets, people, cars...) too */
     L.removeAttribute('aria-hidden');const row=document.createElement('span');row.className='coc';fig.querySelector('.sign').appendChild(row);
     let TT=null,HL=null,card=null,ring=null,rmo=null;const SR=new THREE.Raycaster(),NDC=new THREE.Vector2(),Q=new THREE.Vector3();
-    const tcond=(T,w)=>{if(w.includes('&'))return w.split('&').every(x=>tcond(T,x));if(w[0]==='!')return !tcond(T,w.slice(1));const tm=T.time,cs=T.lay.all;return w==='lit'?tm==='夕方'||tm==='夜':w==='night'?tm==='夜':w==='dusk'?tm==='夕方':w==='noon'?tm==='昼':w==='tw'?tm==='朝'||tm==='夕方':
+    const tcond=(T,w)=>{if(w.includes('&'))return w.split('&').every(x=>tcond(T,x));if(w[0]==='!')return !tcond(T,w.slice(1));const tm=T.time,cs=T.lay.all;return w==='lit'?tm==='夕方'||tm==='夜':w==='ring'?!!T.lay.swR:w==='night'?tm==='夜':w==='dusk'?tm==='夕方':w==='noon'?tm==='昼':w==='tw'?tm==='朝'||tm==='夕方':
       w==='sea'?T.ter==='海辺':w==='whale'||w==='calm'?T.cv.has(w):w==='xing'?cs.some(c=>c.rail&&c.t==='road'):w==='water'?cs.some(c=>c.t==='sea'||c.t==='river'):w==='small'||w==='big'?T.fx.has(w):w==='edgefall'?T.cv.has('fall')&&!T.lay.fall:/^fr_/.test(w)?cs.some(c=>c.o&&c.o.k==='orc'&&c.o.fk===w.slice(3)):/^pal_/.test(w)?T.pal.n===PAL[+w.slice(4)].n:BIRD.has(w)?birdOf(T)===w:T.season===w};
     /* the kind of the town's birds, as the app picks it: gulls where the island has sea; inland, swallows from April to September (with no month: in a spring or a summer),
        a flock of ムクドリ in an autumn without them, else sparrows */
@@ -9933,7 +10077,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       {const q=C[Math.min(N-1,Math.max(0,ii))][Math.min(N-1,Math.max(0,jj))];if(Math.max(Math.abs(p.x),Math.abs(p.z))>N/2-.03&&p.y<(q.t==='sea'||q.t==='river'||q.pond?-.05:q.e*.3-.03))return 'earth'}
       /* a person (standing, or sitting), a car by its model; the train at the platform stays the station's */
       const up=[];if(o.isObject3D)for(let q=o;q&&q!==world;q=q.parent)up.push(q);
-      {const pp=up.find(q=>q.userData.person);if(pp){fol(pp);return 'person'}}
+      {const pp=up.find(q=>q.userData.person);if(pp){fol(pp);return pp.userData.swim?'person_swim':'person'}}
       if(up.length){const cr=up.find(q=>q.userData.rvCar),k=carKey(cr||o);if(k){if(cr)fol(cr);return k}}
       /* a signal at a crossroads; on a fireworks night the launch barge (台船) and the yakatabune on the water (they bob: the card follows) */
       if(up.some(q=>q.userData.signal))return 'signal';
@@ -10473,7 +10617,7 @@ function apply(T){
   $('ts').textContent=T.two?`${T.A.n} と ${T.B.n} のまち`:(T.A.n?`${T.A.n} のまち`:'名前を入れてください');
   const has2=T.lm2&&T.lay?.lms?.includes(T.lm2.k),sym=T.two?`${T.A.lm.n}（${T.A.n}）・${T.B.lm.n}（${T.B.n}）`:T.A.lm.n+(has2?'・'+T.lm2.n:'');
   const flower=T.two?`${FLOWERS[T.A.m-1]}と${FLOWERS[T.B.m-1]}`:FLOWERS[T.A.m-1];
-  const rows=[['地形',T.two?'川をはさんだ二つの地区':T.ter],['季節',`${T.season}（${T.sWhy}）`],['時間',T.tWhy?`${T.time}（${T.tWhy}）`:T.time],['人口',T.pop.toLocaleString('ja-JP')+'人'],['シンボル',sym],['町の花',flower],['名物',T.food],['街並み',`<span class="sw" style="background:${T.pal.w[1]}"></span><span class="sw" style="background:${T.pal.r[0]}"></span>${T.pal.n}`]];
+  const rows=[['地形',T.two?'川をはさんだ二つの地区':T.ter],['季節',`${T.season}（${T.sWhy}）`],['時間',T.tWhy?`${T.time}（${T.tWhy}）`:T.time],['人口',T.pop.toLocaleString('ja-JP')+'人'],['シンボル',sym],['町の花',flower],['名物',T.food],['街並み',`<span class="sw" style="background:${(T.pal.st||T.pal).w[1]}"></span><span class="sw" style="background:${(T.pal.st||T.pal).r[0]}"></span>${T.pal.n}`]];
   if(T.two)rows.splice(4,0,['ふたつを結ぶ橋',T.bridge]);
   const wfL=wfRest(T)&&T.lay?.all.some(c=>c.fld)?'スイセンの花畑':'',lab0=h=>wfL&&/花畑/.test(h.e[3])?wfL:T.flk==='lotus'&&/花畑/.test(h.e[3])?'ハスの咲く池':T.gk&&/花畑/.test(h.e[3])?GDK[T.gk].lb:T.flk&&/花畑/.test(h.e[3])?FLN[T.flk]+(FLN[T.flk].endsWith('花')?'畑':'の花畑'):T.fx.has('small')&&h.e[4].lm==='zoo'?'ふれあい牧場':T.b2fw&&(h.e[4].fx||[]).includes('birds')?({'空をわたる鳥':'夜空をわたる花火','広い空と鳥':'広い空と花火'}[h.e[3]]||h.e[3].replace(/鳥/g,'花火')):h.e[3];
   const FLD={春:'水を張った田んぼ',夏:'青々とした田んぼ',秋:'黄金の田んぼ',冬:'雪の田んぼ'},lab=h=>{const f=h.e[4].fx||[],t=lab0(h);const CVL={'一':['estar','夕やけと一番星'],'壱':['estar','夕やけと一番星'],'三':['crescent','三日月の夜'],'朔':['nomoon','月のない新月の星空'],'斗':['dipper','北斗七星の夜空'],'彗':['comet','ほうき星の夜空'],'凪':['calm','波の静かな凪の海'],'鯨':['whale','鯨の泳ぐ海'],'滝':['fall','滝の流れ落ちるまち'],'湖':['lake','湖のあるまち'],'雲':[null,'雲の流れる空と鳥']},cl=CVL[h.src];

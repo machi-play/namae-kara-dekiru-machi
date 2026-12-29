@@ -6,7 +6,7 @@ towerbase towerbase/fix_towerbase.py --variant 1
 shopday shopfront/fix_shopday.py --variant 1
 towerbottom towerbottom/fix_towerbottom.py
 coretop coretop/fix_coretop.py --variant 2
-palettes2 palettes2/fix_palettes2.py --variant C
+palettes2 palettes2/fix_palettes2.py --variant D
 roseedge sunflower/roseedge/fix_roseedge.py --variant 1
 rosearch sunflower/roseedge/fix_rosearch.py --variant 2
 islandcorner islandcorner/fix_islandcorner.py
@@ -17,3 +17,9 @@ tapcardpre tapcard/fix_tapcard_pre.py
 tapcard tapcard/fix_tapcard.py --variant 1
 nashi nashi/fix_nashi.py --variant 6
 walkers walkers/fix_walkers.py
+swimmers swimmers/fix_swimmers.py --variant 1
+toriicard toriicard/fix_toriicard.py
+stemshort stemshort/fix_stemshort.py
+conifersnow conifersnow/fix_conifersnow.py --variant 1
+hilllookout hilllookout/fix_hilllookout.py
+lookoutparts hilllookout/fix_lookoutparts.py

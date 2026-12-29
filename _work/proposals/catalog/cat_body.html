@@ -1,5 +1,6 @@
 <section class="cat" aria-label="全部の要素">
-  <p class="catnow"><b id="tn"></b> <span id="ts"></span></p>
+  <div class="catnow"><button type="button" id="cprev" aria-label="前の要素">← 前</button><p><b id="tn"></b> <span id="ts"></span> <small id="tk"></small></p><button type="button" id="cnext" aria-label="次の要素">次 →</button></div>
+  <p id="ta" class="cattap" hidden></p>
   <div id="stbar" class="stbar">
     <div class="stg" role="group" aria-label="季節"><span>季節</span><button type="button" data-s="" aria-pressed="true">そのまま</button><button type="button" data-s="春" aria-pressed="false">春</button><button type="button" data-s="夏" aria-pressed="false">夏</button><button type="button" data-s="秋" aria-pressed="false">秋</button><button type="button" data-s="冬" aria-pressed="false">冬</button></div>
     <div class="stg" role="group" aria-label="時間"><span>時間</span><button type="button" data-t="" aria-pressed="true">そのまま</button><button type="button" data-t="朝" aria-pressed="false">朝</button><button type="button" data-t="昼" aria-pressed="false">昼</button><button type="button" data-t="夕方" aria-pressed="false">夕方</button><button type="button" data-t="夜" aria-pressed="false">夜</button></div>

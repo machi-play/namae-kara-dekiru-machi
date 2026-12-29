@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """梨棚をていねいに描く。棚は平らな板をやめ、針金の上に葉のかたまりをのせて、すき間から下が見える。
-8〜10月は、短い軸で棚の下にさがる梨。
+8〜10月は、短い軸で棚の下にさがる梨。（案3〜6の軸は、はじめの0.6倍の長さ：next_week B26）
 --variant 1 和梨：少しつぶれた丸い実、黄土色の肌に細かな点
 --variant 2 1 に加えて、いくつかは白い紙の袋をかぶったまま（袋かけ）
 --variant 3 写真のような梨園：苔むした灰色の幹が弓なりに分かれ、太い枝が針金のすぐ下を横にのびる。
@@ -27,7 +27,7 @@ def NEW(v):
       +("a yellow-green gold skin, many of them, " if v==3 else "a russet gold skin, ")+
       "with fine pale dots (lenticels), darker at the bottom, each hanging on a short stalk from the wires just under the canopy, spaced apart and clear of the trunks and limbs"
       +("; some still in their white paper bags (袋かけ)" if v==2 else "")+" */"
-      f"const FR=[],ST=[],BG=[],P=[],pc=new THREE.Color(),pa=new THREE.Color('{pa}'),pb=new THREE.Color('{pb}'),pd=new THREE.Color('{pd}'),bt=top-{'.045' if v==3 else '.03'};"
+      f"const FR=[],ST=[],BG=[],P=[],pc=new THREE.Color(),pa=new THREE.Color('{pa}'),pb=new THREE.Color('{pb}'),pd=new THREE.Color('{pd}'),bt=top-{'.028' if v==3 else '.03'};"
       f"for(let f=0,t=0;f<{n}&&t<200;t++){{const fx=x0-.4+q()*.8,fz=z0-.4+q()*.8;if(P.some(([a,b])=>Math.hypot(a-fx,b-fz)<{sp})||[.3,.7].some(u=>Math.hypot(x0-.5+u-fx,z0-fz)<{clr}))continue;P.push([fx,fz]);f++;"
       f"const r={r0}+{dr}*q(),cy=bt-.004-r*.88;if({bag}&&f%3===1){{const g=new THREE.CylinderGeometry(.01,.02,.044,8,1);g.translate(fx,bt-.022,fz);g.deleteAttribute('uv');BG.push(g.toNonIndexed());continue}}"
       "const g=new THREE.SphereGeometry(r,16,12).scale(1,.88,1);g.deleteAttribute('uv');const p=g.attributes.position,cl=new Float32Array(p.count*3);"
