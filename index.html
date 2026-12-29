@@ -10201,7 +10201,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       /* plain divs and spans only (the app styles some bare elements); the inner box scrolls, so the tail outside the card is not clipped */
       d.innerHTML=`<div class="coin"><div class="coH">${src.map(s=>`<b>${esc(s.src)}</b>`).join('')}<span class="coN">${esc(title)}</span></div>`+
         (src.length&&src[0].lab!==title?`<div class="cot">${src.map(s=>`「${esc(s.src)}」→ ${esc(s.lab)}`).join('　')}</div>`:'')+
-        (ls.length?`<div class="coP">${esc(ls.join(''))}</div>`:'')+'</div>';
+        (ls.length?`<div class="coP">${/* [smallfix] each sentence of a card starts on a line of its own */ls.map(esc).join('<br>')}</div>`:'')+'</div>';
       L.appendChild(d);return d}
     /* [tapcard] a tap opens the whole card at once (a thing that reacts reacts as it opens). The card is set where it covers neither the thing nor what it does
        (its box on the stage, or its boxes: the thing and its motion, when it is tapped), and stays there while the thing moves: it is set again only when the view
