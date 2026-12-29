@@ -28,13 +28,13 @@ NEW_L = r"""        /* [lantern] the lantern room (灯室): a low dark base wall
           /* the gallery's rails on its posts, and the roof's ball finial */
           [.2,.13].forEach((h,i)=>LM(TR(new THREE.TorusGeometry(.3,i?.005:.007,5,24).rotateX(Math.PI/2),x,gy+h,z),dk));LM(TR(new THREE.SphereGeometry(.028,10,8),x,gy+.36+.265,z),'#e04848')}
 """
-NEW_L3 = r"""        /* [lantern] 案3 シンプル (after the user's picture): the lantern is one softly glowing pale-gold drum with six dark glazing bars and a dark ring at its foot and head,
+NEW_L3 = r"""        /* [lantern] 案3 シンプル (after the user's picture): the lantern is one drum of pale glass by day (lit warm gold at dusk and at night) with six dark glazing bars and a dark ring at its foot and head,
            a dark gallery with a top rail and a knee rail on its posts, a wide red cone roof with a small dark spike. One group for the whole top (the roof too, below),
            so that it comes down and bounces in one piece with the tower when the town is made */
         const LG=new THREE.Group();LG.userData.nosnow=1;world.add(LG);{
           const LM=(geo,c,o)=>{const m=new THREE.Mesh(geo,mat(c,o));m.castShadow=m.receiveShadow=true;m.userData.nosnow=1;LG.add(m);return m},dk='#353c47',ly=gy+.06,TAU=Math.PI*2;
           /* the drum has a material of its own: a tap makes it flash (rxLens) */
-          const lz=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.3,12),new THREE.MeshStandardMaterial({color:'#fbf3c4',emissive:'#ffd24d',emissiveIntensity:lit?1.5:.25,roughness:.4}));
+          const lz=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.3,12),new THREE.MeshStandardMaterial({color:lit?'#fbf3c4':'#dcebf2',emissive:'#ffd24d',emissiveIntensity:lit?1.5:0,roughness:lit?.4:.25}));/* by day the lamp is out: plain pale glass, not yellow; lit warm at dusk and at night */
           lz.position.set(x,ly+.15,z);lz.castShadow=lz.receiveShadow=true;lz.userData.nosnow=1;lz.userData.lhLens=lz.material.emissiveIntensity;LG.add(lz);
           for(let q=0;q<6;q++){const a=(q+.5)/6*TAU;LM(TR(new THREE.BoxGeometry(.014,.3,.014),x+Math.cos(a)*.182,ly+.15,z+Math.sin(a)*.182,-a),dk)}
           [.012,.288].forEach(h=>LM(TR(new THREE.CylinderGeometry(.19,.19,.024,12),x,ly+h,z),dk));
