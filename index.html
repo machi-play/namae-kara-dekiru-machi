@@ -2959,7 +2959,7 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
       const cc=capC(c);
       /* [islandcorner] no lip over the edge of a hill step: the plot's top slab and its earth body share one footprint, so the bank is one flat face,
          the lawn's (snow's) band over the earth, and an outer corner is one clean corner */
-      /* the ground the water cuts into is drawn with the water; under a landmark that stands level with it the ground stops short by its paving's thickness */if(!c.wet){const h=.08-(c.o?.k==='lm'&&LFL[c.o.ref.lm]||0),col=c.fld&&!nemoB()&&fieldKind()!=='nano'/* [nanolawn] the 菜の花 field's ground is the lawn round it */?(winter?'#93a374':'#86b84a'):capTone(c,cc);put(TR(seamCap(c,gw,h,gd,NT),gx,ty-.08+h/2,gz),col,GO(c));
+      /* the ground the water cuts into is drawn with the water; under a landmark that stands level with it the ground stops short by its paving's thickness */if(!c.wet){const h=.08-(c.o?.k==='lm'&&LFL[c.o.ref.lm]||0),col=capTone(c,cc)/* [smallfix] a flower field's ground is the lawn round it, whatever the flower */;put(TR(seamCap(c,gw,h,gd,NT),gx,ty-.08+h/2,gz),col,GO(c));
         /* winter: the hairline cracks the rasterizer leaves along the seam between two plots' tops show what lies under them (the earth, dark against the snow); a sheet of the plot's own colour 4 mm under its top (above the side faces there, let down 1 cm in winter), reaching 2 cm on under the next plot where that one's top is level with it (on the +x and +z sides; every other plot a further 3 mm down, so no two sheets share a plane), fills them with snow */
         if(winter&&h===.08){const ex=[[1,0],[0,1]].map(([a,b])=>{const n=C[c.i+a]?.[c.j+b],m=n&&notchOf(n);return n&&!isW(n)&&!n.wet&&!n.bsn&&n.t!=='bridge'&&!MSET.has(n)&&!(n.o?.k==='lm'&&LFL[n.o.ref.lm])&&Math.abs(topY(n)-ty)<.001&&!(NT&&(a?NT[0]===1:NT[1]===1))&&!(m&&(a?m[0]===-1:m[1]===-1))?.02:0});
           put(new THREE.PlaneGeometry(gw+ex[0],gd+ex[1]).rotateX(-Math.PI/2).translate(gx+ex[0]/2,ty-.004-((c.i+c.j)&1)*.003,gz+ex[1]/2),col,GO(c))}}
@@ -10120,7 +10120,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       if(!c)return Math.hypot(p.x,p.z)>N*.75?undefined:null;
       const F=Lay.fall;if(F&&F.c&&T.cv.has('fall')&&[F.c,F.n].some(q=>Math.abs(q.i-ii)<=1&&Math.abs(q.j-jj)<=1)&&(c.pond||p.y>.25))return 'fall';
       /* the mountain's cone stands over the cells at its foot: a point well above its cell's own ground (and above anything built there) is the mountain */
-      if(T.ter==='山あい'&&p.y>c.e*.3+.75)return 'mountain';
+      if(T.ter==='山あい'&&p.y>c.e*.3+(c.o&&c.o.k==='b'?c.o.fl*.38+.6/* [smallfix] over a building: only above its own roof */:.75))return 'mountain';
       if(c.t==='sea'){if(up.some(q=>q.userData.boat)||c.o&&c.o.k==='boat'&&p.y>.24)return 'boats';return T.cv.has('calm')?'calm':'sea'}
       if(c.t==='sand')return c.o&&c.o.k==='umb'&&p.y>c.e*.3+.05?'umb':'beach';
       if(c.t==='river'||c.t==='bridge'&&p.y<.26)return 'river';
