@@ -7495,12 +7495,15 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
           B(.024,.034,.024,.1,doorO+.008,.15,'#34343a');B(.016,.024,.016,.1,doorO+.02,.154,lampC,lampO);glow(...F(.1,doorO+.04,.165),.25);
           /* steps from the plinth top down to the ground, each a block under its own tread (the top one starts inside the plinth), so no two sides share a plane */
           RVT=1;[1,2,3].forEach(i=>{const top=.14-.035*i,f=.5+.065*i,b=i>1?f-.065:.44;box(.18,top,f-b,x+fn[0]*(b+f)/2,y,z+fn[1]*(b+f)/2,mix(stone,'#ffffff',i%2?.12:0),{},ry)});RVT=0}
-        const gy=y+.14+H;cyl(.32,.3,.06,16,x,gy,z,'#3e3832');for(let q=0;q<10;q++){const a=q/10*Math.PI*2;cyl(.008,.008,.14,4,x+Math.cos(a)*.3,gy+.06,z+Math.sin(a)*.3,'#3e3832')}
+        const gy=y+.14+H;for(let q=0;q<10;q++){const a=q/10*Math.PI*2;cyl(.008,.008,.14,4,x+Math.cos(a)*.3,gy+.06,z+Math.sin(a)*.3,'#3e3832')}
         /* [lantern] 案3 シンプル (after the user's picture): the lantern is one drum of glass by day (lit warm gold at dusk and at night) with six dark glazing bars and a dark ring at its foot and head,
            a dark gallery with a top rail and a knee rail on its posts, a wide red cone roof with a small dark spike. One group for the whole top (the roof too, below),
            so that it comes down and bounces in one piece with the tower when the town is made */
         const LG=new THREE.Group();LG.userData.nosnow=1;world.add(LG);{
           const LM=(geo,c,o)=>{const m=new THREE.Mesh(geo,mat(c,o));m.castShadow=m.receiveShadow=true;m.userData.nosnow=1;LG.add(m);return m},dk='#3e3832',ly=gy+.06,TAU=Math.PI*2;
+          /* the gallery floor, a mesh of its own in the town (not in the group, so that snow lies on it in winter as before): while the lamp is lit (dusk and night) it takes no shadow from the low sun
+             or the moon. The lamp stands right over it and, were it a real light, would wash that shadow out (「明かりがすぐ近くから出てるのに、ここに影ができるのはおかしい」); by day it is shaded like everything else */
+          {const fl=new THREE.Mesh(TR(new THREE.CylinderGeometry(.32,.3,.06,16),x,gy+.03,z),mat(dk));fl.castShadow=true;fl.receiveShadow=!lit;world.add(fl)}
           /* the drum has a material of its own: a tap makes it flash (rxLens) */
           /* by day the lamp is out and the drum is glass (ガラス風): on each of its six panes the sky's reflection is painted, lighter toward the top, a little deeper toward the foot, with two slanting glints;
              lit warm gold at dusk and at night */
