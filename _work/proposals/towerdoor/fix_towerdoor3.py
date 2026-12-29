@@ -4,6 +4,7 @@ the automatic door of fix_towerdoor2.py was still the size made for the old low 
 (3.6 m by 1.75 m: a hall's entrance), every part of it in proportion; the canopy over it is wider and higher (8 mm over the door's head, as before) and the
 name board moves up, with wall between it and the canopy, still under the hall's cap.
 --variant 1: aluminium silver frame; --variant 2: dark bronze frame (as in fix_towerdoor2.py).
+--glass tint (as before: glossy tinted glass) | bright (a paler blue, matt: it no longer reads dark).
 usage: fix_towerdoor3.py --variant 1|2 (--check | -o OUT) --src IN   (IN: the app with towerbase 案1; never writes inside /home/user/name-town/)"""
 import argparse, os, sys, importlib.util
 H = os.path.dirname(os.path.abspath(__file__))
@@ -25,7 +26,7 @@ CAN = ("B(.3,.012,.066,'#b9b5ae',0,by+.138,BS+.027)/* the canopy: its back 6 mm 
        "B(.44,.012,.066,'#b9b5ae',0,by+.1835,BS+.027)/* the canopy: its back 6 mm into the wall, its underside 8 mm over the door's top ([towerdoor3]: wider and higher, with the larger door) */;")
 SGN = ("B(.34,.07,.02,'#ffffff',0,by+.235-.035,BS+.01,{},false);sign('展望タワー','#d6413a','#ffffff',.32,.06,0,by+.235,BS+.022);",
        "B(.34,.07,.02,'#ffffff',0,by+.275-.035,BS+.01,{},false);sign('展望タワー','#d6413a','#ffffff',.32,.06,0,by+.275,BS+.022);")
-ap = argparse.ArgumentParser(); ap.add_argument('--variant', type=int, choices=[1, 2], required=True); ap.add_argument('--src', required=True); ap.add_argument('-o'); ap.add_argument('--check', action='store_true')
+ap = argparse.ArgumentParser(); ap.add_argument('--variant', type=int, choices=[1, 2], required=True); ap.add_argument('--glass', choices=['tint', 'bright'], default='tint'); ap.add_argument('--src', required=True); ap.add_argument('-o'); ap.add_argument('--check', action='store_true')
 a = ap.parse_args()
 t = open(a.src, encoding='utf-8').read()
 for old in (td2.A, CAN[0], SGN[0]):
@@ -34,7 +35,13 @@ for old in (td2.A, CAN[0], SGN[0]):
 if 'const TDS=' in t:
     sys.exit('already has an automatic door')
 fr, st, gc, sl = td2.COL[a.variant]
-t = t.replace(td2.A, td2.TDS + scaled(td2.TPL).replace('@FR@', fr).replace('@ST@', st).replace('@GC@', gc).replace('@SL@', sl)).replace(*CAN).replace(*SGN)
+GO = "gO=lit?emis:{roughness:.18,metalness:.15},"
+if td2.TPL.count(GO) != 1:
+    sys.exit('door template anchor: glass')
+tpl = td2.TPL
+if a.glass == 'bright':   # 12/29 「少し暗い色をしている」: the glossy tinted glass mirrors the dark sky and reads dark; a paler blue, matt like the town's other glass
+    gc = "'#a9d4ea'"; tpl = tpl.replace(GO, "gO=lit?emis:{roughness:.5,metalness:0},")
+t = t.replace(td2.A, td2.TDS + scaled(tpl).replace('@FR@', fr).replace('@ST@', st).replace('@GC@', gc).replace('@SL@', sl)).replace(*CAN).replace(*SGN)
 if a.check:
     print('ok'); sys.exit()
 if not a.o or os.path.abspath(a.o).startswith('/home/user/name-town'):
