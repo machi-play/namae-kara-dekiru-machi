@@ -7,7 +7,7 @@ const CAT_ITEMS=[
 {g:'lm',n:'時計台',c:'時・永・悠',q:'時',f:LMF('clock',{d:5,dy:.6,el:24})},
 {g:'lm',n:'風車',c:'風・颯・涼',q:'風',f:LMF('mill',{d:5,dy:.6,el:24})},
 {g:'lm',n:'観覧車',c:'遊・笑・喜',q:'遊',f:LMF('wheel',{d:6.5,dy:1,el:20})},
-{g:'lm',n:'丘の鳥居',c:'神・祈・和',q:'神',f:LMF('torii',{d:4.5,dy:.4,el:24})},
+{g:'lm',n:'鳥居',c:'神・祈・和',q:'神',f:LMF('torii',{d:4.5,dy:.4,el:24})},
 {g:'lm',n:'市役所',c:'央・都・律',q:'都',f:LMF('hall')},
 {g:'lm',n:'学校',c:'知・智・学',q:'学',f:LMF('school')},
 {g:'lm',n:'病院',c:'健・医・仁',q:'医',f:LMF('hospital')},

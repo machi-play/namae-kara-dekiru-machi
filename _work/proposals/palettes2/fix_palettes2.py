@@ -15,6 +15,8 @@
                no blue roof), 港の白壁 loses its pink wall and orange roof, パステル横丁's roof follows its wall (blue over blue, yellow over yellow),
                黒壁の町 gets warm black walls (no white house) under grey roofs lighter than the walls, with frames that do not glare
 
+  --variant D  決定: C, and 匠 → 赤れんが (whole town), 真 → 白壁に緑青の屋根, 黒 → 黒壁通り (the main street only, no shops there, doors to the street)
+
   A and B: towns without a street colour keep main's four ordinary palettes exactly (PAL0), so changing れんが通り etc. no longer
   changes a quarter of ordinary towns. C changes PAL[0..3] in place, so ordinary towns that draw them change too (on purpose: the fixes
   are fixes for them as well).
@@ -33,6 +35,7 @@ def pal_js(rows, name='PAL'):
     for r in rows:
         s = "{n:'%s',w:[%s],r:[%s]" % (r['n'], ','.join("'%s'" % c for c in r['w']), ','.join("'%s'" % c for c in r['r']))
         if r.get('raw'): s += ',raw:1'
+        if r.get('st1'): s += ',st1:1'
         for k in ('tr', 'dc'):
             if k in r: s += ",%s:'%s'" % (k, r[k])
         if 'dk' in r: s += ',dk:%s' % r['dk']
@@ -84,6 +87,28 @@ C_FIX = {
  '黒壁の町': {'w': ['#4a403a', '#564b44', '#3f3632', '#5a4f47'], 'r': ['#6e6f74', '#7a7b80', '#66676c'], 'tr': '#7a716a'},
 }
 
+# ---- D (決定): C, then what was decided on the test pages (next_week.md A12)
+def _mix(a, b, t):
+    A, Bc = [int(a[i:i + 2], 16) for i in (1, 3, 5)], [int(b[i:i + 2], 16) for i in (1, 3, 5)]
+    return '#' + ''.join('%02x' % round(v + (w - v) * t) for v, w in zip(A, Bc))
+
+
+def _roof(c):
+    """a roof family from one colour, as the colour-choosing page made it"""
+    return [c, _mix(c, '#ffffff', .06), _mix(c, '#1a1430', .06)]
+
+
+WD0 = ['#a9533d', '#b45f47', '#9d4c38', '#b0583f']
+WD1 = ['#fbfaf6', '#f4f1e8', '#f7f5ef', '#efece2']
+D_FIX = {
+ # 匠町（れんが通り）: the whole town, 屋根 赤茶・壁 赤れんが・窓わく クリーム
+ 'れんが通り': {'w': WD0, 'r': _roof('#8a4f3c'), 'raw': 1, 'tr': '#eadfc8', 'tx': tx(WD0, BRICK)},
+ # 真野（港の白壁）: 屋根 緑青・壁 白・窓わく 白
+ '港の白壁': {'w': WD1, 'r': _roof('#5f8f7e'), 'raw': 1, 'tr': '#f4f1ea'},
+ # 黒壁: 一本の通りだけ (the houses on the main street; the rest of the town is an ordinary town), no shops on that street, its doors face it
+ '黒壁の町': dict(B[9], st1=1),
+}
+
 # ---- anchors (main)
 A_PAL_HEAD = "const PAL=[{n:'れんが通り',"
 A_PAL_TAIL = "{n:'ピンクの町',w:['#ffe8ef','#ffd1df','#fff4f7','#f9c0d2'],r:['#e05a85','#c94a75','#f07aa0']}];"
@@ -94,7 +119,7 @@ A_SOFT = "const soften=p=>({...p,r0:p.r[0],"
 N_SOFT = "const soften=p=>p.raw?{...p,r0:p.r[0]}:({...p,r0:p.r[0],"
 A_MIX = "const mix=(a,b,t)=>{const A=hex(a),B=hex(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};"
 # a house's palette (A: a main-street house takes its street's), and its wall surface as a material option
-PALH = {'A': "const palH=(T,o)=>o.st?T.pal.st:T.pal",
+PALH = {'A': "const palH=(T,o)=>o.st?T.pal.st:T.pal", 'D': "const palH=(T,o)=>o.st?T.pal.st:T.pal",
         'B': "const palH=T=>T.pal", 'C': "const palH=T=>T.pal"}
 N_HELP = ("\n/* [palettes2] the palette a house is drawn from, and its wall surface (tx: 1 brick, 2 lap boards, 3 vertical boards) as a material option */\n"
           "%s,wallO=(T,o)=>{const t=palH(T,o).tx?.[o.wall];return t?{wtx:t}:undefined};")
@@ -130,10 +155,15 @@ A_OEND = "aw:pick(R,['#ff5a3c','#2b8a6e','#2b6fff','#e8a33b'])};"
 N_OEND_A = (A_OEND + "\n      /* [palettes2] 一本の通り: a town with a street colour has it on its main street only, on the houses that face it at its level */"
             "if(T.pal.st&&(c.j===r0-1||c.j===r0+1)&&C[c.i][r0].t==='road'&&C[c.i][r0].e===c.e){const S=T.pal.st,w=S.w[c.o.ws%S.w.length];c.o.st=1;c.o.wall=w;c.o.roof=S.rof?.[w]||S.r[Math.floor(c.o.ws/7)%S.r.length]}")
 A_SW = 'style="background:${T.pal.w[1]}"></span><span class="sw" style="background:${T.pal.r[0]}">'
+N_TPAL_D = "pal:palI!==undefined?(PAL[palI].st1?{...soften(pal),n:PAL[palI].n,st:soften(PAL[palI])}:soften(PAL[palI])):soften(pal)"
+N_OEND_D = N_OEND_A.replace("c.o.st=1;", "c.o.st=1;c.o.shop=false;c.o.sd=[0,r0-c.j];")
+A_DOOR = "const doorOf=c=>{if(c.door)return c.door.d;"
+N_DOOR = A_DOOR + "/* [palettes2] a house of the one coloured street faces it */if(c.o&&c.o.sd)return c.o.sd;"
+A_LABEL, N_LABEL = "'黒壁の街並み'", "'黒壁通り'"
 N_SW = 'style="background:${(T.pal.st||T.pal).w[1]}"></span><span class="sw" style="background:${(T.pal.st||T.pal).r[0]}">'
 
 ANCHORS = (A_PAL_HEAD, A_PAL_TAIL, A_PICK, A_TPAL, A_SOFT, A_MIX, A_MAT, A_GND_END, A_FC, A_TRIM, A_DC, A_ROOF, A_OEND, A_SW) + tuple(a for a, _ in WALLS)
-NEW_NAMES = ('PAL0', 'palH', 'wallO', 'wallTx', 'vWTp', 'vWTn', 'wtH', '|wtx', 'pal.st', 'c.o.st=', 'p.raw')
+NEW_NAMES = ('PAL0', 'c.o.sd', '黒壁通り', 'palH', 'wallO', 'wallTx', 'vWTp', 'vWTn', 'wtH', '|wtx', 'pal.st', 'c.o.st=', 'p.raw')
 
 
 def c_pal(main_rows):
@@ -180,6 +210,19 @@ def patch(h, v):
     i, j = h.find(A_PAL_HEAD), h.find(A_PAL_TAIL) + len(A_PAL_TAIL)
     if v == 'C':
         h = h[:i] + pal_js(c_pal(rows)) + h[j:]
+    elif v == 'D':
+        # a town without a street colour draws C's four (as decided: 案C); the towns of 匠・真・黒 take the decided ones
+        cr = c_pal(rows)
+        h = h[:i] + pal_js([dict(r, **D_FIX.get(r['n'], {})) for r in cr]) + '\n' + pal_js(cr[:4], 'PAL0') + h[j:]
+        h = once(h, A_PICK, "const pal=pick(r,PAL0)")
+        h = once(h, A_SOFT, N_SOFT)
+        h = once(h, A_TPAL, N_TPAL_D)
+        h = once(h, A_OEND, N_OEND_D)
+        h = once(h, A_SW, N_SW)
+        h = once(h, A_DOOR, N_DOOR)
+        if h.count(A_LABEL) != 3:
+            sys.exit('label x%d' % h.count(A_LABEL))
+        h = h.replace(A_LABEL, N_LABEL)
     else:
         # the four palettes an ordinary town draws stay main's own
         h = h[:i] + pal_js(B) + '\n' + pal_js(rows[:4], 'PAL0') + h[j:]
@@ -205,7 +248,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--src', default=MAIN)
     ap.add_argument('-o')
-    ap.add_argument('--variant', choices=['A', 'B', 'C'])
+    ap.add_argument('--variant', choices=['A', 'B', 'C', 'D'])
     ap.add_argument('--check', action='store_true')
     a = ap.parse_args()
     h = open(a.src, encoding='utf-8').read()
