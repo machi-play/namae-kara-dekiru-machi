@@ -7,6 +7,7 @@ B35 山のカード: in a mountain town a tap on a tall block of flats, more tha
 カードの文 (12/29: 「２段落目改行できたらいい」): a card's sentences ran on in one paragraph, so the second began in the middle of a line (「…灯台です。夕/方になると…」).
     Now the lighthouse's card by day, and only that card, is set in three lines as the user gave them: 「岬のはしに立つ、赤と白の灯台です。」「夕方になると、てっぺんのランタンに」「灯りがともります。」
     (the other cards are as they were: 「他は確認していないので変えない」).
+鳥居のカード (12/29): the first sentence without 「野に」 (the torii does not always stand in a field): 「参道もお社もなく、赤い鳥居だけがすっと立っています。」
 usage: fix_smallfix.py (--check | -o OUT) --src IN   (never writes inside /home/user/name-town/)"""
 import argparse, os, sys
 EDITS = [
@@ -16,6 +17,7 @@ EDITS = [
   "(ls.length?`<div class=\"coP\">${esc(ls.join('')).replace(/\\n/g,'<br>')/* [smallfix] a card's text may ask for a new line */}</div>`:'')+'</div>';"),
  ("light:{t:'灯台',l:['岬のはしに立つ、赤と白の灯台です。',", "light:{t:'灯台',l:['岬のはしに立つ、赤と白の灯台です。\\n',"),
  ("['!lit','夕方になると、てっぺんのランタンに灯りがともります。']", "['!lit','夕方になると、てっぺんのランタンに\\n灯りがともります。']"),
+ ("l:['参道もお社もなく、赤い鳥居だけが野にすっと立っています。',", "l:['参道もお社もなく、赤い鳥居だけがすっと立っています。',"),
  ("if(T.ter==='山あい'&&p.y>c.e*.3+.75)return 'mountain';",
   "if(T.ter==='山あい'&&p.y>c.e*.3+(c.o&&c.o.k==='b'?c.o.fl*.38+.6/* [smallfix] over a building: only above its own roof */:.75))return 'mountain';"),
 ]
