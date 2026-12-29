@@ -6375,7 +6375,7 @@ const RFgap=sg=>{const x=sg*.98;RFP.box(.04,.04,.36,'#9c968c',x,0,TZ);RFP.box(.0
 const RFwire=(x0,x1)=>{const L=x1-x0;if(L<1e-4)return;const cx=(x0+x1)/2;RFP.box(L,.004,.004,RWC,cx,.468,TZ);RFP.box(L,.003,.003,RWC,cx,.4865,TZ);
   const n=Math.max(1,Math.round(L/.12));for(let k=0;k<n;k++)RFP.box(.0012,.0145,.0012,RWC,x0+(k+.5)*L/n,.472,TZ)};
 /* on each mast: a hanger from the bracket (.494) down to the messenger, and a steady arm from the brace to the top of the contact wire (10 mm above the pantograph's shoe where the shoe passes) */
-const RFmast=mx=>{RFP.box(.006,.0045,.006,'#5c636c',mx,.4895,TZ);RFrod([mx,.4888,TZ-.1062],[mx,.4737,TZ-.0005],.0015,'#7d858f')};
+const RFmast=mx=>{RFP.box(.006,.0045,.006,'#5c636c',mx,.4895,TZ);/* [mastjoin] the arm's upper end lies on the brace's axis, inside the brace (it was 1.5 mm clear of it, under the beam) */RFrod([mx,.493,TZ-.11],[mx,.4737,TZ-.0005],.0015,'#7d858f')};
 /* a dead end (buffer stop .12 before the line's end xe): end mast .055 before xe, the wires end .03 before it in insulators tied to the mast, a guy behind it to a ground anchor */
 /* [xing2] inside a bored railway tunnel the overhead line runs on to the bore's end (2.5 mm short of its dark end wall), hung from the crown on hangers about every .14 */
 const RFbore=(xe,sg,ti)=>{if(!ti||ti.oB>=0)return;const xs=xe-sg*.0415,xi=xe+sg*(-ti.oB-.0065),yc=ti.hs+ti.r-.006;RFwire(Math.min(xs,xi),Math.max(xs,xi));
