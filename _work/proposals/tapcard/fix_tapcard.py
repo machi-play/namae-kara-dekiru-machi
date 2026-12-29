@@ -36,7 +36,7 @@ TAG_CSS = ("\n.cotag{position:absolute;left:0;top:0;padding:4px 12px 5px;border-
            "font-size:13.5px;line-height:1.3;letter-spacing:.03em;white-space:nowrap;box-shadow:0 2px 8px rgba(80,50,20,.2);pointer-events:auto;cursor:pointer;opacity:0;"
            "transition:opacity .4s ease;visibility:hidden}\n.cotag.on{opacity:1}.cotag:focus-visible{outline:2px solid #e8835f;outline-offset:2px}\n"
            "@media(max-width:600px){.cotag{font-size:12.5px;padding:3px 10px 4px}}\n")
-CSS = {1: "\n.cocard.nt::after{display:none}\n",
+CSS = {1: "\n.cocard.nt::after{display:none}\n/* [noscroll] a card always shows all of its text: no scroll bar, nothing to scroll (「カードにスクロールさせる余地を残さない」) */.cocard .coin{max-height:none!important;overflow:visible}\n",
        2: "\n.cocard.cobar{max-width:none;border-radius:14px}.cocard.nt::after{display:none}.cocard.cobar.pop{animation:cofade .25s ease-out backwards}@keyframes cofade{from{opacity:0}}\n"}
 
 TAG_JS = (
@@ -76,7 +76,7 @@ FX_HEAD = r"""    /* [tapcard] a tap opens the whole card at once (a thing that 
     function fxPut(){const d=card.el,w=cvs.clientWidth,h=cvs.clientHeight,now=performance.now(),Rs=fxRects(),sg=fxSig(),o=card.sg;
       if(!o||o[0]!==sg[0]||o[1]!==sg[1])fxSize(w,h);let to=card.to;
       if(!to||sg.some((v,i)=>Math.abs(v-o[i])>.5)){const c=fxPick(Rs,w,h,sg.slice(2,4));if(!to||c.s!==to.s||c.w!==to.w||c.ih!==to.ih||c.r.some((v,i)=>Math.abs(v-to.r[i])>2))to=c;card.sg=sg}
-      if(to!==card.to){card.to=to;d.style.width=to.w;d.style.maxWidth=to.w&&'none';d.firstChild.style.maxHeight=to.ih+'px';['dn','rt','lf','nt'].forEach(s=>d.classList.toggle(s,to.s===s));d.style.setProperty('--tx',to.tx+'px');d.style.setProperty('--ty',to.ty+'px');if(!card.xy)card.xy=to.r.slice(0,2)}
+      if(to!==card.to){card.to=to;d.style.width=to.w;d.style.maxWidth=to.w&&'none';['dn','rt','lf','nt'].forEach(s=>d.classList.toggle(s,to.s===s));d.style.setProperty('--tx',to.tx+'px');d.style.setProperty('--ty',to.ty+'px');if(!card.xy)card.xy=to.r.slice(0,2)}
       const k=reduce.matches?1:1-Math.exp(-(now-(card.t||now))/90);card.t=now;card.xy=card.xy.map((v,i)=>Math.abs(to.r[i]-v)<.5?to.r[i]:v+(to.r[i]-v)*k);
       const x=Math.round(card.xy[0]),y=Math.round(card.xy[1]);if(x!==card.px||y!==card.py){card.px=x;card.py=y;d.style.translate=`${x}px ${y}px`}d.style.visibility='visible';card.vis=1}
 """
@@ -90,15 +90,15 @@ r"""    function fxSize(w){const d=card.el,ib=d.firstChild;ib.style.maxHeight=''
         cx=U?(q&&q.x>U[0]&&q.x<U[2]?q.x:(U[0]+U[2])/2):w/2,cy=U?(q&&q.y>U[1]&&q.y<U[3]?q.y:(U[1]+U[3])/2):h/2;
       /* the room from top to bottom over x..x+bw, on the screen: the view buttons and 「まん中に戻る」 (S[1], S[2]) are never under the card; the name card (S[0]) may be, for the while it is open */
       const lim=(x,bw)=>{let t=V[0]+M,b=V[1]-M;S.slice(1).forEach(r=>{if(r[0]<x+bw&&r[2]>x){if(r[1]+r[3]<h)t=Math.max(t,r[3]);else b=Math.min(b,r[1])}});return [t,b]};
-      const add=(s,[wd,bw,nh,pen],x,y,ih)=>{ih=Math.floor(ih);x=Math.round(x);y=Math.round(y);const r=[x,y,x+bw,y+ih];C.push({s,w:wd,r,ih,ov:ovs(r,Rs),ko:ovl(r,S[0]),cut:nh-ih,pen,
+      const add=(s,[wd,bw,nh,pen],x,y,ih)=>{ih=Math.ceil(ih);x=Math.round(x);y=Math.round(y);const r=[x,y,x+bw,y+ih];C.push({s,w:wd,r,ih,ov:ovs(r,Rs),ko:ovl(r,S[0]),pen,
         tx:Math.round(Math.min(bw-18,Math.max(18,cx-x))),ty:Math.round(Math.min(ih-16,Math.max(16,cy-y)))})};
       card.sz.forEach(z=>{const bw=z[1],nh=z[2],x=Math.min(w-M-bw,Math.max(M,cx-bw/2)),[t,b]=lim(x,bw);let y0=t;const gs=[];
         Rs.filter(r=>r[0]<x+bw&&r[2]>x).sort((a,c)=>a[1]-c[1]).forEach(r=>{if(r[1]>y0)gs.push([y0,r[1]]);y0=Math.max(y0,r[3])});if(b>y0)gs.push([y0,b]);
-        if(U){gs.forEach(([g0,g1])=>{const up=g1<=cy,a0=g0+(g0>t?G:0),a1=g1-(g1<b?G:0),ih=Math.min(nh,a1-a0);if(ih>=60)add(up?'':'dn',z,x,up?a1-ih:a0,ih)});
-          for(const [s,sx] of [['rt',U[2]+G],['lf',U[0]-G-bw]])if(sx>=M&&sx+bw<=w-M){const [t2,b2]=lim(sx,bw),ih=Math.min(nh,b2-t2);add(s,z,sx,Math.min(b2-ih,Math.max(t2,cy-ih/2)),ih)}}
-        const e=Math.min(nh,(b-t)*.45);add('nt',z,x,t,e);add('nt',z,x,b-e,e)});
-      /* covering the thing is worst; then a text box cut short (it scrolls), lying over the name card, the wider card, then the order above */
-      return C.map((c,i)=>[c,c.ov*1e3+c.cut*40+c.ko*.1+c.pen+i]).sort((a,b)=>a[1]-b[1])[0][0]}
+        if(U){gs.forEach(([g0,g1])=>{const up=g1<=cy,a0=g0+(g0>t?G:0),a1=g1-(g1<b?G:0),ih=nh;/* [noscroll] only where the whole card fits: it is never cut short */if(a1-a0>=nh)add(up?'':'dn',z,x,up?a1-ih:a0,ih)});
+          for(const [s,sx] of [['rt',U[2]+G],['lf',U[0]-G-bw]])if(sx>=M&&sx+bw<=w-M){const [t2,b2]=lim(sx,bw),ih=nh;add(s,z,sx,Math.max(t2,Math.min(b2-ih,cy-ih/2)),ih)}}
+        add('nt',z,x,t,nh);add('nt',z,x,Math.max(t,b-nh),nh)});
+      /* covering the thing is worst; then (the text box is never cut short and never scrolls: [noscroll]) lying over the name card, the wider card, then the order above */
+      return C.map((c,i)=>[c,c.ov*1e3+c.ko*.1+c.pen+i]).sort((a,b)=>a[1]-b[1])[0][0]}
 """)
 V2 = (r"""案2: a panel along the edge of the stage (of its part on the screen), as wide as the stage (on a wide stage, a corner's panel under half its width): at the bottom, or at the top when
        the thing is low; it keeps off the name card and the view buttons. It has no tail; the ring marks the thing""",

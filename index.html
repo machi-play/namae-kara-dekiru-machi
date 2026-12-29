@@ -226,6 +226,7 @@ select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .cocard .coP{margin-top:6px;font-size:14.5px;line-height:1.65;color:#3a3128}
 
 .cocard.nt::after{display:none}
+/* [noscroll] a card always shows all of its text: no scroll bar, nothing to scroll (「カードにスクロールさせる余地を残さない」) */.cocard .coin{max-height:none!important;overflow:visible}
 </style>
 </head>
 <body>
@@ -2694,25 +2695,40 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
     /* the low fence: posts and one rail round the ground, a 50 cm opening in the middle of the street side */
     const FC='#4c8a5c',FY=y1+.055;GB(1.84,.008,.008,0,FY,-.92,FC);[-1,1].forEach(e=>{GB(.67,.008,.008,e*.585,FY,.92,FC);GB(.008,.008,1.832,e*.92,FY,0,FC)});
     for(let k=-4;k<=4;k++){const v=k*.23;GC(.006,.07,v,y1,-.92,FC);if(Math.abs(k)<4)[-.92,.92].forEach(s=>GC(.006,.07,s,y1,v,FC));if(Math.abs(v)>.25)GC(.006,.07,v,y1,.92,FC)}return true}
-  if(u.k==='park'){/* 児童公園 (a 街区公園: a soil ground in a low pipe fence with an entrance between bollards, swings, a slide, a sandbox and a bench on a little paving; each piece at the size of the real thing beside the town's people) */
+  if(u.k==='park'){/* 児童公園 (a 街区公園: a soil ground in a low pipe fence with an entrance between bollards, swings in a low guard rail, a slide with guard rails and a short chute, and a bench facing the swings on a little paving; each piece at the size of the real thing beside the town's people) */
     Bx(.88,.008,.88,0,0,0,'#d9c7a0',false);const g=.008,FC='#4c8a5c';
     const r0f=RVT;RVT=rvNew(RVOB);[.035,.065].forEach(y=>{Bx(.868,.008,.008,0,g+y,-.43,FC,false);[-1,1].forEach(e=>{Bx(.31,.008,.008,e*.275,g+y,.43,FC,false);Bx(.008,.008,.852,e*.43,g+y,0,FC,false)})});
     [[-.43,-.43],[0,-.43],[.43,-.43],[-.43,0],[.43,0],[-.43,.43],[.43,.43],[-.12,.43],[.12,.43]].forEach(([s,t])=>Cy(.006,.078,8,s,g,t,FC));RVT=r0f;
     [-1,1].forEach(e=>{Cy(.011,.07,8,e*.055,g,.43,'#e8e4da');Cy(.013,.008,8,e*.055,g+.07,.43,'#d9442f')});Bx(.24,.006,.12,0,g,.35,'#c9c4b6',false);
-    /* swings (ブランコ): an A-frame (top bar 2.4 m), two seats on chains at 40 cm */
-    {const S=-.2,T=-.27,H=.24,w=.15;[-1,1].forEach(e=>[-1,1].forEach(b=>rod([S+e*w,H,T],[S+e*w,g,T+b*.09],.007,'#d9442f',6,b>0?Math.PI/6:0)));rod([S-w-.015,H,T],[S+w+.015,H,T],.008,'#d9442f',6);
+    /* swings (ブランコ): an A-frame (top bar 2.4 m), two seats on chains at 40 cm; a low guard rail (60 cm) along the front and the open side, outside the seats' reach (the park's fence closes the back and the far side) */
+    /* [parkjoint] the legs run on into the ground (their slanted ends hidden in it); a round fitting at each apex where the two legs and the top bar meet */
+    {const S=-.2,T=-.22,H=.24,w=.15,y0=g-.004,k=(H-y0)/(H-g);[-1,1].forEach(e=>[-1,1].forEach(b=>rod([S+e*w,H,T],[S+e*w,y0,T+b*.09*k],.007,'#d9442f',6,b>0?Math.PI/6:0)));rod([S-w-.015,H,T],[S+w+.015,H,T],.008,'#d9442f',6);[-1,1].forEach(e=>Sp(.0095,S+e*w,H,T,'#d9442f'));
       [-1,1].forEach(e=>{const s=S+e*.06,[x,z]=W(s,T),o=new THREE.Group(),sw=new THREE.Group(),cl=H-.046;o.position.set(x,ty+H-.005,z);o.rotation.y=ry;o.add(sw);sw.userData.swing=2;world.add(o);
         [-1,1].forEach(b=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.0015,.0015,cl,4),mat('#8a8f96'));m.position.set(b*.02,-cl/2,0);m.receiveShadow=true;sw.add(m)});
-        const st=new THREE.Mesh(new THREE.BoxGeometry(.05,.006,.026),mat('#f2c230'));st.position.y=.043-H;st.receiveShadow=true;sw.add(st)})}
-    /* the slide (すべり台): a platform (1.7 m up) on four legs with a rail, a ladder at the back, the chute down toward the front */
-    {const S=.2,T=-.24,K=1.3,P=g+.122*K;Bx(.07*K,.01*K,.07*K,S,P,T,'#3f86c9');[-1,1].forEach(a=>[-1,1].forEach(b=>Cy(.005*K,.125*K,6,S+a*.026*K,g,T+b*.026*K,'#3f86c9',false)));
-      [-1,1].forEach(e=>rod([S+e*.032*K,P+.01*K,T-.032*K],[S+e*.032*K,P+.046*K,T-.032*K],.004*K,'#3f86c9',6));rod([S-.036*K,P+.05*K,T-.032*K],[S+.036*K,P+.05*K,T-.032*K],.004*K,'#3f86c9',6);
-      [-1,1].forEach(e=>rod([S+e*.025*K,g,T-.11*K],[S+e*.025*K,P+.01*K,T-.035*K],.004*K,'#3f86c9',6));for(let k=1;k<6;k++){const f=k/6;rod([S-.025*K,g+(P+.01*K-g)*f,T-.11*K+.075*K*f],[S+.025*K,g+(P+.01*K-g)*f,T-.11*K+.075*K*f],.003*K,'#f2c230',5)}
-      const L=Math.hypot(.125,.22)*K,a=Math.atan2(.125,.22),ch=(w,h,s,y,col)=>put(at(new THREE.BoxGeometry(w,h,L).rotateX(a).translate(0,y,0),S+s,(P+g)/2,T+.145*K),col,{},false);
-      {/* [parktrunk] the bed keeps no snow: a mesh of its own */const m=new THREE.Mesh(at(new THREE.BoxGeometry(.06*K,.008,L).rotateX(a).translate(0,.004,0),S,(P+g)/2,T+.145*K),mat('#f2c230'));m.receiveShadow=true;m.userData.nosnow=1;world.add(m)}[-1,1].forEach(e=>ch(.008,.024,e*.034*K,.014,'#e0402f'))}
-    /* the sandbox (砂場, 3 m square): a timber frame round the sand */
-    {const S=-.2,T=.1;[-1,1].forEach(e=>{Bx(.34,.03,.02,S,g,T+e*.16,'#b5824e',false);Bx(.02,.028,.3,S+e*.16,g,T,'#a8774a',false)});Bx(.3,.02,.3,S,g,T,'#ecdcb0',false)}
-    Bx(.24,.006,.1,.22,g,.23,'#c9c4b6',false);bench(.22,.23,Math.PI,g+.006);return true}
+        const st=new THREE.Mesh(new THREE.BoxGeometry(.05,.006,.026),mat('#f2c230'));st.position.y=.043-H;st.receiveShadow=true;sw.add(st)});
+      /* the rail: the front at t .01 (the seats reach t -.06), the open side at s .01; posts every 10-20 cm, a top bar and a knee bar, each bar ending inside a post (the posts stand a little above the top bars) */
+      const RC='#e6b422',RF=.01,RS=.01,R0=-.415;[-.405,-.3,-.2,-.1,RS].forEach(s=>Cy(.004,.063,6,s,g,RF,RC,false));[R0,-.3,-.2,-.1].forEach(t=>Cy(.004,.063,6,RS,g,t,RC,false));
+      [.058,.03].forEach((y,i)=>{rod([-.405,g+y,RF],[RS,g+y,RF],.0035,RC,6,i*.3);rod([RS,g+y-.004,RF],[RS,g+y-.004,R0],.0035,RC,6,i*.3+.2)})}
+    /* the slide (すべり台): a 1.6 m platform on four posts that run up into its guard rails (70 cm, both sides, a sit-down bar over the start; open only where the ladder arrives
+       and where the chute starts); a ladder at the back with a handrail each side; the chute in three parts: a short level start, a 38-degree run, a level exit 25 cm up */
+    {const S=.22,T=-.2/* [B23] 60 cm nearer the entrance than at first (-.26), so the ladder is easy to walk round to and reach from the way in */,PT=g+.16,GH=.07,PC='#3f86c9',e4=.034;/* the deck, the chute's bed and edges are meshes of their own that shelter nothing (noroof): snow lies evenly under the slide as under its thin bars */const nr=(g,col,ns)=>{const m=new THREE.Mesh(g,mat(col));m.castShadow=m.receiveShadow=true;m.userData.noroof=1;if(ns)m.userData.nosnow=1;world.add(m)};nr(at(new THREE.BoxGeometry(.08,.01,.08).translate(0,.005,0),S,PT-.01,T),PC);
+      /* [parkjoint] the posts stand 5 mm above the top rail, so every rail and bar ends inside a post */[-1,1].forEach(a=>[-1,1].forEach(b=>Cy(.005,PT+GH+.005-g,6,S+a*e4,g,T+b*e4,PC)));
+      [-1,1].forEach(a=>[GH,GH/2].forEach((y,i)=>rod([S+a*e4,PT+y,T-e4],[S+a*e4,PT+y,T+e4],.004,PC,6,i*.4)));rod([S-e4,PT+GH-.004,T+e4],[S+e4,PT+GH-.004,T+e4],.0045,PC,6,.2);
+      /* the ladder: stringers from 11 cm behind the posts (their feet in the ground, their tops into the deck's back edge), yellow rungs between them;
+         a handrail each side: up out of the ground, a bend (a round elbow), then up to the back post, into which it runs */
+      const LF=T-.115,LT=T-.036,LY=PT-.005,lk=(LT-LF)/(LY-g);[-1,1].forEach(e=>{rod([S+e*.025,g-.004,LF-.004*lk],[S+e*.025,LY,LT],.004,PC,6);const hb=[S+e*e4,g+.075,LF-.004];
+        rod([S+e*e4,g-.003,LF-.004],hb,.0035,PC,8);rod(hb,[S+e*e4,PT+GH-.012,T-e4],.0035,PC,8);Sp(.0039,...hb,PC)});
+      for(let k=1;k<7;k++){const f=k/7;rod([S-.025,g+(LY-g)*f,LF+(LT-LF)*f],[S+.025,g+(LY-g)*f,LF+(LT-LF)*f],.003,'#f2c230',5)}
+      /* the chute: one piece from the deck's front edge to the exit, its bed (keeps no snow: children slide it clear) and two low edges each a single bent profile
+         (mitred at the two bends, so no gap and no step where the parts meet); the bed and the edges butt against the deck's front face */
+      const ye=g+.025,t0=T+.04,t1=T+.06,t2=t1+(PT-ye)/Math.tan(38*Math.PI/180),t3=t2+.045,P=[[t0,PT],[t1,PT],[t2,ye],[t3,ye]],N=P.slice(1).map((q,i)=>{const dt=q[0]-P[i][0],dy=q[1]-P[i][1],l=Math.hypot(dt,dy);return [-dy/l,dt/l]}),
+        M=P.map((p,i)=>{const a=N[Math.max(0,i-1)],b=N[Math.min(2,i)],k=1+a[0]*b[0]+a[1]*b[1];return [(a[0]+b[0])/k,(a[1]+b[1])/k]}),
+        pf=(up,dn,w,s0)=>{const sh=new THREE.Shape();P.forEach((p,i)=>{const x=-(p[0]+M[i][0]*up),y=p[1]+M[i][1]*up;i?sh.lineTo(x,y):sh.moveTo(x,y)});for(let i=3;i>=0;i--)sh.lineTo(-(P[i][0]-M[i][0]*dn),P[i][1]-M[i][1]*dn);
+          const q=new THREE.ExtrudeGeometry(sh,{depth:w,bevelEnabled:false});q.deleteAttribute('uv');return at(q.translate(0,0,-w/2).rotateY(Math.PI/2),s0,0,0)};
+      nr(pf(0,.006,.052,S),'#f2c230',1);[-1,1].forEach(e=>nr(pf(.022,.008,.006,S+e*.029),'#e0402f'));
+      /* the exit rests on two short legs */[-1,1].forEach(e=>Cy(.004,ye-.006-g,6,S+e*.02,g,t3-.018,PC,false))}
+    /* the bench: near the entrance, on the swings' side of the entrance paving (a 35 cm strip of ground between them, 35 cm from the fence), facing the swings across the open ground, well outside their rail */
+    Bx(.24,.006,.1,-.27,g,.32,'#c9c4b6',false);bench(-.27,.32,Math.PI,g+.006);return true}
   if(u.k==='shed'){/* a house's yard (t toward the house): a 物干し (two T-shaped posts on concrete feet, two poles) with a little washing out in soft colours (none in winter; none at dusk or at night either, as it is taken in during the afternoon);
        the rest stays the town's ordinary lawn: its two grass tufts are drawn by the town, kept clear of the posts, feet and poles (the keep-out test returned, in the lot's frame) */
     const e=q()<.5?-1:1,S=-e*.08,T=.02;/* [laundry] the rack and its washing are one thing that pops up in place in the reveal */rvAs(RVPP,()=>{[-1,1].forEach(k=>{Bx(.045,.02,.045,S+k*.15,0,T,'#b8b2a6',false);Cy(.0055,.17,8,S+k*.15,.02,T,'#c3c8cf');Bx(.014,.012,.08,S+k*.15,.185,T,'#c3c8cf')});
@@ -10166,6 +10182,10 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
     const ovl=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1])),ovs=(r,Rs)=>Rs.reduce((a,R)=>a+ovl(r,R),0),FXV=new THREE.Vector3();
     /* the thing's rectangles on the stage now (of its box or boxes, else a little square round its point), with a margin; none out of view */
     function fxRects(){const w=cvs.clientWidth,h=cvs.clientHeight,b=card.bb&&card.bb();let rs=b?[].concat(b).map(scrRect).filter(Boolean).map(R=>[R.l,R.t,R.r,R.b]):[];
+      /* a 名所, or a thing on its plot, whether it reacts or not (「名所が隠れないようにカードは出す」): the card keeps clear of the whole of it (the middle of its plot, .22 of it in from each edge, from its ground up to its top), so it never stands over the landmark it tells of */
+      if(card.pt&&TT){if(card.lb===undefined){const lc=lmCellAt(TT,world.worldToLocal(card.pt().clone()));card.lb=lc?(()=>{const r=lc.o.ref,S=r.S||2,n=TT.lay.N,x0=r.gi-1-n/2,z0=r.gj-1-n/2,m=S*.22;
+          return new THREE.Box3().setFromPoints([[x0+m,lc.e*.3,z0+m],[x0+S-m,lmPin(lc)().y,z0+S-m]].map(([a,b,c])=>world.localToWorld(new THREE.Vector3(a,b,c))))})():null}
+        if(card.lb){const R=scrRect(card.lb);if(R)rs.push([R.l,R.t,R.r,R.b])}}
       if(!rs.length){const p=card.pt&&card.pt(),q=p&&proj(p,0);if(q)rs=[[q.x-16,q.y-16,q.x+16,q.y+16]]}
       return rs.filter(r=>r[2]>0&&r[0]<w&&r[3]>0&&r[1]<h).map(r=>[r[0]-6,r[1]-6,r[2]+6,r[3]+6])}
     /* the part of the stage on the screen, top to bottom (a stage taller than a phone held sideways is seen in part) */
@@ -10175,7 +10195,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
     function fxPut(){const d=card.el,w=cvs.clientWidth,h=cvs.clientHeight,now=performance.now(),Rs=fxRects(),sg=fxSig(),o=card.sg;
       if(!o||o[0]!==sg[0]||o[1]!==sg[1])fxSize(w,h);let to=card.to;
       if(!to||sg.some((v,i)=>Math.abs(v-o[i])>.5)){const c=fxPick(Rs,w,h,sg.slice(2,4));if(!to||c.s!==to.s||c.w!==to.w||c.ih!==to.ih||c.r.some((v,i)=>Math.abs(v-to.r[i])>2))to=c;card.sg=sg}
-      if(to!==card.to){card.to=to;d.style.width=to.w;d.style.maxWidth=to.w&&'none';d.firstChild.style.maxHeight=to.ih+'px';['dn','rt','lf','nt'].forEach(s=>d.classList.toggle(s,to.s===s));d.style.setProperty('--tx',to.tx+'px');d.style.setProperty('--ty',to.ty+'px');if(!card.xy)card.xy=to.r.slice(0,2)}
+      if(to!==card.to){card.to=to;d.style.width=to.w;d.style.maxWidth=to.w&&'none';['dn','rt','lf','nt'].forEach(s=>d.classList.toggle(s,to.s===s));d.style.setProperty('--tx',to.tx+'px');d.style.setProperty('--ty',to.ty+'px');if(!card.xy)card.xy=to.r.slice(0,2)}
       const k=reduce.matches?1:1-Math.exp(-(now-(card.t||now))/90);card.t=now;card.xy=card.xy.map((v,i)=>Math.abs(to.r[i]-v)<.5?to.r[i]:v+(to.r[i]-v)*k);
       const x=Math.round(card.xy[0]),y=Math.round(card.xy[1]);if(x!==card.px||y!==card.py){card.px=x;card.py=y;d.style.translate=`${x}px ${y}px`}d.style.visibility='visible';card.vis=1}
     function fxSize(w){const d=card.el,ib=d.firstChild;ib.style.maxHeight='';d.style.width=d.style.maxWidth='';const a=d.offsetWidth,W=w-12;card.sz=[['',a,d.offsetHeight,0]];
@@ -10185,15 +10205,15 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
         cx=U?(q&&q.x>U[0]&&q.x<U[2]?q.x:(U[0]+U[2])/2):w/2,cy=U?(q&&q.y>U[1]&&q.y<U[3]?q.y:(U[1]+U[3])/2):h/2;
       /* the room from top to bottom over x..x+bw, on the screen: the view buttons and 「まん中に戻る」 (S[1], S[2]) are never under the card; the name card (S[0]) may be, for the while it is open */
       const lim=(x,bw)=>{let t=V[0]+M,b=V[1]-M;S.slice(1).forEach(r=>{if(r[0]<x+bw&&r[2]>x){if(r[1]+r[3]<h)t=Math.max(t,r[3]);else b=Math.min(b,r[1])}});return [t,b]};
-      const add=(s,[wd,bw,nh,pen],x,y,ih)=>{ih=Math.floor(ih);x=Math.round(x);y=Math.round(y);const r=[x,y,x+bw,y+ih];C.push({s,w:wd,r,ih,ov:ovs(r,Rs),ko:ovl(r,S[0]),cut:nh-ih,pen,
+      const add=(s,[wd,bw,nh,pen],x,y,ih)=>{ih=Math.ceil(ih);x=Math.round(x);y=Math.round(y);const r=[x,y,x+bw,y+ih];C.push({s,w:wd,r,ih,ov:ovs(r,Rs),ko:ovl(r,S[0]),pen,
         tx:Math.round(Math.min(bw-18,Math.max(18,cx-x))),ty:Math.round(Math.min(ih-16,Math.max(16,cy-y)))})};
       card.sz.forEach(z=>{const bw=z[1],nh=z[2],x=Math.min(w-M-bw,Math.max(M,cx-bw/2)),[t,b]=lim(x,bw);let y0=t;const gs=[];
         Rs.filter(r=>r[0]<x+bw&&r[2]>x).sort((a,c)=>a[1]-c[1]).forEach(r=>{if(r[1]>y0)gs.push([y0,r[1]]);y0=Math.max(y0,r[3])});if(b>y0)gs.push([y0,b]);
-        if(U){gs.forEach(([g0,g1])=>{const up=g1<=cy,a0=g0+(g0>t?G:0),a1=g1-(g1<b?G:0),ih=Math.min(nh,a1-a0);if(ih>=60)add(up?'':'dn',z,x,up?a1-ih:a0,ih)});
-          for(const [s,sx] of [['rt',U[2]+G],['lf',U[0]-G-bw]])if(sx>=M&&sx+bw<=w-M){const [t2,b2]=lim(sx,bw),ih=Math.min(nh,b2-t2);add(s,z,sx,Math.min(b2-ih,Math.max(t2,cy-ih/2)),ih)}}
-        const e=Math.min(nh,(b-t)*.45);add('nt',z,x,t,e);add('nt',z,x,b-e,e)});
-      /* covering the thing is worst; then a text box cut short (it scrolls), lying over the name card, the wider card, then the order above */
-      return C.map((c,i)=>[c,c.ov*1e3+c.cut*40+c.ko*.1+c.pen+i]).sort((a,b)=>a[1]-b[1])[0][0]}
+        if(U){gs.forEach(([g0,g1])=>{const up=g1<=cy,a0=g0+(g0>t?G:0),a1=g1-(g1<b?G:0),ih=nh;/* [noscroll] only where the whole card fits: it is never cut short */if(a1-a0>=nh)add(up?'':'dn',z,x,up?a1-ih:a0,ih)});
+          for(const [s,sx] of [['rt',U[2]+G],['lf',U[0]-G-bw]])if(sx>=M&&sx+bw<=w-M){const [t2,b2]=lim(sx,bw),ih=nh;add(s,z,sx,Math.max(t2,Math.min(b2-ih,cy-ih/2)),ih)}}
+        add('nt',z,x,t,nh);add('nt',z,x,Math.max(t,b-nh),nh)});
+      /* covering the thing is worst; then (the text box is never cut short and never scrolls: [noscroll]) lying over the name card, the wider card, then the order above */
+      return C.map((c,i)=>[c,c.ov*1e3+c.ko*.1+c.pen+i]).sort((a,b)=>a[1]-b[1])[0][0]}
     const closeCard=()=>{if(!card)return;card.el.remove();if(card.chip)card.chip.setAttribute('aria-pressed','false');card=null;if(ring){ring.remove();ring=null}svg.innerHTML=''};
     function openCard(k,pt,chip,sky,tap){closeCard();const el=cardEl(k);if(!el)return;card={k,el,pt,chip,sky:!pt||sky,show:1,tap:!!tap&&!!(pt||tap.bb),bb:tap&&tap.bb};el.style.setProperty('--coh',cvs.clientHeight+'px');if(!reduce.matches)el.classList.add('pop');
       if(chip)chip.setAttribute('aria-pressed','true');if(pt&&!sky){ring=document.createElement('i');ring.className='cor cot2';L.appendChild(ring)}tplace()}
@@ -10259,9 +10279,9 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
     const rxSm=(a,b,x)=>THREE.MathUtils.smoothstep(x,a,b),rxBump=(a,u0,u1,d0,d1)=>rxSm(u0,u1,a)*(1-rxSm(d0,d1,a));
     const rxWL=v=>world.worldToLocal(v.clone()),rxWP=o=>world.worldToLocal(o.getWorldPosition(new THREE.Vector3()));
     const rxGone=m=>{m.parent&&m.parent.remove(m);m.dispose();m.material.dispose()};/* an instanced mesh of ours (its geometry is shared, kept) */
-    /* ブランコ: the park's swing set (two seats on one bar) or a 児童公園's: only the seat nearest the tap swings up high and settles back; the other goes on as it was (later_list 377) */
+    /* ブランコ: the park's swing set (two seats on one bar) or a 児童公園's: a tap pushes the seat nearest it: each push adds .3 rad to its swing, up to .9 rad, the way it is going; left alone it dies down slowly and stops. The other seat goes on as it was (later_list 377; [swingpush]) */
     function rxSwing(lp){let S=[],bd=1e9;world.traverse(o=>{if(o.userData.swing&&o.visible){const p=rxWP(o),d=Math.hypot(p.x-lp.x,p.z-lp.z);if(d<(o.userData.swing===1?.42:.2)&&lp.y>p.y-.6&&d<bd){bd=d;S=[o]}}});
-      S.forEach(o=>rxGo(o,()=>{const s=rxSpring(o.userData.swing===1?2.2:3,1.3);return {f:dt=>{const on=s.step(dt);rx(o,'rotation','x',on?s.x:0);return on},s,end:()=>rx(o,'rotation','x',0)}},e=>e.s.kick(o.userData.swing===1?.85:.95)));return S}
+      S.forEach(o=>{const w=o.userData.swing===1?2.2:3;rxGo(o,()=>{const s=rxSpring(w,3.5);return {f:dt=>{const on=s.step(dt);rx(o,'rotation','x',on?s.x:0);return on},s,end:()=>rx(o,'rotation','x',0)}},e=>e.s.kick(Math.min(.9,Math.hypot(e.s.x,e.s.v/w)+.3)))});return S}
     /* 船: the boat rolls and pitches and settles; three rings of ripples spread on the water round it */
     const RXRG=new THREE.RingGeometry(.9,1,40).rotateX(-Math.PI/2);
     function rxBoat(b){const big=!!(b.userData.yakata||b.userData.barge);
@@ -10405,11 +10425,12 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
     function rxMill(rot){const D=3.4;rxGo(rot,()=>({t0:0,f(dt,n){const a=(n-this.t0)/1000,u=Math.min(1,a/D);rx(rot,'rotation','z',a<D?-Math.PI*6*(u*u*u*(u*(u*6-15)+10)):0);return a<D},end(){rx(rot,'rotation','z',0)}}),(e,n)=>{if(!e.t0||n-e.t0>D*1000)e.t0=n})}
     /* 観覧車: the cabins sway gently one after another round the wheel, and settle */
     function rxWheel(wh){const G=wh.userData.gond||[];rxCh(wh,3.8,G.map((g,i)=>{const d=i*.1;return [g,'rotation','z',a=>.2*Math.sin((a-d)*5.2)*rxBump(a,d,d+.35,d+1.6,d+2.6),24]}))}
-    /* 時計台: the hands sweep once round the face, quickly, and the bell's chime spreads from the top */
+    /* 時計台: the hands sweep on an hour (the hour hand with them) and stop there, an hour from now; after 6 s they turn quietly back to now. The bell's chime spreads from the top ([clockhour]) */
     function rxClock(F){const fm=F[0].material;
       rxGo(fm,()=>{const m0=fm.map,e0=fm.emissiveMap,[h,mi]=clockNow(F[0].userData.clockFace),put=t=>{if(fm.map!==m0&&fm.map!==t)fm.map.dispose();fm.map=t;if(e0)fm.emissiveMap=t};
-        return {t0:0,last:-1,f(dt,n){const a=(n-this.t0)/1000,D=1.8,u=Math.min(1,a/D),d=Math.round(60*u*u*(3-2*u));if(a>=D){put(m0);return false}if(d!==this.last){this.last=d;put(d?clockTex(h,(mi+d)%60):m0)}return true},end(){put(m0)}}},
-        (e,n)=>{if(!e.t0||n-e.t0>1800){e.t0=n;e.last=-1}});rxChime(F[0].parent===world?{getWorldPosition:v=>v.copy(F.reduce((s,f)=>s.add(f.getWorldPosition(rxV())),rxV()).multiplyScalar(1/F.length))}:F[0],.5,3,.55)}
+        return {t0:0,last:-1,f(dt,n){const a=(n-this.t0)/1000,D=1.8,HO=6,B=2.6,sm=u=>u*u*(3-2*u),d=a<D?Math.round(60*sm(a/D)):a<D+HO?60:Math.round(60*(1-sm(Math.min(1,(a-D-HO)/B))));if(a>=D+HO+B){put(m0);return false}
+            if(d!==this.last){this.last=d;put(d?clockTex(h+Math.floor((mi+d)/60),(mi+d)%60):m0)}return true},end(){put(m0)}}},
+        (e,n)=>{if(!e.t0||n-e.t0>10400){e.t0=n;e.last=-1}});rxChime(F[0].parent===world?{getWorldPosition:v=>v.copy(F.reduce((s,f)=>s.add(f.getWorldPosition(rxV())),rxV()).multiplyScalar(1/F.length))}:F[0],.5,3,.55)}
     /* お寺の鐘: the visitor pulls the rope back, lets go, the 撞木 swings in and strikes; the bell sways a little and its sound spreads in soft rings; the log swings back and settles */
     function rxBell(bg){const sk=bg.userData.sk;if(!sk)return;const rg=sk.userData.ringer;
       rxGo(sk,()=>({t0:0,hit:0,f(dt,n){const a=(n-this.t0)/1000;let th;if(a<.8)th=.5*rxSm(0,.8,a);else if(a<1.05){const u=(a-.8)/.25;th=.5-.63*u*u}else{const b=a-1.05;th=-.13*Math.exp(-b*6)+.2*Math.sin(b*4.5)*Math.exp(-b*1.3)}
