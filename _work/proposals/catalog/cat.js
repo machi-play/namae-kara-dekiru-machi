@@ -4,9 +4,9 @@
  /* a focus spec to the camera's pose: target point, azimuth (from +z, about y), elevation and distance */
  const focus=f=>!f?null:f.sky?()=>({sky:1,k:f.k??.8,el:(f.el??14)*deg,dy:f.dy??.12}):(T,lms,world,N)=>{let p=null,face=0,S=2;window.__catMiss='MISS';const L=T.lay,C=L.C;
    if(f.lm){const e=lms.find(l=>l[0]===f.lm);if(!e)return null;p={x:e[1],y:e[2],z:e[3]};face=e[4];S=e[5]}
-   else if(f.cell){const ok=new Function('c','T','return '+f.cell),cs=L.all.filter(c=>ok(c,T));if(!cs.length)return null;
+   else if(f.cell){const ok=new Function('c','T','return '+f.cell),fb=f.cell==='c.fld'&&!L.all.some(c=>c.fld),cs=L.all.filter(c=>fb?c.flw:ok(c,T));/* a flower that no longer grows as a field (庭先のひまわり, バラ園, ...): the middle one of the lots that have it */if(!cs.length)return null;
      /* the middle one of the matching cells (closest to their centroid) */const m=cs.reduce((a,c)=>({i:a.i+c.i/cs.length,j:a.j+c.j/cs.length}),{i:0,j:0});const c=cs.reduce((a,c)=>Math.hypot(c.i-m.i,c.j-m.j)<Math.hypot(a.i-m.i,a.j-m.j)?c:a);p=cellXYZ(c,N);
-     if(f.group){p.x=m.i-N/2+.5;p.z=m.j-N/2+.5}
+     if(f.group&&!fb){p.x=m.i-N/2+.5;p.z=m.j-N/2+.5}
      /* street: look from the street side (the nearest road next to it) */if(f.street){const r=[[1,0],[-1,0],[0,1],[0,-1]].find(([a,b])=>{const q=C[c.i+a]?.[c.j+b];return q&&(q.t==='road'||q.t==='plaza')});if(r)face=Math.atan2(r[0],r[1])}}
    else if(f.obj){const ok=new Function('o','return '+f.obj);let hit=null;world.traverse(o=>{if(!hit&&ok(o))hit=o});if(!hit)return null;world.updateMatrixWorld(true);const v=new hit.position.constructor();hit.getWorldPosition(v);world.worldToLocal(v);p={x:v.x,y:v.y,z:v.z}}
    else if(f.at)p={x:f.at[0],y:f.at[1],z:f.at[2]};
