@@ -13,7 +13,7 @@
    if(!p)return null;p.y+=f.dy||0;window.__catMiss='';
    return {...p,az:(f.abs?0:face)+(f.az??35)*deg,el:(f.el??32)*deg,d:f.d??(f.lm?S*2.1:4)}};
  const toc=document.getElementById('toc'),secs=document.getElementById('secs');
- toc.innerHTML=SEC.map(s=>`<li><a href="#s-${s.k}">${esc(s.n)}</a></li>`).join('');
+ toc.innerHTML=SEC.map(s=>`<li><a href="#s-${s.k}">${esc(s.n)}</a></li>`).join('')+'<li><a href="#s-cvar">カードの文が変わるもの</a></li>';
  secs.innerHTML=SEC.map(s=>{const its=IT.filter(i=>i.g===s.k);return `<div class="sec" id="s-${s.k}"><h2>${esc(s.n)}<small>${its.length}</small></h2>${s.note?`<p class="note">${esc(s.note)}</p>`:''}<div class="cards">${its.map(i=>`<button type="button" data-i="${IT.indexOf(i)}" aria-pressed="false"><b>${esc(i.n)}</b><span>${esc(i.c||'')}</span>${CAT_TAP[i.n]?'<em>タップで動く</em>':''}</button>`).join('')}</div></div>`}).join('');
  let cur=null;const ST={s:'',t:''},bar=document.getElementById('stbar');
  bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const key='s' in b.dataset?'s':'t';ST[key]=b.dataset[key];b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));if(window.__catK!=null)show(window.__catK)});

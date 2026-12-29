@@ -32,3 +32,4 @@ cloudtap cloudtap/fix_cloudtap.py
 lantern lantern/fix_lantern.py --variant 3 --frame #3e3832 --roof #b42a2a --lens #7fc3e6
 cobbletunnel cobbletunnel/fix_cobbletunnel.py
 treeearly treeearly/fix_treeearly.py
+lampreal lampreal/fix_lampreal.py

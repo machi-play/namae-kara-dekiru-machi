@@ -52,8 +52,45 @@ today = datetime.date.today().isoformat()
 rep('<h1><span class="tac">名前</span>からできる<span class="tcm">、</span>世界に<span class="tac">一つのまち</span></h1>',
     f'<h1><span class="tac">名前からできるまち</span>：今の全部の要素</h1><p class="ver">アプリ版 {md5[:8]}・{today}</p>')
 rep('<title>名前からできるまち</title>', '<title>名前からできるまち：今の全部の要素</title><meta name="claude:search" content="A catalog of every element the 3D town app can show: landmarks, houses, lot uses, trees, flowers, fields, water, vehicles, sky, seasons and times, palettes and people. Pick a card in the grouped list and the 3D view beside it shows a town that has that element, close up, ready to orbit and zoom.">')
+# --- the cards whose text changes with the town (read from the app's own card table) ---
+import html, re
+def card_variants(src):
+    i = src.index('const CARD={'); out = []
+    COND = {'lit': '夕方と夜', '!lit': '朝と昼', 'night': '夜', '!night': '夜でないとき', 'dusk': '夕方', '!dusk': '夕方でないとき', 'noon': '昼', 'tw': '朝と夕方', '!tw': '昼と夜',
+            'sea': '海辺のまち', '!sea': '海辺でないまち', 'water': '海か川のあるまち', '!water': '海も川もないまち', 'whale': '鯨のいる海', '!whale': '鯨のいない海', 'calm': '凪の海', '!calm': '凪でない海',
+            'xing': '踏切のあるまち', 'small': '小さな村', 'big': '大きな町', 'edgefall': '島のふちから落ちる滝', 'ring': 'うきわの人がいる浜',
+            'gull': '鳥がカモメ', 'swallow': '鳥がツバメ', 'sparrow': '鳥がスズメ', 'muku': '鳥がムクドリ',
+            'fr_mikan': 'みかん畑', 'fr_yuzu': 'ゆず畑', 'fr_biwa': 'びわ畑', 'fr_anzu': 'あんず畑', 'fr_sumomo': 'すもも畑', 'fr_kurumi': 'くるみ畑', 'fr_nashi': '梨畑'}
+    pal = re.findall(r"\{n:'([^']+)',w:\[", src[src.index('const PAL=['):src.index('const PAL=[') + 6000])
+    def cond(c):
+        def one(x):
+            if x in COND: return COND[x]
+            neg = x.startswith('!'); y = x[1:] if neg else x
+            if y.startswith('pal_'): t = '街並みが「%s」' % pal[int(y[4:])]
+            elif y in COND: t = COND[y]
+            else: t = y
+            return t + ('でない' if neg else '')
+        return ' かつ '.join(one(x) for x in c.split('&'))
+    for m in re.finditer(r"\n      ([a-zA-Z_0-9]+):\{(?:t:'([^']*)'|get t\(\)\{[^}]*\}),l:\[", src[i:i + 200000]):
+        k, title = m.group(1), m.group(2) or m.group(1); j = i + m.end(); d = 1; e = j
+        while d:
+            ch = src[e]
+            if ch == "'":
+                e = src.index("'", e + 1)
+            elif ch == '[': d += 1
+            elif ch == ']': d -= 1
+            e += 1
+        body = src[j:e - 1]; rows = []; pos = 0
+        for it in re.finditer(r"\['([^']+)','([^']*)'\]|'([^']*)'", body):
+            rows.append((it.group(1), it.group(2)) if it.group(1) else (None, it.group(3)))
+        if not any(c for c, _ in rows): continue
+        txt = lambda x: html.escape(x.replace('\\n', ''))
+        li = ''.join('<li><b class="%s">%s</b>%s</li>' % ('cva' if c is None else 'cvc', 'いつも' if c is None else html.escape(cond(c)), txt(x)) for c, x in rows)
+        out.append('<details><summary>%s<small>文が%dとおり</small></summary><ul>%s</ul></details>' % (html.escape(title), sum(1 for c, _ in rows if c), li))
+    return '<div class="sec" id="s-cvar"><h2>カードの文が変わるもの<small>%d</small></h2><p class="note">まちの時間・季節・場所などで、説明カードの文が変わるものです。「いつも」はどのまちでも出る文、色つきの条件はそのときだけ出る文です。</p>%s</div>' % (len(out), ''.join(out))
+CVAR = card_variants(src)
 # catalog list after the 3D view
-rep('\n<div class="grid">\n', '\n' + (D / 'cat_body.html').read_text() + '\n<div class="grid">\n')
+rep('\n<div class="grid">\n', '\n' + (D / 'cat_body.html').read_text().replace('<div id="secs"></div>', '<div id="secs"></div>' + CVAR) + '\n<div class="grid">\n')
 rep('</head>', '<style>\n' + (D / 'cat.css').read_text() + '\n</style>\n</head>')
 rep("renderSaved();setMode('one');\n",
     "renderSaved();setMode('one');\n" + (D / 'items.js').read_text() + '\n' + (D / 'cat.js').read_text() + '\n')
