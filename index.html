@@ -7495,9 +7495,34 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
           B(.024,.034,.024,.1,doorO+.008,.15,'#34343a');B(.016,.024,.016,.1,doorO+.02,.154,lampC,lampO);glow(...F(.1,doorO+.04,.165),.25);
           /* steps from the plinth top down to the ground, each a block under its own tread (the top one starts inside the plinth), so no two sides share a plane */
           RVT=1;[1,2,3].forEach(i=>{const top=.14-.035*i,f=.5+.065*i,b=i>1?f-.065:.44;box(.18,top,f-b,x+fn[0]*(b+f)/2,y,z+fn[1]*(b+f)/2,mix(stone,'#ffffff',i%2?.12:0),{},ry)});RVT=0}
-        const gy=y+.14+H;cyl(.32,.3,.06,16,x,gy,z,'#353c47');for(let q=0;q<10;q++){const a=q/10*Math.PI*2;cyl(.008,.008,.14,4,x+Math.cos(a)*.3,gy+.06,z+Math.sin(a)*.3,'#353c47')}
-        cyl(.18,.18,.3,10,x,gy+.06,z,lit?winLit:'#bfe6f5',lit?emis:{roughness:.2});
-        /* the lantern's roof keeps no snow (the lamp's warmth): a mesh of its own, marked, as the batched parts cannot be; the plinth, the gallery floor and the vestibule roof take snow */{const m=new THREE.Mesh(TR(new THREE.ConeGeometry(.24,.26,10),x,gy+.36+.13,z),mat('#e04848'));m.castShadow=m.receiveShadow=true;m.userData.nosnow=1;world.add(m)}/* the halo is kept: the sky's stars fade behind it (the sky dome's shader, below) */world.userData.glare=glow(x,gy+.2,z,2.2);
+        const gy=y+.14+H;cyl(.32,.3,.06,16,x,gy,z,'#3e3832');for(let q=0;q<10;q++){const a=q/10*Math.PI*2;cyl(.008,.008,.14,4,x+Math.cos(a)*.3,gy+.06,z+Math.sin(a)*.3,'#3e3832')}
+        /* [lantern] 案3 シンプル (after the user's picture): the lantern is one drum of glass by day (lit warm gold at dusk and at night) with six dark glazing bars and a dark ring at its foot and head,
+           a dark gallery with a top rail and a knee rail on its posts, a wide red cone roof with a small dark spike. One group for the whole top (the roof too, below),
+           so that it comes down and bounces in one piece with the tower when the town is made */
+        const LG=new THREE.Group();LG.userData.nosnow=1;world.add(LG);{
+          const LM=(geo,c,o)=>{const m=new THREE.Mesh(geo,mat(c,o));m.castShadow=m.receiveShadow=true;m.userData.nosnow=1;LG.add(m);return m},dk='#3e3832',ly=gy+.06,TAU=Math.PI*2;
+          /* the drum has a material of its own: a tap makes it flash (rxLens) */
+          /* by day the lamp is out and the drum is glass (ガラス風): on each of its six panes the sky's reflection is painted, lighter toward the top, a little deeper toward the foot, with two slanting glints;
+             lit warm gold at dusk and at night */
+          const glass=()=>{const c=document.createElement('canvas');c.width=64;c.height=128;const g=c.getContext('2d'),k=new THREE.Color('#7fc3e6'),mx=(a,t)=>'#'+k.clone().lerp(new THREE.Color(a),t).getHexString(),gr=g.createLinearGradient(0,0,0,128);
+            gr.addColorStop(0,mx('#ffffff',.3));gr.addColorStop(.4,'#7fc3e6');gr.addColorStop(1,mx('#2f7fb0',.38));g.fillStyle=gr;g.fillRect(0,0,64,128);g.fillStyle='#ffffff';
+            [[6,18,.42],[30,6,.24]].forEach(([u,w,a])=>{g.globalAlpha=a;g.beginPath();g.moveTo(u+14,8);g.lineTo(u+14+w,8);g.lineTo(u+w-4,92);g.lineTo(u-4,92);g.closePath();g.fill()});
+            const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.RepeatWrapping;t.repeat.set(6,1);return t};
+          const lz=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.3,12),new THREE.MeshStandardMaterial(lit?{color:'#fbf3c4',emissive:'#ffd24d',emissiveIntensity:1.5,roughness:.4}:{map:glass(),emissive:'#ffd24d',emissiveIntensity:0,roughness:.1,metalness:.05}));
+          lz.position.set(x,ly+.15,z);lz.castShadow=lz.receiveShadow=true;lz.userData.nosnow=1;lz.userData.lhLens=lz.material.emissiveIntensity;LG.add(lz);
+          for(let q=0;q<6;q++){const a=(q+.5)/6*TAU;LM(TR(new THREE.BoxGeometry(.014,.3,.014),x+Math.cos(a)*.182,ly+.15,z+Math.sin(a)*.182,-a),dk)}
+          [.012,.288].forEach(h=>LM(TR(new THREE.CylinderGeometry(.19,.19,.024,12),x,ly+h,z),dk));
+          [.2,.13].forEach((h,i)=>LM(TR(new THREE.TorusGeometry(.3,i?.005:.007,5,24).rotateX(Math.PI/2),x,gy+h,z),dk));LM(TR(new THREE.CylinderGeometry(.004,.008,.09,6),x,gy+.36+.26+.035,z),dk);
+          /* the lamp's light on the gallery (「明かりがすぐ近くから出てるのに、ここに影ができるのはおかしい」): the lamp is a glowing surface, not a light the renderer reckons with, so at dusk and at night the deck beside it
+             stayed as dark as the sun's shadow left it. Now a pool of warm light lies on the deck round the drum (drawn over the deck, added to it), painted from what a real light there gives (光の焼きこみ, 12/29: a test build with one point light
+             at the lamp, .15 above the deck, was photographed beside this one): the deck is lit all the way to the rail, by h/(r^2+h^2)^1.5: full against the glass (r .19), .55 of it half way out, .32 at the rail (r .32).
+             The rails and posts catch too little of it to show, so they are left as they are */
+          if(lit){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,37,64,64,64);gr.addColorStop(0,'rgba(255,214,130,.9)');gr.addColorStop(.5,'rgba(255,208,122,.5)');gr.addColorStop(1,'rgba(255,202,114,.29)');
+            g.fillStyle=gr;g.fillRect(0,0,128,128);const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;
+            const pm=new THREE.Mesh(new THREE.RingGeometry(.19,.32,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:tx,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));pm.position.set(x,gy+.0615,z);pm.userData.nosnow=1;pm.renderOrder=2;LG.add(pm)}}
+        /* [lantern] 案3: two small square blue windows up the tower on the door's side, no frames (lit at night) */
+        {const fx=Math.round(Math.sin(face)),fz=Math.round(Math.cos(face)),ry=Math.atan2(fx,fz);[.72,1.38].forEach(t=>{const r=.34-.12*t/H;box(.062,.068,.02,x+fx*(r-.004),y+.14+t,z+fz*(r-.004),lit?winLit:'#2f6fae',lit?emis:{roughness:.3},ry)})}
+        /* the lantern's roof keeps no snow (the lamp's warmth): a mesh of its own, marked, as the batched parts cannot be; the plinth, the gallery floor and the vestibule roof take snow */{const m=new THREE.Mesh(TR(new THREE.ConeGeometry(.275,.26,12),x,gy+.36+.13,z),mat('#b42a2a'));m.castShadow=m.receiveShadow=true;m.userData.nosnow=1;LG.add(m)}/* the halo is kept: the sky's stars fade behind it (the sky dome's shader, below) */world.userData.glare=glow(x,gy+.2,z,2.2);
         /* the lamp's beams: a rotating lens throws two narrow beams in opposite directions; each fades out along its length, and shows only while it sweeps out over the sea (over the town the light is out of sight above the roofs), so it reads as a light for ships */
         if(lit){const sea=L.all.filter(c=>c.t==='sea');let sx=0,sz=0;sea.forEach(c=>{const dx=WX(c.i)+.5-x,dz=WX(c.j)+.5-z,l=Math.hypot(dx,dz)||1;sx+=dx/l;sz+=dz/l});const sl=Math.hypot(sx,sz)||1;sx/=sl;sz/=sl;
           const ac=document.createElement('canvas');ac.width=4;ac.height=256;const ag=ac.getContext('2d'),gr=ag.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#ffffff');gr.addColorStop(.25,'#9a9a9a');gr.addColorStop(.7,'#262626');gr.addColorStop(1,'#000000');ag.fillStyle=gr;ag.fillRect(0,0,4,256);const am=new THREE.CanvasTexture(ac);
@@ -10415,9 +10440,11 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
     function rxChime(o,R0,n=3,gap=.5){const c=rxWP(o),q=new THREE.Quaternion();rxGo({},()=>{const rs=[...Array(n)].map(()=>{const m=new THREE.Mesh(RXRC,new THREE.MeshBasicMaterial({color:'#fff3d6',transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));m.visible=false;m.renderOrder=4;m.position.copy(c);world.add(m);return m});
       return {t0:0,f(dt,n2){const a=(n2-this.t0)/1000;world.getWorldQuaternion(q).invert().multiply(camera.quaternion);let on=false;rs.forEach((m,k)=>{const u=(a-k*gap)/1.5;if(u<1)on=true;m.visible=u>0&&u<1;if(!m.visible)return;m.quaternion.copy(q);m.scale.setScalar(R0*(.5+u*1.8));m.material.opacity=.5*(1-u)*Math.min(1,u*6)});return on},
         end:()=>rs.forEach(m=>{world.remove(m);m.material.dispose()})}},(e,n2)=>{e.t0=n2})}
-    function rxLightDay(pd){const sp=pd.userData.rxF||(pd.userData.rxF=(()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:rxGlowT(),color:'#ffe9b0',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0}));s.visible=false;s.renderOrder=4;pd.add(s);return s})());
-      rxGo(pd,()=>({t0:0,f(dt,n){const a=(n-this.t0)/1000,fl=Math.max(Math.exp(-(((a-.45)/.22)**2)),Math.exp(-(((a-1.35)/.28)**2)));sp.visible=fl>.01;sp.material.opacity=.9*fl;sp.scale.setScalar(.3+.7*fl);return a<2},
-        end(){sp.visible=false}}),(e,n)=>{if(!e.t0||n-e.t0>2000)e.t0=n})}
+    /* [lantern] 灯台のレンズ: the lens itself flashes twice (its own glow rises and falls), and a warm glow blooms over it, drawn over everything so it shows in daylight too */
+    function rxLens(lz){const sp=lz.userData.rxF||(lz.userData.rxF=(()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:rxGlowT(),color:'#ffd35c',transparent:true,depthWrite:false,depthTest:false,opacity:0}));s.visible=false;s.renderOrder=6;
+        s.position.copy(lz.position);lz.parent.add(s);return s})()),e0=lz.userData.lhLens;
+      rxGo(lz,()=>({t0:0,f(dt,n){const a=(n-this.t0)/1000,fl=Math.max(Math.exp(-(((a-.4)/.2)**2)),Math.exp(-(((a-1.2)/.22)**2)));lz.material.emissiveIntensity=e0+2.6*fl;sp.visible=fl>.01;sp.material.opacity=.85*fl;sp.scale.setScalar(.35+.75*fl);return a<1.9},
+        end(){lz.material.emissiveIntensity=e0;sp.visible=false}}),(e,n)=>{if(!e.t0||n-e.t0>1900)e.t0=n})}
     /* 灯台: the light sweeps once round, quickly and smoothly, and flashes bright as it comes back */
     function rxLight(pv){const sp=pv.userData.rxF||(pv.userData.rxF=(()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:rxGlowT(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0}));s.visible=false;s.renderOrder=4;s.position.copy(pv.position);pv.parent.add(s);return s})()),D=1.7;
       rxGo(pv,()=>({t0:0,f(dt,n){const a=(n-this.t0)/1000,u=Math.min(1,a/D);rx(pv,'rotation','y',a<D?Math.PI*2*u*u*(3-2*u):0);const fl=Math.exp(-(((a-D)/.2)**2));sp.visible=fl>.01;sp.material.opacity=fl;sp.scale.setScalar(.45+1.2*fl);
@@ -10452,12 +10479,8 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       if(U.crowd){const pp=up.find(q=>q.userData.person),l=top.worldToLocal(i.point.clone());if(pp&&U.crowd.includes(pp)||l.z>-.3&&!pp){rxCrowd(U.crowd);return {bb:rxBB(U.crowd)}}return null}
       if(k==='wheel'){const wh=up.find(q=>q.userData.gond);if(wh){rxWheel(wh);return {bb:rxBB([wh])}}return null}
       if(k==='mill'){const r=up.find(q=>q.userData.mill);if(r){rxMill(r);return {bb:rxBB([r])}}return null}
-      if(k==='light'){const pv=rxNear(o=>!!o.userData.lbeam,lp,1.2);if(pv){if(lp.y>rxWP(pv).y-.45){rxLight(pv);return {bb:rxBox(pv,.22)}}return null}
-        /* by day there is no beam: the lamp blinks on twice, softly, as if being tried out */
-        if(!top){top=i.object;while(top.parent&&top.parent!==world)top=top.parent;if(top.parent!==world)return null}
-        let hm=null,hy=-1e9;top.traverse(m=>{if(!m.isMesh)return;const b=new THREE.Box3().setFromObject(m);if(b.max.y>hy){hy=b.max.y;hm=b}});const lb=hm||new THREE.Box3().setFromObject(top),wl=top.parent.worldToLocal(lb.getCenter(rxV())),ly=top.parent.worldToLocal(rxV(0,lb.max.y,0).add(lb.getCenter(rxV()).setY(0))).y;
-        const pd=top.userData.rxPv||(top.userData.rxPv=(()=>{const g=new THREE.Group();g.position.set(wl.x,ly-.1,wl.z);top.parent.add(g);return g})());
-        if(lp.y>rxWP(pd).y-.45){rxLightDay(pd);return {bb:rxBox(pd,.22)}}return null}
+      if(k==='light'){/* [lantern] a tap anywhere on the lighthouse: its lens flashes twice (by day and by night); at night the beam sweeps round as well */
+        const lz=rxNear(o=>o.userData.lhLens!==undefined,lp,1.2),pv=rxNear(o=>!!o.userData.lbeam,lp,1.2);if(!lz)return null;rxLens(lz);if(pv)rxLight(pv);return {bb:rxBox(lz,.3)}}
       if(k==='clock'){const F=[];world.traverse(o=>{if(o.userData.clockFace!==undefined){const p=rxWP(o);if(Math.hypot(p.x-lp.x,p.z-lp.z)<.7)F.push(o)}});if(F.length&&lp.y>rxWP(F[0]).y-.3){rxClock(F);return {bb:rxBB(F)}}return null}
       if(k==='temple'){let bg=null;top&&top.traverse(o=>{if(o.userData.bell)bg=o});if(bg){const l=bg.worldToLocal(i.point.clone());if(Math.hypot(l.x,l.z)<.3){rxBell(bg);const sk=bg.userData.sk;return {bb:rxBB([bg,sk].filter(Boolean))}}}return null}
       if(k==='castle'){const F=[];top&&top.traverse(o=>{if(o.userData.flag)F.push(o)});if(F.length){const ym=Math.max(...F.map(f=>rxWP(f).y));if(lp.y>ym-.5){rxFlags(F);return {bb:rxBB(F)}}}return null}
