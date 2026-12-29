@@ -1,0 +1,12 @@
+FAIL 22 真葵 page.waitForFunction: Target page, context or browser has been closed
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+browser.newPage: Target page, context or browser has been closed
+    at fresh (/tmp/claude-0/s/053378638906/scratchpad/lg33/q/tools/gate.js:10:55)
+    at async /tmp/claude-0/s/053378638906/scratchpad/lg33/q/tools/gate.js:23:66 {
+  log: []
+}
+
+Node.js v22.23.5

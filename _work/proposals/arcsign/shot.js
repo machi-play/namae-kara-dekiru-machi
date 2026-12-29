@@ -1,0 +1,16 @@
+const {chromium}=require('playwright');const fs=require('fs');
+const T3='/tmp/claude-0/s/053378638906/scratchpad/t3/node_modules/three/';
+const [src,out]=process.argv.slice(2);
+let h=fs.readFileSync(src,'utf8');
+h=h.replace("const controls=new OrbitControls(camera,cvs);","const controls=new OrbitControls(camera,cvs);window.__cam=camera;window.__ctl=controls;");
+h=h.replace("world=new THREE.Group()","world=window.__wd=new THREE.Group()");
+const tmp=src.replace(/\.html$/,'_s.html');fs.writeFileSync(tmp,h);
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const p=await b.newPage({viewport:{width:900,height:700},deviceScaleFactor:1});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.route('https://cdn.jsdelivr.net/npm/three@0.160.0/**',r=>{const f=T3+r.request().url().split('three@0.160.0/')[1];r.fulfill({path:f,contentType:'application/javascript'})});
+await p.route('https://fonts.googleapis.com/**',r=>r.fulfill({body:'',contentType:'text/css'}));
+await p.goto('file://'+tmp+'#'+encodeURIComponent('虎市|2000-05-01'));await p.waitForTimeout(25000);
+const r0=await p.evaluate(()=>{const W=window.__wd;let ban=[];W.updateMatrixWorld(true);W.traverse(m=>{if(m.isMesh&&m.geometry.type==='BoxGeometry'){const q=m.geometry.parameters;if(Math.abs(q.width-.66)<1e-6&&Math.abs(q.height-.116)<1e-6&&Math.abs(q.depth-.03)<1e-6)ban.push(m)}});
+ if(!ban.length)return 'nobanner';const V=ban[0].position.constructor;const a=new V(),c=new V();ban[0].getWorldPosition(a);ban[1].getWorldPosition(c);const d=a.clone().sub(c).normalize();
+ const cam=window.__cam,ctl=window.__ctl;const tg=a.clone();tg.y+=.02;cam.position.copy(a).addScaledVector(d,1.1);cam.position.y+=.12;ctl.target.copy(tg);ctl.update();return [a.x,a.y,a.z]});
+for(let k=0;k<6;k++){await p.getByText('+',{exact:true}).first().click().catch(()=>{});await p.waitForTimeout(700)}await p.waitForTimeout(3000);await (await p.$('#svp')||p).screenshot({path:out});console.log(JSON.stringify(r0),'errs',errs.length);await b.close();fs.unlinkSync(tmp)})();

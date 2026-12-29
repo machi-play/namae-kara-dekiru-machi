@@ -1,0 +1,127 @@
+hv0 m4 w1 ok=false verts=155987 upFaces=2346 blobs=0 blobMinGap=null
+   FAIL tree0: reaches sd -0.343 < 0 (out of its zone)
+   FAIL tree0: base y 0.0000 sinks below its support 0.03 by 0.030
+   FAIL tree0: surface under its base at -9.0000, base at 0.0000 (floating)
+   FAIL tree1: reaches sd -0.323 < 0 (out of its zone)
+   FAIL tree1: base y 0.0000 sinks below its support 0.03 by 0.030
+   FAIL tree1: surface under its base at -9.0000, base at 0.0000 (floating)
+   FAIL bench0: base y 0.0735 sinks below its support 0.104 by 0.031
+   FAIL bench0: surface under its base at 0.0300, base at 0.0735 (floating)
+   FAIL bench0: a seated person's feet at 0.0842, paving at 0.104
+   FAIL bench1: reaches sd -0.037 < 0 (out of its zone)
+   FAIL bench1: base y 0.0735 sinks below its support 0.104 by 0.031
+   FAIL bench1: surface under its base at 0.0300, base at 0.0735 (floating)
+   FAIL bench1: a seated person's feet at 0.0842, paving at 0.104
+   FAIL bench1: a seated person's feet at 0.0842, paving at 0.104
+   FAIL tree0 ~ walker2: footprint gap -0.022
+   FAIL tree1 ~ walker5: footprint gap -0.066
+   FAIL coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1000
+   FAIL coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1040
+hv0 m7 w1 ok=false verts=158570 upFaces=2346 blobs=0 blobMinGap=null
+   FAIL tree0: reaches sd -0.343 < 0 (out of its zone)
+   FAIL tree0: base y 0.0000 sinks below its support 0.03 by 0.030
+   FAIL tree0: surface under its base at -9.0000, base at 0.0000 (floating)
+   FAIL tree1: reaches sd -0.323 < 0 (out of its zone)
+   FAIL tree1: base y 0.0000 sinks below its support 0.03 by 0.030
+   FAIL tree1: surface under its base at -9.0000, base at 0.0000 (floating)
+   FAIL bench0: base y 0.0735 sinks below its support 0.104 by 0.031
+   FAIL bench0: surface under its base at 0.0300, base at 0.0735 (floating)
+   FAIL bench0: a seated person's feet at 0.0842, paving at 0.104
+   FAIL bench1: reaches sd -0.037 < 0 (out of its zone)
+   FAIL bench1: base y 0.0735 sinks below its support 0.104 by 0.031
+   FAIL bench1: surface under its base at 0.0300, base at 0.0735 (floating)
+   FAIL bench1: a seated person's feet at 0.0842, paving at 0.104
+   FAIL bench1: a seated person's feet at 0.0842, paving at 0.104
+   FAIL tree0 ~ walker2: footprint gap -0.022
+   FAIL tree1 ~ walker5: footprint gap -0.066
+   FAIL coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1000
+   FAIL coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1040
+hv0 m10 w1 ok=false verts=157877 upFaces=2346 blobs=0 blobMinGap=null
+   FAIL tree0: reaches sd -0.343 < 0 (out of its zone)
+   FAIL tree0: base y 0.0000 sinks below its support 0.03 by 0.030
+   FAIL tree0: surface under its base at -9.0000, base at 0.0000 (floating)
+   FAIL tree1: reaches sd -0.323 < 0 (out of its zone)
+   FAIL tree1: base y 0.0000 sinks below its support 0.03 by 0.030
+   FAIL tree1: surface under its base at -9.0000, base at 0.0000 (floating)
+   FAIL bench0: base y 0.0735 sinks below its support 0.104 by 0.031
+   FAIL bench0: surface under its base at 0.0300, base at 0.0735 (floating)
+   FAIL bench0: a seated person's feet at 0.0842, paving at 0.104
+   FAIL bench1: reaches sd -0.037 < 0 (out of its zone)
+   FAIL bench1: base y 0.0735 sinks below its support 0.104 by 0.031
+   FAIL bench1: surface under its base at 0.0300, base at 0.0735 (floating)
+   FAIL bench1: a seated person's feet at 0.0842, paving at 0.104
+   FAIL bench1: a seated person's feet at 0.0842, paving at 0.104
+   FAIL tree0 ~ walker2: footprint gap -0.022
+   FAIL tree1 ~ walker5: footprint gap -0.066
+   FAIL coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1000
+   FAIL coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1040
+hv0 m1 w1 ok=false verts=102147 upFaces=2346 blobs=0 blobMinGap=null
+   FAIL tree0: reaches sd -0.359 < 0 (out of its zone)
+   FAIL tree0: base y 0.0000 sinks below its support 0.03 by 0.030
+   FAIL tree0: surface under its base at -9.0000, base at 0.0000 (floating)
+   FAIL tree1: reaches sd -0.290 < 0 (out of its zone)
+   FAIL tree1: base y 0.0000 sinks below its support 0.03 by 0.030
+   FAIL tree1: surface under its base at -9.0000, base at 0.0000 (floating)
+   FAIL bench0: base y 0.0735 sinks below its support 0.104 by 0.031
+   FAIL bench0: surface under its base at 0.0300, base at 0.0735 (floating)
+   FAIL bench0: a seated person's feet at 0.0842, paving at 0.104
+   FAIL bench1: reaches sd -0.037 < 0 (out of its zone)
+   FAIL bench1: base y 0.0735 sinks below its support 0.104 by 0.031
+   FAIL bench1: surface under its base at 0.0300, base at 0.0735 (floating)
+   FAIL bench1: a seated person's feet at 0.0842, paving at 0.104
+   FAIL bench1: a seated person's feet at 0.0842, paving at 0.104
+   FAIL tree0 ~ walker2: footprint gap -0.026
+   FAIL tree1 ~ walker5: footprint gap -0.026
+   FAIL coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1000
+   FAIL coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1040
+hv1 m4 w1 ok=true verts=203030 upFaces=6109 blobs=0 blobMinGap=null
+   known (surround, app code) coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1000
+hv1 m7 w1 ok=true verts=203030 upFaces=6109 blobs=0 blobMinGap=null
+   known (surround, app code) coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1000
+hv1 m10 w1 ok=true verts=203030 upFaces=6109 blobs=0 blobMinGap=null
+   known (surround, app code) coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1000
+hv1 m1 w1 ok=true verts=242811 upFaces=7657 blobs=0 blobMinGap=null
+   known (surround, app code) coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1000
+hv2 m4 w1 ok=true verts=202226 upFaces=3817 blobs=0 blobMinGap=null
+   known (surround, app code) coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1000
+hv2 m7 w1 ok=true verts=202226 upFaces=3817 blobs=0 blobMinGap=null
+   known (surround, app code) coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1000
+hv2 m10 w1 ok=true verts=202226 upFaces=3817 blobs=0 blobMinGap=null
+   known (surround, app code) coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1000
+hv2 m1 w1 ok=true verts=167703 upFaces=3817 blobs=0 blobMinGap=null
+   known (surround, app code) coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1000
+hv3 m4 w1 ok=true verts=423003 upFaces=3814 blobs=53 blobMinGap=0.0111
+   known (surround, app code) coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1000
+hv3 m7 w1 ok=true verts=295803 upFaces=3814 blobs=53 blobMinGap=0.0111
+   known (surround, app code) coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1000
+hv3 m10 w1 ok=true verts=346683 upFaces=3814 blobs=53 blobMinGap=0.0111
+   known (surround, app code) coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1000
+hv3 m1 w1 ok=true verts=154909 upFaces=3814 blobs=53 blobMinGap=0.0111
+   known (surround, app code) coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1000
+hv4 m4 w1 ok=true verts=180956 upFaces=5282 blobs=37 blobMinGap=0.0044
+   known (surround, app code) coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1000
+hv4 m7 w1 ok=true verts=180956 upFaces=5282 blobs=37 blobMinGap=0.0044
+   known (surround, app code) coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1000
+hv4 m10 w1 ok=true verts=180956 upFaces=5282 blobs=37 blobMinGap=0.0044
+   known (surround, app code) coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1000
+hv4 m1 w1 ok=true verts=143094 upFaces=5282 blobs=37 blobMinGap=0.0044
+   known (surround, app code) coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1000
+hv5 m4 w1 ok=true verts=199854 upFaces=3838 blobs=188 blobMinGap=0.001
+   known (surround, app code) coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1000
+hv5 m7 w1 ok=true verts=199854 upFaces=3838 blobs=188 blobMinGap=0.001
+   known (surround, app code) coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1000
+hv5 m10 w1 ok=true verts=199854 upFaces=3838 blobs=188 blobMinGap=0.001
+   known (surround, app code) coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1000
+hv5 m1 w1 ok=true verts=165331 upFaces=3838 blobs=188 blobMinGap=0.001
+   known (surround, app code) coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1000
+pageerrors: []
+hv1 m1 w1 ok=true verts=242811 upFaces=7657 blobs=0 blobMinGap=null
+   known (surround, app code) coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1000
+hv1 m1 w2 ok=true verts=548511 upFaces=14594 blobs=0 blobMinGap=null
+   known (surround, app code) coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1000
+hv1 m1 w3 ok=true verts=259128 upFaces=7657 blobs=0 blobMinGap=null
+   known (surround, app code) coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1000
+pageerrors: []
+hv1 m1 w3 night ok=true verts=259128 upFaces=7657 blobs=0 blobMinGap=null
+   known (surround, app code) coplanar overlap: BoxGeometry / ExtrudeGeometry @y=0.1000
+pageerrors: []

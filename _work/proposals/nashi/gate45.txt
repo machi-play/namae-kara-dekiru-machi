@@ -1,0 +1,5 @@
+{"src":"/home/user/proposals/nashi/v4.html","maxSceneSprites":2,"towns":30,"fail":0,"errors":0,"bad":0,"stat":{"夕方冬":3,"夜冬":2,"朝冬":1,"昼冬":2,"夕方":5,"夜":6,"朝":6,"昼":5}}  
+{"src":"/home/user/proposals/nashi/v5.html","maxSceneSprites":2,"towns":30,"fail":0,"errors":0,"bad":0,"stat":{"夕方冬":3,"夜冬":2,"朝冬":1,"昼冬":2,"夕方":5,"夜":6,"朝":6,"昼":5}}  
+{"src":"/home/user/proposals/fuyo4/v1.html","maxSceneSprites":2,"towns":30,"fail":0,"errors":0,"bad":0,"stat":{"夕方冬":3,"夜冬":2,"朝冬":1,"昼冬":2,"夕方":5,"夜":6,"朝":6,"昼":5}}  
+{"src":"/home/user/proposals/sheep/v1_new.html","maxSceneSprites":2,"towns":30,"fail":0,"errors":0,"bad":0,"stat":{"夕方冬":3,"夜冬":2,"朝冬":1,"昼冬":2,"夕方":5,"夜":6,"朝":6,"昼":5}}  
+err []

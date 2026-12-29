@@ -1,0 +1,17 @@
+// node rec.js app.html name date outdir [fps] [still ms,ms.. or ''] [xa,xb: the whole run's view, in the train's x; default the run's ends] : build the town, find one whole run (in, stop, out), and draw it with the app's own animation and renderer at each frame's
+// clock time, twice: w*.png the whole run, c*.png close on the leading car where it stops (to see the body's pitch); both from the far side of the track (no platform in between; the near plane just in front of the track, so nothing nearer hides it), nearly level with the train, so its speed reads against the platform behind it
+const L=require('./lib.js'),fs=require('fs');const [HTML,N,BD,OUT,FPS,STILL,XR]=process.argv.slice(2);fs.mkdirSync(OUT,{recursive:true});
+(async()=>{const b=await L.launch();const p=await L.open(b,HTML,{width:640,height:360});await p.evaluate(()=>{window.__simHold=1});await L.town(p,N,BD);await p.waitForTimeout(800);
+ const info=await p.evaluate(()=>{const X=window.__R3.trainX;let st=null;for(let ms=0;ms<70000;ms+=5)if(X(ms)===0&&X(ms-5)!==0){st=ms;break}let t0=st;while(X(t0-5)!==X(t0-10))t0-=5;let t1=st;while(X(t1)===0)t1+=5;let t2=t1;while(X(t2+5)!==X(t2))t2+=5;
+   let tr=null;window.__world.traverse(o=>{if(o.userData.train&&o.isGroup&&!tr&&o.parent&&!o.parent.userData.train)tr=o});
+   const K=Math.floor(performance.now()/23000)*23000+2300000;window.__getAnim().forEach(f=>{try{f(K+st+1000)}catch(e){}});window.__world.updateMatrixWorld(true);
+   const THREE=window.__THREE,inv=new THREE.Matrix4().copy(tr.matrixWorld).invert(),B=new THREE.Box3();tr.traverse(o=>{if(o.isMesh&&o.visible){o.geometry.computeBoundingBox();B.union(o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld)))}});
+   window.__TRM=tr.matrixWorld.clone();window.__TRB=B;return {st,t0,t1,t2,K,xmin:Math.min(X(t0-100),X(t2+100),0),xmax:Math.max(X(t0-100),X(t2+100),0),lead:X(t0-100)<0?1:-1,B:[B.min.x,B.min.y,B.min.z,B.max.x,B.max.y,B.max.z].map(v=>+v.toFixed(3))}});
+ console.log(JSON.stringify(info));
+ const fps=+(FPS||25),T=[];for(let t=info.t0-600;t<=info.t2+400;t+=1000/fps)T.push(t);if(STILL&&STILL!=='-')T.splice(0,T.length,...STILL.split(',').map(s=>info.t0+ +s));
+ let i=0;for(const t of T){const R=XR?XR.split(',').map(Number):[info.xmin,info.xmax];for(const [v,xa,xb,pad] of [['w',...R,XR?.05:.75],['c',info.lead*.18,info.lead*.7,.08]]){const url=await p.evaluate(([ms,xa,xb,pad])=>{const THREE=window.__THREE,r=window.__renderer,cam=window.__cam,W=window.__world;window.__getAnim().forEach(f=>{try{f(ms)}catch(e){}});W.updateMatrixWorld(true);
+   const M=window.__TRM,B=window.__TRB,xc=(xa+xb)/2,hw=Math.abs(xb-xa)/2+pad,zc=(B.min.z+B.max.z)/2,yc=.2,el=Math.abs(xb-xa)>1?.2:.06,fov=24,asp=640/360,d=hw/Math.tan(Math.atan(Math.tan(fov/2*Math.PI/180)*asp));
+   cam.position.copy(new THREE.Vector3(xc,yc+d*Math.sin(el),zc-d*Math.cos(el)).applyMatrix4(M));cam.up.set(0,1,0);cam.lookAt(new THREE.Vector3(xc,yc,zc).applyMatrix4(M));cam.near=d-.17;cam.far=d+40;cam.fov=fov;cam.aspect=asp;cam.clearViewOffset();cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
+   window.__ctl.enabled=false;r.setPixelRatio(1);r.setSize(640,360,false);const C=window.__composer;if(C){C.setPixelRatio(1);C.setSize(640,360);C.render()}else r.render(window.__scene,cam);return r.domElement.toDataURL('image/png')},[t+info.K,xa,xb,pad]);
+  fs.writeFileSync(`${OUT}/${v}${String(i).padStart(4,'0')}.png`,Buffer.from(url.split(',')[1],'base64'))}i++}
+ console.log('frames',i,'errs',JSON.stringify(p.errs.slice(0,3)));await b.close()})();

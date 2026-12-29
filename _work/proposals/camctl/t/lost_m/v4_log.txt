@@ -1,0 +1,33 @@
+#0 home zoom 1.00 t(0.00,0.00) auto false
+#1 dtap zoom 1.96 t(0.00,0.00) auto false
+#2 auto zoom 2.00 t(0.00,0.00) auto true
+#3 drag zoom 2.00 t(0.00,0.00) auto true
+#4 btnOut zoom 1.25 t(0.00,0.00) auto true
+#5 drag zoom 1.25 t(0.00,0.00) auto true
+#6 pinchIn zoom 2.56 t(0.02,0.00) auto true
+#7 pan zoom 2.56 t(0.02,0.00) auto true
+#8 pinchOut zoom 2.56 t(0.02,0.00) auto true
+#9 drag zoom 2.56 t(0.02,0.00) auto true
+#10 pan zoom 2.56 t(0.24,2.20) auto true
+#11 vdrag zoom 2.56 t(0.24,2.20) auto true
+#12 rot zoom 2.56 t(0.24,2.20) auto true
+#13 dtap zoom 3.84 t(0.24,2.20) auto true
+gesture error btnIn page.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('#zI
+#14 btnIn zoom 3.84 t(0.24,2.20) auto true
+#15 rot zoom 3.84 t(0.24,2.20) auto true
+#16 pinchOut zoom 3.84 t(0.24,2.20) auto true
+#17 dtap zoom 0.93 t(0.00,0.00) auto true
+#18 home zoom 0.93 t(0.00,0.00) auto true
+#19 btnIn zoom 1.48 t(0.00,0.00) auto true
+#20 btnIn zoom 2.37 t(0.00,0.00) auto true
+#21 btnOut zoom 1.51 t(0.00,0.00) auto true
+#22 btnOut zoom 0.94 t(0.00,0.00) auto true
+#23 home zoom 0.93 t(0.00,0.00) auto true
+#24 pinchOut zoom 0.93 t(0.00,0.00) auto true
+#25 pinchOut zoom 0.93 t(0.00,0.00) auto true
+#26 btnIn zoom 1.44 t(-0.00,0.00) auto true
+#27 btnIn zoom 2.37 t(-0.00,0.00) auto true
+#28 pinchIn zoom 3.85 t(-0.01,0.01) auto true
+#29 vdrag zoom 3.85 t(-0.01,0.01) auto true

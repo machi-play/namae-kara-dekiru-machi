@@ -1,0 +1,21 @@
+shot 0 嶺 夏 昼 front
+shot 0 嶺 夏 昼 oblique
+shot 0 嶺 夏 昼 low
+shot 0 嶺 夏 夕方 front
+shot 0 嶺 春 昼 front
+shot 0 嶺 秋 昼 front
+shot 0 嶺 冬 昼 front
+shot 0 峠路 冬 昼 front
+shot 0 峠路 夏 昼 front
+shot 0 山田 夏 昼 front
+shot 1 嶺 夏 昼 front
+shot 1 嶺 夏 昼 oblique
+shot 1 嶺 夏 昼 low
+shot 1 嶺 夏 夕方 front
+shot 1 嶺 春 昼 front
+shot 1 嶺 秋 昼 front
+shot 1 嶺 冬 昼 front
+shot 1 峠路 冬 昼 front
+shot 1 峠路 夏 昼 front
+shot 1 山田 夏 昼 front
+errors 0 []

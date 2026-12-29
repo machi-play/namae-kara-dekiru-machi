@@ -1,0 +1,627 @@
+######## main: apple 林檎 2000-10-10
+errors [] [] order scale (farthest foot) 8.832 -> 8.981
+== 1 apple | objects(units) before {'fall': 18, 'still': 1} after {'fall': 3, 'pop': 18, 'still': 1, 'grow': 22}
+   L2667  clump=(x,y,z,r,sy,col,d=0)=>put(ico(r,d).scale(1,sy,1).rotateY(q()*6.2 | {'fall': 7040}  ->  {'grow': 7040}
+   L2668  ball=(x,y,z,r,col)=>put(ico(r,0).rotateY(q()*6.28).translate(x,y,z),co | {'fall': 6560, 'still': 500}  ->  {'grow': 5720, 'fall': 120, 'pop': 720, 'still': 500}
+   L2669  rod=(ax,ay,az,bx,by,bz,r0,r1,col)=>put(limb(ax,ay,az,bx,by,bz,r0,r1),c | {'fall': 4240}  ->  {'grow': 3520, 'pop': 720}
+   L2671  post=(x,y0,z,h,r0,r1,col,seg=6)=>put(new THREE.CylinderGeometry(r1,r0, | {'still': 528, 'fall': 72}  ->  {'grow': 528, 'fall': 72}
+   L2673  basket=(x,y0,z,fc)=>{put(new THREE.CylinderGeometry(.05,.038,.035,8).t | {'still': 160}  ->  {'still': 160}
+   L2690  B.forEach(([a,b,col])=>{const [x,z]=P(.5,(a+b)/2);box(1,.003,b-a,x,ty, | {'still': 360}  ->  {'still': 360}
+   L2717  box(.34,.15,.2,hx,GY,hz,'#a9784a',{},RYA);                             | {'fall': 12}  ->  {'fall': 12}
+   L2718  put(new THREE.BoxGeometry(.4,.014,.3).rotateX(-.16).rotateY(RYA).trans | {'fall': 12}  ->  {'fall': 12}
+   L2719  const [cx,cz]=[hx+ox*.125/.13,hz+oz*.125/.13];box(.3,.05,.05,cx,GY,cz, | {'still': 12}  ->  {'still': 12}
+   L2721  else for(let k=0;k<3;k++){const [dx,dz]=DW(-.09+k*.09,0),fc=autumn?(k= | {'fall': 36}  ->  {'fall': 36}
+   L2723  const [gx,gz]=P(.78,.62);[-1,1].forEach(e=>{const [dx,dz]=DW(e*.07,0); | {'fall': 12}  ->  {'fall': 12}
+   L2728  if(!W)[.08,.16].forEach((u,k)=>{const [bx,bz]=P(u,.6);post(bx,GY,bz,.2 | {'fall': 24}  ->  {'fall': 24}
+== 1 apple visitor | objects(units) before {'fall': 4, 'still': 1} after {'pop': 18}
+   L2694  [-1,1].forEach(e=>{const [lx,lz]=R(e*.011,0);put(new THREE.CylinderGeo | {'still': 720}  ->  {'pop': 720}
+   L2695  put(new THREE.CylinderGeometry(.019,.024,.066,6).translate(x,y0+.05+.0 | {'fall': 432}  ->  {'pop': 432}
+   L2696  put(ico(.022,1).translate(x,y0+.137,z),'#f1c9a5');                     | {'fall': 1440}  ->  {'pop': 1440}
+   L2697  if(opt.hat==='straw')cone(.036,.022,7,x,y0+.148,z,'#e3c98a');else put( | {'fall': 372}  ->  {'pop': 372}
+   L2699  if(opt.bk){const [bx,bz]=R(.036,.016);put(new THREE.CylinderGeometry(. | {'still': 504}  ->  {'pop': 504}
+== iu lamp before {('fall', 0): 27} after {('fall', 3): 9}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 2991 changed 0
+== other instanced 66 changed 0 []
+######## main: applesp 林檎 2000-04-10
+errors [] [] order scale (farthest foot) 8.483 -> 8.730
+== 1 apple | objects(units) before {'fall': 25, 'still': 1} after {'still': 1, 'grow': 22, 'fall': 3, 'pop': 6}
+   L2667  clump=(x,y,z,r,sy,col,d=0)=>put(ico(r,d).scale(1,sy,1).rotateY(q()*6.2 | {'fall': 8800}  ->  {'grow': 8800}
+   L2668  ball=(x,y,z,r,col)=>put(ico(r,0).rotateY(q()*6.28).translate(x,y,z),co | {'fall': 3520}  ->  {'grow': 3520}
+   L2669  rod=(ax,ay,az,bx,by,bz,r0,r1,col)=>put(limb(ax,ay,az,bx,by,bz,r0,r1),c | {'fall': 3760}  ->  {'grow': 3520, 'pop': 240}
+   L2671  post=(x,y0,z,h,r0,r1,col,seg=6)=>put(new THREE.CylinderGeometry(r1,r0, | {'still': 528, 'fall': 72}  ->  {'grow': 528, 'fall': 72}
+   L2690  B.forEach(([a,b,col])=>{const [x,z]=P(.5,(a+b)/2);box(1,.003,b-a,x,ty, | {'still': 360}  ->  {'still': 360}
+   L2717  box(.34,.15,.2,hx,GY,hz,'#a9784a',{},RYA);                             | {'fall': 12}  ->  {'fall': 12}
+   L2718  put(new THREE.BoxGeometry(.4,.014,.3).rotateX(-.16).rotateY(RYA).trans | {'fall': 12}  ->  {'fall': 12}
+   L2719  const [cx,cz]=[hx+ox*.125/.13,hz+oz*.125/.13];box(.3,.05,.05,cx,GY,cz, | {'still': 12}  ->  {'still': 12}
+   L2721  else for(let k=0;k<3;k++){const [dx,dz]=DW(-.09+k*.09,0),fc=autumn?(k= | {'fall': 36}  ->  {'fall': 36}
+   L2723  const [gx,gz]=P(.78,.62);[-1,1].forEach(e=>{const [dx,dz]=DW(e*.07,0); | {'fall': 12}  ->  {'fall': 12}
+   L2728  if(!W)[.08,.16].forEach((u,k)=>{const [bx,bz]=P(u,.6);post(bx,GY,bz,.2 | {'fall': 24}  ->  {'fall': 24}
+   L2735  if(!W&&!autumn)for(let k=0;k<3;k++){const [x,z]=P(.05+q()*.9,.36+q()*. | {'still': 120}  ->  {'still': 120}
+== 1 apple visitor | objects(units) before {'fall': 6, 'still': 1} after {'pop': 6}
+   L2694  [-1,1].forEach(e=>{const [lx,lz]=R(e*.011,0);put(new THREE.CylinderGeo | {'still': 240}  ->  {'pop': 240}
+   L2695  put(new THREE.CylinderGeometry(.019,.024,.066,6).translate(x,y0+.05+.0 | {'fall': 144}  ->  {'pop': 144}
+   L2696  put(ico(.022,1).translate(x,y0+.137,z),'#f1c9a5');                     | {'fall': 480}  ->  {'pop': 480}
+   L2697  if(opt.hat==='straw')cone(.036,.022,7,x,y0+.148,z,'#e3c98a');else put( | {'fall': 126}  ->  {'pop': 126}
+== 11 park | objects(units) before {'still': 1, 'fall': 1} after {'fall': 2, 'still': 1}
+   L2454  Bx(.88,.008,.88,0,0,0,'#d9c7a0',false);const g=.008,FC='#4c8a5c';      | {'still': 12}  ->  {'still': 12}
+   L2455  [.035,.065].forEach(y=>{Bx(.868,.008,.008,0,g+y,-.43,FC,false);[-1,1]. | {'fall': 120}  ->  {'fall': 120}
+   L2456  [[-.43,-.43],[0,-.43],[.43,-.43],[-.43,0],[.43,0],[-.43,.43],[.43,.43] | {'fall': 288}  ->  {'fall': 288}
+   L2457  [-1,1].forEach(e=>{Cy(.011,.07,8,e*.055,g,.43,'#e8e4da');Cy(.013,.008, | {'still': 12, 'fall': 128}  ->  {'still': 12, 'fall': 128}
+== iu lamp before {('fall', 0): 13} after {('fall', 3): 4}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 3431 changed 11
+   x3 L2429 foot ['fall']->['fall'] | rod=(a,b,r,col,n=5,tw=0)=>{const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.le
+   x2 LW:Group{} foot ['fall']->['fall'] | W:Group{}
+   x1 L2467 foot ['fall']->['fall'] | const L=Math.hypot(.125,.22),a=Math.atan2(.125,.22),ch=(w,h,s,y,col)=>put(at(new THREE.Box
+   x1 L2426 foot ['fall']->['fall'] | Cy=(r,h,n,s,y,t,col,cast=true)=>put(at(new THREE.CylinderGeometry(r,r,h,n).translate(0,h/2
+   x1 L2425 foot ['fall']->['fall'] | Bx=(w,h,d,s,y,t,col,cast=true)=>put(at(new THREE.BoxGeometry(w,h,d).translate(0,h/2,0),s,y
+   x1 LW:Mesh{nosnow} foot ['fall']->['fall'] | W:Mesh{nosnow}
+   x1 LW:Group{rvLm} foot ['fall']->['fall'] | W:Group{rvLm}
+   x1 LW:Mesh{noroof,nosnow} foot ['fall']->['fall'] | W:Mesh{noroof,nosnow}
+== other instanced 122 changed 0 []
+######## main: hydr 紫陽花 2000-06-20
+errors [] [] order scale (farthest foot) 8.630 -> 8.630
+== 11 park | objects(units) before {'fall': 1, 'still': 1} after {'fall': 2, 'still': 1}
+   L2454  Bx(.88,.008,.88,0,0,0,'#d9c7a0',false);const g=.008,FC='#4c8a5c';      | {'still': 12}  ->  {'still': 12}
+   L2455  [.035,.065].forEach(y=>{Bx(.868,.008,.008,0,g+y,-.43,FC,false);[-1,1]. | {'fall': 120}  ->  {'fall': 120}
+   L2456  [[-.43,-.43],[0,-.43],[.43,-.43],[-.43,0],[.43,0],[-.43,.43],[.43,.43] | {'fall': 288}  ->  {'fall': 288}
+   L2457  [-1,1].forEach(e=>{Cy(.011,.07,8,e*.055,g,.43,'#e8e4da');Cy(.013,.008, | {'still': 12, 'fall': 128}  ->  {'still': 12, 'fall': 128}
+== 3 hydr | objects(units) before {'fall': 2, 'still': 1} after {'grow': 9}
+   L4023  vc(g,o){put(g,'#ffffff',Object.assign({vertexColors:true,flatShading:f | {'fall': 61760, 'still': 944}  ->  {'grow': 62704}
+   L4032  leaf(x,y,z,s,yaw,dip,col){put(this.LF.clone().scale(s,s,s).rotateZ(-di | {'still': 19368, 'fall': 5904}  ->  {'grow': 25272}
+   L4036  gRod(b,e,.0034,w?'#8a6a50':'#6d6b45',6);tips.push([e,a,hh])}           | {'fall': 816, 'still': 480}  ->  {'grow': 1296}
+== iu lamp before {('fall', 0): 27} after {('fall', 3): 9}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 3415 changed 9
+   x3 L2429 foot ['fall']->['fall'] | rod=(a,b,r,col,n=5,tw=0)=>{const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.le
+   x2 LW:Group{} foot ['fall']->['fall'] | W:Group{}
+   x1 L2425 foot ['fall']->['fall'] | Bx=(w,h,d,s,y,t,col,cast=true)=>put(at(new THREE.BoxGeometry(w,h,d).translate(0,h/2,0),s,y
+   x1 LW:Mesh{nosnow} foot ['fall']->['fall'] | W:Mesh{nosnow}
+   x1 L2426 foot ['fall']->['fall'] | Cy=(r,h,n,s,y,t,col,cast=true)=>put(at(new THREE.CylinderGeometry(r,r,h,n).translate(0,h/2
+   x1 L2467 foot ['fall']->['fall'] | const L=Math.hypot(.125,.22),a=Math.atan2(.125,.22),ch=(w,h,s,y,col)=>put(at(new THREE.Box
+== other instanced 32 changed 0 []
+######## main: mikan 蜜柑 2000-12-01
+errors [] [] order scale (farthest foot) 8.831 -> 8.831
+== 4 fruit | objects(units) before {'fall': 36, 'still': 1} after {'grow': 36}
+   L2751  S.pts.forEach(([u,v])=>{const px=x0-.5+u,pz=z0-.5+v;UC.push([px,pz,S.r | {'still': 864}  ->  {'grow': 864}
+   L2753  const cy=ty+S.th+S.r*S.sy*.85,dots=(n,col,fr)=>{for(let f=0;f<n;f++){c | {'fall': 13824}  ->  {'grow': 13824}
+   L2754  put(TR(SPH(S.r,10,8).scale(1,S.sy,1),px,cy,pz),S.ev||(S.bl&&inM(S.bl[0 | {'fall': 25920}  ->  {'grow': 25920}
+== iu lamp before {('fall', 0): 12} after {('fall', 3): 4}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 3028 changed 0
+== other instanced 61 changed 0 []
+######## main: anzu 杏 2000-06-15
+errors [] [] order scale (farthest foot) 8.731 -> 8.731
+== 11 park | objects(units) before {'still': 1, 'fall': 1} after {'still': 1, 'fall': 2}
+   L2454  Bx(.88,.008,.88,0,0,0,'#d9c7a0',false);const g=.008,FC='#4c8a5c';      | {'still': 12}  ->  {'still': 12}
+   L2455  [.035,.065].forEach(y=>{Bx(.868,.008,.008,0,g+y,-.43,FC,false);[-1,1]. | {'still': 60, 'fall': 60}  ->  {'fall': 120}
+   L2456  [[-.43,-.43],[0,-.43],[.43,-.43],[-.43,0],[.43,0],[-.43,.43],[.43,.43] | {'still': 288}  ->  {'fall': 288}
+   L2457  [-1,1].forEach(e=>{Cy(.011,.07,8,e*.055,g,.43,'#e8e4da');Cy(.013,.008, | {'still': 12, 'fall': 128}  ->  {'still': 12, 'fall': 128}
+== 4 fruit | objects(units) before {'fall': 24} after {'grow': 24}
+   L2751  S.pts.forEach(([u,v])=>{const px=x0-.5+u,pz=z0-.5+v;UC.push([px,pz,S.r | {'fall': 576}  ->  {'grow': 576}
+   L2753  const cy=ty+S.th+S.r*S.sy*.85,dots=(n,col,fr)=>{for(let f=0;f<n;f++){c | {'fall': 10368}  ->  {'grow': 10368}
+   L2754  put(TR(SPH(S.r,10,8).scale(1,S.sy,1),px,cy,pz),S.ev||(S.bl&&inM(S.bl[0 | {'fall': 17280}  ->  {'grow': 17280}
+== iu lamp before {('fall', 0): 30} after {('fall', 3): 10}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 3964 changed 9
+   x3 L2429 foot ['fall']->['fall'] | rod=(a,b,r,col,n=5,tw=0)=>{const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.le
+   x2 LW:Group{} foot ['fall']->['fall'] | W:Group{}
+   x1 L2425 foot ['fall']->['fall'] | Bx=(w,h,d,s,y,t,col,cast=true)=>put(at(new THREE.BoxGeometry(w,h,d).translate(0,h/2,0),s,y
+   x1 LW:Mesh{nosnow} foot ['fall']->['fall'] | W:Mesh{nosnow}
+   x1 L2467 foot ['fall']->['fall'] | const L=Math.hypot(.125,.22),a=Math.atan2(.125,.22),ch=(w,h,s,y,col)=>put(at(new THREE.Box
+   x1 L2426 foot ['fall']->['fall'] | Cy=(r,h,n,s,y,t,col,cast=true)=>put(at(new THREE.CylinderGeometry(r,r,h,n).translate(0,h/2
+== other instanced 30 changed 0 []
+######## main: yuzu 柚 2000-11-10
+errors [] [] order scale (farthest foot) 8.795 -> 8.804
+== 11 park | objects(units) before {'fall': 1, 'still': 1} after {'fall': 2, 'still': 1}
+   L2454  Bx(.88,.008,.88,0,0,0,'#d9c7a0',false);const g=.008,FC='#4c8a5c';      | {'still': 12}  ->  {'still': 12}
+   L2455  [.035,.065].forEach(y=>{Bx(.868,.008,.008,0,g+y,-.43,FC,false);[-1,1]. | {'still': 60, 'fall': 60}  ->  {'fall': 120}
+   L2456  [[-.43,-.43],[0,-.43],[.43,-.43],[-.43,0],[.43,0],[-.43,.43],[.43,.43] | {'still': 288}  ->  {'fall': 288}
+   L2457  [-1,1].forEach(e=>{Cy(.011,.07,8,e*.055,g,.43,'#e8e4da');Cy(.013,.008, | {'still': 12, 'fall': 128}  ->  {'still': 12, 'fall': 128}
+== 4 fruit | objects(units) before {'fall': 24} after {'grow': 24}
+   L2751  S.pts.forEach(([u,v])=>{const px=x0-.5+u,pz=z0-.5+v;UC.push([px,pz,S.r | {'fall': 576}  ->  {'grow': 576}
+   L2753  const cy=ty+S.th+S.r*S.sy*.85,dots=(n,col,fr)=>{for(let f=0;f<n;f++){c | {'fall': 9216}  ->  {'grow': 9216}
+   L2754  put(TR(SPH(S.r,10,8).scale(1,S.sy,1),px,cy,pz),S.ev||(S.bl&&inM(S.bl[0 | {'fall': 17280}  ->  {'grow': 17280}
+== iu car_hatchback before {('fall', 0): 5} after {('pop', 7): 1}
+== iu car_sedan before {('fall', 0): 5} after {('pop', 7): 1}
+== iu car_stationwagon before {('fall', 0): 5} after {('pop', 7): 1}
+== iu lamp before {('fall', 0): 9} after {('fall', 3): 3}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 3200 changed 9
+   x3 L2429 foot ['fall']->['fall'] | rod=(a,b,r,col,n=5,tw=0)=>{const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.le
+   x2 LW:Group{} foot ['fall']->['fall'] | W:Group{}
+   x1 L2425 foot ['fall']->['fall'] | Bx=(w,h,d,s,y,t,col,cast=true)=>put(at(new THREE.BoxGeometry(w,h,d).translate(0,h/2,0),s,y
+   x1 L2467 foot ['fall']->['fall'] | const L=Math.hypot(.125,.22),a=Math.atan2(.125,.22),ch=(w,h,s,y,col)=>put(at(new THREE.Box
+   x1 L2426 foot ['fall']->['fall'] | Cy=(r,h,n,s,y,t,col,cast=true)=>put(at(new THREE.CylinderGeometry(r,r,h,n).translate(0,h/2
+   x1 LW:Mesh{nosnow} foot ['fall']->['fall'] | W:Mesh{nosnow}
+== other instanced 60 changed 0 []
+######## main: ume 梅 2000-02-15
+errors [] [] order scale (farthest foot) 8.702 -> 8.702
+== 11 park | objects(units) before {'still': 1, 'fall': 1} after {'fall': 2, 'still': 1}
+   L2454  Bx(.88,.008,.88,0,0,0,'#d9c7a0',false);const g=.008,FC='#4c8a5c';      | {'still': 12}  ->  {'still': 12}
+   L2455  [.035,.065].forEach(y=>{Bx(.868,.008,.008,0,g+y,-.43,FC,false);[-1,1]. | {'fall': 120}  ->  {'fall': 120}
+   L2456  [[-.43,-.43],[0,-.43],[.43,-.43],[-.43,0],[.43,0],[-.43,.43],[.43,.43] | {'fall': 288}  ->  {'fall': 288}
+   L2457  [-1,1].forEach(e=>{Cy(.011,.07,8,e*.055,g,.43,'#e8e4da');Cy(.013,.008, | {'still': 12, 'fall': 128}  ->  {'still': 12, 'fall': 128}
+== 5 ume | objects(units) before {'fall': 8, 'still': 1} after {'grow': 8}
+   L4004  gRod([x,y-.012,z],[x-lx*.4,y+.08,z-lz*.4],.014,W,6);gRod([x-lx*.34,y+. | {'still': 192, 'fall': 192}  ->  {'grow': 384}
+   L4006  gRod(K0,m,.007,W,5);gRod(m,e,.0045,W,4);gRod(e,f,.003,W,4);tips.push([ | {'fall': 2496}  ->  {'grow': 2496}
+   L4008  if(bl)tips.forEach(([a,b],k)=>{const dx=b[0]-a[0],dz=b[2]-a[2],l=Math. | {'fall': 8640}  ->  {'grow': 8640}
+== iu lamp before {('fall', 0): 27} after {('fall', 3): 9}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 3861 changed 9
+   x3 L2429 foot ['fall']->['fall'] | rod=(a,b,r,col,n=5,tw=0)=>{const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.le
+   x2 LW:Group{} foot ['fall']->['fall'] | W:Group{}
+   x1 L2426 foot ['fall']->['fall'] | Cy=(r,h,n,s,y,t,col,cast=true)=>put(at(new THREE.CylinderGeometry(r,r,h,n).translate(0,h/2
+   x1 L2425 foot ['fall']->['fall'] | Bx=(w,h,d,s,y,t,col,cast=true)=>put(at(new THREE.BoxGeometry(w,h,d).translate(0,h/2,0),s,y
+   x1 L2467 foot ['fall']->['fall'] | const L=Math.hypot(.125,.22),a=Math.atan2(.125,.22),ch=(w,h,s,y,col)=>put(at(new THREE.Box
+   x1 LW:Mesh{nosnow} foot ['fall']->['fall'] | W:Mesh{nosnow}
+== other instanced 44 changed 0 []
+######## main: bamboo 竹 2000-05-01
+errors [] [] order scale (farthest foot) 8.598 -> 8.916
+== 6 bamboo | objects(units) before {'fall': 3} after {'grow': 112}
+   L2655  const g=new THREE.CylinderGeometry(.011,.014,h,5);g.translate(0,h/2,0) | {'fall': 2240}  ->  {'grow': 2240}
+   L2656  for(let n=1;n<5;n++){const y=h*n/5,r=new THREE.CylinderGeometry(.016,. | {'fall': 8960}  ->  {'grow': 8960}
+   L2657  for(let n=0;n<4;n++){const yy=h*(.55+n*.13);for(let m=0;m<5;m++){/* na | {'fall': 20160}  ->  {'grow': 20160}
+== iu lamp before {('fall', 0): 12} after {('fall', 3): 4}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 3481 changed 0
+== other instanced 28 changed 0 []
+######## main: orchid 蘭 2000-05-01
+errors [] [] order scale (farthest foot) 7.992 -> 7.992
+== 11 park | objects(units) before {'fall': 1, 'still': 1} after {'still': 1, 'fall': 2}
+   L2454  Bx(.88,.008,.88,0,0,0,'#d9c7a0',false);const g=.008,FC='#4c8a5c';      | {'still': 12}  ->  {'still': 12}
+   L2455  [.035,.065].forEach(y=>{Bx(.868,.008,.008,0,g+y,-.43,FC,false);[-1,1]. | {'fall': 120}  ->  {'fall': 120}
+   L2456  [[-.43,-.43],[0,-.43],[.43,-.43],[-.43,0],[.43,0],[-.43,.43],[.43,.43] | {'fall': 288}  ->  {'fall': 288}
+   L2457  [-1,1].forEach(e=>{Cy(.011,.07,8,e*.055,g,.43,'#e8e4da');Cy(.013,.008, | {'still': 12, 'fall': 128}  ->  {'still': 12, 'fall': 128}
+== 7 orchid | objects(units) before {'still': 1, 'fall': 13} after {'grow': 13}
+   L3995  for(let k=0;k<5;k++){const a=a0+k*1.26;put(new THREE.ConeGeometry(.008 | {'still': 585}  ->  {'grow': 585}
+   L3996  if(S!=='春')return;for(let k=0;k<2;k++){const a=a0+k*3.1,tx=x+Math.cos( | {'fall': 312}  ->  {'grow': 312}
+   L3997  for(let m=0;m<3;m++)gBall(.009,tx+Math.cos(a+m)*.006,y+.085+m*.012,tz+ | {'fall': 1560}  ->  {'grow': 1560}
+== iu car_hatchback before {('fall', 0): 5} after {('pop', 7): 1}
+== iu car_sedan before {('fall', 0): 5} after {('pop', 7): 1}
+== iu car_stationwagon before {('fall', 0): 5} after {('pop', 7): 1}
+== iu lamp before {('fall', 0): 12} after {('fall', 3): 4}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 2605 changed 9
+   x3 L2429 foot ['fall']->['fall'] | rod=(a,b,r,col,n=5,tw=0)=>{const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.le
+   x2 LW:Group{} foot ['fall']->['fall'] | W:Group{}
+   x1 L2425 foot ['fall']->['fall'] | Bx=(w,h,d,s,y,t,col,cast=true)=>put(at(new THREE.BoxGeometry(w,h,d).translate(0,h/2,0),s,y
+   x1 L2467 foot ['fall']->['fall'] | const L=Math.hypot(.125,.22),a=Math.atan2(.125,.22),ch=(w,h,s,y,col)=>put(at(new THREE.Box
+   x1 LW:Mesh{nosnow} foot ['fall']->['fall'] | W:Mesh{nosnow}
+   x1 L2426 foot ['fall']->['fall'] | Cy=(r,h,n,s,y,t,col,cast=true)=>put(at(new THREE.CylinderGeometry(r,r,h,n).translate(0,h/2
+== other instanced 64 changed 0 []
+######## main: peony 牡丹 2000-05-01
+errors [] [] order scale (farthest foot) 8.744 -> 8.744
+== 11 park | objects(units) before {'fall': 1, 'still': 1} after {'fall': 2, 'still': 1}
+   L2454  Bx(.88,.008,.88,0,0,0,'#d9c7a0',false);const g=.008,FC='#4c8a5c';      | {'still': 12}  ->  {'still': 12}
+   L2455  [.035,.065].forEach(y=>{Bx(.868,.008,.008,0,g+y,-.43,FC,false);[-1,1]. | {'fall': 120}  ->  {'fall': 120}
+   L2456  [[-.43,-.43],[0,-.43],[.43,-.43],[-.43,0],[.43,0],[-.43,.43],[.43,.43] | {'fall': 288}  ->  {'fall': 288}
+   L2457  [-1,1].forEach(e=>{Cy(.011,.07,8,e*.055,g,.43,'#e8e4da');Cy(.013,.008, | {'still': 12, 'fall': 128}  ->  {'still': 12, 'fall': 128}
+== 8 peony | objects(units) before {'fall': 4} after {'grow': 6}
+   L3987  const LC=S==='秋'?'#a8a04a':'#6a9a48';[[0,0],[.03,1],[.03,3.1],[.03,5.2 | {'fall': 480}  ->  {'grow': 480}
+   L3988  if(S==='春'){for(let k=0;k<3;k++){const a=a0+k*2.1,u=x+Math.cos(a)*.035 | {'fall': 2880}  ->  {'grow': 2880}
+== iu lamp before {('fall', 0): 27} after {('fall', 3): 9}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 3662 changed 9
+   x3 L2429 foot ['fall']->['fall'] | rod=(a,b,r,col,n=5,tw=0)=>{const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.le
+   x2 LW:Group{} foot ['fall']->['fall'] | W:Group{}
+   x1 LW:Mesh{nosnow} foot ['fall']->['fall'] | W:Mesh{nosnow}
+   x1 L2425 foot ['fall']->['fall'] | Bx=(w,h,d,s,y,t,col,cast=true)=>put(at(new THREE.BoxGeometry(w,h,d).translate(0,h/2,0),s,y
+   x1 L2426 foot ['fall']->['fall'] | Cy=(r,h,n,s,y,t,col,cast=true)=>put(at(new THREE.CylinderGeometry(r,r,h,n).translate(0,h/2
+   x1 L2467 foot ['fall']->['fall'] | const L=Math.hypot(.125,.22),a=Math.atan2(.125,.22),ch=(w,h,s,y,col)=>put(at(new THREE.Box
+== other instanced 24 changed 0 []
+######## main: peonyw 牡丹 2000-01-15
+errors [] [] order scale (farthest foot) 8.762 -> 8.762
+== 11 park | objects(units) before {'still': 1, 'fall': 1} after {'still': 1, 'fall': 2}
+   L2454  Bx(.88,.008,.88,0,0,0,'#d9c7a0',false);const g=.008,FC='#4c8a5c';      | {'still': 12}  ->  {'still': 12}
+   L2455  [.035,.065].forEach(y=>{Bx(.868,.008,.008,0,g+y,-.43,FC,false);[-1,1]. | {'still': 60, 'fall': 60}  ->  {'fall': 120}
+   L2456  [[-.43,-.43],[0,-.43],[.43,-.43],[-.43,0],[.43,0],[-.43,.43],[.43,.43] | {'still': 288}  ->  {'fall': 288}
+   L2457  [-1,1].forEach(e=>{Cy(.011,.07,8,e*.055,g,.43,'#e8e4da');Cy(.013,.008, | {'still': 12, 'fall': 128}  ->  {'still': 12, 'fall': 128}
+== 8 peony | objects(units) before {'fall': 2} after {'grow': 6}
+   L3987  const LC=S==='秋'?'#a8a04a':'#6a9a48';[[0,0],[.03,1],[.03,3.1],[.03,5.2 | {'fall': 480}  ->  {'grow': 480}
+   L3988  if(S==='春'){for(let k=0;k<3;k++){const a=a0+k*2.1,u=x+Math.cos(a)*.035 | {'fall': 2880}  ->  {'grow': 2880}
+== iu lamp before {('fall', 0): 9} after {('fall', 3): 3}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 2931 changed 9
+   x3 L2429 foot ['fall']->['fall'] | rod=(a,b,r,col,n=5,tw=0)=>{const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.le
+   x2 LW:Group{} foot ['fall']->['fall'] | W:Group{}
+   x1 LW:Mesh{nosnow} foot ['fall']->['fall'] | W:Mesh{nosnow}
+   x1 L2467 foot ['fall']->['fall'] | const L=Math.hypot(.125,.22),a=Math.atan2(.125,.22),ch=(w,h,s,y,col)=>put(at(new THREE.Box
+   x1 L2426 foot ['fall']->['fall'] | Cy=(r,h,n,s,y,t,col,cast=true)=>put(at(new THREE.CylinderGeometry(r,r,h,n).translate(0,h/2
+   x1 L2425 foot ['fall']->['fall'] | Bx=(w,h,d,s,y,t,col,cast=true)=>put(at(new THREE.BoxGeometry(w,h,d).translate(0,h/2,0),s,y
+== other instanced 58 changed 0 []
+######## main: nashi 梨 2000-09-01
+errors [] [] order scale (farthest foot) 8.753 -> 8.753
+== 11 park | objects(units) before {'still': 1, 'fall': 1} after {'still': 1, 'fall': 2}
+   L2454  Bx(.88,.008,.88,0,0,0,'#d9c7a0',false);const g=.008,FC='#4c8a5c';      | {'still': 12}  ->  {'still': 12}
+   L2455  [.035,.065].forEach(y=>{Bx(.868,.008,.008,0,g+y,-.43,FC,false);[-1,1]. | {'still': 60, 'fall': 60}  ->  {'fall': 120}
+   L2456  [[-.43,-.43],[0,-.43],[.43,-.43],[-.43,0],[.43,0],[-.43,.43],[.43,.43] | {'still': 288}  ->  {'fall': 288}
+   L2457  [-1,1].forEach(e=>{Cy(.011,.07,8,e*.055,g,.43,'#e8e4da');Cy(.013,.008, | {'still': 12, 'fall': 128}  ->  {'still': 12, 'fall': 128}
+== 9 nashi | objects(units) before {'fall': 6} after {'grow': 6}
+   L2739  const top=ty+.345,cov=inM(4,11);/* the posts end inside the trellis (i | {'fall': 480}  ->  {'grow': 480}
+   L2740  [[.3,.5],[.7,.5]].forEach(([u,v])=>{const px=x0-.5+u,pz=z0-.5+v;cyl(.0 | {'fall': 1056}  ->  {'grow': 1056}
+   L2741  if(cov)UC.push([x0,z0,.7]);if(cov)box(.88,.016,.88,x0,top-.016,z0,mo== | {'fall': 72}  ->  {'grow': 72}
+   L2743  if(inM(8,10))for(let f=0;f<10;f++)put(TR(SPH(.024,8,6),x0-.36+q()*.72, | {'fall': 4800}  ->  {'grow': 4800}
+== iu lamp before {('fall', 0): 27} after {('fall', 3): 9}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 4063 changed 11
+   x3 L2429 foot ['fall']->['fall'] | rod=(a,b,r,col,n=5,tw=0)=>{const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.le
+   x2 LW:Group{} foot ['fall']->['fall'] | W:Group{}
+   x1 LW:Mesh{noroof,nosnow} foot ['fall']->['fall'] | W:Mesh{noroof,nosnow}
+   x1 LW:Mesh{nosnow} foot ['fall']->['fall'] | W:Mesh{nosnow}
+   x1 LW:Group{rvLm} foot ['fall']->['fall'] | W:Group{rvLm}
+   x1 L2425 foot ['fall']->['fall'] | Bx=(w,h,d,s,y,t,col,cast=true)=>put(at(new THREE.BoxGeometry(w,h,d).translate(0,h/2,0),s,y
+   x1 L2426 foot ['fall']->['fall'] | Cy=(r,h,n,s,y,t,col,cast=true)=>put(at(new THREE.CylinderGeometry(r,r,h,n).translate(0,h/2
+   x1 L2467 foot ['fall']->['fall'] | const L=Math.hypot(.125,.22),a=Math.atan2(.125,.22),ch=(w,h,s,y,col)=>put(at(new THREE.Box
+== other instanced 52 changed 0 []
+######## main: cars 田中稔 2000-09-20
+errors [] [] order scale (farthest foot) 8.714 -> 8.714
+== iu car_hatchback before {('fall', 0): 5} after {('pop', 7): 1}
+== iu car_sedan before {('fall', 0): 5} after {('pop', 7): 1}
+== iu lamp before {('fall', 0): 27} after {('fall', 3): 9}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 3712 changed 0
+== other instanced 16 changed 0 []
+######## main: park 城太郎 2000-03-03
+errors [] [] order scale (farthest foot) 10.841 -> 10.841
+== 11 park | objects(units) before {'fall': 2, 'still': 1} after {'fall': 6, 'still': 1}
+   L2454  Bx(.88,.008,.88,0,0,0,'#d9c7a0',false);const g=.008,FC='#4c8a5c';      | {'still': 24}  ->  {'still': 24}
+   L2455  [.035,.065].forEach(y=>{Bx(.868,.008,.008,0,g+y,-.43,FC,false);[-1,1]. | {'still': 120, 'fall': 120}  ->  {'fall': 240}
+   L2456  [[-.43,-.43],[0,-.43],[.43,-.43],[-.43,0],[.43,0],[-.43,.43],[.43,.43] | {'still': 576}  ->  {'fall': 576}
+   L2457  [-1,1].forEach(e=>{Cy(.011,.07,8,e*.055,g,.43,'#e8e4da');Cy(.013,.008, | {'still': 152, 'fall': 128}  ->  {'still': 152, 'fall': 128}
+== iu lamp before {('fall', 0): 42} after {('fall', 3): 14}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 7596 changed 40
+   x20 L2429 foot ['fall']->['fall'] | rod=(a,b,r,col,n=5,tw=0)=>{const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.le
+   x8 L2426 foot ['fall']->['fall'] | Cy=(r,h,n,s,y,t,col,cast=true)=>put(at(new THREE.CylinderGeometry(r,r,h,n).translate(0,h/2
+   x4 L2467 foot ['fall']->['fall'] | const L=Math.hypot(.125,.22),a=Math.atan2(.125,.22),ch=(w,h,s,y,col)=>put(at(new THREE.Box
+   x4 LW:Group{} foot ['fall']->['fall'] | W:Group{}
+   x2 LW:Mesh{nosnow} foot ['fall']->['fall'] | W:Mesh{nosnow}
+   x2 L2425 foot ['fall']->['fall'] | Bx=(w,h,d,s,y,t,col,cast=true)=>put(at(new THREE.BoxGeometry(w,h,d).translate(0,h/2,0),s,y
+== other instanced 78 changed 0 []
+######## main: dusk 夕子 2000-05-01
+errors [] [] order scale (farthest foot) 8.714 -> 8.714
+== 11 park | objects(units) before {'still': 1, 'fall': 1} after {'still': 1, 'fall': 2}
+   L2454  Bx(.88,.008,.88,0,0,0,'#d9c7a0',false);const g=.008,FC='#4c8a5c';      | {'still': 12}  ->  {'still': 12}
+   L2455  [.035,.065].forEach(y=>{Bx(.868,.008,.008,0,g+y,-.43,FC,false);[-1,1]. | {'still': 60, 'fall': 60}  ->  {'fall': 120}
+   L2456  [[-.43,-.43],[0,-.43],[.43,-.43],[-.43,0],[.43,0],[-.43,.43],[.43,.43] | {'still': 288}  ->  {'fall': 288}
+   L2457  [-1,1].forEach(e=>{Cy(.011,.07,8,e*.055,g,.43,'#e8e4da');Cy(.013,.008, | {'still': 12, 'fall': 128}  ->  {'still': 12, 'fall': 128}
+== 12 lamp bulb | objects(units) before {'fall': 9} after {'lamp-bulb': 9}
+   L2758  if(lit){put(TR(SPH(.035,16,10),hx,hy-.02,hz),winLit,Object.assign({},e | {'fall': 6480}  ->  {'lamp-bulb': 6480}
+== iu car_hatchback before {('fall', 0): 5} after {('pop', 7): 1}
+== iu car_sedan before {('fall', 0): 5} after {('pop', 7): 1}
+== iu car_stationwagon before {('fall', 0): 5} after {('pop', 7): 1}
+== iu lamp before {('fall', 0): 27} after {('fall', 3): 9}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 9, 'withLamp': 9}
+== other pieces 3939 changed 9
+   x3 L2429 foot ['fall']->['fall'] | rod=(a,b,r,col,n=5,tw=0)=>{const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.le
+   x2 LW:Group{} foot ['fall']->['fall'] | W:Group{}
+   x1 LW:Mesh{nosnow} foot ['fall']->['fall'] | W:Mesh{nosnow}
+   x1 L2425 foot ['fall']->['fall'] | Bx=(w,h,d,s,y,t,col,cast=true)=>put(at(new THREE.BoxGeometry(w,h,d).translate(0,h/2,0),s,y
+   x1 L2467 foot ['fall']->['fall'] | const L=Math.hypot(.125,.22),a=Math.atan2(.125,.22),ch=(w,h,s,y,col)=>put(at(new THREE.Box
+   x1 L2426 foot ['fall']->['fall'] | Cy=(r,h,n,s,y,t,col,cast=true)=>put(at(new THREE.CylinderGeometry(r,r,h,n).translate(0,h/2
+== other instanced 52 changed 0 []
+######## main: night 月子 2000-10-10
+errors [] [] order scale (farthest foot) 8.032 -> 8.032
+== 11 park | objects(units) before {'still': 1, 'fall': 1} after {'still': 1, 'fall': 2}
+   L2454  Bx(.88,.008,.88,0,0,0,'#d9c7a0',false);const g=.008,FC='#4c8a5c';      | {'still': 12}  ->  {'still': 12}
+   L2455  [.035,.065].forEach(y=>{Bx(.868,.008,.008,0,g+y,-.43,FC,false);[-1,1]. | {'still': 60, 'fall': 60}  ->  {'fall': 120}
+   L2456  [[-.43,-.43],[0,-.43],[.43,-.43],[-.43,0],[.43,0],[-.43,.43],[.43,.43] | {'still': 288}  ->  {'fall': 288}
+   L2457  [-1,1].forEach(e=>{Cy(.011,.07,8,e*.055,g,.43,'#e8e4da');Cy(.013,.008, | {'still': 12, 'fall': 128}  ->  {'still': 12, 'fall': 128}
+== 12 lamp bulb | objects(units) before {'fall': 4} after {'lamp-bulb': 4}
+   L2758  if(lit){put(TR(SPH(.035,16,10),hx,hy-.02,hz),winLit,Object.assign({},e | {'fall': 2880}  ->  {'lamp-bulb': 2880}
+== iu lamp before {('fall', 0): 12} after {('fall', 3): 4}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 4, 'withLamp': 4}
+== other pieces 2849 changed 9
+   x3 L2429 foot ['fall']->['fall'] | rod=(a,b,r,col,n=5,tw=0)=>{const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.le
+   x2 LW:Group{} foot ['fall']->['fall'] | W:Group{}
+   x1 L2426 foot ['fall']->['fall'] | Cy=(r,h,n,s,y,t,col,cast=true)=>put(at(new THREE.CylinderGeometry(r,r,h,n).translate(0,h/2
+   x1 L2425 foot ['fall']->['fall'] | Bx=(w,h,d,s,y,t,col,cast=true)=>put(at(new THREE.BoxGeometry(w,h,d).translate(0,h/2,0),s,y
+   x1 L2467 foot ['fall']->['fall'] | const L=Math.hypot(.125,.22),a=Math.atan2(.125,.22),ch=(w,h,s,y,col)=>put(at(new THREE.Box
+   x1 LW:Mesh{nosnow} foot ['fall']->['fall'] | W:Mesh{nosnow}
+== other instanced 68 changed 0 []
+######## main: forest 森山 2000-11-10
+errors [] [] order scale (farthest foot) 8.786 -> 8.786
+== iu lamp before {('fall', 0): 15} after {('fall', 3): 5}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 3791 changed 0
+== other instanced 200 changed 0 []
+######## main: sea 海斗 2000-08-10
+errors [] [] order scale (farthest foot) 8.702 -> 8.702
+== 12 lamp bulb | objects(units) before {'fall': 9} after {'lamp-bulb': 9}
+   L2758  if(lit){put(TR(SPH(.035,16,10),hx,hy-.02,hz),winLit,Object.assign({},e | {'fall': 6480}  ->  {'lamp-bulb': 6480}
+== iu lamp before {('fall', 0): 27} after {('fall', 3): 9}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 9, 'withLamp': 9}
+== other pieces 3478 changed 0
+== other instanced 22 changed 0 []
+######## main: snow 雪乃 2000-01-15
+errors [] [] order scale (farthest foot) 8.708 -> 8.708
+== 11 park | objects(units) before {'still': 1, 'fall': 1} after {'fall': 2, 'still': 1}
+   L2454  Bx(.88,.008,.88,0,0,0,'#d9c7a0',false);const g=.008,FC='#4c8a5c';      | {'still': 12}  ->  {'still': 12}
+   L2455  [.035,.065].forEach(y=>{Bx(.868,.008,.008,0,g+y,-.43,FC,false);[-1,1]. | {'still': 60, 'fall': 60}  ->  {'fall': 120}
+   L2456  [[-.43,-.43],[0,-.43],[.43,-.43],[-.43,0],[.43,0],[-.43,.43],[.43,.43] | {'still': 288}  ->  {'fall': 288}
+   L2457  [-1,1].forEach(e=>{Cy(.011,.07,8,e*.055,g,.43,'#e8e4da');Cy(.013,.008, | {'still': 12, 'fall': 128}  ->  {'still': 12, 'fall': 128}
+== iu lamp before {('fall', 0): 30} after {('fall', 3): 10}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 3925 changed 9
+   x3 L2429 foot ['fall']->['fall'] | rod=(a,b,r,col,n=5,tw=0)=>{const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.le
+   x2 LW:Group{} foot ['fall']->['fall'] | W:Group{}
+   x1 L2467 foot ['fall']->['fall'] | const L=Math.hypot(.125,.22),a=Math.atan2(.125,.22),ch=(w,h,s,y,col)=>put(at(new THREE.Box
+   x1 LW:Mesh{nosnow} foot ['fall']->['fall'] | W:Mesh{nosnow}
+   x1 L2425 foot ['fall']->['fall'] | Bx=(w,h,d,s,y,t,col,cast=true)=>put(at(new THREE.BoxGeometry(w,h,d).translate(0,h/2,0),s,y
+   x1 L2426 foot ['fall']->['fall'] | Cy=(r,h,n,s,y,t,col,cast=true)=>put(at(new THREE.CylinderGeometry(r,r,h,n).translate(0,h/2
+== other instanced 55 changed 0 []
+######## main: sakura 桜子 2000-04-05
+errors [] [] order scale (farthest foot) 8.525 -> 8.525
+== 11 park | objects(units) before {'fall': 1, 'still': 1} after {'fall': 2, 'still': 1}
+   L2454  Bx(.88,.008,.88,0,0,0,'#d9c7a0',false);const g=.008,FC='#4c8a5c';      | {'still': 12}  ->  {'still': 12}
+   L2455  [.035,.065].forEach(y=>{Bx(.868,.008,.008,0,g+y,-.43,FC,false);[-1,1]. | {'fall': 120}  ->  {'fall': 120}
+   L2456  [[-.43,-.43],[0,-.43],[.43,-.43],[-.43,0],[.43,0],[-.43,.43],[.43,.43] | {'fall': 288}  ->  {'fall': 288}
+   L2457  [-1,1].forEach(e=>{Cy(.011,.07,8,e*.055,g,.43,'#e8e4da');Cy(.013,.008, | {'still': 12, 'fall': 128}  ->  {'still': 12, 'fall': 128}
+== iu lamp before {('fall', 0): 12} after {('fall', 3): 4}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 2596 changed 9
+   x3 L2429 foot ['fall']->['fall'] | rod=(a,b,r,col,n=5,tw=0)=>{const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.le
+   x2 LW:Group{} foot ['fall']->['fall'] | W:Group{}
+   x1 L2425 foot ['fall']->['fall'] | Bx=(w,h,d,s,y,t,col,cast=true)=>put(at(new THREE.BoxGeometry(w,h,d).translate(0,h/2,0),s,y
+   x1 L2467 foot ['fall']->['fall'] | const L=Math.hypot(.125,.22),a=Math.atan2(.125,.22),ch=(w,h,s,y,col)=>put(at(new THREE.Box
+   x1 L2426 foot ['fall']->['fall'] | Cy=(r,h,n,s,y,t,col,cast=true)=>put(at(new THREE.CylinderGeometry(r,r,h,n).translate(0,h/2
+   x1 LW:Mesh{nosnow} foot ['fall']->['fall'] | W:Mesh{nosnow}
+== other instanced 57 changed 0 []
+######## main: hana 花子 2000-05-01
+errors [] [] order scale (farthest foot) 8.696 -> 8.696
+== iu lamp before {('fall', 0): 27} after {('fall', 3): 9}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 3271 changed 0
+== other instanced 19 changed 0 []
+######## main: mtn 山 2000-05-01
+errors [] [] order scale (farthest foot) 8.647 -> 8.647
+== 11 park | objects(units) before {'fall': 1, 'still': 1} after {'still': 1, 'fall': 2}
+   L2454  Bx(.88,.008,.88,0,0,0,'#d9c7a0',false);const g=.008,FC='#4c8a5c';      | {'still': 12}  ->  {'still': 12}
+   L2455  [.035,.065].forEach(y=>{Bx(.868,.008,.008,0,g+y,-.43,FC,false);[-1,1]. | {'fall': 120}  ->  {'fall': 120}
+   L2456  [[-.43,-.43],[0,-.43],[.43,-.43],[-.43,0],[.43,0],[-.43,.43],[.43,.43] | {'fall': 288}  ->  {'fall': 288}
+   L2457  [-1,1].forEach(e=>{Cy(.011,.07,8,e*.055,g,.43,'#e8e4da');Cy(.013,.008, | {'still': 12, 'fall': 128}  ->  {'still': 12, 'fall': 128}
+== iu lamp before {('fall', 0): 15} after {('fall', 3): 5}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 4191 changed 9
+   x3 L2429 foot ['fall']->['fall'] | rod=(a,b,r,col,n=5,tw=0)=>{const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.le
+   x2 LW:Group{} foot ['fall']->['fall'] | W:Group{}
+   x1 L2426 foot ['fall']->['fall'] | Cy=(r,h,n,s,y,t,col,cast=true)=>put(at(new THREE.CylinderGeometry(r,r,h,n).translate(0,h/2
+   x1 L2425 foot ['fall']->['fall'] | Bx=(w,h,d,s,y,t,col,cast=true)=>put(at(new THREE.BoxGeometry(w,h,d).translate(0,h/2,0),s,y
+   x1 LW:Mesh{nosnow} foot ['fall']->['fall'] | W:Mesh{nosnow}
+   x1 L2467 foot ['fall']->['fall'] | const L=Math.hypot(.125,.22),a=Math.atan2(.125,.22),ch=(w,h,s,y,col)=>put(at(new THREE.Box
+== other instanced 26 changed 0 []
+######## main: hibiki 響 2000-07-01
+errors [] [] order scale (farthest foot) 8.120 -> 8.120
+== 11 park | objects(units) before {'fall': 1, 'still': 1} after {'still': 1, 'fall': 2}
+   L2454  Bx(.88,.008,.88,0,0,0,'#d9c7a0',false);const g=.008,FC='#4c8a5c';      | {'still': 12}  ->  {'still': 12}
+   L2455  [.035,.065].forEach(y=>{Bx(.868,.008,.008,0,g+y,-.43,FC,false);[-1,1]. | {'still': 60, 'fall': 60}  ->  {'fall': 120}
+   L2456  [[-.43,-.43],[0,-.43],[.43,-.43],[-.43,0],[.43,0],[-.43,.43],[.43,.43] | {'still': 288}  ->  {'fall': 288}
+   L2457  [-1,1].forEach(e=>{Cy(.011,.07,8,e*.055,g,.43,'#e8e4da');Cy(.013,.008, | {'still': 12, 'fall': 128}  ->  {'still': 12, 'fall': 128}
+== iu car_hatchback before {('fall', 0): 5} after {('pop', 7): 1}
+== iu car_sedan before {('fall', 0): 5} after {('pop', 7): 1}
+== iu lamp before {('fall', 0): 15} after {('fall', 3): 5}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 3786 changed 9
+   x3 L2429 foot ['fall']->['fall'] | rod=(a,b,r,col,n=5,tw=0)=>{const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.le
+   x2 LW:Group{} foot ['fall']->['fall'] | W:Group{}
+   x1 L2426 foot ['fall']->['fall'] | Cy=(r,h,n,s,y,t,col,cast=true)=>put(at(new THREE.CylinderGeometry(r,r,h,n).translate(0,h/2
+   x1 LW:Mesh{nosnow} foot ['fall']->['fall'] | W:Mesh{nosnow}
+   x1 L2467 foot ['fall']->['fall'] | const L=Math.hypot(.125,.22),a=Math.atan2(.125,.22),ch=(w,h,s,y,col)=>put(at(new THREE.Box
+   x1 L2425 foot ['fall']->['fall'] | Bx=(w,h,d,s,y,t,col,cast=true)=>put(at(new THREE.BoxGeometry(w,h,d).translate(0,h/2,0),s,y
+== other instanced 30 changed 0 []
+######## main: rail 鉄道 2000-07-07
+errors [] [] order scale (farthest foot) 8.670 -> 8.670
+== 11 park | objects(units) before {'still': 1, 'fall': 1} after {'fall': 2, 'still': 1}
+   L2454  Bx(.88,.008,.88,0,0,0,'#d9c7a0',false);const g=.008,FC='#4c8a5c';      | {'still': 12}  ->  {'still': 12}
+   L2455  [.035,.065].forEach(y=>{Bx(.868,.008,.008,0,g+y,-.43,FC,false);[-1,1]. | {'fall': 120}  ->  {'fall': 120}
+   L2456  [[-.43,-.43],[0,-.43],[.43,-.43],[-.43,0],[.43,0],[-.43,.43],[.43,.43] | {'fall': 288}  ->  {'fall': 288}
+   L2457  [-1,1].forEach(e=>{Cy(.011,.07,8,e*.055,g,.43,'#e8e4da');Cy(.013,.008, | {'still': 12, 'fall': 128}  ->  {'still': 12, 'fall': 128}
+== iu lamp before {('fall', 0): 27} after {('fall', 3): 9}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 2675 changed 11
+   x3 L2429 foot ['fall']->['fall'] | rod=(a,b,r,col,n=5,tw=0)=>{const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.le
+   x2 LW:Group{} foot ['fall']->['fall'] | W:Group{}
+   x1 LW:Group{rvLm} foot ['fall']->['fall'] | W:Group{rvLm}
+   x1 L2425 foot ['fall']->['fall'] | Bx=(w,h,d,s,y,t,col,cast=true)=>put(at(new THREE.BoxGeometry(w,h,d).translate(0,h/2,0),s,y
+   x1 L2426 foot ['fall']->['fall'] | Cy=(r,h,n,s,y,t,col,cast=true)=>put(at(new THREE.CylinderGeometry(r,r,h,n).translate(0,h/2
+   x1 LW:Mesh{nosnow} foot ['fall']->['fall'] | W:Mesh{nosnow}
+   x1 LW:Mesh{noroof,nosnow} foot ['fall']->['fall'] | W:Mesh{noroof,nosnow}
+   x1 L2467 foot ['fall']->['fall'] | const L=Math.hypot(.125,.22),a=Math.atan2(.125,.22),ch=(w,h,s,y,col)=>put(at(new THREE.Box
+== other instanced 18 changed 0 []
+######## main: port 港 2000-12-10
+errors [] [] order scale (farthest foot) 8.743 -> 8.743
+== 11 park | objects(units) before {'fall': 1, 'still': 1} after {'fall': 2, 'still': 1}
+   L2454  Bx(.88,.008,.88,0,0,0,'#d9c7a0',false);const g=.008,FC='#4c8a5c';      | {'still': 12}  ->  {'still': 12}
+   L2455  [.035,.065].forEach(y=>{Bx(.868,.008,.008,0,g+y,-.43,FC,false);[-1,1]. | {'fall': 120}  ->  {'fall': 120}
+   L2456  [[-.43,-.43],[0,-.43],[.43,-.43],[-.43,0],[.43,0],[-.43,.43],[.43,.43] | {'fall': 288}  ->  {'fall': 288}
+   L2457  [-1,1].forEach(e=>{Cy(.011,.07,8,e*.055,g,.43,'#e8e4da');Cy(.013,.008, | {'still': 12, 'fall': 128}  ->  {'still': 12, 'fall': 128}
+== iu lamp before {('fall', 0): 27} after {('fall', 3): 9}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 2411 changed 11
+   x3 L2429 foot ['fall']->['fall'] | rod=(a,b,r,col,n=5,tw=0)=>{const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.le
+   x2 LW:Group{} foot ['fall']->['fall'] | W:Group{}
+   x1 L2467 foot ['fall']->['fall'] | const L=Math.hypot(.125,.22),a=Math.atan2(.125,.22),ch=(w,h,s,y,col)=>put(at(new THREE.Box
+   x1 LW:Mesh{nosnow} foot ['fall']->['fall'] | W:Mesh{nosnow}
+   x1 LW:Group{rvLm} foot ['fall']->['fall'] | W:Group{rvLm}
+   x1 L2425 foot ['fall']->['fall'] | Bx=(w,h,d,s,y,t,col,cast=true)=>put(at(new THREE.BoxGeometry(w,h,d).translate(0,h/2,0),s,y
+   x1 L2426 foot ['fall']->['fall'] | Cy=(r,h,n,s,y,t,col,cast=true)=>put(at(new THREE.CylinderGeometry(r,r,h,n).translate(0,h/2
+   x1 LW:Mesh{noroof,nosnow} foot ['fall']->['fall'] | W:Mesh{noroof,nosnow}
+== other instanced 33 changed 0 []
+######## main: koen 公園 2000-03-25
+errors [] [] order scale (farthest foot) 8.702 -> 8.702
+== 11 park | objects(units) before {'still': 1, 'fall': 1} after {'still': 1, 'fall': 2}
+   L2454  Bx(.88,.008,.88,0,0,0,'#d9c7a0',false);const g=.008,FC='#4c8a5c';      | {'still': 12}  ->  {'still': 12}
+   L2455  [.035,.065].forEach(y=>{Bx(.868,.008,.008,0,g+y,-.43,FC,false);[-1,1]. | {'fall': 120}  ->  {'fall': 120}
+   L2456  [[-.43,-.43],[0,-.43],[.43,-.43],[-.43,0],[.43,0],[-.43,.43],[.43,.43] | {'fall': 288}  ->  {'fall': 288}
+   L2457  [-1,1].forEach(e=>{Cy(.011,.07,8,e*.055,g,.43,'#e8e4da');Cy(.013,.008, | {'still': 12, 'fall': 128}  ->  {'still': 12, 'fall': 128}
+== iu lamp before {('fall', 0): 15} after {('fall', 3): 5}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 3300 changed 9
+   x3 L2429 foot ['fall']->['fall'] | rod=(a,b,r,col,n=5,tw=0)=>{const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.le
+   x2 LW:Group{} foot ['fall']->['fall'] | W:Group{}
+   x1 L2426 foot ['fall']->['fall'] | Cy=(r,h,n,s,y,t,col,cast=true)=>put(at(new THREE.CylinderGeometry(r,r,h,n).translate(0,h/2
+   x1 L2467 foot ['fall']->['fall'] | const L=Math.hypot(.125,.22),a=Math.atan2(.125,.22),ch=(w,h,s,y,col)=>put(at(new THREE.Box
+   x1 LW:Mesh{nosnow} foot ['fall']->['fall'] | W:Mesh{nosnow}
+   x1 L2425 foot ['fall']->['fall'] | Bx=(w,h,d,s,y,t,col,cast=true)=>put(at(new THREE.BoxGeometry(w,h,d).translate(0,h/2,0),s,y
+== other instanced 27 changed 0 []
+######## main: sun 向日葵 2000-08-01
+errors [] [] order scale (farthest foot) 8.525 -> 8.525
+== 11 park | objects(units) before {'still': 1, 'fall': 1} after {'still': 1, 'fall': 2}
+   L2454  Bx(.88,.008,.88,0,0,0,'#d9c7a0',false);const g=.008,FC='#4c8a5c';      | {'still': 12}  ->  {'still': 12}
+   L2455  [.035,.065].forEach(y=>{Bx(.868,.008,.008,0,g+y,-.43,FC,false);[-1,1]. | {'fall': 120}  ->  {'fall': 120}
+   L2456  [[-.43,-.43],[0,-.43],[.43,-.43],[-.43,0],[.43,0],[-.43,.43],[.43,.43] | {'fall': 288}  ->  {'fall': 288}
+   L2457  [-1,1].forEach(e=>{Cy(.011,.07,8,e*.055,g,.43,'#e8e4da');Cy(.013,.008, | {'still': 12, 'fall': 128}  ->  {'still': 12, 'fall': 128}
+== iu lamp before {('fall', 0): 27} after {('fall', 3): 9}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 3862 changed 9
+   x3 L2429 foot ['fall']->['fall'] | rod=(a,b,r,col,n=5,tw=0)=>{const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.le
+   x2 LW:Group{} foot ['fall']->['fall'] | W:Group{}
+   x1 L2467 foot ['fall']->['fall'] | const L=Math.hypot(.125,.22),a=Math.atan2(.125,.22),ch=(w,h,s,y,col)=>put(at(new THREE.Box
+   x1 L2426 foot ['fall']->['fall'] | Cy=(r,h,n,s,y,t,col,cast=true)=>put(at(new THREE.CylinderGeometry(r,r,h,n).translate(0,h/2
+   x1 LW:Mesh{nosnow} foot ['fall']->['fall'] | W:Mesh{nosnow}
+   x1 L2425 foot ['fall']->['fall'] | Bx=(w,h,d,s,y,t,col,cast=true)=>put(at(new THREE.BoxGeometry(w,h,d).translate(0,h/2,0),s,y
+== other instanced 37 changed 0 []
+######## main: grape 葡萄 2000-09-10
+errors [] [] order scale (farthest foot) 8.813 -> 8.813
+== 1 apple | objects(units) before {'fall': 14, 'still': 1} after {'grow': 14, 'fall': 3, 'pop': 12, 'still': 1}
+   L2667  clump=(x,y,z,r,sy,col,d=0)=>put(ico(r,d).scale(1,sy,1).rotateY(q()*6.2 | {'fall': 4480}  ->  {'grow': 4480}
+   L2668  ball=(x,y,z,r,col)=>put(ico(r,0).rotateY(q()*6.28).translate(x,y,z),co | {'fall': 4240, 'still': 300}  ->  {'grow': 3640, 'fall': 120, 'pop': 480, 'still': 300}
+   L2669  rod=(ax,ay,az,bx,by,bz,r0,r1,col)=>put(limb(ax,ay,az,bx,by,bz,r0,r1),c | {'fall': 2720}  ->  {'grow': 2240, 'pop': 480}
+   L2671  post=(x,y0,z,h,r0,r1,col,seg=6)=>put(new THREE.CylinderGeometry(r1,r0, | {'still': 336, 'fall': 72}  ->  {'grow': 336, 'fall': 72}
+   L2673  basket=(x,y0,z,fc)=>{put(new THREE.CylinderGeometry(.05,.038,.035,8).t | {'still': 96}  ->  {'still': 96}
+   L2690  B.forEach(([a,b,col])=>{const [x,z]=P(.5,(a+b)/2);box(1,.003,b-a,x,ty, | {'still': 240}  ->  {'still': 240}
+   L2717  box(.34,.15,.2,hx,GY,hz,'#a9784a',{},RYA);                             | {'fall': 12}  ->  {'fall': 12}
+   L2718  put(new THREE.BoxGeometry(.4,.014,.3).rotateX(-.16).rotateY(RYA).trans | {'fall': 12}  ->  {'fall': 12}
+   L2719  const [cx,cz]=[hx+ox*.125/.13,hz+oz*.125/.13];box(.3,.05,.05,cx,GY,cz, | {'still': 12}  ->  {'still': 12}
+   L2721  else for(let k=0;k<3;k++){const [dx,dz]=DW(-.09+k*.09,0),fc=autumn?(k= | {'fall': 36}  ->  {'fall': 36}
+   L2723  const [gx,gz]=P(.78,.62);[-1,1].forEach(e=>{const [dx,dz]=DW(e*.07,0); | {'fall': 12}  ->  {'fall': 12}
+   L2728  if(!W)[.08,.16].forEach((u,k)=>{const [bx,bz]=P(u,.6);post(bx,GY,bz,.2 | {'fall': 24}  ->  {'fall': 24}
+== 1 apple visitor | objects(units) before {'fall': 4, 'still': 1} after {'pop': 12}
+   L2694  [-1,1].forEach(e=>{const [lx,lz]=R(e*.011,0);put(new THREE.CylinderGeo | {'still': 480}  ->  {'pop': 480}
+   L2695  put(new THREE.CylinderGeometry(.019,.024,.066,6).translate(x,y0+.05+.0 | {'fall': 288}  ->  {'pop': 288}
+   L2696  put(ico(.022,1).translate(x,y0+.137,z),'#f1c9a5');                     | {'fall': 960}  ->  {'pop': 960}
+   L2697  if(opt.hat==='straw')cone(.036,.022,7,x,y0+.148,z,'#e3c98a');else put( | {'fall': 248}  ->  {'pop': 248}
+   L2699  if(opt.bk){const [bx,bz]=R(.036,.016);put(new THREE.CylinderGeometry(. | {'still': 336}  ->  {'pop': 336}
+== 11 park | objects(units) before {'still': 1, 'fall': 1} after {'still': 1, 'fall': 2}
+   L2454  Bx(.88,.008,.88,0,0,0,'#d9c7a0',false);const g=.008,FC='#4c8a5c';      | {'still': 12}  ->  {'still': 12}
+   L2455  [.035,.065].forEach(y=>{Bx(.868,.008,.008,0,g+y,-.43,FC,false);[-1,1]. | {'still': 60, 'fall': 60}  ->  {'fall': 120}
+   L2456  [[-.43,-.43],[0,-.43],[.43,-.43],[-.43,0],[.43,0],[-.43,.43],[.43,.43] | {'still': 288}  ->  {'fall': 288}
+   L2457  [-1,1].forEach(e=>{Cy(.011,.07,8,e*.055,g,.43,'#e8e4da');Cy(.013,.008, | {'still': 12, 'fall': 128}  ->  {'still': 12, 'fall': 128}
+== iu lamp before {('fall', 0): 15} after {('fall', 3): 5}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 4846 changed 9
+   x3 L2429 foot ['fall']->['fall'] | rod=(a,b,r,col,n=5,tw=0)=>{const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.le
+   x2 LW:Group{} foot ['fall']->['fall'] | W:Group{}
+   x1 LW:Mesh{nosnow} foot ['fall']->['fall'] | W:Mesh{nosnow}
+   x1 L2467 foot ['fall']->['fall'] | const L=Math.hypot(.125,.22),a=Math.atan2(.125,.22),ch=(w,h,s,y,col)=>put(at(new THREE.Box
+   x1 L2425 foot ['fall']->['fall'] | Bx=(w,h,d,s,y,t,col,cast=true)=>put(at(new THREE.BoxGeometry(w,h,d).translate(0,h/2,0),s,y
+   x1 L2426 foot ['fall']->['fall'] | Cy=(r,h,n,s,y,t,col,cast=true)=>put(at(new THREE.CylinderGeometry(r,r,h,n).translate(0,h/2
+== other instanced 32 changed 0 []
+######## main: momo 桃 2000-04-10
+errors [] [] order scale (farthest foot) 8.758 -> 8.758
+== iu lamp before {('fall', 0): 27} after {('fall', 3): 9}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 3509 changed 0
+== other instanced 17 changed 0 []
+######## main: uta 歌 2000-05-01
+errors [] [] order scale (farthest foot) 7.990 -> 7.990
+== 11 park | objects(units) before {'still': 1, 'fall': 1} after {'still': 1, 'fall': 2}
+   L2454  Bx(.88,.008,.88,0,0,0,'#d9c7a0',false);const g=.008,FC='#4c8a5c';      | {'still': 12}  ->  {'still': 12}
+   L2455  [.035,.065].forEach(y=>{Bx(.868,.008,.008,0,g+y,-.43,FC,false);[-1,1]. | {'fall': 120}  ->  {'fall': 120}
+   L2456  [[-.43,-.43],[0,-.43],[.43,-.43],[-.43,0],[.43,0],[-.43,.43],[.43,.43] | {'fall': 288}  ->  {'fall': 288}
+   L2457  [-1,1].forEach(e=>{Cy(.011,.07,8,e*.055,g,.43,'#e8e4da');Cy(.013,.008, | {'still': 12, 'fall': 128}  ->  {'still': 12, 'fall': 128}
+== iu lamp before {('fall', 0): 9} after {('fall', 3): 3}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 2948 changed 9
+   x3 L2429 foot ['fall']->['fall'] | rod=(a,b,r,col,n=5,tw=0)=>{const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.le
+   x2 LW:Group{} foot ['fall']->['fall'] | W:Group{}
+   x1 L2467 foot ['fall']->['fall'] | const L=Math.hypot(.125,.22),a=Math.atan2(.125,.22),ch=(w,h,s,y,col)=>put(at(new THREE.Box
+   x1 L2425 foot ['fall']->['fall'] | Bx=(w,h,d,s,y,t,col,cast=true)=>put(at(new THREE.BoxGeometry(w,h,d).translate(0,h/2,0),s,y
+   x1 LW:Mesh{nosnow} foot ['fall']->['fall'] | W:Mesh{nosnow}
+   x1 L2426 foot ['fall']->['fall'] | Cy=(r,h,n,s,y,t,col,cast=true)=>put(at(new THREE.CylinderGeometry(r,r,h,n).translate(0,h/2
+== other instanced 62 changed 0 []
+######## rose v3: rose
+errors [] [] order scale (farthest foot) 8.757 -> 8.757
+== 2 rose | objects(units) before {'fall': 19, 'still': 1} after {'grow': 65, 'still': 1}
+   L4068  sph(r,x,y,z,col,sy=1){put(new THREE.SphereGeometry(r,12,8).scale(1,sy, | {'still': 97440, 'fall': 3696}  ->  {'grow': 101136}
+   L4072  put(new THREE.LatheGeometry(P,9).applyQuaternion(Q).translate(x,y,z),m | {'fall': 47808, 'still': 144}  ->  {'grow': 47952}
+   L4073  const c=new THREE.Vector3(0,.0102*s,0).applyQuaternion(Q);put(new THRE | {'fall': 53120, 'still': 160}  ->  {'grow': 53280}
+   L4097  [-1,1].forEach(e=>[-1,1].forEach(f=>{const p=at(e*W,f*D);gRod([p[0],y- | {'fall': 128}  ->  {'grow': 128}
+   L4098  [-1,1].forEach(f=>{const p=at(0,f*D);put(new THREE.TorusGeometry(W,.00 | {'fall': 480}  ->  {'grow': 480}
+   L4099  [-1,1].forEach(e=>{const p=at(e*W,0);put(new THREE.TorusGeometry(D,.00 | {'fall': 288}  ->  {'grow': 288}
+   L4111  for(let k=0;k<5;k++){const a=a0+k*1.26+.2*q();gRod([x+Math.cos(a)*.004 | {'still': 6400}  ->  {'grow': 6400}
+   L4120  const bx=x+dx*RX+m.x*.001,by=y+CY+dy*RY+m.y*.001,bz=z+dz*RX+m.z*.001;g | {'still': 7168, 'fall': 3072}  ->  {'grow': 10240}
+   L4132  [-1,1].forEach(f=>{put(new THREE.BoxGeometry(.012,.024,.72).translate( | {'still': 384}  ->  {'still': 384}
+   L4133  put(new THREE.BoxGeometry(.235,.018,.695).translate(bx,ty-.001,z0),'#6 | {'still': 96}  ->  {'still': 96}
+   L4154  [1,2].forEach(k=>{if(!V[k].length)return;const g=new THREE.BufferGeome | {'still': 1706}  ->  {'still': 1706}
+== iu lamp before {('fall', 0): 9} after {('fall', 3): 3}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 2452 changed 0
+== other instanced 43 changed 0 []
+######## rose v3: rosea
+errors [] [] order scale (farthest foot) 8.477 -> 8.477
+== 2 rose | objects(units) before {'fall': 11, 'still': 1} after {'grow': 67, 'still': 1}
+   L4068  sph(r,x,y,z,col,sy=1){put(new THREE.SphereGeometry(r,12,8).scale(1,sy, | {'still': 98784, 'fall': 11088}  ->  {'grow': 109872}
+   L4072  put(new THREE.LatheGeometry(P,9).applyQuaternion(Q).translate(x,y,z),m | {'fall': 50832, 'still': 864}  ->  {'grow': 51696}
+   L4073  const c=new THREE.Vector3(0,.0102*s,0).applyQuaternion(Q);put(new THRE | {'fall': 56480, 'still': 960}  ->  {'grow': 57440}
+   L4097  [-1,1].forEach(e=>[-1,1].forEach(f=>{const p=at(e*W,f*D);gRod([p[0],y- | {'fall': 384}  ->  {'grow': 384}
+   L4098  [-1,1].forEach(f=>{const p=at(0,f*D);put(new THREE.TorusGeometry(W,.00 | {'fall': 1440}  ->  {'grow': 1440}
+   L4099  [-1,1].forEach(e=>{const p=at(e*W,0);put(new THREE.TorusGeometry(D,.00 | {'fall': 864}  ->  {'grow': 864}
+   L4111  for(let k=0;k<5;k++){const a=a0+k*1.26+.2*q();gRod([x+Math.cos(a)*.004 | {'still': 6400}  ->  {'grow': 6400}
+   L4120  const bx=x+dx*RX+m.x*.001,by=y+CY+dy*RY+m.y*.001,bz=z+dz*RX+m.z*.001;g | {'still': 7168, 'fall': 3072}  ->  {'grow': 10240}
+   L4132  [-1,1].forEach(f=>{put(new THREE.BoxGeometry(.012,.024,.72).translate( | {'still': 384}  ->  {'still': 384}
+   L4133  put(new THREE.BoxGeometry(.235,.018,.695).translate(bx,ty-.001,z0),'#6 | {'still': 96}  ->  {'still': 96}
+   L4154  [1,2].forEach(k=>{if(!V[k].length)return;const g=new THREE.BufferGeome | {'still': 1704}  ->  {'still': 1704}
+== iu lamp before {('fall', 0): 27} after {('fall', 3): 9}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 3511 changed 0
+== other instanced 36 changed 0 []
+######## rose v3: rosew
+errors [] [] order scale (farthest foot) 7.986 -> 7.986
+== 2 rose | objects(units) before {'fall': 26, 'still': 1} after {'grow': 65, 'still': 1}
+   L4068  sph(r,x,y,z,col,sy=1){put(new THREE.SphereGeometry(r,12,8).scale(1,sy, | {'still': 97440, 'fall': 3696}  ->  {'grow': 101136}
+   L4072  put(new THREE.LatheGeometry(P,9).applyQuaternion(Q).translate(x,y,z),m | {'fall': 47664, 'still': 288}  ->  {'grow': 47952}
+   L4073  const c=new THREE.Vector3(0,.0102*s,0).applyQuaternion(Q);put(new THRE | {'fall': 52960, 'still': 320}  ->  {'grow': 53280}
+   L4097  [-1,1].forEach(e=>[-1,1].forEach(f=>{const p=at(e*W,f*D);gRod([p[0],y- | {'fall': 128}  ->  {'grow': 128}
+   L4098  [-1,1].forEach(f=>{const p=at(0,f*D);put(new THREE.TorusGeometry(W,.00 | {'fall': 480}  ->  {'grow': 480}
+   L4099  [-1,1].forEach(e=>{const p=at(e*W,0);put(new THREE.TorusGeometry(D,.00 | {'fall': 288}  ->  {'grow': 288}
+   L4111  for(let k=0;k<5;k++){const a=a0+k*1.26+.2*q();gRod([x+Math.cos(a)*.004 | {'still': 6400}  ->  {'grow': 6400}
+   L4120  const bx=x+dx*RX+m.x*.001,by=y+CY+dy*RY+m.y*.001,bz=z+dz*RX+m.z*.001;g | {'still': 7168, 'fall': 3072}  ->  {'grow': 10240}
+   L4132  [-1,1].forEach(f=>{put(new THREE.BoxGeometry(.012,.024,.72).translate( | {'still': 384}  ->  {'still': 384}
+   L4133  put(new THREE.BoxGeometry(.235,.018,.695).translate(bx,ty-.001,z0),'#6 | {'still': 96}  ->  {'still': 96}
+   L4154  [1,2].forEach(k=>{if(!V[k].length)return;const g=new THREE.BufferGeome | {'still': 1844}  ->  {'still': 1844}
+== iu lamp before {('fall', 0): 9} after {('fall', 3): 3}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 2494 changed 0
+== other instanced 62 changed 0 []
+######## rose v3: hana
+errors [] [] order scale (farthest foot) 8.696 -> 8.696
+== iu lamp before {('fall', 0): 27} after {('fall', 3): 9}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 3271 changed 0
+== other instanced 19 changed 0 []
+######## fuyo v1: 芙蓉 2000-08-20
+errors [] [] order scale (farthest foot) 8.623 -> 8.623
+== 11 park | objects(units) before {'fall': 1, 'still': 1} after {'fall': 2, 'still': 1}
+   L2454  Bx(.88,.008,.88,0,0,0,'#d9c7a0',false);const g=.008,FC='#4c8a5c';      | {'still': 12}  ->  {'still': 12}
+   L2455  [.035,.065].forEach(y=>{Bx(.868,.008,.008,0,g+y,-.43,FC,false);[-1,1]. | {'still': 60, 'fall': 60}  ->  {'fall': 120}
+   L2456  [[-.43,-.43],[0,-.43],[.43,-.43],[-.43,0],[.43,0],[-.43,.43],[.43,.43] | {'still': 288}  ->  {'fall': 288}
+   L2457  [-1,1].forEach(e=>{Cy(.011,.07,8,e*.055,g,.43,'#e8e4da');Cy(.013,.008, | {'still': 12, 'fall': 128}  ->  {'still': 12, 'fall': 128}
+== F fuyo | objects(units) before {'fall': 5, 'still': 1} after {'grow': 5}
+   L4063  vc(g,col,o){const n=g.attributes.position.count,c=new THREE.Color(col) | {'fall': 2618}  ->  {'grow': 2618}
+   L4065  leaf(x,y,z,s,yaw,dip,col){put(this.LF.clone().scale(s,s,s).rotateZ(-di | {'fall': 25520, 'still': 1000}  ->  {'grow': 26520}
+   L4079  RD=[],TP=[],ND=[],rod=(a,b,r,n)=>{gRod(a,b,r,'#8a7c5c',n);RD.push([a,b | {'fall': 2880}  ->  {'grow': 2880}
+   L4117  gRod(nd,bs,.0011*S,'#7d8f4e',4);this.leaf(bs[0],bs[1],bs[2],s,-a,dip,u | {'fall': 10144, 'still': 464}  ->  {'grow': 10608}
+   L4119  F.forEach(({o,d,r,P,k})=>{gRod([P.x,P.y,P.z],[o.x-d.x*.0005,o.y-d.y*.0 | {'fall': 340}  ->  {'grow': 340}
+== iu lamp before {('fall', 0): 9} after {('fall', 3): 3}
+== lamp bulbs before {'n': 0, 'withLamp': 0} after {'n': 0, 'withLamp': 0}
+== other pieces 3689 changed 9
+   x3 L2429 foot ['fall']->['fall'] | rod=(a,b,r,col,n=5,tw=0)=>{const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.le
+   x2 LW:Group{} foot ['fall']->['fall'] | W:Group{}
+   x1 L2425 foot ['fall']->['fall'] | Bx=(w,h,d,s,y,t,col,cast=true)=>put(at(new THREE.BoxGeometry(w,h,d).translate(0,h/2,0),s,y
+   x1 L2467 foot ['fall']->['fall'] | const L=Math.hypot(.125,.22),a=Math.atan2(.125,.22),ch=(w,h,s,y,col)=>put(at(new THREE.Box
+   x1 L2426 foot ['fall']->['fall'] | Cy=(r,h,n,s,y,t,col,cast=true)=>put(at(new THREE.CylinderGeometry(r,r,h,n).translate(0,h/2
+   x1 LW:Mesh{nosnow} foot ['fall']->['fall'] | W:Mesh{nosnow}
+== other instanced 34 changed 0 []

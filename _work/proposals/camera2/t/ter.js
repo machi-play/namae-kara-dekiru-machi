@@ -1,0 +1,2 @@
+const L=require('./lib.js');(async()=>{const b=await L.launch();const p=await L.open(b,{v:0});
+console.log(await p.evaluate(()=>{const out=[];for(const [n,bd] of [['翔太','2001-07-14'],['広海','1995-08-03'],['山未','2003-01-27'],['峰子','1990-02-11'],['岳','1988-10-05'],['山田','1999-04-01'],['高峰','1993-03-03']]){const T=__caMake('one',n,bd);out.push([n,T.ter,[...T.fx].join('|'),T.A.lm.k].join(' '))}return out.join('\n')}));await b.close()})();

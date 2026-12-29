@@ -1,0 +1,252 @@
+花田_v0_春
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+locator.screenshot: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --user-data-dir=/tmp/playwright_chromiumdev_profile-ded1Ii --remote-debugging-pipe --no-startup-window
+<launched> pid=10719
+[pid=10719][err] [1209/111248.877844:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[pid=10719][err] [1209/111248.877910:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=10719][err] [1209/111248.877951:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[pid=10719][err] [1209/111248.877965:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[pid=10719][err] [1209/111248.902867:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[pid=10719][err] [1209/111248.904515:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=10719][err] [1209/111248.905099:WARNING:device/bluetooth/dbus/bluez_dbus_manager.cc:209] Floss manager service not available, cannot set Floss enable/disable.
+[pid=10719][err] [1209/111248.919251:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[pid=10719][err] [1209/111248.951208:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=10719][err] [1209/111248.951219:WARNING:dbus/object_proxy.cc:439] Failed to connect to NameOwnerChanged signal for object: /org/freedesktop/portal/desktop
+[pid=10719][err] [1209/111248.951227:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=10719][err] [1209/111248.951235:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=10719][err] [1209/111248.958272:WARNING:media/gpu/vaapi/vaapi_wrapper.cc:1652] drmGetDevices2() has not found any devices
+[pid=10719][err] [1209/111248.959775:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.
+[pid=10719][err] [1209/111253.827907:ERROR:gpu/command_buffer/service/gl_utils.cc:431] [.WebGL-0x1bc02f50400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[pid=10719][err] [1209/111256.118772:INFO:CONSOLE:0] "[.WebGL-0x1bc02f50400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: file:///home/user/proposals/paddy/index.html?v=0&cam=all&s=%E6%98%A5&n=%E8%8A%B1%E7%94%B0&t=%E6%98%BC (0)
+[pid=10719][err] [1209/111256.257022:ERROR:gpu/command_buffer/service/gl_utils.cc:431] [.WebGL-0x1bc02f50400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[pid=10719][err] [1209/111256.800701:INFO:CONSOLE:0] "[.WebGL-0x1bc02f50400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: file:///home/user/proposals/paddy/index.html?v=0&cam=all&s=%E6%98%A5&n=%E8%8A%B1%E7%94%B0&t=%E6%98%BC (0)
+[pid=10719][err] [1209/111256.841852:ERROR:gpu/command_buffer/service/gl_utils.cc:431] [.WebGL-0x1bc02f50400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[pid=10719][err] [1209/111257.289109:INFO:CONSOLE:0] "[.WebGL-0x1bc02f50400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: file:///home/user/proposals/paddy/index.html?v=0&cam=all&s=%E6%98%A5&n=%E8%8A%B1%E7%94%B0&t=%E6%98%BC (0)
+[pid=10719][err] [1209/111257.299646:ERROR:gpu/command_buffer/service/gl_utils.cc:431] [.WebGL-0x1bc02f50400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+[pid=10719][err] [1209/111257.683141:INFO:CONSOLE:0] "[.WebGL-0x1bc02f50400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)", source: file:///home/user/proposals/paddy/index.html?v=0&cam=all&s=%E6%98%A5&n=%E8%8A%B1%E7%94%B0&t=%E6%98%BC (0)
+[pid=10719][err] [1209/111312.824477:WARNING:ui/gl/angle_platform_impl.cc:39] Shader.cpp:772 (resolveCompile): Compiler log: ERROR: 0:275: '}' : syntax error
+[pid=10719][err] 
+[pid=10719][err] [1209/111312.829981:INFO:CONSOLE:20298] "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false
+[pid=10719][err] 
+[pid=10719][err] Program Info Log: Fragment shader is not compiled.
+[pid=10719][err] 
+[pid=10719][err] FRAGMENT
+[pid=10719][err] 
+[pid=10719][err] ERROR: 0:275: '}' : syntax error
+[pid=10719][err] 
+[pid=10719][err]   270: float F_Schlick( const in float f0, const in float f90, const in float dotVH ) {
+[pid=10719][err]   271: 	float fresnel = exp2( ( - 5.55473 * dotVH - 6.98316 ) * dotVH );
+[pid=10719][err]   272: 	return f0 * ( 1.0 - fresnel ) + ( f90 * fresnel );
+[pid=10719][err]   273: } // validated
+[pid=10719][err]   274: varying float vT;vec3 rgb2hsl(vec3 c){float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),l=(mx+mn)*.5,d=mx-mn;if(d<1e-5)return vec3(0.,0.,l);
+[pid=10719][err] > 275:         float s=l>.5?d/(2.-mx-mn):d/(mx+mn),h=mx==c.r?(c.g-c.b)/d+(c.g<c.b?6.:0.):mx==c.g?(c.b-c.r)/d+2.:(c.r-c.g)/d+4.;return vec3(h/6.,s,l)}
+[pid=10719][err]   276:         float hue2(float p,float q,float t){t=fract(t);return t<1./6.?p+(q-p)*6.*t:t<.5?q:t<2./3.?p+(q-p)*(2./3.-t)*6.:p}
+[pid=10719][err]   277:         vec3 hsl2rgb(vec3 h){if(h.y<1e-5)return vec3(h.z);float q=h.z<.5?h.z*(1.+h.y):h.z+h.y-h.z*h.y,p=2.*h.z-q;return vec3(hue2(p,q,h.x+1./3.),hue2(p,q,h.x),hue2(p,q,h.x-1./3.))}
+[pid=10719][err]   278: vec3 packNormalToRGB( const in vec3 normal ) {
+[pid=10719][err]   279: 	return normalize( normal ) * 0.5 + 0.5;
+[pid=10719][err]   280: }
+[pid=10719][err]   281: vec3 unpackRGBToNormal( const in vec3 rgb ) {", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (20298)
+[pid=10719][err] [1209/111312.830488:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111315.658592:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111316.117924:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111316.443448:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111316.773032:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111317.145631:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111317.487543:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111317.859586:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111318.274073:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111318.622753:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111318.886896:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111319.218596:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111319.637130:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111320.093323:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111320.546880:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111320.894210:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111321.374781:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111321.707719:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111322.140777:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111322.455258:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111322.878085:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111323.261683:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111323.682680:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111324.082288:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111324.472331:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111324.761022:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111325.104294:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111325.481680:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111325.886102:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111326.226640:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111326.569403:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719][err] [1209/111326.890220:INFO:CONSOLE:23227] "WebGL: INVALID_OPERATION: useProgram: program not valid", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (23227)
+[pid=10719] <gracefully close start>
+[pid=10719] <forcefully close>
+[pid=10719] <kill>
+[pid=10719] <will force kill>
+Call log:
+[2m  - taking element screenshot[22m
+[2m  - waiting for fonts to load...[22m
+[2m  - fonts loaded[22m
+[2m  - attempting scroll into view action[22m
+[2m    - waiting for element to be stable[22m
+
+    at /home/user/proposals/paddy/pd_dist.js:9:55 {
+  log: [
+    '  - taking element screenshot',
+    '  - waiting for fonts to load...',
+    '  - fonts loaded',
+    '  - attempting scroll into view action',
+    '    - waiting for element to be stable'
+  ]
+}
+
+Node.js v22.23.5
+花田_v0_春
+花田_v0_夏
+花田_v0_秋
+花田_v0_冬
+花田_v1_春
+花田_v1_夏
+花田_v1_秋
+花田_v1_冬
+花田_v2_春
+花田_v2_夏
+花田_v2_秋
+花田_v2_冬
+花田_v3_春
+花田_v3_夏
+花田_v3_秋
+花田_v3_冬
+花田_v4_春
+花田_v4_夏
+花田_v4_秋
+花田_v4_冬
+花田_v5_春
+花田_v5_夏
+花田_v5_秋
+花田_v5_冬
+山田_v0_春
+山田_v0_夏
+山田_v0_秋
+山田_v0_冬
+山田_v1_春
+山田_v1_夏
+山田_v1_秋
+山田_v1_冬
+山田_v2_春
+山田_v2_夏
+山田_v2_秋
+山田_v2_冬
+山田_v3_春
+山田_v3_夏
+山田_v3_秋
+山田_v3_冬
+山田_v4_春
+山田_v4_夏
+山田_v4_秋
+山田_v4_冬
+山田_v5_春
+山田_v5_夏
+山田_v5_秋
+山田_v5_冬
+池田_v0_春
+池田_v0_夏
+池田_v0_秋
+池田_v0_冬
+池田_v1_春
+池田_v1_夏
+池田_v1_秋
+池田_v1_冬
+池田_v2_春
+池田_v2_夏
+池田_v2_秋
+池田_v2_冬
+池田_v3_春
+池田_v3_夏
+池田_v3_秋
+池田_v3_冬
+池田_v4_春
+池田_v4_夏
+池田_v4_秋
+池田_v4_冬
+池田_v5_春
+池田_v5_夏
+池田_v5_秋
+池田_v5_冬
+0 春 昼 near cells [41,0,""]
+1 春 昼 near cells [41,0,"sd:6110"]
+2 秋 昼 near cells [41,0,"st:2440 au:2504"]
+4 春 昼 near cells [41,0,""]
+5 夏 昼 near cells [41,0,"sm:5150"]
+2 春 夜 all cells [41,0,"sd:4120"]
+1 秋 夜 near cells [41,0,"au:4500"]
+console THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false
+
+Program Info Log: Fragment shader is not compiled.
+
+FRAGMENT
+
+ERROR: 0:275: '}' : syntax error
+
+  270: float F_Schlick( const in float f0, const in float f90, const in float dotVH ) {
+  271: 	float fresnel = exp2( ( - 5.55473 * dotVH - 6.98316 ) * dotVH );
+  272: 	return f0 * ( 1.0 - fresnel ) + ( f90 * fresnel );
+  273: } // validated
+  274: varying float vT;vec3 rgb2hsl(vec3 c){float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),l=(mx+mn)*.5,d=mx-mn;if(d<1e-5)return vec3(0.,0.,l);
+> 275:         float s=l>.5?d/(2.-mx-mn):d/(mx+mn),h=mx==c.r?(c.g-c.b)/d+(c.g<c.b?6.:0.):mx==c.g?(c.b-c.r)/d+2.:(c.r-c.g)/d+4.;return vec3(h/6.,s,l)}
+  276:         float hue2(float p,float q,float t){t=fract(t);return t<1./6.?p+(q-p)*6.*t:t<.5?q:t<2./3.?p+(q-p)*(2./3.-t)*6.:p}
+  277:         vec3 hsl2rgb(vec3 h){if(h.y<1e-5)return vec3(h.z);float q=h.z<.5?h.z*(1.+h.y):h.z+h.y-h.z*h.y,p=2.*h.z-q;return vec3(hue2(p,q,h.x+1./3.),hue2(p,q,h.x),hue2(p,q,h.x-1./3.))}
+  278: vec3 packNormalToRGB( const in vec3 normal ) {
+  279: 	return normalize( normal ) * 0.5 + 0.5;
+  280: }
+  281: vec3 unpackRGBToNormal( const in vec3 rgb ) {
+console THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false
+
+Program Info Log: Fragment shader is not compiled.
+
+FRAGMENT
+
+ERROR: 0:275: '}' : syntax error
+
+  270: float F_Schlick( const in float f0, const in float f90, const in float dotVH ) {
+  271: 	float fresnel = exp2( ( - 5.55473 * dotVH - 6.98316 ) * dotVH );
+  272: 	return f0 * ( 1.0 - fresnel ) + ( f90 * fresnel );
+  273: } // validated
+  274: varying float vT;vec3 rgb2hsl(vec3 c){float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),l=(mx+mn)*.5,d=mx-mn;if(d<1e-5)return vec3(0.,0.,l);
+> 275:         float s=l>.5?d/(2.-mx-mn):d/(mx+mn),h=mx==c.r?(c.g-c.b)/d+(c.g<c.b?6.:0.):mx==c.g?(c.b-c.r)/d+2.:(c.r-c.g)/d+4.;return vec3(h/6.,s,l)}
+  276:         float hue2(float p,float q,float t){t=fract(t);return t<1./6.?p+(q-p)*6.*t:t<.5?q:t<2./3.?p+(q-p)*(2./3.-t)*6.:p}
+  277:         vec3 hsl2rgb(vec3 h){if(h.y<1e-5)return vec3(h.z);float q=h.z<.5?h.z*(1.+h.y):h.z+h.y-h.z*h.y,p=2.*h.z-q;return vec3(hue2(p,q,h.x+1./3.),hue2(p,q,h.x),hue2(p,q,h.x-1./3.))}
+  278: vec3 packNormalToRGB( const in vec3 normal ) {
+  279: 	return normalize( normal ) * 0.5 + 0.5;
+  280: }
+  281: vec3 unpackRGBToNormal( const in vec3 rgb ) {
+console THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false
+
+Program Info Log: Fragment shader is not compiled.
+
+FRAGMENT
+
+ERROR: 0:189: '}' : syntax error
+
+  184: float F_Schlick( const in float f0, const in float f90, const in float dotVH ) {
+  185: 	float fresnel = exp2( ( - 5.55473 * dotVH - 6.98316 ) * dotVH );
+  186: 	return f0 * ( 1.0 - fresnel ) + ( f90 * fresnel );
+  187: } // validated
+  188: varying float vT;vec3 rgb2hsl(vec3 c){float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),l=(mx+mn)*.5,d=mx-mn;if(d<1e-5)return vec3(0.,0.,l);
+> 189:         float s=l>.5?d/(2.-mx-mn):d/(mx+mn),h=mx==c.r?(c.g-c.b)/d+(c.g<c.b?6.:0.):mx==c.g?(c.b-c.r)/d+2.:(c.r-c.g)/d+4.;return vec3(h/6.,s,l)}
+  190:         float hue2(float p,float q,float t){t=fract(t);return t<1./6.?p+(q-p)*6.*t:t<.5?q:t<2./3.?p+(q-p)*(2./3.-t)*6.:p}
+  191:         vec3 hsl2rgb(vec3 h){if(h.y<1e-5)return vec3(h.z);float q=h.z<.5?h.z*(1.+h.y):h.z+h.y-h.z*h.y,p=2.*h.z-q;return vec3(hue2(p,q,h.x+1./3.),hue2(p,q,h.x),hue2(p,q,h.x-1./3.))}
+  192: vec3 packNormalToRGB( const in vec3 normal ) {
+  193: 	return normalize( normal ) * 0.5 + 0.5;
+  194: }
+  195: vec3 unpackRGBToNormal( const in vec3 rgb ) {
+3 春 昼 near cells [30,9,"sd:4230"]
+3 秋 昼 low cells [30,9,"au:3336"]
+3 冬 夜 near cells [30,9,"st:3960"]
+
+DONE

@@ -1,0 +1,3 @@
+const L=require('./lib.js');(async()=>{const b=await L.launch();const c=await L.ctx(b);const p=await L.page(c,'/home/user/proposals/stationfront/stationfront.html','#v1');
+const r=await p.evaluate(()=>{const s=document.getElementById('stage'),cv=s.querySelector('canvas');const cs=getComputedStyle(s);return {rect:s.getBoundingClientRect().toJSON(),disp:cs.display,vis:cs.visibility,op:cs.opacity,cv:cv&&[cv.width,cv.height,getComputedStyle(cv).display,cv.getBoundingClientRect().toJSON()],par:s.parentNode.id,sfG:!!window.__sfG,lock:window.__npLock,cam:window.__R3.dbg().camera.position.toArray()}});
+console.log(JSON.stringify(r,null,1));console.log(p.errs);await b.close()})();

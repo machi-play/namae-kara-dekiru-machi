@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');const T3='/tmp/claude-0/s/053378638906/scratchpad/t3/node_modules/three/';
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:1100,height:900}});
+ await p.route('https://cdn.jsdelivr.net/npm/three@0.160.0/**',r=>{const f=T3+r.request().url().split('three@0.160.0/')[1];r.fulfill({path:f,contentType:'application/javascript'})});
+ await p.route('https://fonts.googleapis.com/**',r=>r.fulfill({body:'',contentType:'text/css'}));
+ await p.goto('file://'+process.argv[2],{timeout:0,waitUntil:'domcontentloaded'});await p.waitForFunction(()=>window.__lgReady,null,{timeout:0});
+ const st=()=>p.evaluate(()=>{const {camera,controls,world}=window.__R3.dbg();const c=world.worldToLocal(camera.position.clone()),t=world.worldToLocal(controls.target.clone());const F=window.__lgFoc.find(f=>f.k==='station');return JSON.stringify({c:c.toArray().map(x=>+x.toFixed(3)),t:t.toArray().map(x=>+x.toFixed(3)),F:[F.x,F.y,F.z,F.face].map(x=>+(+x).toFixed(3)),lock:window.__lgLock,minD:controls.minDistance,maxPol:controls.maxPolarAngle})});
+ console.log('load',await st());await p.waitForTimeout(3000);console.log('load+3',await st());
+ const n0=await p.evaluate(()=>window.__lgBuilt||0);await p.evaluate(()=>window.__lgSet({scene:'夜',cam:'bin'}));await p.waitForFunction(n=>(window.__lgBuilt||0)>n&&!window.__R3.busy,n0,{timeout:0});
+ console.log('rebuilt',await st());await p.waitForTimeout(3000);console.log('rebuilt+3',await st());await p.evaluate(()=>window.__lgCam());console.log('cam',await st());await p.waitForTimeout(3000);console.log('cam+3',await st());
+ await b.close()})();

@@ -1,0 +1,21 @@
+// copy of emptyblock/tools/shot.js with a longer screenshot timeout
+// node shot.js out_dir jobs.json : jobs [[html, tag, name, birth, pose...]] ; one browser; the stage fills the window (as earth/shot.js); towns built with __mk (昼).
+// pose [az,pol,zoom] = the starting view turned by az (deg), polar pol (deg, 0 = keep), zoomed 0..1 ; pose [i,j,az,pol,dist] = close to cell i,j
+const {chromium}=require('playwright');const fs=require('fs');const path=require('path');const T3='/tmp/claude-0/s/053378638906/scratchpad/t3/node_modules/three/';
+const [OD0,JF]=process.argv.slice(2);const OD=path.resolve(OD0);const J=JSON.parse(fs.readFileSync(JF,'utf8'));
+const inst=src=>{const o=path.join(OD,path.basename(src).replace(/\.html$/,'_shot.html'));require('/tmp/claude-0/s/053378638906/scratchpad/lg33/q/tools/instr2.js')(src,o);let h=fs.readFileSync(o,'utf8');const a="  R3.spin=v=>{controls.autoRotate=v};";if(h.split(a).length!==2)throw 'anchor';
+ h=h.replace(a,()=>a+"window.__R3g=R3;window.__pose=(az,pol,z)=>{zoomTo=null;rotLeft=0;controls.autoRotate=false;fit(true);const o=camera.position.clone().sub(controls.target).applyAxisAngle(up,THREE.MathUtils.degToRad(az||0));if(pol){const sp=new THREE.Spherical().setFromVector3(o);sp.phi=THREE.MathUtils.degToRad(pol);o.setFromSpherical(sp)}if(z)o.setLength(o.length()*Math.pow(controls.minDistance/o.length(),z));camera.position.copy(controls.target).add(o);controls.update()};"
+ +"window.__pose2=(i,j,az,pol,dist)=>{zoomTo=null;rotLeft=0;controls.autoRotate=false;const N=town.lay.N,x=i-N/2+.5,z=j-N/2+.5;world.updateMatrixWorld(true);const rc=new THREE.Raycaster();rc.camera=camera;rc.set(world.localToWorld(new THREE.Vector3(x,30,z)),new THREE.Vector3(0,-1,0));const hh=rc.intersectObjects(world.children,true)[0];const tg=hh?hh.point.clone():world.localToWorld(new THREE.Vector3(x,0,z));const sp=new THREE.Spherical(dist*world.scale.x,THREE.MathUtils.degToRad(pol),THREE.MathUtils.degToRad(az));controls.minDistance=.01;controls.target.copy(tg);camera.position.copy(tg).add(new THREE.Vector3().setFromSpherical(sp));camera.near=.01;camera.updateProjectionMatrix();controls.update()};");
+ h=h.replace("</head>","<style>#fig{position:fixed!important;inset:0!important;z-index:9999!important;width:100vw!important;height:100vh!important;max-width:none!important;border-radius:0!important;margin:0!important}#fig>:not(#stage){display:none!important}#stage{position:absolute!important;inset:0!important}#stage>:not(canvas){visibility:hidden!important}</style></head>");fs.writeFileSync(o,h);return o};
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const pages={};
+for(const [src,tag,NM,BD,...V] of J){let p=pages[src];
+ if(!p){p=await b.newPage({viewport:{width:900,height:820},deviceScaleFactor:2});p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
+  await p.route('https://cdn.jsdelivr.net/npm/three@0.160.0/**',r=>{const f=T3+r.request().url().split('three@0.160.0/')[1].split('?')[0];r.fulfill({path:f,contentType:'application/javascript'})});
+  await p.route(/fonts\.(googleapis|gstatic)\.com/,r=>r.fulfill({body:'',contentType:'text/css'}));const I=inst(src);await p.goto('file://'+I);
+  await p.waitForFunction(()=>window.__mk&&window.__R3g&&window.__R3g.build,null,{timeout:120000});
+  await p.evaluate(()=>{document.getElementById('opw')?.remove();const F=document.getElementById('fig');F.classList.remove('pre');F.appendChild(document.getElementById('stage'));window.dispatchEvent(new Event('resize'))});fs.unlinkSync(I);
+  for(const k of Object.keys(pages))await pages[k].close();for(const k of Object.keys(pages))delete pages[k];pages[src]=p}
+ try{await p.evaluate(([n,b])=>window.__mk(n,b,{time:'昼'}),[NM,BD]);await p.waitForFunction(()=>window.__R3g&&!window.__R3g.busy,null,{timeout:600000,polling:1000});await p.waitForTimeout(4000);
+  for(let k=0;k<V.length;k++){await p.evaluate(v=>v.length>4?window.__pose2(...v):window.__pose(...v),V[k]);await p.waitForTimeout(2500);await p.screenshot({path:path.join(OD,`${tag}_${k}.png`),timeout:240000,animations:'disabled'})}}catch(e){console.log('FAIL',tag,e.message.slice(0,200))}
+ console.log(tag,'err',p.errs.length,p.errs.slice(0,2).join('|').slice(0,200))}
+await b.close()})();

@@ -1,0 +1,6 @@
+const L=require('./lib.js');(async()=>{const b=await L.launch();const p=await L.open(b,{v:2});if(process.argv[2]){await p.evaluate(t=>__caSet({town:t}),+process.argv[2]);await L.sleep(1000);await p.waitForFunction(()=>!__R3.busy&&document.getElementById('mk').hidden,null,{timeout:120000});await L.sleep(4000)}
+console.log(await p.evaluate(()=>{const C=__CAM(),{THREE,world}=C,ray=new THREE.Raycaster(),dn=new THREE.Vector3(0,-1,0);let n=0,cnt=0;world.traverse(o=>{n++;if(o.isInstancedMesh)cnt+=o.count});
+ const t0=performance.now();let hits=0;for(let i=0;i<200;i++){ray.set(new THREE.Vector3(Math.random()*14-7,40,Math.random()*14-7),dn);const h=ray.intersectObject(world,true);hits+=h.length?1:0}
+ const t1=performance.now();
+ /* the top hit at the mountain spot */ray.set(new THREE.Vector3(-5.1,40,-5.1),dn);const h=ray.intersectObject(world,true).slice(0,3).map(h=>[h.point.y.toFixed(2),h.object.type,h.object.name,h.object.parent&&h.object.parent.name,h.object.material&&h.object.material.color&&h.object.material.color.getHexString(),h.object.material&&h.object.material.vertexColors]);
+ return JSON.stringify({objects:n,instances:cnt,msPerRay:((t1-t0)/200).toFixed(2),top:h})}));await b.close()})();

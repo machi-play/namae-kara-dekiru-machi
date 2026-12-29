@@ -1,0 +1,9 @@
+const L=require('./lib.js');(async()=>{const b=await L.launch();const p=await L.open(b,process.argv[2],{width:300,height:200});await p.evaluate(()=>{window.__simHold=1});
+const r=await p.evaluate(([n,bd])=>{const THREE=window.__THREE;window.__lms=[];window.__mk(n,bd,{lm:'station'});const W=window.__world;W.updateMatrixWorld(true);
+ const st=window.__lms.find(l=>l[0]==='station');const g=W.children.find(o=>o.isGroup&&Math.abs(o.position.x-st[1])<1e-6&&Math.abs(o.position.z-st[3])<1e-6);
+ const T=window.__town.lay;let ref=null;T.all.forEach(c=>{if(c.o?.k==='lm'&&c.o.ref.lm==='station')ref=c.o.ref});const R=ref.rail.neg;const sg=-1,xe=sg*(1+R.cells.length);
+ const rc=new THREE.Raycaster();rc.camera=window.__cam;const out=[];
+ for(const yy of [.12,.16,.18,.2,.22,.24,.3]){const o=new THREE.Vector3(xe-sg*.45,yy,-.5).applyMatrix4(g.matrixWorld),o2=new THREE.Vector3(xe-sg*.45+sg,yy,-.5).applyMatrix4(g.matrixWorld);rc.set(o,o2.sub(o).normalize());rc.far=1.2;
+  const hs=rc.intersectObject(W,true).filter(h=>{for(let q=h.object;q;q=q.parent)if(!q.visible)return false;return true}).slice(0,3);
+  out.push([yy,hs.map(h=>{const M=Array.isArray(h.object.material)?h.object.material[0]:h.object.material;const pl=h.point.clone().applyMatrix4(new THREE.Matrix4().copy(g.matrixWorld).invert());return [h.distance.toFixed(3),M.type,M.color&&M.color.getHexString(),h.object.type,h.object.geometry.type,h.object.parent===W?'W':h.object.parent===g?'g':(h.object.parent&&h.object.parent.type),pl.toArray().map(x=>+x.toFixed(3)),h.face&&h.face.normal.toArray().map(x=>+x.toFixed(2)),h.object.userData&&JSON.stringify(h.object.userData).slice(0,60),h.object.geometry.attributes.position.count]})])}
+ return {xe,cells:R.cells.map(c=>[c.t,c.e]),out}},[process.argv[3],process.argv[4]]);console.log(JSON.stringify(r,null,0));await b.close()})();

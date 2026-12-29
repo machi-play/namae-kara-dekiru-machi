@@ -1,0 +1,6 @@
+const L=require('../lib.js');(async()=>{const [file,st,pt]=process.argv.slice(2);const s=JSON.parse(st);const keys=Object.keys(s).filter(k=>/^[A-D]$/.test(k));const b=await L.launch();const p=await L.open(b,file,keys.map(k=>k+s[k]).join(''),{width:900,height:620});
+{const o={...s};delete o.ms;await L.set(p,o);if(s.ms!=null)await L.sim(p,s.ms,20000)}const r=await p.evaluate(pt=>{const {world,THREE}=window.__R3.dbg();world.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(world.matrixWorld).invert();const P=new THREE.Vector3(...pt);const out=[];
+ world.traverse(m=>{if(!m.isMesh)return;const M=new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld);const g=m.geometry,pos=g.attributes.position,ix=g.index,n=ix?ix.count/3:pos.count/3;let c=0;const bb=new THREE.Box3();
+  for(let t=0;t<n;t++){const q=[0,1,2].map(k=>new THREE.Vector3().fromBufferAttribute(pos,ix?ix.getX(t*3+k):t*3+k).applyMatrix4(M));const tb=new THREE.Box3().setFromPoints(q);if(tb.distanceToPoint(P)<.03){c++;bb.union(tb)}}
+  if(c)out.push({name:m.name,col:m.material.color&&m.material.color.getHexString(),parent:m.parent&&m.parent.type,ud:JSON.stringify(m.userData).slice(0,80),c,bb:[bb.min.toArray().map(x=>+x.toFixed(3)),bb.max.toArray().map(x=>+x.toFixed(3))]})});return out},JSON.parse(pt));
+console.log(JSON.stringify(r,null,0));await b.close()})();

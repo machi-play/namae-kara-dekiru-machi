@@ -1,0 +1,9 @@
+const L=require('./lib.js');(async()=>{const b=await L.launch();for(const H of process.argv.slice(2)){const p=await L.open(b,H,{width:300,height:200});
+const r=await p.evaluate(()=>{const THREE=window.__THREE;window.__lms=[];window.__simHold=1;window.__mk('旅','2000-08-01',{lm:'station'});const W=window.__world;
+ const st=window.__lms.find(l=>l[0]==='station');const g=W.children.find(o=>o.isGroup&&Math.abs(o.position.x-st[1])<1e-6&&Math.abs(o.position.z-st[3])<1e-6);
+ const A=window.__getAnim();const kids=[];g.traverse(o=>{if(o.isGroup&&o!==g)kids.push([o,0])});
+ for(let q=0;q<12;q++){A.forEach(f=>{try{f(100000+q*1500)}catch(e){}});kids.forEach(k=>{if(k[2]!==undefined&&Math.abs(k[0].position.x-k[2])>.05)k[1]++;k[2]=k[0].position.x})}
+ const tr=kids.filter(k=>k[1]>=3&&k[0].children.some(c=>c.isMesh))[0][0];let tris=0,calls=0;tr.traverse(o=>{if(o.isMesh){calls++;const g=o.geometry;tris+=(g.index?g.index.count:g.attributes.position.count)/3}});
+ for(let t=6000;t<=10000;t+=16)A.forEach(f=>{try{f(t)}catch(e){}});W.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert();const B=new THREE.Box3().setFromObject(tr).applyMatrix4(inv);
+ /* the contact wire's underside over the train */let wy=null;g.traverse(o=>{if(o.isMesh&&o.material&&o.material.color&&o.material.color.getHexString()==='3b3f46'&&o.geometry.parameters&&Math.abs(o.geometry.parameters.height-.004)<1e-6){const bb=new THREE.Box3().setFromObject(o).applyMatrix4(inv);if(bb.min.x<B.max.x&&bb.max.x>B.min.x&&Math.abs((bb.min.z+bb.max.z)/2+.5)<.02)wy=wy==null?bb.min.y:Math.min(wy,bb.min.y)}});
+ return {tris,calls,box:[B.min.x,B.min.y,B.min.z,B.max.x,B.max.y,B.max.z].map(x=>+x.toFixed(4)),wireUnder:wy&&+wy.toFixed(4)}});console.log(H.split('/').pop(),JSON.stringify(r),'errs',p.errs.length);await p.close()}await b.close()})();

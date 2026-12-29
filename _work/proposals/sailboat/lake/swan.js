@@ -1,0 +1,10 @@
+      /* a swan boat (スワンボート, as on the lakes of 井の頭公園 and 大濠公園): the same hull in white, raised wings along its sides sweeping up toward the stern, a long neck curving up from the bow to a head
+         with an orange bill and a black face, a tail at the stern; two people side by side on the middle thwart, facing forward, pedalling it steadily round the lake */
+      const swanBoat=way=>{const g=new THREE.Group();g.rotation.order='YXZ';g.userData.nosnow=1;g.userData.rvStill=1;world.add(g);rowHull(g,'#e6e1d6',3,'#f7f5f0');const W='#fbfaf6';
+        [-1,1].forEach(e=>{const P=[],I=[];for(let j=0;j<=1;j++)for(let i=0;i<=6;i++){const u=.16+i/6*.5,y=rTop(u),h=j*(.012+.05*Math.pow(1-i/6,1.4));P.push(rX(u,y),y-.004+h,e*(rW(u,y)+.004+.012*j*Math.sin(Math.PI*i/6)))}
+          for(let i=0;i<6;i++)I.push(i,i+1,i+8,i,i+8,i+7);const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));wg.setIndex(I);wg.computeVertexNormals();g.add(new THREE.Mesh(wg,mat(W,{side:THREE.DoubleSide,flatShading:false})))});
+        const nk=new THREE.CatmullRomCurve3([[.15,.045,0],[.168,.09,0],[.14,.14,0],[.15,.18,0]].map(p=>new THREE.Vector3(...p)));g.add(new THREE.Mesh(new THREE.TubeGeometry(nk,12,.013,7),mat(W,{flatShading:false})));
+        const hd=new THREE.Mesh(SPH(.02,10,8).scale(1.35,1,1),mat(W,{flatShading:false}));hd.position.set(.162,.19,0);const bl=new THREE.Mesh(new THREE.ConeGeometry(.009,.03,8).rotateZ(-Math.PI/2),mat('#f08a24'));bl.position.set(.197,.186,0);
+        const fc=new THREE.Mesh(SPH(.008,8,6),mat('#2a2a2a'));fc.position.set(.18,.19,0);const tl=new THREE.Mesh(new THREE.ConeGeometry(.02,.05,6).rotateZ(Math.PI/2+.5),mat(W));tl.position.set(-.175,.05,0);g.add(hd,bl,fc,tl);
+        [-1,1].forEach(e=>seat(g,XT,rTop(RU[1])-.0095,e*.03,pick(q,['#e8554e','#3f7fbf','#f2c94c','#6aa84f','#f08a5d']),.7,0,.006));g.traverse(m=>{if(m.isMesh)m.castShadow=true});
+        anim.push(t=>{const [x,z,yaw]=way.at(.045*t*.001);g.position.x=x;g.position.z=z;bob(g,wy,yaw,t,2.1)})};

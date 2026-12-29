@@ -1,0 +1,37 @@
+{
+ "v0": {
+  "tris": 444,
+  "meshes": 10,
+  "sameFacingOverlaps": 74,
+  "groups": {
+   "#f4f4f4|#5b6068 n=0.00,-1.00,0.00 at -0.0658": 4,
+   "#5b6068|#22252b n=1.00,0.00,0.00 at 0.2150": 3,
+   "#5b6068|#22252b n=-1.00,0.00,0.00 at 0.2150": 3,
+   "#24262b|#c9ccd1 n=1.00,0.00,0.00 at -0.1750": 32,
+   "#24262b|#c9ccd1 n=-1.00,0.00,0.00 at -0.1750": 32
+  },
+  "oppositeFacingTouching": 8
+ },
+ "v1": {
+  "tris": 492,
+  "meshes": 10,
+  "sameFacingOverlaps": 0,
+  "groups": {},
+  "oppositeFacingTouching": 20
+ },
+ "v2": {
+  "tris": 496,
+  "meshes": 12,
+  "sameFacingOverlaps": 0,
+  "groups": {},
+  "oppositeFacingTouching": 20
+ },
+ "v3": {
+  "tris": 525,
+  "meshes": 10,
+  "sameFacingOverlaps": 0,
+  "groups": {},
+  "oppositeFacingTouching": 16
+ }
+}
+errors 0 []

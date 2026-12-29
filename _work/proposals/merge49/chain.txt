@@ -1,0 +1,54 @@
+wintermorning ./scripts/src/wintermorning__fix_wintermorning.py --variant 1
+evesun ./scripts/src/evesun__fix_evesun.py --variant 4
+wintersnow ./scripts/src/wintersnow__fix_wintersnow.py --only lines,seams,lake
+roofsnow ./scripts/src/roofsnow__fix_roofsnow.py --variant a
+bamboosnow ./scripts/src/bamboosnow__fix_bamboosnow.py --variant b
+snowfar ./scripts/src/snowfar__fix_snowfar.py --variant 2
+winterbloom ./scripts/src/winterbloom__fix_winterbloom.py --variant 1
+hedgesnow2 ./scripts/src/hedgesnow2__fix_hedgesnow2.py --variant 2
+winterfountain ./scripts/src/winterfountain__fix_winterfountain.py --variant 2
+winterstadium ./scripts/src/winterstadium__fix_winterstadium.py --variant 1
+starhorizon ./scripts/src/starhorizon__fix_starhorizon.py --variant a
+skyfix ./scripts/src/skyfix__fix_skyfix.py --only stars
+cloudwind ./scripts/src/cloudwind__fix_cloudwind.py --variant 2
+swashcol ./scripts/src/swashcol__fix_swashcol.py --variant 1
+snowroad ./scripts/src/snowroad__fix_snowroad.py --variant 1
+cobble ./scripts/src/cobble__fix_cobble.py --variant 1
+parkjoin ./scripts/src/parkjoin__fix_parkjoin.py
+capflicker ./scripts/src/capflicker__fix_capflicker.py
+emptyblock ./scripts/src/emptyblock__fix_emptyblock.py --variant 1
+upperlevels ./scripts/src/upperlevels__fix_upper.py --variant 2
+stairrule ./scripts/src/stairrule__fix_stairrule.py --variant 1
+footlevel ./scripts/src/footlevel__fix_later_ground.py --part footlevel --top a
+bridgelamp ./scripts/src/bridgelamp__fix_bridgelamp.py --variant 2
+tunpool ./scripts/fix_tunpool.py --variant 1
+lampcap ./scripts/src/lampcap__fix_lampcap.py --variant 1
+gardenlamp ./scripts/src/gardenlamp__fix_gardenlamp.py --variant 2
+lampglow ./scripts/src/lampglow__fix_lampglow.py
+hokora ./scripts/src/hokora__fix_hokora.py --variant 3
+gardenpond ./scripts/src/gardenpond__fix_gardenpond.py --variant 3
+koicard ./scripts/src/koicard__fix_koicard.py --look 1 --window lattice
+wheelshadow2 ./scripts/src/wheelshadow2__fix_wheelshadow2.py --variant 1
+tourcam ./scripts/src/tourcam__fix_tourcam.py
+tourquit ./scripts/src/tourquit__fix_tourquit.py
+traintypes ./scripts/src/traintypes__fix_traintypes.py --nightface --types ltd,com
+gulltap ./scripts/fix_gulltap.py
+foodstall2 ./scripts/src/foodstall2__fix_foodstall2.py --variant 3
+onsenwin2 ./scripts/src/onsenwin2__fix_onsenwin2.py --variant C
+laundry450 ./scripts/src/laundry450__fix_laundry.py
+nemoappear ./scripts/src/nemoappear__fix_nemoappear.py --variant 1
+stageinst ./scripts/src/stageinst__fix_stageinst.py --variant 1
+boatgap ./scripts/src/boatgap__fix_boatgap.py
+parasolsteam ./scripts/src/parasolsteam__fix_parasolsteam.py --only parasol,steam
+bellmat ./scripts/src/bellmat__fix_bellmat.py --variant 3
+nanohana ./scripts/src/sunflower/fix_nanohana.py --variant 6
+appletree ./scripts/src/applewalk/fix_appletree.py
+appletree2 ./scripts/src/applewalk/fix_appletree2.py --variant C
+applesign ./scripts/src/applesign__fix_applesign.py
+busstopsign ./scripts/src/busstopsign__fix_busstopsign.py --variant 1
+stationpoke ./scripts/src/stationpoke/fix_stationpoke.py --part roof,slope
+shopside ./scripts/src/shopside__fix_shopside.py --variant 2
+lhcard ./scripts/fix_lhcard.py
+jafont ./scripts/fix_jafont.py
+fwburst2 ./scripts/src/fwburst2__fix_fwburst2.py --variant 3
+lamptop3 ./scripts/src/lamptop__fix_lamptop3.py --variant 3

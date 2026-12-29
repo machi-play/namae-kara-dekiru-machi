@@ -1,0 +1,21 @@
+towns with station 4 of 4 []
+v0 n=4 errs=0 err=0 streamDiff=0 newCopl=0 float=0 newPierce=0 walkFail=0 bfFail=0 fitBad=0 dTris/town=0 dMesh=0.0 dCalls=0.0 dMats=0.0
+v1 n=4 errs=0 err=0 streamDiff=3 newCopl=0 float=0 newPierce=0 walkFail=0 bfFail=0 fitBad=0 dTris/town=570 dMesh=42.0 dCalls=0.0 dMats=16.0
+v2 n=4 errs=0 err=0 streamDiff=2 newCopl=0 float=0 newPierce=0 walkFail=0 bfFail=0 fitBad=0 dTris/town=3264 dMesh=81.0 dCalls=0.0 dMats=10.0
+v3 n=4 errs=0 err=0 streamDiff=3 newCopl=0 float=0 newPierce=0 walkFail=0 bfFail=0 fitBad=0 dTris/town=6487 dMesh=23.2 dCalls=0.0 dMats=7.8
+v4 n=4 errs=0 err=0 streamDiff=3 newCopl=0 float=0 newPierce=0 walkFail=0 bfFail=0 fitBad=0 dTris/town=1084 dMesh=26.0 dCalls=0.0 dMats=10.8
+v5 n=4 errs=0 err=0 streamDiff=3 newCopl=0 float=0 newPierce=0 walkFail=0 bfFail=0 fitBad=0 dTris/town=680 dMesh=46.0 dCalls=0.0 dMats=18.0
+ v 1 ('軌子', 'stream', 18)
+ v 1 ('子軌', 'stream', 33)
+ v 1 ('旅', 'stream', 23)
+ v 2 ('軌子', 'stream', 56)
+ v 2 ('子軌', 'stream', 25)
+ v 3 ('軌子', 'stream', 52)
+ v 3 ('子軌', 'stream', 14)
+ v 3 ('旅', 'stream', 69)
+ v 4 ('軌子', 'stream', 64)
+ v 4 ('子軌', 'stream', 29)
+ v 4 ('旅', 'stream', 12)
+ v 5 ('軌子', 'stream', 56)
+ v 5 ('子軌', 'stream', 79)
+ v 5 ('旅', 'stream', 15)

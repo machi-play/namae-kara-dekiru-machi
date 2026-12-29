@@ -1,0 +1,42 @@
+#0 home zoom 1.00 t(0.00,0.00) auto false
+#1 pinchOut zoom 1.00 t(0.00,0.00) auto false
+#2 btnOut zoom 0.93 t(0.00,0.00) auto false
+#3 vdrag zoom 0.93 t(0.00,0.00) auto false
+#4 vdrag zoom 0.93 t(0.00,0.00) auto false
+#5 home zoom 0.93 t(0.00,0.00) auto false
+#6 dtap zoom 0.93 t(0.00,0.00) auto false
+#7 pinchOut zoom 0.93 t(0.00,0.00) auto false
+#8 home zoom 0.93 t(0.00,0.00) auto false
+#9 vdrag zoom 0.93 t(0.00,0.00) auto false
+#10 auto zoom 0.93 t(0.00,0.00) auto true
+#11 vdrag zoom 0.93 t(0.00,0.00) auto true
+#12 drag zoom 0.93 t(0.00,0.00) auto true
+#13 drag zoom 0.93 t(0.00,0.00) auto true
+#14 tap zoom 0.93 t(0.00,0.00) auto true
+#15 vdrag zoom 0.93 t(0.00,0.00) auto true
+#16 dtap zoom 0.93 t(0.00,0.00) auto true
+#17 dtap zoom 0.93 t(0.00,0.00) auto true
+#18 pinchOut zoom 0.93 t(0.00,0.00) auto true
+#19 pan zoom 0.93 t(0.00,0.00) auto true
+#20 dtap zoom 0.93 t(0.00,0.00) auto true
+#21 dtap zoom 0.93 t(0.00,0.00) auto true
+#22 pinchIn zoom 0.93 t(0.00,0.00) auto true
+#23 pan zoom 0.93 t(0.00,0.00) auto true
+#24 drag zoom 0.93 t(0.00,0.00) auto true
+#25 drag zoom 0.93 t(0.00,0.00) auto true
+gesture error btnOut page.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('#zO
+#26 btnOut zoom 0.93 t(0.00,0.00) auto true
+gesture error rot page.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('#ro
+#27 rot zoom 0.93 t(0.00,0.00) auto true
+gesture error btnIn page.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('#zI
+#28 btnIn zoom 0.93 t(0.00,0.00) auto true
+gesture error auto page.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('#ro
+#29 auto zoom 0.93 t(0.00,0.00) auto true
