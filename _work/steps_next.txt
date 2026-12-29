@@ -37,3 +37,4 @@ sleeperpitch sleeperpitch/fix_sleeperpitch.py
 railbridge railbridge/fix_railbridge.py --variant 2
 stationname stationname/fix_stationname.py
 mastjoin mastjoin/fix_mastjoin.py
+nostill nostill/fix_nostill.py
