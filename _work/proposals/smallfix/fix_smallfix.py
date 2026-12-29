@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-"""[smallfix] two small fixes from the next-week list.
+"""[smallfix] small fixes (two from the next-week list, one from 12/29).
 B28 花畑の地面: a flower field's plots had their own ground colour (a bright yellow-green, '#86b84a'), unlike the lawn round them. Now they are the lawn's own colour
     (as the 菜の花 field's and the nemophila hill's already were), and change with the seasons as the lawn does.
 B35 山のカード: in a mountain town a tap on a tall block of flats, more than 75 cm above its plot's ground, gave the mountain's card (the rule meant "above anything
     built there", but a block is 1 to 1.9 m tall). Now, on a plot with a building, only a point above that building's own height is the mountain.
+カードの文 (12/29: 「２段落目改行できたらいい」): a card's sentences ran on in one paragraph, so the second began in the middle of a line (「…灯台です。夕/方になると…」).
+    Now each sentence of a card starts on a line of its own.
 usage: fix_smallfix.py (--check | -o OUT) --src IN   (never writes inside /home/user/name-town/)"""
 import argparse, os, sys
 EDITS = [
  ("col=c.fld&&!nemoB()&&fieldKind()!=='nano'/* [nanolawn] the 菜の花 field's ground is the lawn round it */?(winter?'#93a374':'#86b84a'):capTone(c,cc);",
   "col=capTone(c,cc)/* [smallfix] a flower field's ground is the lawn round it, whatever the flower */;"),
+ ("(ls.length?`<div class=\"coP\">${esc(ls.join(''))}</div>`:'')+'</div>';",
+  "(ls.length?`<div class=\"coP\">${/* [smallfix] each sentence of a card starts on a line of its own */ls.map(esc).join('<br>')}</div>`:'')+'</div>';"),
  ("if(T.ter==='山あい'&&p.y>c.e*.3+.75)return 'mountain';",
   "if(T.ter==='山あい'&&p.y>c.e*.3+(c.o&&c.o.k==='b'?c.o.fl*.38+.6/* [smallfix] over a building: only above its own roof */:.75))return 'mountain';"),
 ]
