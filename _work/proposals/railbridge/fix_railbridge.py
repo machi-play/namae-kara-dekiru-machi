@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """[railbridge] the railway bridge of fix_trackends.py (線路の橋) and the track from it to the station: to-do B18 and B19.
 
-  python3 fix_railbridge.py --src IN [--variant 1|2] [--part piers,colour,join] [--sleeper dark|pale] -o OUT
+  python3 fix_railbridge.py --src IN [--variant 1|2] [--part piers,deck,colour] [--sleeper dark|pale] -o OUT
   python3 fix_railbridge.py --src IN [--variant 1|2] [--part ...] [--sleeper ...] --check     only verify the anchors; writes nothing
 
 The bridge with piers is the one fix_trackends.py builds (the released app has only a plate on the water). IN may be the app with
@@ -16,15 +16,17 @@ first (from /home/user/proposals/trackends), exactly as its own script would.
           1.5 cm over the water; on it the shaft, battered (wider at the foot than at the top, so its sloping faces show from above),
           up to the bearings. No cap, no foam ring. The shaft reaches out under the overhead line's mast as the cap did. The pier at the
           island's edge still stands inside the island (its footing 4 mm inside the cut).
-  colour  (B19) what was wrong: two pieces of code draw sleepers: the line's own track (the station plot and every land cell:
-          '#7a6a58' on pale ballast) and the bridge's timbers ('#5b4a3c'). The rails were one colour already ('#c3c7cd' everywhere).
-          --sleeper dark (default): the line's sleepers take the bridge's dark brown (the station side is where the user saw the
-          colour change; dark timber also reads better on the pale ballast). --sleeper pale: the bridge's timbers take the line's
-          colour instead, the rest of the line as released.
-  join    (B19) what was wrong: the running rails did run on from the bridge to the station at one gauge and height (same boxes, end to
-          end), but the bridge also carried a pair of guard rails (護輪軌条) inside them, which stopped dead at the bank: four rails
-          became two, and the two that went on looked offset from the four. The guard rails are taken out: two rails, one line, from
-          the bridge through the open track into the station.
+  deck    (B19 and the follow-up 「枕木の横幅が前後でそもそも変わっているのと、橋の地面がない」) what was wrong: the bridge had its own open deck:
+          timbers 28 cm long every 5 cm with nothing between them but the water, against the land's sleepers 24 cm long every 7.5 cm on a
+          ballasted bed; and a pair of guard rails (護輪軌条) inside the running rails that stopped dead at the bank, so four rails
+          became two and the line seemed to break off. Now the bridge carries the land's own track: a bed of the land bed's colour and
+          width (36 cm, 3 cm deep, solid, lying on the floor beams / over the girders) and on it the very same ballast, sleepers and
+          rails the land cells get (the app's track()), so bed, sleepers and rails run on over the bridge as one strip. No guard rails.
+          Variant 2: the two stringers, now inside the bed, are left out; variant 1: the walkway's brackets start at the bed's side.
+          The abutments' backwalls end 1 mm under the bed's top.
+  colour  (B19) the line's sleepers ('#7a6a58' on pale ballast) against the bridge's dark timbers ('#5b4a3c'); the rails were one colour
+          already. --sleeper dark (default): all the line's sleepers (bridge included) take the dark brown. --sleeper pale: the line
+          keeps its released colour (with part deck the bridge has it too; without it the old timbers are recoloured).
 
 Nothing random is drawn or moved: the town's layout is unchanged. Every anchor must occur exactly once.
 """
@@ -59,21 +61,31 @@ P_CAP = [("const MZ=TZ-.22,CW=.5,CZ=0,BZ=[TZ-.085,TZ+.085],GR='#8c3b2e',", "cons
 # ---------------------------------------------------------------- colour
 DARK, PALE = "'#5b4a3c'", "'#7a6a58'"
 C_LINE_A = "B(.025,.008,cut&&Math.abs(xq)<PW?.2:.24,'#7a6a58',xq,y0+.006,TZ,{},false)}"
-C_LINE_B = ("/* [railbridge] sleepers of one colour along the whole line: the dark brown of the bridge's timbers */"
+C_LINE_B = ("/* [railbridge] sleepers of one colour along the whole line (the bridge included): dark brown */"
             "B(.025,.008,cut&&Math.abs(xq)<PW?.2:.24,'#5b4a3c',xq,y0+.006,TZ,{},false)}")
 C_BR_A = "for(let q=0;q<20;q++)B(.024,.014,.28,'#5b4a3c',x0+.025+q*.05,.04,TZ,{},false);"
 C_BR_B = ("/* [railbridge] the timbers in the colour of the line's sleepers */"
           "for(let q=0;q<20;q++)B(.024,.014,.28,'#7a6a58',x0+.025+q*.05,.04,TZ,{},false);")
 
-# ---------------------------------------------------------------- join
-J_DOC_A = "bridge timbers on the steel (no ballast), the running rails, guard rails (護輪軌条) inside them */"
-J_DOC_B = ("bridge timbers on the steel (no ballast) and the running rails, the same two rails as on the land cells either side ([railbridge] no guard rails inside them: "
-           "they stopped dead at the bank, so the rails seemed to break off there) */")
-J_RAIL_A = ("[-1,1].forEach(e=>{B(1,.012,.012,'#c3c7cd',lx,RBOT,TZ+e*.07,{metalness:.7,roughness:.3},false);"
+# ---------------------------------------------------------------- deck
+D_DOC_A = ("Every water cell carries the open deck: "
+           "bridge timbers on the steel (no ballast), the running rails, guard rails (護輪軌条) inside them */")
+D_DOC_B = ("[railbridge] Every water cell carries the land's own track: a solid bed of the land bed's colour and width on the steel, and on it the same ballast, sleepers and rails "
+           "as on the land cells (track()), so the line runs on over the bridge as one strip (it was an open deck of longer, closer timbers with the water between them, "
+           "and guard rails that stopped dead at the bank) */")
+D_TAIL_A = ("for(let q=0;q<20;q++)B(.024,.014,.28,'#5b4a3c',x0+.025+q*.05,.04,TZ,{},false);"
+            "[-1,1].forEach(e=>{B(1,.012,.012,'#c3c7cd',lx,RBOT,TZ+e*.07,{metalness:.7,roughness:.3},false);"
             "B(1,.007,.01,'#8f939a',lx,.054,TZ+e*.045,{metalness:.6,roughness:.4},false)});DECK(lx)}")
-J_RAIL_B = "[-1,1].forEach(e=>B(1,.012,.012,'#c3c7cd',lx,RBOT,TZ+e*.07,{metalness:.7,roughness:.3},false));DECK(lx)}"
+D_TAIL_B = "B(1,.03,.36,'#9c968c',lx,.01,TZ);track(x0,x1,.04);DECK(lx)}"
+D_ABUT_A = "B(.035,.04-SEAT,.44,CON,X(u+s*.0175),SEAT,TZ)}"
+D_ABUT_B = "B(.035,.039-SEAT,.44,CON,X(u+s*.0175),SEAT,TZ)}"
+# per variant of fix_trackends.py (the anchors of exactly one are in the app)
+D_VAR = [[("stiffener on the outer face about every 6 cm) under the timbers, dark red;", "stiffener on the outer face about every 6 cm) under the ballasted deck, dark red;"),
+          ("B(.01,.01,.1,GR,xq,.036,TZ+.155,{},false)", "B(.01,.01,.026,GR,xq,.036,TZ+.193,{},false)")],
+         [("the timbers on two stringers over floor beams between the trusses' bottom chords;", "the ballasted deck on floor beams between the trusses' bottom chords;"),
+          ("[-1,1].forEach(e=>B(L,.03,.014,GR,cx,.01,TZ+e*.07));BZ.forEach(", "BZ.forEach(")]]
 
-PARTS = ('piers', 'colour', 'join')
+PARTS = ('piers', 'deck', 'colour')
 
 
 def reps(t, parts, sleeper):
@@ -83,10 +95,16 @@ def reps(t, parts, sleeper):
         if len(cap) != 1:
             sys.exit('piers: the cap constants of exactly one variant of fix_trackends.py must be in the app (found %d)' % len(cap))
         r += [(P_DOC_A, P_DOC_B), (P_RIV_A, P_RIV_B), (P_PIER_A, P_PIER_B), cap[0]]
+    if 'deck' in parts:
+        var = [v for v in D_VAR if all(t.count(o) == 1 for o, _ in v)]
+        if len(var) != 1:
+            sys.exit('deck: the span code of exactly one variant of fix_trackends.py must be in the app (found %d)' % len(var))
+        r += [(D_DOC_A, D_DOC_B), (D_TAIL_A, D_TAIL_B), (D_ABUT_A, D_ABUT_B)] + var[0]
     if 'colour' in parts:
-        r.append((C_LINE_A, C_LINE_B) if sleeper == 'dark' else (C_BR_A, C_BR_B))
-    if 'join' in parts:
-        r += [(J_DOC_A, J_DOC_B), (J_RAIL_A, J_RAIL_B)]
+        if sleeper == 'dark':
+            r.append((C_LINE_A, C_LINE_B))
+        elif 'deck' not in parts:
+            r.append((C_BR_A, C_BR_B))
     return r
 
 
