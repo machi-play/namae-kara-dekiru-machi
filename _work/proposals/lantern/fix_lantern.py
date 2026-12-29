@@ -12,14 +12,15 @@ import argparse, os, sys
 OLD_L = "        cyl(.18,.18,.3,10,x,gy+.06,z,lit?winLit:'#bfe6f5',lit?emis:{roughness:.2});\n"
 NEW_L = r"""        /* [lantern] the lantern room (灯室): a low dark base wall, eight glazing bars, clear glass all round and a dark head ring under the roof; inside, the lamp: a barrel lens
            (フレネルレンズ) with brass bands on a pedestal, pale gold by day, lit warm at dusk and at night. Meshes of their own that keep no snow (they stand under the roof) */
-        {const LM=(geo,c,o,cast=true)=>{const m=new THREE.Mesh(geo,mat(c,o));m.castShadow=cast;m.receiveShadow=true;m.userData.nosnow=1;world.add(m);return m},dk='#353c47',ly=gy+.06,TAU=Math.PI*2;
+        {/* one group for the whole lantern room, so that it comes down in one piece when the town is made (each mesh of its own would drop by itself) */const LG=new THREE.Group();LG.userData.nosnow=1;world.add(LG);
+          const LM=(geo,c,o,cast=true)=>{const m=new THREE.Mesh(geo,mat(c,o));m.castShadow=cast;m.receiveShadow=true;m.userData.nosnow=1;LG.add(m);return m},dk='#353c47',ly=gy+.06,TAU=Math.PI*2;
           LM(TR(new THREE.CylinderGeometry(.19,.19,.05,16),x,ly+.025,z),dk);LM(TR(new THREE.CylinderGeometry(.195,.195,.02,16),x,ly+.29,z),dk);
           for(let q=0;q<8;q++){const a=q/8*TAU;LM(TR(new THREE.BoxGeometry(.012,.23,.012),x+Math.cos(a)*.183,ly+.165,z+Math.sin(a)*.183,-a),dk)}
           LM(TR(new THREE.CylinderGeometry(.18,.18,.23,24,1,true),x,ly+.165,z),'#e6f6fb',{transparent:true,opacity:.2,roughness:.08,metalness:.1,depthWrite:false,side:THREE.DoubleSide},false);
           LM(TR(new THREE.CylinderGeometry(.03,.05,.05,10),x,ly+.075,z),dk);[.12,.185,.25].forEach(h=>LM(TR(new THREE.CylinderGeometry(.079,.079,.006,16),x,ly+h,z),'#c9a650',{metalness:.5,roughness:.35}));
           /* the lens has a material of its own: a tap makes it flash (rxLens) */
           const lz=new THREE.Mesh(new THREE.SphereGeometry(.076,16,12).scale(1,1.2,1),new THREE.MeshStandardMaterial({color:'#ffe9a8',emissive:'#ffc23d',emissiveIntensity:lit?1.7:.3,roughness:.3}));
-          lz.position.set(x,ly+.185,z);lz.castShadow=true;lz.userData.nosnow=1;lz.userData.lhLens=lz.material.emissiveIntensity;world.add(lz);
+          lz.position.set(x,ly+.185,z);lz.castShadow=true;lz.userData.nosnow=1;lz.userData.lhLens=lz.material.emissiveIntensity;LG.add(lz);
           /* the gallery's rails on its posts, and the roof's ball finial */
           [.2,.13].forEach((h,i)=>LM(TR(new THREE.TorusGeometry(.3,i?.005:.007,5,24).rotateX(Math.PI/2),x,gy+h,z),dk));LM(TR(new THREE.SphereGeometry(.028,10,8),x,gy+.36+.265,z),'#e04848')}
 """
