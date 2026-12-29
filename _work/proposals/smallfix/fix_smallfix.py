@@ -5,17 +5,17 @@ B28 花畑の地面: a flower field's plots had their own ground colour (a brigh
 B35 山のカード: in a mountain town a tap on a tall block of flats, more than 75 cm above its plot's ground, gave the mountain's card (the rule meant "above anything
     built there", but a block is 1 to 1.9 m tall). Now, on a plot with a building, only a point above that building's own height is the mountain.
 カードの文 (12/29: 「２段落目改行できたらいい」): a card's sentences ran on in one paragraph, so the second began in the middle of a line (「…灯台です。夕/方になると…」).
-    Now such a sentence, and only such a one, starts on a new line (「その時だけ改行」): a sentence whose first character alone would be left at the end of a line.
+    Now the lighthouse's card by day, and only that card, is set in three lines as the user gave them: 「岬のはしに立つ、赤と白の灯台です。」「夕方になると、てっぺんのランタンに」「灯りがともります。」
+    (the other cards are as they were: 「他は確認していないので変えない」).
 usage: fix_smallfix.py (--check | -o OUT) --src IN   (never writes inside /home/user/name-town/)"""
 import argparse, os, sys
 EDITS = [
  ("col=c.fld&&!nemoB()&&fieldKind()!=='nano'/* [nanolawn] the 菜の花 field's ground is the lawn round it */?(winter?'#93a374':'#86b84a'):capTone(c,cc);",
   "col=capTone(c,cc)/* [smallfix] a flower field's ground is the lawn round it, whatever the flower */;"),
  ("(ls.length?`<div class=\"coP\">${esc(ls.join(''))}</div>`:'')+'</div>';",
-  "(ls.length?`<div class=\"coP\">${ls.map(x=>`<span class=\"cos\">${esc(x)}</span>`).join('')}</div>`:'')+'</div>';"),
- ("      L.appendChild(d);return d}",
-  "      L.appendChild(d);/* [smallfix] a sentence whose first character alone is left at the end of a line (「…です。夕/方になると…」) starts on a new line instead; every other sentence runs on as before */\n"
-  "      {const P=d.querySelector('.coP');if(P){const fs=parseFloat(getComputedStyle(P).fontSize)||14;[...P.children].slice(1).forEach(sp=>{const r=sp.getClientRects();if(r.length>1&&r[0].width<=fs*1.5)P.insertBefore(document.createElement('br'),sp)})}}return d}"),
+  "(ls.length?`<div class=\"coP\">${esc(ls.join('')).replace(/\\n/g,'<br>')/* [smallfix] a card's text may ask for a new line */}</div>`:'')+'</div>';"),
+ ("light:{t:'灯台',l:['岬のはしに立つ、赤と白の灯台です。',", "light:{t:'灯台',l:['岬のはしに立つ、赤と白の灯台です。\\n',"),
+ ("['!lit','夕方になると、てっぺんのランタンに灯りがともります。']", "['!lit','夕方になると、てっぺんのランタンに\\n灯りがともります。']"),
  ("if(T.ter==='山あい'&&p.y>c.e*.3+.75)return 'mountain';",
   "if(T.ter==='山あい'&&p.y>c.e*.3+(c.o&&c.o.k==='b'?c.o.fl*.38+.6/* [smallfix] over a building: only above its own roof */:.75))return 'mountain';"),
 ]
