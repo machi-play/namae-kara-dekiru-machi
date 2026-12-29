@@ -225,9 +225,7 @@ select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.cor.cot2{animation:none;opacity:.85;scale:.75}}
 .cocard .coP{margin-top:6px;font-size:14.5px;line-height:1.65;color:#3a3128}
 
-.cotag{position:absolute;left:0;top:0;padding:4px 12px 5px;border-radius:999px;background:#fffaf2;color:#3a2f25;border:1.5px solid #f1dcc6;font-weight:800;font-size:13.5px;line-height:1.3;letter-spacing:.03em;white-space:nowrap;box-shadow:0 2px 8px rgba(80,50,20,.2);pointer-events:auto;cursor:pointer;opacity:0;transition:opacity .4s ease;visibility:hidden}
-.cotag.on{opacity:1}.cotag:focus-visible{outline:2px solid #e8835f;outline-offset:2px}
-@media(max-width:600px){.cotag{font-size:12.5px;padding:3px 10px 4px}}
+.cocard.nt::after{display:none}
 </style>
 </head>
 <body>
@@ -338,7 +336,7 @@ const LKD=[[0,1],[1,0],[-1,0],[0,-1]],lkAt=(C,i0,j0,[a,b],k)=>C[a>0?i0+2:a<0?i0-
   lkFace=(R,f,q)=>{const r=[0,Math.PI/2,-Math.PI/2,Math.PI][f],cr=Math.round(Math.cos(r)),sr=Math.round(Math.sin(r)),[va,vb]=LKD[[0,1,2,3].filter(p=>p!==f).sort((p,s)=>R.vw[s]-R.vw[p]||p-s)[0]];
     R.lf=r;R.lgu=(q.i-R.i0-.5)*cr-(q.j-R.j0-.5)*sr;R.lv=[va*cr-vb*sr,va*sr+vb*cr]};
 const LKOPT={v:1,fb:'tower'};/* [lookout] the lookout park's design (1 deck and rest house, 2 terrace with parapet and orientation table, 3 octagonal timber tower); where a name asks for it in a town with no hill: 'tower' the 展望タワー, 'hill' the town on a hill */
-const LM=[{k:'light',n:'白い灯台'},{k:'clock',n:'時計台'},{k:'mill',n:'風車'},{k:'wheel',n:'観覧車'},{k:'torii',n:'丘の鳥居'},{k:'hall',n:'市役所'},{k:'school',n:'学校'},{k:'hospital',n:'病院'}];
+const LM=[{k:'light',n:'白い灯台'},{k:'clock',n:'時計台'},{k:'mill',n:'風車'},{k:'wheel',n:'観覧車'},{k:'torii',n:'鳥居'},{k:'hall',n:'市役所'},{k:'school',n:'学校'},{k:'hospital',n:'病院'}];
 /* 名物: chosen from the dishes of the town's land; a name whose letters spell a food gets that food first */
 const FOODT={海辺:['鯛めし','潮風ソーダ','ゆず塩ラーメン','いかめし','しらす丼','浜焼きホタテ','たこ焼き','塩キャラメル','わかめうどん','海鮮かき揚げ','あじの南蛮漬け','さざえのつぼ焼き','海ぶどう丼','塩バニラソフト','いわしのつみれ汁','かきフライ'],
   山あい:['山ぶどうジャム','くるみ餅','栗どら焼き','きのこ汁','五平餅','山菜そば','白みそおでん','そば粉のガレット','炭火焼きの川魚','ほうじ茶プリン','ほうとう','おやき','いのしし鍋','わさび漬け','とちの実せんべい','こんにゃく田楽'],
@@ -355,11 +353,19 @@ const FOODFX=[['bamboo',['たけのこご飯','若竹煮','たけのこの天ぷ
 const FOODK=[[/苺|いちご/,'いちごの大福'],[/栗|くり/,'栗どら焼き'],[/茶/,'ほうじ茶プリン'],[/桃|もも/,'桃のパフェ'],[/梅|うめ/,'梅干しおにぎり'],[/柚|ゆず/,'ゆず塩ラーメン'],[/杏|あんず/,'あんずパン'],
   [/蜜|みつ/,'はちみつ牛乳'],[/鮎|あゆ/,'鮎の塩焼き'],[/鯛/,'鯛めし'],[/星|ほし/,'星形クッキー'],[/桜|櫻|さくら/,'桜餅'],[/柿/,'干し柿'],[/葡|萄|ぶどう/,'ぶどうジュース'],[/穂|稲|米/,'新米のおにぎり'],
   [/豆/,'豆腐田楽'],[/麦|むぎ/,'焼きたて麦パン'],[/胡/,'くるみ餅'],[/林檎|りんご/,'焼きりんご'],[/蕎/,'山菜そば'],[/芋|いも/,'大学いも'],[/蓮|はす/,'れんこんのはさみ揚げ'],[/竹|笹/,'たけのこご飯'],[/筍/,'たけのこの天ぷら'],[/茸|きのこ/,'きのこ汁'],[/森/,'木の実のタルト'],[/雪/,'雪見だんご'],[/菊/,'菊の花のおひたし'],[/海|うみ/,'海鮮丼'],[/魚/,'炭火焼きの川魚'],[/鶴/,'つるの子まんじゅう']];
-const PAL=[{n:'れんが通り',w:['#f6efe4','#f2c9a0','#e8a87c','#fbe3b5'],r:['#c0392b','#3d78b0','#8a5a40']},{n:'港の白壁',w:['#ffffff','#dfe7f2','#f7d9d9','#cfe3d6'],r:['#4f74a6','#e76f51','#3f7a88']},{n:'パステル横丁',w:['#fff4d6','#ffd6a5','#cdeac0','#bde0fe'],r:['#ef476f','#118ab2','#1f6f86']},{n:'石畳の旧市街',w:['#efe6dd','#d8c3a5','#eae7dc','#c9d6df'],r:['#8e3b46','#6a6f92','#4a4a6e']},{n:'藍染めの町',w:['#eef3fa','#cfdcef','#f7f4ec','#b3c8e6'],r:['#2f4f8f','#3d6cb0','#27406f']},
-  {n:'朱塗りの町',w:['#fbf1e6','#f7d8c8','#f4e4d0','#ffe9dc'],r:['#d9452b','#c2362a','#e0633a']},{n:'黄色の町',w:['#fff3b8','#ffe58a','#fff8dc','#f9dd7a'],r:['#d98e1f','#8a6a2a','#c96f2a']},
-  {n:'緑の町',w:['#e6f4e2','#cfe8cf','#f4f7ee','#bfe0c8'],r:['#2f7d4f','#3f9a6a','#1f5e46']},{n:'紫の町',w:['#f1eaf8','#ddd0f0','#f7f2fa','#cdbbe8'],r:['#6a4fa3','#8a5fc2','#4b3a7a']},
-  {n:'黒壁の町',w:['#4a4950','#5a5960','#f2eee6','#3f3e44'],r:['#26262b','#3a3a42','#1c1c20']},{n:'茶色の町',w:['#d9b892','#c79a6b','#efe1cc','#b88a5e'],r:['#6b4430','#5a3a2a','#7d5238']},
-  {n:'オレンジの町',w:['#ffe2c4','#ffc999','#fff1e0','#ffb877'],r:['#e8742a','#d45d1c','#b8501a']},{n:'ピンクの町',w:['#ffe8ef','#ffd1df','#fff4f7','#f9c0d2'],r:['#e05a85','#c94a75','#f07aa0']}];
+const PAL=[{n:'れんが通り',w:['#e3b39a','#d99f84','#e8c2a8','#cf9478'],r:['#9a5a44','#7d6f6a','#8a5a40'],tx:{'#e3b39a':1,'#d99f84':1,'#e8c2a8':1,'#cf9478':1}},
+  {n:'港の白壁',w:['#ffffff','#e9eef4','#f6f2ea','#e3ece6'],r:['#4f74a6','#3f7a88','#5a6f8a']},
+  {n:'パステル横丁',w:['#fff4d6','#ffd6a5','#cdeac0','#bde0fe'],r:['#ef476f','#118ab2','#1f6f86'],rof:{'#fff4d6':'#e0b040','#ffd6a5':'#e08a5a','#cdeac0':'#5fa878','#bde0fe':'#4f8cc8'}},
+  {n:'石畳の旧市街',w:['#efe6dd','#d8c3a5','#eae7dc','#c9d6df'],r:['#8e3b46','#6a6f92','#4a4a6e']},
+  {n:'藍染めの町',w:['#eef3fa','#cfdcef','#f7f4ec','#b3c8e6'],r:['#2f4f8f','#3d6cb0','#27406f']},
+  {n:'朱塗りの町',w:['#fbf1e6','#f7d8c8','#f4e4d0','#ffe9dc'],r:['#d9452b','#c2362a','#e0633a']},
+  {n:'黄色の町',w:['#fff3b8','#ffe58a','#fff8dc','#f9dd7a'],r:['#d98e1f','#8a6a2a','#c96f2a']},
+  {n:'緑の町',w:['#e6f4e2','#cfe8cf','#f4f7ee','#bfe0c8'],r:['#2f7d4f','#3f9a6a','#1f5e46']},
+  {n:'紫の町',w:['#f1eaf8','#ddd0f0','#f7f2fa','#cdbbe8'],r:['#6a4fa3','#8a5fc2','#4b3a7a']},
+  {n:'黒壁の町',w:['#4a403a','#564b44','#3f3632','#5a4f47'],r:['#6e6f74','#7a7b80','#66676c'],tr:'#7a716a'},
+  {n:'茶色の町',w:['#d9b892','#c79a6b','#efe1cc','#b88a5e'],r:['#6b4430','#5a3a2a','#7d5238']},
+  {n:'オレンジの町',w:['#ffe2c4','#ffc999','#fff1e0','#ffb877'],r:['#e8742a','#d45d1c','#b8501a']},
+  {n:'ピンクの町',w:['#ffe8ef','#ffd1df','#fff4f7','#f9c0d2'],r:['#e05a85','#c94a75','#f07aa0']}];
 
 /* 名前の意味辞典: 漢字 | ひらがな読み | ローマ字・英語 → 効果 */
 const MEAN=[['一壱','','','夕やけと一番星',{time:'夕方'}],
@@ -642,7 +648,7 @@ const FLC={white:['#ffffff','#fbf7ea','#f4f1e8'],sun:['#ffc61a','#ffb000'],hydr:
   peony:['#ff8fb1','#e5527a','#ffffff'],fuyo:['#ffb3c6','#ffffff'],nade:['#ff7fb0','#ff9ec4'],kiku:['#ffd43b','#ffffff','#ffb02e'],violet:['#7d4fd0','#9b6bf0'],tsubaki:['#d7263d','#ff6b8a','#ffffff'],
   hagi:['#d06aa8','#e08cc0'],orchid:['#e75fb0','#b05fd8','#ffffff'],lotus:['#ff9ec4','#ffc4dc'],nano:['#ffe14a'],jas:['#ffffff'],ume:['#ffffff','#ff9ec4','#e5527a'],momo:['#d8336b','#f28bb3','#fbf3f5'],daisy:['#ffffff'],cosmos:['#ff8fc0','#e84a9a','#ffffff','#ffc2dc']};
 /* [garden] named flowers that grow as single plants, not as a field: GDK flk -> {area: plots of the field kept as its garden (0: the town is laid out with no field), lb: what the name brings, sf: also the 季 flower} */
-const GDK={peony:{area:0,lb:'庭先の牡丹'},orchid:{area:0,lb:'紫蘭の花壇'},ume:{area:4,lb:'梅林'},hydr:{area:0,lb:'庭先のあじさい'},sun:{area:0,lb:'庭先のひまわり'},fuyo:{area:0,lb:'寺の境内の白芙蓉'},/*[garden flk]*/};
+const GDK={peony:{area:0,lb:'庭先の牡丹'},orchid:{area:0,lb:'紫蘭の花壇'},ume:{area:4,lb:'梅林'},hydr:{area:0,lb:'庭先のあじさい'},sun:{area:0,lb:'庭先のひまわり'},fuyo:{area:0,lb:'寺の境内の白芙蓉'},rose:{area:4,lb:'バラ園'},/*[garden flk]*/};
 /* [winterflowers] a winter field rests from its own flower unless the name itself gives a flower that blooms now (椿, 梅) */
 const wfRest=T=>T.season==='冬'&&!(T.flk&&[T.A.n,T.B&&T.B.n].some(n=>n&&flowerOf(n)===T.flk));
 const flowerOf=n=>{const s=kata(n||'').toLowerCase();let best=null;for(const [k,v] of FLK){const i=s.indexOf(k);if(i>=0&&(!best||i<best[0]||i===best[0]&&k.length>best[1]))best=[i,k.length,v]}return best?best[2]:null};
@@ -722,6 +728,8 @@ const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 /* deep roof colours are softened toward pastel, the darker the more, so the town reads light and gentle rather than heavy (the walls are already light) */
 const soften=p=>({...p,r0:p.r[0],r:p.r.map(c=>{const h=hex(c),l=(.299*h[0]+.587*h[1]+.114*h[2])/255;return l<.6?mix(c,'#ffffff',Math.min(.3,(.6-l)*.6+.06)):c})});
 const mix=(a,b,t)=>{const A=hex(a),B=hex(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+/* [palettes2] the palette a house is drawn from, and its wall surface (tx: 1 brick, 2 lap boards, 3 vertical boards) as a material option */
+const palH=T=>T.pal,wallO=(T,o)=>{const t=palH(T,o).tx?.[o.wall];return t?{wtx:t}:undefined};
 const shade=(c,k)=>mix(c,'#1a1430',k);
 /* [wintermorning] a morning town in winter has hours, light and sky of its own (after the winter sunrise: 8–9時, the sun 12° up toward the south-east): its key is '冬の朝' */const tkey=T=>T.time==='朝'&&T.season==='冬'?'冬の朝':T.time;const SKY={'朝':['#8ccbef','#ffe2c2'],'冬の朝':['#9cc8ea','#ffe0bf'],'昼':['#45a7e6','#d2efff'],'夕方':['#574d9c','#e8a59c'],'夜':['#22407f','#6a88c6']};
 const GR={'春':'#9fd46f','夏':'#6cbb4e','秋':'#b2aa55'/* [groundlook] 秋: the lawn just turning (芝が色づき始めた頃), light golden olive, clearly not the beach's sand */,'冬':'#eef3f6'};
@@ -878,7 +886,7 @@ function layout(T){const PV=1;
     const D4L=[[1,0],[-1,0],[0,1],[0,-1]],pb=front?/* [density] lots on a street are built up more fully; a lot on a lane that also touches higher ground stays open, so a house up there keeps its way down */(D4L.some(([a,b])=>C[c.i+a]?.[c.j+b]?.lane)&&D4L.some(([a,b])=>{const q=C[c.i+a]?.[c.j+b];return q&&q.e>c.e&&!isW(q)})?0:.94):0;
     if(c.e<=2&&R()<pb){const apt=d===1&&R()<(T.fx.has('big')?.5:.3);
       const ridge=near.dir==='x'?(R()<.5?'i':'j'):near.dir;
-      c.o={k:'b',apt,fl:apt?2+Math.floor(R()*3):1+(R()<.3?1:0),ridge,wall:pick(R,T.pal.w),roof:pick(R,T.pal.r),a:.3+R()*.07,b:.3+R()*.07,ws:Math.floor(R()*1e9),lv,chim:!apt&&R()<.08&&(T.ter==='山あい'||T.season==='冬'||T.fx.has('snow'))/* a wood-stove chimney only in mountain and snow towns (the R() draw stays first, so the rest of the layout is unchanged) */,shop:apt&&R()<.6,aw:pick(R,['#ff5a3c','#2b8a6e','#2b6fff','#e8a33b'])};
+      c.o={k:'b',apt,fl:apt?2+Math.floor(R()*3):1+(R()<.3?1:0),ridge,...(w=>({wall:w,roof:(q=>T.pal.rof?.[w]||q)(pick(R,T.pal.r))}))(pick(R,T.pal.w)),a:.3+R()*.07,b:.3+R()*.07,ws:Math.floor(R()*1e9),lv,chim:!apt&&R()<.08&&(T.ter==='山あい'||T.season==='冬'||T.fx.has('snow'))/* a wood-stove chimney only in mountain and snow towns (the R() draw stays first, so the rest of the layout is unchanged) */,shop:apt&&R()<.6,aw:pick(R,['#ff5a3c','#2b8a6e','#2b6fff','#e8a33b'])};
       /* beside a bridge the railing blocks the way in, so no building there: a single tree instead (same random draws, other plots unchanged) */
       if([[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>C[c.i+a]?.[c.j+b]?.t==='bridge'))c.o={k:'t',tr:[{u:.5,v:.5,s:.85,con:false,col:LEAF[T.season][0]}]};return}
     const pt=(T.fx.has('forest')?.85:c.e>2?.4:pb===0&&c.e<=2?.5:.32)*(T.fx.has('flowers')&&!T.fx.has('forest')?.3:1);
@@ -1061,7 +1069,12 @@ function render3D(T,on,done){if(R3.ready)R3.make(T,on,done);else R3.pending=[T,o
   catch(e){$('load').textContent='この端末では3D表示（WebGL）が使えないため、まちを描けません。';$('fig').classList.add('no3d');return}
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
-  renderer.localClippingEnabled=true;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;let composer,bloom;
+  renderer.localClippingEnabled=true;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  /* [shadowjag] the sun's shadow is taken from two maps: near the eye from the near sun's (sunN, unlit) finer map, elsewhere from the whole-island map; the near sun itself adds no light and no second shadow. shOK: the shaders took the change (else sunN casts nothing) */
+  const shOK=(()=>{const C=THREE.ShaderChunk,L0=C.lights_fragment_begin,M0=C.shadowmask_pars_fragment,l='directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;',m='shadow *= receiveShadow ? getShadow( directionalShadowMap[ i ], directionalLight.shadowMapSize, directionalLight.shadowBias, directionalLight.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;',o='\n#if NUM_DIR_LIGHT_SHADOWS > 1 && UNROLLED_LOOP_INDEX == 0\n',n='\n#elif NUM_DIR_LIGHT_SHADOWS > 1 && UNROLLED_LOOP_INDEX == 1\n',x='\n#else\n',z='\n#endif\n';
+    if(L0.split(l).length!==2||M0.split(m).length!==2)return false;let P=C.shadowmap_pars_fragment;const a='#elif defined( SHADOWMAP_TYPE_PCF_SOFT )',i=P.indexOf(a)+a.length,j=P.indexOf('#elif defined( SHADOWMAP_TYPE_VSM )',i);if(i<a.length||j<i)return false;P=P.slice(0,i)+'\nif(shadowRadius==5.){vec2 ts=vec2(1.)/shadowMapSize,f=fract(shadowCoord.xy*shadowMapSize+.5),u0=shadowCoord.xy-f*ts;float s=0.;for(int i=-2;i<=3;i++){float wx=i==-2?1.-f.x:i==3?f.x:1.;for(int j=-2;j<=3;j++){float wy=j==-2?1.-f.y:j==3?f.y:1.;s+=wx*wy*texture2DCompare(shadowMap,u0+vec2(float(i),float(j))*ts,shadowCoord.z);}}shadow=s/25.;}else{'+P.slice(i,j)+'}\n'+P.slice(j);
+    C.lights_fragment_begin=L0.replace(l,o+'directLight.color *= ( directLight.visible && receiveShadow ) ? getSunShadow() : 1.0;'+n+'directLight.color = vec3( 0.0 );'+x+l+z);
+    C.shadowmask_pars_fragment=M0.replace(m,o+'shadow *= receiveShadow ? getSunShadow() : 1.0;'+n+x+m+z);C.shadowmap_pars_fragment=P+'\n#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1\nfloat getSunShadow(){DirectionalLightShadow a=directionalLightShadows[0],b=directionalLightShadows[1];vec3 q=vDirectionalShadowCoord[1].xyz/vDirectionalShadowCoord[1].w;float e=q.z>1.?-1.:min(min(q.x,q.y),min(1.-q.x,1.-q.y))/.05;if(e>=1.)return getShadow(directionalShadowMap[1],b.shadowMapSize,b.shadowBias,b.shadowRadius,vDirectionalShadowCoord[1]);float c=getShadow(directionalShadowMap[0],a.shadowMapSize,a.shadowBias,a.shadowRadius,vDirectionalShadowCoord[0]);return e<=0.?c:mix(c,getShadow(directionalShadowMap[1],b.shadowMapSize,b.shadowBias,b.shadowRadius,vDirectionalShadowCoord[1]),e);}\n#endif\n';return true})();let composer,bloom;
   const cvs=renderer.domElement;cvs.tabIndex=0;cvs.setAttribute('role','img');cvs.setAttribute('aria-label','生成されたまちの3D風景。横ドラッグや左右の矢印キーで回転、縦ドラッグや上下の矢印キーで視点の高さを変え、ホイール・ピンチ・＋−キーで拡大縮小できます');
   host.appendChild(cvs);$('load').hidden=true;
   /* [openperf] a frame for the opening between the 3D set-up's steps */const breath=()=>new Promise(r=>setTimeout(r));await breath();
@@ -1194,7 +1207,7 @@ function render3D(T,on,done){if(R3.ready)R3.make(T,on,done);else R3.pending=[T,o
   controls.enablePan=true;controls.screenSpacePanning=false;controls.enableDamping=true;controls.dampingFactor=.08;controls.rotateSpeed=.55;controls.zoomSpeed=.9;controls.autoRotateSpeed=2/* one turn in 30 s by the clock: draw() passes the time since the last frame */;
   const POLAR=THREE.MathUtils.degToRad(56);controls.minPolarAngle=THREE.MathUtils.degToRad(28);controls.maxPolarAngle=THREE.MathUtils.degToRad(80);
   const hemi=new THREE.HemisphereLight(0xffffff,0x777777,1.2);scene.add(hemi);
-  const sun=new THREE.DirectionalLight(0xffffff,3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.025;sun.shadow.radius=2.5;scene.add(sun,sun.target);
+  const sun=new THREE.DirectionalLight(0xffffff,3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.025;sun.shadow.radius=2.5;scene.add(sun,sun.target);/* [shadowjag] the near sun: unlit, its map (2048) over the part near the eye, fitted by shFit */const sunN=new THREE.DirectionalLight(0xffffff,0);sunN.shadow.mapSize.set(2048,2048);sunN.shadow.radius=5;scene.add(sunN,sunN.target);
   /* soft sky fill from the side away from the sun, no shadows: faces and ground out of the sun stay readable instead of going murky */const fill=new THREE.DirectionalLight(0xe4eeff,0);scene.add(fill,fill.target);
 
   const MC=new Map();
@@ -1235,7 +1248,7 @@ function render3D(T,on,done){if(R3.ready)R3.make(T,on,done);else R3.pending=[T,o
   /* round things are drawn round: enough segments that a ball never shows its facets (small petals and leaves keep their light meshes) */
   const SPH=(r,w=32,h=16,...a)=>new THREE.SphereGeometry(r,w>=10?Math.max(w,24):w,w>=10?Math.max(h,16):h,...a);
   /* a soft round puff for chimney smoke, painted once */let SMK=null;const smokeTex=()=>{if(SMK)return SMK;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,2,32,32,31);r.addColorStop(0,'rgba(255,255,255,.9)');r.addColorStop(.5,'rgba(255,255,255,.45)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);SMK=new THREE.CanvasTexture(c);return SMK};
-  const mat=(c,o={})=>{const k=c+JSON.stringify(o);let m=MC.get(k);if(!m){const {gnd:gk,...oo}=o||{};m=new THREE.MeshStandardMaterial(Object.assign({color:c,flatShading:true,roughness:.85,metalness:0},oo));if(gk)gnd(m,gk);MC.set(k,m)}return m};
+  const mat=(c,o={})=>{const k=c+JSON.stringify(o);let m=MC.get(k);if(!m){const {gnd:gk,wtx,...oo}=o||{};m=new THREE.MeshStandardMaterial(Object.assign({color:c,flatShading:true,roughness:.85,metalness:0},oo));if(gk)gnd(m,gk);if(wtx)wallTx(m,wtx);MC.set(k,m)}return m};
   /* [groundlook] the lawn's ground (and the snow over it): soft patches of colour across the island, as in the mixed static grass of a model railway's turf (several shades of fibre laid together),
      from value noise in the island's own coordinates, so a patch runs on over the seams between cells; a material gets it from its options (gnd: variant and season), the autumn lawn a scatter of fallen-leaf russet */
   const GLP={'春':{t:[.16,.09,-.12],s:.1},'夏':{t:[.16,.1,-.13],s:.1},'秋':{t:[.05,.09,.03],s:.07,lw:[.15,.6]},'冬':{t:[.1,.08,.04],s:.03}};
@@ -1249,6 +1262,16 @@ function render3D(T,on,done){if(R3.ready)R3.make(T,on,done);else R3.pending=[T,o
           +(P.lw?'col=mix(col,'+L('#a85a30')+','+P.lw[0].toFixed(2)+'*smoothstep('+P.lw[1].toFixed(2)+','+(P.lw[1]+.35).toFixed(2)+',gnV(p*2.6+vec2(9.1,2.3))));':'')
           +'diffuseColor.rgb=col;}')};
     m.customProgramCacheKey=()=>ok.call(m)+'|gnd'+k};
+  /* [palettes2] a house wall's surface in its own colour, from the island coordinates on the upright faces: 1 brick (courses, each brick a shade apart,
+     the mortar a lighter brick, so the wall reads as one soft colour from afar), 2 lap boards (下見板: a soft shadow under each board), 3 vertical boards (板壁: dark joints) */
+  const wallTx=(m,k)=>{const ok=m.customProgramCacheKey;
+    m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWTp;\nvarying vec3 vWTn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWTp=transformed;vWTn=objectNormal;');
+      sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWTp;\nvarying vec3 vWTn;\nfloat wtH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}')
+        .replace('#include <color_fragment>','#include <color_fragment>\nif(abs(vWTn.y)<.5){float u=abs(vWTn.x)>.5?vWTp.z:vWTp.x,y=vWTp.y;'+[
+          'float r=floor(y/.03),v=u/.075+.5*mod(r,2.),b=floor(v),j=max(step(fract(y/.03),.14),step(fract(v),.06));diffuseColor.rgb=mix(diffuseColor.rgb*(.95+.1*wtH(vec2(r,b))),min(diffuseColor.rgb*1.22+.06,vec3(1.)),j*.6);',
+          'diffuseColor.rgb*=.88+.12*smoothstep(0.,.8,fract(y/.026));',
+          'float b=floor(u/.042);diffuseColor.rgb*=(.95+.08*wtH(vec2(b,7.)))*(1.-.3*step(fract(u/.042),.08));'][k-1]+'}')};
+    m.customProgramCacheKey=()=>ok.call(m)+'|wtx'+k};
   /* the shared clipped hedge (after the hedge design sheet): a row of chunky clipped blocks, each a box with softly rounded edges and a gently faceted, uneven surface, in fresh greens a little lighter on top, a crease between blocks; style 'round' makes a row of overlapping round bushes instead; with flowers, small five-petalled white and pink blooms are tucked in. Geometry is cached by size and style, so many hedges cost one build each */
   /* the shared flower planter (after the planter sheets): the planter low-poly — a white box (or round / oval tub) with chamfered edges, a slightly inset foot and a rim, or a slatted wooden trough on legs — and the flowers soft: round tulip cups with three petal tips, smooth stems and broad smooth leaves, in pink, yellow and white over a green bed; winter leaves the bed under snow. One build per size and shape */
   /* the featured flower bed (案3, after real sleeper raised beds: two courses of staggered timbers screwed at the corners, petunias spilling over the edge, lavender spikes; round beds edged with log posts): used where a bed should stand out; the plain white planter (bedM) stays the everyday one */
@@ -2003,7 +2026,7 @@ const WBH=new Map(),wBlossom=m=>{const geo=m.geometry;let G=WBH.get(geo);
     const tUni=()=>({uTO:{value:new THREE.Vector3()},uTD:{value:new THREE.Vector3(1,0,0)},uTa:{value:.2},uTb:{value:.03},uTn:{value:0}});
     /* one portal. emit(kind, geo): kind is a colour or one of the merged kinds; dh: the hill's height above the road; rail: a railway portal; bore: the hill's bore (tunBore) */
     /* the road bore's radius: a car in its lane (outer corner .287 off the axis) keeps .06 clear of the lining and the arch */const TRR=.35;
-    /* [tunneltop] the headwall's top (Hw) and the turf wedge's top behind it (Ytop), over the road, for a hill dh above it: used by the portal and by the mountain's field */const tunH=(dh,crown)=>{let Hw=Math.max(crown+.1,Math.min(crown+.12,dh-.075));/* never level with the hill's soil top (dh-.08) or its turf lip (dh-.11): no shared planes */[dh-.08,dh-.11,dh-.08+.03,dh-.11+.03].forEach(h=>{if(Math.abs(Hw-h)<.005)Hw-=.009});/* nor the coping's top or bottom level with a retaining wall's cope next to the portal (its faces sit at a step height -.03 to -.0375 and +.01 to +.0175) */for(let it=0;it<8&&[Hw-.006,Hw+.028].some(h=>[-.03,-.0325,-.035,-.0375,.01,.0125,.015,.0175].some(o=>{const d=((h-o)%STEP+STEP)%STEP;return d<.0025||d>STEP-.0025}));it++)Hw-=.003;const Ytop=Math.max(Hw+.01,Math.min(dh-.045,Hw+.15));return {Hw,Ytop}};const tunBuild=(emit,dh,rail,grassC,bore)=>{
+    /* [tunneltop] the headwall's top (Hw) and the turf wedge's top behind it (Ytop), over the road, for a hill dh above it: used by the portal and by the mountain's field */const tunH=(dh,crown)=>{let Hw=Math.max(crown+.1,Math.min(crown+.12,dh-.075));/* never level with the hill's soil top (dh-.08): no shared planes */[dh-.08,dh-.08+.03].forEach(h=>{if(Math.abs(Hw-h)<.005)Hw-=.009});/* nor the coping's top or bottom level with a retaining wall's cope next to the portal (its faces sit at a step height -.03 to -.0375 and +.01 to +.0175) */for(let it=0;it<8&&[Hw-.006,Hw+.028].some(h=>[-.03,-.0325,-.035,-.0375,.01,.0125,.015,.0175].some(o=>{const d=((h-o)%STEP+STEP)%STEP;return d<.0025||d>STEP-.0025}));it++)Hw-=.003;const Ytop=Math.max(Hw+.01,Math.min(dh-.045,Hw+.15));return {Hw,Ytop}};const tunBuild=(emit,dh,rail,grassC,bore)=>{
       const r=rail?.215:TRR,hs=rail?.3:.12,crown=hs+r,D=.14,oB=bore?-bore.L:rail?.035:.025,/* [xing2] an unbored railway portal's end wall in front of the hill's ground slab (o .030) */W=.48,y0=-.02;
       const {Hw,Ytop}=tunH(dh,crown);
       /* the bore: lining colours. Day: the concrete at the mouth fades into the dark; warm light pools under each lamp. Night: dim, the mouth flooded warm by the lamps */
@@ -2482,11 +2505,9 @@ vec4 sdf(vec2 p){return texture2D(uSDF,(p+uHN)/(2.*uHN));}
       /* the outer face of a wall's coping on side a,b (NB: the wall set back by it); in a stair notch it comes near the plinth of a house on the terrace: kept 4 mm clear of it */
       copeOut=(c,a,b,NB)=>{let co=.545;const o=c.o;if(o&&o.k==='b'){const dr=doorOf(c),ph=(a?o.a:o.b)+.025+NB-(lsAt(c,dr[0],dr[1])?(dr[0]*a+dr[1]*b)*.11:0);if(Math.abs(co-ph)<.004)co=ph+.004}return co},notchOf=c=>{if(c.t==='road'||isW(c))return null;const e=STAIRS.get(c);if(!e||typeof e!=='object')return null;const n=C[c.i+e.a]?.[c.j+e.b];return n&&n.t==='road'&&topY(c)-topY(n)>.05?[e.a,e.b,topY(n)+pvAt(n,e.a,e.b)/* its floor: level with the pavement */]:null};
     /* wallAt: higher ground facing a street below on side a,b gets a dressed stone retaining wall (not where a tunnel portal holds that face), nbOf: how far that wall stands back in a stair notch;
-       endFace: the stone return at the end of a stair notch's strip, where the next cell along (m) still stands at full height and does not carry the strip on;
-       turfAt: a grass lip rolls over the edge of a hill step there (not over a stone wall, whose coping covers the edge, nor into a notch) */
+       endFace: the stone return at the end of a stair notch's strip, where the next cell along (m) still stands at full height and does not carry the strip on */
     const wallAt=(c,a,b)=>{const n=c&&C[c.i+a]?.[c.j+b];return !!n&&!isW(c)&&c.t!=='road'&&n.t==='road'&&topY(c)-topY(n)>=.05&&!tunAt(n,-a,-b)},nbOf=(c,a,b)=>{const q=notchOf(c);return q&&q[0]===a&&q[1]===b?NOTD:0},
-      endFace=(m,na,nb,tn)=>{if(!m||isW(m)||topY(m)-tn<.05)return false;const q=notchOf(m);return !(q&&q[0]===na&&q[1]===nb&&Math.abs(q[2]-tn)<.05)},
-      turfAt=(c,a,b)=>{const n=c&&C[c.i+a]?.[c.j+b];return !!n&&T.ter!=='山あい'&&c.e>=2&&!isW(c)&&!c.wet&&c.t!=='road'&&(c.t!=='plaza'||LG(c))&&topY(n)<=topY(c)-.1&&!nbOf(c,a,b)&&!wallAt(c,a,b)};
+      endFace=(m,na,nb,tn)=>{if(!m||isW(m)||topY(m)-tn<.05)return false;const q=notchOf(m);return !(q&&q[0]===na&&q[1]===nb&&Math.abs(q[2]-tn)<.05)};
     /* a house whose front door opens over a notched flight: the landing comes right up to the sill, so the door needs no steps of its own */const landDoor=c=>{if(c.o?.k!=='b')return false;const nt=notchOf(c),dr=doorOf(c);return !!(nt&&dr&&nt[0]===dr[0]&&nt[1]===dr[1])};
     /* landmarks whose forecourt path ends at a notch: the path stops at the notch edge instead of hanging out over the drop */const PCUT=new Set();STAIRS.forEach((e,c)=>{if(typeof c==='object'&&notchOf(c))PCUT.add(e.c.join(','))});
     /* ---- the mountain of a 山あい town (富士山型): one concave cone at the back corner, about 4.9 high, with a crater and gullies; a forest skirt at its foot,
@@ -2778,6 +2799,21 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
           const g=new THREE.SphereGeometry(1,7,3,0,Math.PI*2,0,Math.PI/2),pa=g.attributes.position;
           for(let i=0;i<pa.count;i++){const x=pa.getX(i),y=pa.getY(i),z=pa.getZ(i),k=1+.24*(Math.abs(Math.sin(x*12.9+y*78.2+z*37.7+sd)*43758.5)%1-.5);pa.setXYZ(i,x*k,y*k,z*k)}
           g.computeVertexNormals();g.scale(al?r2:rw,h,al?rw:r2);g.rotateY((q()-.5)*.12);const [x,z]=P(uc,v);g.translate(x,ty-.002,z);put(g,'#d9dfe5')}})};
+    /* [rose walks] the way in to the rose garden: where no lot of the garden meets a street, the town's footpath (ZPATH, paved
+       with the garden's own walks by its pave()) runs from the edge of a garden lot over open lawn on the garden's level to a street running past it,
+       by the fewest plots and then the fewest turns (at most six plots), so the garden's own walks join the street's pavement */
+    if(T.gk==='rose'){const G=gdnSpots(),D4=[[1,0],[-1,0],[0,1],[0,-1]],lv=(c,n)=>Math.abs(topY(c)-topY(n))<.01,
+        ok=c=>!!c&&c.t==='grass'&&!c.o&&!c.use&&!c.uw&&!c.pond&&!c.fallc&&!c.rail&&!c.wet&&!c.bsn&&!c.grv&&!c.fore&&!c.fst&&!c.tana&&!c.fld&&!c.gdA&&!G.has(c)&&!STAIRS.has(c)&&!MSET.has(c)&&!FOOT.has(c)&&!DNDOOR.has(c)&&!ZPATH.some(z=>z.c===c)&&!LSTAIR.some(({c:u,a,b})=>u===c||u.i+a===c.i&&u.j+b===c.j),
+        /* a street alongside (running across the way out), level with the plot */
+        road=(c,[a,b])=>{const n=C[c.i+a]?.[c.j+b];return !!n&&n.t==='road'&&!n.rail&&!!(n.dir==='i'?b:n.dir==='j'?a:0)&&lv(c,n)};
+      if(G.size&&![...G.keys()].some(c=>D4.some(d=>road(c,d)))){const Q=[],done=new Set();let best=null;
+        /* [cost, plot, the way it was entered, the entry it came from] */
+        G.forEach((s,c)=>D4.forEach(d=>{const n=C[c.i+d[0]]?.[c.j+d[1]];if(ok(n)&&lv(c,n))Q.push([1,n,d,null])}));
+        while(Q.length){let bi=0;Q.forEach((q,i)=>{if(q[0]<Q[bi][0])bi=i});const E=Q.splice(bi,1)[0],[co,c,d]=E,k=c.i+','+c.j+','+d;if(done.has(k)||best&&co>=best.co)continue;done.add(k);
+          D4.forEach(x=>{if(x[0]===-d[0]&&x[1]===-d[1])return;const tc=co+(x===d?0:.3);if(road(c,x)){if(!best||tc<best.co)best={co:tc,E,x};return}
+            const n=C[c.i+x[0]]?.[c.j+x[1]];if(tc+1<=6&&ok(n)&&lv(c,n))Q.push([tc+1,n,x,E])})}
+        if(best){const P=[];let E0=best.E;for(let E=best.E;E;E=E[3]){P.unshift(E[1]);E0=E}const d0=E0[2];
+          P.forEach((c,t)=>{const p=P[t-1],q=P[t+1];ZPATH.push({c,e:p?[p.i-c.i,p.j-c.j]:[-d0[0],-d0[1]],x:q?[q.i-c.i,q.j-c.j]:best.x,fin:false,fout:false,gate:false,end:q?null:0,rose:1});c.clear=true;delete c.flw})}}}
     for(const c of L.all){yield;const x0=WX(c.i)+.5,z0=WX(c.j)+.5,ty=topY(c);
       if(isW(c)){box(1,-.3-BOT,1,x0,BOT,z0,'#6c4a36');box(1,.12,1,x0,-.3,z0,c.t==='sea'?'#d9c08e':'#8f8a6a');
         const sea=c.t==='sea',W=sea?WAT.sea:WAT.river,top=new THREE.PlaneGeometry(1,1,sea?8:1,sea?8:1).rotateX(-Math.PI/2).translate(x0,WY,z0),uv=top.attributes.uv,ps=top.attributes.position;
@@ -2897,10 +2933,8 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
       box(gw,-.3-BOT,gd,gx,BOT,gz,'#6c4a36');
       {const bt=c.wet?.16:.08;if(ty-bt>-.3&&!(!NT&&tunCarve(c,ty-bt,sideC)))box(gw,ty-bt+.3,gd,gx,-.3,gz,sideC)}
       const cc=capC(c);
-      /* turf rolls over the edge of a hill step: one lip along the whole bank (each piece meets the next end to end, set 2.5 mm along so the joint is off the cell's edge); against a stone wall's end it stops inside the wall, at a stair notch
-         at the notch's edge; elsewhere it runs on a centimetre, round the corner */
-      [[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{if(!turfAt(c,a,b))return;const en=s=>{const m=C[c.i+(a?0:s)]?.[c.j+(a?s:0)];return NT&&NT[0]===(a?0:s)&&NT[1]===(a?s:0)?-NOTD-.004/* [lookoutway] (later_list 283) its own stair notch on that side: the lip stops inside the notch's back wall instead of running on over the notch */:!m?.01:turfAt(m,a,b)&&Math.abs(topY(m)-ty)<.005?s*.0025:nbOf(m,a,b)?0:wallAt(m,a,b)?-.0015:.01},e0=en(-1),e1=en(1),tl=1+e0+e1,ts=(e1-e0)/2;
-        box(a?.05:tl,.106,a?tl:.05,x0+a*.505+(a?0:ts),ty-.11,z0+b*.505+(a?ts:0),mix(cc,'#3f6b35',.18),GO(c),0,false)});
+      /* [islandcorner] no lip over the edge of a hill step: the plot's top slab and its earth body share one footprint, so the bank is one flat face,
+         the lawn's (snow's) band over the earth, and an outer corner is one clean corner */
       /* the ground the water cuts into is drawn with the water; under a landmark that stands level with it the ground stops short by its paving's thickness */if(!c.wet){const h=.08-(c.o?.k==='lm'&&LFL[c.o.ref.lm]||0),col=c.fld&&!nemoB()&&fieldKind()!=='nano'/* [nanolawn] the 菜の花 field's ground is the lawn round it */?(winter?'#93a374':'#86b84a'):capTone(c,cc);put(TR(seamCap(c,gw,h,gd,NT),gx,ty-.08+h/2,gz),col,GO(c));
         /* winter: the hairline cracks the rasterizer leaves along the seam between two plots' tops show what lies under them (the earth, dark against the snow); a sheet of the plot's own colour 4 mm under its top (above the side faces there, let down 1 cm in winter), reaching 2 cm on under the next plot where that one's top is level with it (on the +x and +z sides; every other plot a further 3 mm down, so no two sheets share a plane), fills them with snow */
         if(winter&&h===.08){const ex=[[1,0],[0,1]].map(([a,b])=>{const n=C[c.i+a]?.[c.j+b],m=n&&notchOf(n);return n&&!isW(n)&&!n.wet&&!n.bsn&&n.t!=='bridge'&&!MSET.has(n)&&!(n.o?.k==='lm'&&LFL[n.o.ref.lm])&&Math.abs(topY(n)-ty)<.001&&!(NT&&(a?NT[0]===1:NT[1]===1))&&!(m&&(a?m[0]===-1:m[1]===-1))?.02:0});
@@ -3044,10 +3078,10 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
         const bare=(px,y,pz,l)=>{for(let b=0;b<4;b++){const g=new THREE.CylinderGeometry(.008,.014,l,4);g.translate(0,l/2,0);g.rotateZ(.75);g.rotateY(b*1.57+q());g.translate(px,y,pz);put(g,wood)}};
         if(K==='nashi'){const r0n=RVT;RVT=rvNew(RVPL);/* 梨棚: a flat overhead trellis on posts, the branches trained across it; leaves on it from April (white with blossom in April) to November, bare wires in winter, the pears hanging under it from August to October */
           const top=ty+.345,cov=inM(4,11);/* the posts end inside the trellis (its canopy, or the cross wires they carry in winter) */[[.1,.1],[.9,.1],[.1,.9],[.9,.9]].forEach(([u,v])=>cyl(.008,.008,.338,5,x0-.5+u,ty,z0-.5+v,'#8d8a84'));
-          [[.3,.5],[.7,.5]].forEach(([u,v])=>{const px=x0-.5+u,pz=z0-.5+v;cyl(.02,.03,.34,6,px,ty,pz,wood);bare(px,ty+.2,pz,.17)});
-          if(cov)UC.push([x0,z0,.7]);if(cov)box(.88,.016,.88,x0,top-.016,z0,mo===4?'#f4f2e8':inM(10,11)?'#a8a04a':'#5f9a45');
-          else for(let k=0;k<5;k++){const s=-.4+k*.2;box(.88,.004,.004,x0,top-.004,z0+s,'#5b5852');box(.004,.004,.88,x0+s,top-.009,z0,'#5b5852')}
-          if(inM(8,10))for(let f=0;f<10;f++)put(TR(SPH(.024,8,6),x0-.36+q()*.72,top-.016-.019,z0-.36+q()*.72),o.fc);RVT=r0n}
+          [[.3,.5],[.7,.5]].forEach(([u,v],k)=>{const px=x0-.5+u,pz=z0-.5+v,rod=(a,b,r,c)=>{const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),l=d.length(),g=new THREE.CylinderGeometry(r*.8,r,l+r,6);g.translate(0,l/2,0);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()));g.translate(a[0],a[1],a[2]);put(g,c)},y1=ty+.16,yw=top-.034,a0=(k?Math.PI:0)+(q()-.5)*.4,s=[px+Math.cos(a0+1.6)*.035,y1,pz+Math.sin(a0+1.6)*.035];/* [nashi] the trunk, mossy grey, bowed: out from its foot, then back up to where it parts */const mt=[px+Math.cos(a0+1.6)*-.03,ty+.08,pz+Math.sin(a0+1.6)*-.03];rod([px,ty,pz],mt,.032,'#6f6e55');rod(mt,s,.03,'#7c7a60');[a0+.9,a0-.9].forEach((a,i)=>{const m=[s[0]+Math.cos(a)*.09,yw-.02,s[2]+Math.sin(a)*.09],e=[s[0]+Math.cos(a)*.24,yw,s[2]+Math.sin(a)*.24];rod(s,m,.022,'#857f6a');rod(m,e,.016,'#a8a291');const b2=a+(i?-1:1)*1.1;rod(m,[m[0]+Math.cos(b2)*.14,yw,m[2]+Math.sin(b2)*.14],.009,'#b3ad9e')})});
+          if(cov)UC.push([x0,z0,.7]);/* [nashi] the canopy seen from above is not one flat green board: the wires are always there, and while in leaf they are hidden under a layer of single pear leaves (卵形で先のとがった葉) at every tilt, overlapping, lighter on top, a few hanging down below the wires, with small gaps where the light and the pears show; white with blossom in April, yellowing in November, after the harvest. Each leaf is four triangles folded along its midrib, all written into one geometry */if(cov){const lc=mo===4?['#f6f4ea','#ece9da','#8fb86a']:mo===11?['#b9aa4c','#a99f46','#93a044']:['#4f8f38','#3f7f30','#5f9c42','#468636'],c3=new THREE.Color(),W=x=>.47*Math.pow(Math.sin(Math.PI*x),.8)*(1-.3*x),S=[.3,.65].map(x=>[x,-.12*W(x),W(x)]),LV=[[0,0,0],S[0],S[1], [0,0,0],S[1],[1,0,0], [0,0,0],[S[1][0],S[1][1],-S[1][2]],[S[0][0],S[0][1],-S[0][2]], [0,0,0],[1,0,0],[S[1][0],S[1][1],-S[1][2]]].map(a=>new THREE.Vector3(...a)),NL=1100,pos=new Float32Array(NL*36),col=new Float32Array(NL*36),m=new THREE.Matrix4(),e=new THREE.Euler(0,0,0,'YXZ'),qt=new THREE.Quaternion(),sv=new THREE.Vector3(),tv=new THREE.Vector3(),v=new THREE.Vector3();for(let i=0;i<NL;i++){const lx=x0-.44+q()*.88,lz=z0-.44+q()*.88,hang=q()<.1,s=.042+.02*q(),rz=hang?-.9-.5*q():(q()-.5)*.7,rx=(q()-.5)*.6,ry=q()*6.28;tv.set(lx,top-.003-(hang?.006:.016*q()),lz);m.compose(tv,qt.setFromEuler(e.set(rx,ry,rz)),sv.set(s,s,s));c3.set(lc[Math.floor(q()*lc.length)]);if(hang)c3.multiplyScalar(.85);for(let j=0;j<12;j++){v.copy(LV[j]).applyMatrix4(m).toArray(pos,i*36+j*3);c3.toArray(col,i*36+j*3)}}const M=new THREE.BufferGeometry();M.setAttribute('position',new THREE.BufferAttribute(pos,3));M.setAttribute('color',new THREE.BufferAttribute(col,3));M.computeVertexNormals();put(M,'#ffffff',{vertexColors:true,side:THREE.DoubleSide})}
+          for(let k=0;k<5;k++){const s=-.4+k*.2;box(.88,.004,.004,x0,top-.004,z0+s,'#5b5852');box(.004,.004,.88,x0+s,top-.009,z0,'#5b5852')}
+          if(inM(8,10)){/* [nashi] the pears (和梨, after the 幸水・豊水 of 千葉・鳥取 pear trellises): a little flattened, a yellow-green gold skin, many of them, with fine pale dots (lenticels), darker at the bottom, each hanging on a short stalk from the wires just under the canopy, spaced apart and clear of the trunks and limbs */const FR=[],ST=[],BG=[],P=[],pc=new THREE.Color(),pa=new THREE.Color('#b0852e'),pb=new THREE.Color('#d9a845'),pd=new THREE.Color('#ecc979'),bt=top-.045;for(let f=0,t=0;f<26&&t<200;t++){const fx=x0-.4+q()*.8,fz=z0-.4+q()*.8;if(P.some(([a,b])=>Math.hypot(a-fx,b-fz)<0.05)||[.3,.7].some(u=>Math.hypot(x0-.5+u-fx,z0-fz)<0.07))continue;P.push([fx,fz]);f++;const r=0.016+0.006*q(),cy=bt-.004-r*.88;if(false&&f%3===1){const g=new THREE.CylinderGeometry(.01,.02,.044,8,1);g.translate(fx,bt-.022,fz);g.deleteAttribute('uv');BG.push(g.toNonIndexed());continue}const g=new THREE.SphereGeometry(r,16,12).scale(1,.88,1);g.deleteAttribute('uv');const p=g.attributes.position,cl=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){pc.copy(pa).lerp(pb,.5+.45*p.getY(i)/(r*.88));if(q()<.1)pc.lerp(pd,.35);pc.toArray(cl,i*3)}g.setAttribute('color',new THREE.BufferAttribute(cl,3));g.translate(fx,cy,fz);FR.push(g);const s=new THREE.CylinderGeometry(.0016,.0022,top-.006-cy-r*.88,5);s.translate(fx,(top-.006+cy+r*.88)/2,fz);s.deleteAttribute('uv');ST.push(s.toNonIndexed())}if(FR.length)put(BGU.mergeGeometries(FR),'#ffffff',{vertexColors:true,flatShading:false});if(ST.length)put(BGU.mergeGeometries(ST),'#6b5a3a');if(BG.length)put(BGU.mergeGeometries(BG),'#efe9da')};RVT=r0n}
         else{/* the tree of each fruit: where it stands, its trunk, its crown (radius, height ratio), whether it keeps its leaves, and what it carries this month */
           const S={mikan:{pts:[[.2,.3],[.5,.3],[.8,.3],[.2,.7],[.5,.7],[.8,.7]],th:.07,r:.12,sy:.8,ev:'#2f6a33',fl:[5,5,'#ffffff'],fr:[[6,9,'#7fae3e',6],[10,2,o.fc,8]]},
             yuzu:{pts:[[.28,.28],[.72,.28],[.28,.72],[.72,.72]],th:.12,r:.12,sy:1.35,ev:'#3d7a38',fl:[5,5,'#ffffff'],fr:[[6,9,'#7fae3e',6],[10,12,o.fc,8],[1,2,o.fc,3]]},
@@ -3451,10 +3485,6 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
           for(let k=0;k<M;k++){const p=s0+k*4;idx.push(p,p+4,p+1,p+1,p+4,p+5,p+2,p+6,p+3,p+3,p+6,p+7)}});
         const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));while(wtA.length<pos.length/3)wtA.push(0);g.setAttribute('wet',new THREE.Float32BufferAttribute(wtA,1));g.setIndex(idx);g.computeVertexNormals();
         const gm=new THREE.Mesh(g,gMat);gm.castShadow=gm.receiveShadow=true;world.add(gm);
-        /* turf rolls over the terrace edge as on every hill step, broken only where the water cuts through */
-        if(T.ter!=='山あい'&&q.e>=2)[[1,0],[-1,0],[0,1],[0,-1]].forEach(([u,v])=>{const m=C[q.i+u]?.[q.j+v];if(!m||topY(m)>ty-.1)return;let k0=null;
-          for(let k=0;k<=M;k++){const i=u===1?M:u===-1?0:k,j=v===1?M:v===-1?0:k,dry=Hs[j*(M+1)+i]<.003&&k<M;if(dry&&k0===null)k0=k;if(!dry&&k0!==null){const s0=k0/M-.5-(k0?0:.01),s1=Math.min(.51,(k-(k===M?0:.5))/M-.5+(k===M?.01:0)),L2=s1-s0,mid=(s0+s1)/2;
-              box(u?.05:L2,.106,u?L2:.05,x0+u*.505+(u?0:mid),ty-.11,z0+v*.505+(u?mid:0),mix(capC(q),'#3f6b35',.18),GO(q),0,false);k0=null}}});
         /* the water: one level surface WD under the lawn, pale where shallow and dark where deep */
         const wp=[],wc=[],wu=[],wi=[],wdA=[];for(let j=0;j<=M;j++)for(let i=0;i<=M;i++){const x=x0-.5+i/M,z=z0-.5+j/M,D=Hs[j*(M+1)+i],{s,l}=near(Lv.flow,x,z);const dq=DRW(Lv,x,z);wdA.push(D);wp.push(x,ty-WD-.006*dq,z);tc.copy(shallow).lerp(deep,.45*ss(D,WD,WD+.03)+.55*ss(D,WD+.03,DMX));if(dq>0)tc.lerp(crestC,.6*Math.sqrt(dq));wc.push(tc.r,tc.g,tc.b,ICE?1:wAl(D));wu.push(l*2.2,s*1.4)}
         for(let j=0;j<M;j++)for(let i=0;i<M;i++){const p=j*(M+1)+i;if(Math.max(Hs[p],Hs[p+1],Hs[p+M+1],Hs[p+M+2])>WD-.004)wi.push(p,p+M+1,p+1,p+1,p+M+1,p+M+2)}
@@ -3764,7 +3794,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,mix(uShal,uCrest,.5),wSl*.45);diffuseColor
         [[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{if(!wallAt(c,a,b))return;const n=C[c.i+a][c.j+b],tn=topY(n);
           const NB=nbOf(c,a,b),px=x0+a*(.52-NB),pz=z0+b*(.52-NB);/* every piece of a stretch of wall has the same face and coping; where the next cell along carries on the same wall (the same face, whatever its height; a notch's wall carries on round a recess) the two meet
              end to end, each set 2.5 mm along and its coping 2.5 mm back (so no joint lies on the cell's edge, where the ground's own faces are); elsewhere the wall runs on 3 mm and its coping 6 mm into the next block */
-          {const wi=.495,wo=.54,ce=b?.005:0,ci=.468,on=(s,nb)=>{const m=C[c.i+(a?0:s)]?.[c.j+(a?s:0)];return wallAt(m,a,b)&&nbOf(m,a,b)===nb},lo=s=>{const m=C[c.i+(a?0:s)]?.[c.j+(a?s:0)];return !!NB&&!!m&&topY(m)<ty-.05}/* [lookoutway] (later_list 283) a notch's wall beside a lower plot: [capflicker] it runs on to the outer line of the plot's turf lip (3 cm past the edge), the wall 2.5 mm past it and its coping 2.5 mm past the wall's end (as it overhangs the wall's face), so the lip runs into the wall's back under the coping and no two ends lie in one plane; where the lower plot is lower than the street (no ground for the wall's foot) the coping stops 2.5 mm inside the edge and the wall 5 mm */,fl=s=>topY(C[c.i+(a?0:s)][c.j+(a?s:0)])>=tn-.03,e0=on(-1,NB)?-.0025:lo(-1)?(fl(-1)?.0325:-.005):.003,e1=on(1,NB)?.0025:lo(1)?(fl(1)?.0325:-.005):.003,f0=on(-1,NB)?.0025:lo(-1)?(fl(-1)?.035:-.0025):.006,f1=on(1,NB)?-.0025:lo(1)?(fl(1)?.035:-.0025):.006,wl=1+e0+e1,ws=(e1-e0)/2,cl=1+f0+f1,cs=(f1-f0)/2;const co=copeOut(c,a,b,NB);RVT=1;box(a?wo-wi:wl,ty-tn+.025,a?wl:wo-wi,x0+a*((wi+wo)/2-NB)+(a?0:ws),tn-.035,z0+b*((wi+wo)/2-NB)+(a?ws:0),stone);{const Z=stairAt(c,a,b),cut=Z?.zp&&[-.18,.47].map(u=>u*flight(c,a,b,Z).sg).sort((p,q)=>p-q);/* [stairpath] no coping along a footpath's landing: the path runs over the wall top onto it */
+          {const wi=.495,wo=.54,ce=b?.005:0,ci=.468,on=(s,nb)=>{const m=C[c.i+(a?0:s)]?.[c.j+(a?s:0)];return wallAt(m,a,b)&&nbOf(m,a,b)===nb},lo=s=>{const m=C[c.i+(a?0:s)]?.[c.j+(a?s:0)];return !!NB&&!!m&&topY(m)<ty-.05}/* [lookoutway] (later_list 283) a notch's wall beside a lower plot: [capflicker] [islandcorner] it runs on to the plane of the plot's bank (its edge), the wall 2.5 mm past it and its coping 2.5 mm past the wall's end (as it overhangs the wall's face), so the wall's end stands in line with the bank and no two ends lie in one plane; where the lower plot is lower than the street (no ground for the wall's foot) the coping stops 2.5 mm inside the edge and the wall 5 mm */,fl=s=>topY(C[c.i+(a?0:s)][c.j+(a?s:0)])>=tn-.03,e0=on(-1,NB)?-.0025:lo(-1)?(fl(-1)?.0025:-.005):.003,e1=on(1,NB)?.0025:lo(1)?(fl(1)?.0025:-.005):.003,f0=on(-1,NB)?.0025:lo(-1)?(fl(-1)?.005:-.0025):.006,f1=on(1,NB)?-.0025:lo(1)?(fl(1)?.005:-.0025):.006,wl=1+e0+e1,ws=(e1-e0)/2,cl=1+f0+f1,cs=(f1-f0)/2;const co=copeOut(c,a,b,NB);RVT=1;box(a?wo-wi:wl,ty-tn+.025,a?wl:wo-wi,x0+a*((wi+wo)/2-NB)+(a?0:ws),tn-.035,z0+b*((wi+wo)/2-NB)+(a?ws:0),stone);{const Z=stairAt(c,a,b),cut=Z?.zp&&[-.18,.47].map(u=>u*flight(c,a,b,Z).sg).sort((p,q)=>p-q);/* [stairpath] no coping along a footpath's landing: the path runs over the wall top onto it */
             (cut?[[-.5-f0,cut[0]],[cut[1],.5+f1]]:[[-.5-f0,.5+f1]]).forEach(([u0,u1])=>box(a?co-ci:u1-u0,.04+2*ce,a?u1-u0:co-ci,x0+a*((ci+co)/2-NB)+(a?0:(u0+u1)/2),ty-.03-ce,z0+b*((ci+co)/2-NB)+(a?(u0+u1)/2:0),cope))};RVT=0}
           /* a landmark on a terrace above its street: two flights of steps run along the wall from the pavement up to the gate, meeting in the middle */
           const SR=stairAt(c,a,b);if(SR){const tn=topY(n)+pvAt(n,a,b)/* from the notch's floor, level with the pavement */;/* a short, steep flight along the wall: toward the landmark's axis, or up to a landing right under a house door */
@@ -3797,7 +3827,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,mix(uShal,uCrest,.5),wSl*.45);diffuseColor
        to the foot (under its first step) or the top of each flight, and on 4 cm into the pavement, or to just short of the retaining wall's cope above the wall flight.
        At a turn the two runs meet edge to edge, so no two tops overlap. Its paving (wayP): the park paths' decomposed granite with a timber edging, each run stopping short of a flight's foot or a wall's coping in its way (zooEnds) */
     yield;if(ZPATH.length){const w=.36,RS=[];
-      ZPATH.forEach(({c,e,x,fin,fout,gate,end})=>{const x0=WX(c.i)+.5,z0=WX(c.j)+.5,ty=topY(c),/* [stairpath] 1 cm onto the top step of a flight down (it stands on the plot's edge, its top level with the ground), so no grass shows between */eg=([a,b])=>lsAt(c,a,b)?.51:.5,s0=gate?.55:fin?.149:eg(e),s1=end==null?(fout?.149:eg(x)):end>.05?.5-NOTD+.0015:.54,
+      ZPATH.forEach(({c,e,x,fin,fout,gate,end,rose})=>{/* [roseedge] the way in to the rose garden is paved with the garden */if(rose){gdnKinds().rose.pave(c);return}const x0=WX(c.i)+.5,z0=WX(c.j)+.5,ty=topY(c),/* [stairpath] 1 cm onto the top step of a flight down (it stands on the plot's edge, its top level with the ground), so no grass shows between */eg=([a,b])=>lsAt(c,a,b)?.51:.5,s0=gate?.55:fin?.149:eg(e),s1=end==null?(fout?.149:eg(x)):end>.05?.5-NOTD+.0015:.54,
           /* a straight stretch over several plots is one slab, so no slab ends on a plot's edge (where it would lie in the plane of the ground's side) */
           run=([a,b],p0,p1)=>{if(p1-p0<.002)return;const m=(p0+p1)/2,r=[a?p1-p0:w,a?w:p1-p0,x0+a*m,ty,z0+b*m,a?1:0/* [lookoutedge] the way it runs */],L=RS[RS.length-1],k=a?0:1,K=a?2:4,P=a?4:2;
             if(L&&L[3]===ty&&L[1-k]===w&&Math.abs(L[P]-r[P])<1e-6&&Math.abs(Math.abs(L[K]-r[K])-(L[k]+r[k])/2)<1e-6){const lo=Math.min(L[K]-L[k]/2,r[K]-r[k]/2),hi=Math.max(L[K]+L[k]/2,r[K]+r[k]/2);L[k]=hi-lo;L[K]=(lo+hi)/2}else RS.push(r)};
@@ -4082,7 +4112,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
       const wput=(P,c,op,at,n,u,y)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.computeVertexNormals();
         const [px,pz]=at(u,0);put(g.rotateY(Math.atan2(n[0],n[1])).translate(px,y,pz),c,op,false)};
       /* frame colour, bar width, depth of the frame's face and of the pane, the sill (height, depth, reach past the frame) */
-      const al=o.apt||o.shop,fc=al?'#c9ccd0':'#f4f1ea',b=al?.009:.014,d=al?.007:.009,gz=.003,[sh,sd,se]=al?[.006,.016,.004]:[.012,.03,.012];
+      const al=o.apt||o.shop,fc=al?'#c9ccd0':palH(T,o).tr||'#f4f1ea',b=al?.009:.014,d=al?.007:.009,gz=.003,[sh,sd,se]=al?[.006,.016,.004]:[.012,.03,.012];
       /* the glass, cut round the bar in front of it (cx: a mullion's half-width; cy: a transom's [from,to]) */
       const pane=(on,W,H,at,n,u,y,cx,cy,LC)=>{const P=[],xs=cx?[[-W/2,-cx],[cx,W/2]]:[[-W/2,W/2]],ys=cy?[[0,cy[0]],[cy[1],H]]:[[0,H]];xs.forEach(([a,b])=>ys.forEach(([c,e])=>wnq(P,[a,c,gz],[b,c,gz],[b,e,gz],[a,e,gz])));wput(P,on&&lit?(LC?LC[0]:winLit):glass,on&&lit?(LC?LC[1]:emis):{roughness:.25},at,n,u,y)};
       return {
@@ -4211,9 +4241,9 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
       /* [shop3d] an open shop (by day and at dusk) has a room behind its front: the ground floor is hollowed RD deep and RW either side of the middle, up to RH; the floors above stand on the rest of it.
          At night the shutter is down and the building is one block, as before */
       const SR=o.shop&&!night?{RH:.275,RD:Math.min(.2,(door[0]?w:d)*.3),RW:Math.min(w*.41+.004,(door[0]?d:w)/2-.03)}:null;
-      if(SR){const n=door,hd=n[0]?w/2:d/2,hw=n[0]?d/2:w/2,{RH,RD,RW}=SR,P=(bw,bd,u,out)=>{const px=x0+n[0]*(hd+out)-n[1]*u,pz=z0+n[1]*(hd+out)+n[0]*u;box(n[0]?bd:bw,RH,n[0]?bw:bd,px,y0,pz,o.wall)};
-        box(w,h-RH,d,x0,y0+RH,z0,o.wall);P(2*hw,2*hd-RD,0,-(2*hd+RD)/2);[-1,1].forEach(s=>P(hw-RW,RD,s*(hw+RW)/2,-RD/2))}
-      else box(w,h,d,x0,y0,z0,o.wall);
+      if(SR){const n=door,hd=n[0]?w/2:d/2,hw=n[0]?d/2:w/2,{RH,RD,RW}=SR,P=(bw,bd,u,out)=>{const px=x0+n[0]*(hd+out)-n[1]*u,pz=z0+n[1]*(hd+out)+n[0]*u;box(n[0]?bd:bw,RH,n[0]?bw:bd,px,y0,pz,o.wall,wallO(T,o))};
+        box(w,h-RH,d,x0,y0+RH,z0,o.wall,wallO(T,o));P(2*hw,2*hd-RD,0,-(2*hd+RD)/2);[-1,1].forEach(s=>P(hw-RW,RD,s*(hw+RW)/2,-RD/2))}
+      else box(w,h,d,x0,y0,z0,o.wall,wallO(T,o));
       [[1,0],[-1,0],[0,1],[0,-1]].forEach(n=>{const hd=n[0]?w/2:d/2,hw=n[0]?d/2:w/2,ry=n[0]?Math.PI/2:0,isD=n[0]===door[0]&&n[1]===door[1];
         const at=(u,out)=>[x0+n[0]*(hd+out)+(-n[1])*u,z0+n[1]*(hd+out)+n[0]*u];
         if(o.apt)for(let f=1;f<o.fl;f++){const [px,pz]=at(0,.006);box(n[0]?.02:w+.012,.035,n[0]?d+.012:.02,px,y0+f*fh-.02,pz,shade(o.wall,.14),{},0,false)}
@@ -4221,7 +4251,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
           if(isD&&f===0&&o.shop)return;
           if(isD&&f===0&&k===0){/* front door: light surround, recessed panelled leaf with a small light (the leaf fills the recess to just under its head, as wide a margin as at its sides), knob, hood on brackets, wall lamp, two steps */c.wkDoor=[...at(u,.08),...n];/* [walkers] where people come out: on its top step, clear of the door and its surround */
             const B=(bw,bh,bd,uu,out,yy,c,op={},sh=false)=>{const [px,pz]=at(uu,out);box(bw,bh,bd,px,yy,pz,c,op,ry,sh)},
-              trim=mix(o.wall,'#ffffff',.6),dc=['#6b3f2a','#2f4f6f','#7a2b2b','#3f5f3a','#4a4a52','#8a5a35'][Math.floor(r()*6)],dl=mix(dc,'#ffffff',.12);
+              trim=palH(T,o).tr||mix(o.wall,'#ffffff',.6),dc=(q=>palH(T,o).dc||(palH(T,o).dk!=null?mix(o.roof,'#000000',palH(T,o).dk):q))(['#6b3f2a','#2f4f6f','#7a2b2b','#3f5f3a','#4a4a52','#8a5a35'][Math.floor(r()*6)]),dl=mix(dc,'#ffffff',.12);
             B(.26,Math.min(o.apt&&o.fl>1?fh-.02:.38,h-.008),.02,u,.006,y0,trim);/* on a flat the surround stops where the floor band begins (their fronts are one plane) */B(.19,.33,.022,u,.009,y0,'#2b2620');
             B(.165,.315,.02,u,.013,y0+.005,dc);
             [-1,1].forEach(e=>{B(.055,.1,.012,u+e*.037,.02,y0+.03,dl);B(.055,.012,.014,u+e*.037,.022,y0+.13,shade(dc,.2))});
@@ -4252,7 +4282,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
             {const nm=Math.max(2,Math.round(W8/.16));for(let m=1;m<nm;m++){const uu=-h8+m*W8/nm;if(Math.abs(uu)<.1)continue;SB(.012,.215,.014,uu,.024,y0+.045,mt)}}
             const gc=lit?'#cfe0ee':mix(glass,'#ffffff',.25),gz=lit?{transparent:true,opacity:.14,roughness:.08}:{transparent:true,opacity:.5,roughness:.2};
             [-1,1].forEach(s=>SB(h8-.085,.217,.006,s*(h8+.075)/2,.02,y0+.045,gc,gz));SB(.14,.25,.004,0,.033,y0+.005,gc,gz);SB(.008,.25,.022,0,.028,y0+.005,mt);
-            {const q=rng(o.ws^0x5a3e),[fx,fz]=at(0,0);shopRoom((q(),SK.k),q,fx,fz,Math.atan2(n[0],n[1]),y0,SR.RW-.004,SR.RD-.004,SR.RH-.004,lit?1.15:.55,SK.e)}
+            {const q=rng(o.ws^0x5a3e),[fx,fz]=at(0,0);shopRoom((q(),SK.k),q,fx,fz,Math.atan2(n[0],n[1]),y0,SR.RW-.004,SR.RD-.004,SR.RH-.004,lit?1.15:1.3/* [shopday] the shop keeps its light on by day too (a touch more than at dusk, as the bright street and the day glass take the edge off it) */,SK.e)}
             [-1,1].forEach(e=>SB(.008,.09,.012,e*.022,.04,y0+.09,'#c9ccd1',{metalness:.7,roughness:.3}));
             SB(.24,.008,.1,0,.05,ty+.055,'#5a4a3e')}
           /* striped shop awning: one sloped canopy (stripes share its plane, so no steps), a scalloped valance in front, fabric cheeks at the sides */
@@ -4718,6 +4748,148 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
         /* the flowers, each on its stalk from its tip to just behind its dish */
         F.forEach(({o,d,r,P,k})=>{gRod([P.x,P.y,P.z],[o.x-d.x*.0005,o.y-d.y*.0005,o.z-d.z*.0005],.0017*S,'#6f8a4a',5);this.flower(o.x,o.y,o.z,[d.x,d.y,d.z],r,fc(k,q))})},
       draw(s,x0,ty,z0,q){const K=this;const p=[[0,0],[.15,0],[-.15,0],[0,.15],[0,-.15]].find(([u,v])=>gdnFree(x0+u,z0+v,.15));if(p)K.bush(x0+p[0],ty,z0+p[1],q,k=>k%5===2?'#f9dfe6':'#fbf8f3',1.15)}}
+,rose:{at:'area',n:1,
+      /* roses as grown in Japan: bushes about knee to waist high, each a few smooth rounded masses of leaves on short canes that stand on the soil, with cup-shaped blooms
+         (red, pink, white, yellow) set into the top of the leaves, in spring and again in autumn; in summer a bloom or two, in winter pruned back to short brown canes.
+         Everything is smooth-shaded: round leaf masses (sph) and blooms of an open cup of outer petals round a domed heart (bloom); col: the bush's bloom colour */
+      sph(r,x,y,z,col,sy=1){put(new THREE.SphereGeometry(r,12,8).scale(1,sy,1).translate(x,y,z),col,{flatShading:false})},
+      /* one bloom whose base sits at (x,y,z) on a leaf mass, opening along the surface's outward direction d (tilted toward the sky by up) */
+      bloom(x,y,z,d,col,s=1,up=.8){const n=new THREE.Vector3(d[0],d[1]+up,d[2]).normalize(),Q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),n),
+          P=[[.0015,0],[.006,.0015],[.0098,.0055],[.0118,.0098],[.0112,.0132]].map(([r,h])=>new THREE.Vector2(r*s,h*s));
+        put(new THREE.LatheGeometry(P,9).applyQuaternion(Q).translate(x,y,z),mix(col,'#ffffff',.18),{flatShading:false,side:THREE.DoubleSide});
+        const c=new THREE.Vector3(0,.0102*s,0).applyQuaternion(Q);put(new THREE.SphereGeometry(.0074*s,8,6).scale(1,.8,1).applyQuaternion(Q).translate(x+c.x,y+c.y,z+c.z),col,{flatShading:false})},
+      /* blooms on the upper part of a leaf mass of radius r at (cx,cy,cz): each base just inside the leaves, so the cup rises out of them */
+      blooms(cx,cy,cz,r,sy,n,col,q,s=.8){const a0=q()*6.28;for(let k=0;k<n;k++){const a=a0+k*2.4+.3*q(),e=.45+.75*q(),d=[Math.cos(a)*Math.cos(e),Math.sin(e),Math.sin(a)*Math.cos(e)];
+          this.bloom(cx+d[0]*r*.9,cy+d[1]*r*sy*.9,cz+d[2]*r*.9,d,k%2?mix(col,'#ffffff',.12):col,s)}},
+      bush(x,y,z,col,q,s=1){const S=T.season,a0=q()*6.28;
+        if(S==='冬'){for(let k=0;k<4;k++){const a=a0+k*1.57;gRod([x,y-.008,z],[x+Math.cos(a)*.015,y+.05*s,z+Math.sin(a)*.015],.003,'#7a5a3e',5)}return}
+        /* three canes from the soil up into the leaves, the main leaf mass and two lower side masses */
+        for(let k=0;k<3;k++){const a=a0+k*2.1;gRod([x+Math.cos(a)*.004,y-.006,z+Math.sin(a)*.004],[x+Math.cos(a)*.014*s,y+.03*s,z+Math.sin(a)*.014*s],.0026,'#5d4a32',5)}
+        const M=[[0,.042,0,.034,'#3d6e34'],[Math.cos(a0)*.022,.034,Math.sin(a0)*.022,.025,'#47793a'],[Math.cos(a0+2.6)*.021,.033,Math.sin(a0+2.6)*.021,.024,'#35632f']];
+        M.forEach(([u,h,v,r,c])=>this.sph(r*s,x+u*s,y+h*s,z+v*s,c,.86));
+        const n=S==='夏'?1:4;this.blooms(x,y+.042*s,z,.034*s,.86,n,col,q,s);if(S!=='夏')[1,2].forEach(i=>this.blooms(x+M[i][0]*s,y+M[i][1]*s,z+M[i][2]*s,M[i][3]*s,.86,1,col,q,s))},
+      /* climbing roses on a low white garden fence along the house: posts and two rails, the canes trained along them in a band of leaves with blooms; in winter the bare fence */
+      fence(s,x0,ty,z0,q){const ax=!!s.a,o=.5-.07,L=.66,p=(t,y,dd=0)=>ax?[x0+s.a*(o-dd),y,z0+t]:[x0+t,y,z0+s.b*(o-dd)];
+        if(![-L/2,0,L/2].every(t=>{const v=p(t,0);return gdnFree(v[0],v[2],.04)}))return;
+        for(let k=0;k<=4;k++){const v=p(-L/2+L*k/4,ty);gRod([v[0],ty-.01,v[2]],[v[0],ty+.13,v[2]],.005,'#f1efe8',8)}
+        [.05,.11].forEach(h=>{const a=p(-L/2,ty+h,.006),b=p(L/2,ty+h,.006);gRod(a,b,.004,'#f1efe8',6)});
+        if(T.season==='冬')return;const C=['#d7263d','#e84a6a','#f7c6d0'][Math.floor(q()*3)],out=ax?[-s.a,0,0]:[0,0,-s.b];
+        for(let k=0;k<7;k++){const t=-L/2+.05+(L-.1)*k/6,v=p(t,ty+.07+.03*q(),.028);this.sph(.03,v[0],v[1],v[2],k%2?'#3d6e34':'#47793a',.9);
+          if(T.season!=='夏'||k%3===0)for(let m=0;m<2;m++){const a=(m-.5)*1.2+.3*(q()-.5),e=.3+.5*q(),d=ax?[out[0]*Math.cos(a)*Math.cos(e),Math.sin(e),Math.sin(a)*Math.cos(e)]:[Math.sin(a)*Math.cos(e),Math.sin(e),out[2]*Math.cos(a)*Math.cos(e)];
+            this.bloom(v[0]+d[0]*.027,v[1]+d[1]*.027*.9,v[2]+d[2]*.027,d,m?mix(C,'#ffffff',.2):C)}}},
+      /* [rosearch] a rose arch (バラのアーチ) over a walk, as the iron garden arches climbing roses are trained on: n arches in a row along the walk (3: three, 9 cm apart, with a rail along the top and along each shoulder: a short tunnel),
+         each two round-topped hoops of thin dark-green steel 4 cm apart, tied by rungs, its posts W out from the walk's middle line, the top 2.9 m over the walk
+         (a grown visitor's head is about 1.7 m), so the visitors walk through it upright. Climbing roses (P: the garden's colours) are trained up the posts and over the
+         tops: loose clusters of small leaves along the frame, never filling it, more blooms the higher up; in winter only their pruned canes tied to the frame.
+         (x,z): the middle of the row on the ground at y, ry: the walk's direction turned from +z */
+      arch(x,y,z,ry,q,P){const W=.09,H=.2,n=3,S=.09,cr=Math.cos(ry),sr=Math.sin(ry),at=(u,w)=>[x+cr*u+sr*w,z-sr*u+cr*w],F='#2f4a3c',S0=T.season,
+          /* a point of hoop w at t (0: the foot of the left post, 1: up to the top of the post, 2: the top of the arch, 3: down the other post's top, 4: its foot), with its way out */
+          pt=(t,w)=>{let u,h,nu,nh;if(t<=1||t>=3){const e=t<=1?-1:1,f=t<=1?t:4-t;u=e*W;h=H*f;nu=e;nh=0}else{const a=Math.PI*(3-t)/2;u=Math.cos(a)*W;h=H+Math.sin(a)*W;nu=Math.cos(a);nh=Math.sin(a)}
+            const [px,pz]=at(u,w);return {p:[px,y+h,pz],o:[cr*nu,nh,-sr*nu]}},
+          WS=[...Array(n)].map((_,k)=>(k-(n-1)/2)*S);
+        WS.forEach(w0=>[-1,1].forEach(f=>{const w=w0+f*.02;[-1,1].forEach(e=>{const [px,pz]=at(e*W,w);gRod([px,y-.01,pz],[px,y+H,pz],.0035,F,6)});
+          const [px,pz]=at(0,w);put(new THREE.TorusGeometry(W,.0035,6,24,Math.PI).rotateY(ry).translate(px,y+H,pz),F,{flatShading:false})}));
+        /* the rungs between the two hoops of each arch, and (more than one arch) a rail along the top and one along each shoulder from the first arch to the last */
+        WS.forEach(w0=>{for(let t=.15;t<3.9;t+=t<1||t>3?.25:.2){const a=pt(t,w0-.02).p,b=pt(t,w0+.02).p;gRod(a,b,.0022,F,5)}});
+        if(n>1)[1.5,2,2.5].forEach(t=>gRod(pt(t,WS[0]-.02).p,pt(t,WS[n-1]+.02).p,.0028,F,6));
+        /* the canes: two from the foot of each post winding up it and over the top to the middle, tied to the frame (in winter, pruned, these are all there is) */
+        WS.forEach(w0=>[-1,1].forEach(f=>{let p0=null;for(let k=0;k<=12;k++){const t=k/12*2*(f<0?1:-1)+(f<0?0:4),g=pt(t,w0+.016*Math.sin(k*1.7+f)),p=[g.p[0]+g.o[0]*.006,g.p[1]+g.o[1]*.006,g.p[2]+g.o[2]*.006];
+          if(p0)gRod(p0,p,.0022,S0==='冬'?'#6e4f37':'#4f5a30',5);p0=p}}));
+        if(S0==='冬'){/* the snow on the top of each arch, a thin cap along the hoops' top */WS.forEach(w0=>{const [px,pz]=at(0,w0);put(new THREE.TorusGeometry(W+.001,.0045,5,16,Math.PI*.5).rotateZ(Math.PI*.25).scale(1,1,4).rotateY(ry).translate(px,y+H+.004,pz),'#f4f7fa',{flatShading:false})});return}
+        /* the leaves: small clusters at random along each arch's frame, between and a little outside its two hoops, more near the foot; the blooms on their outer face */
+        const G=['#3d6e34','#35632f','#47793a','#2f5a2a'],nb=S0==='夏'?.12:S0==='秋'?.5:.75;
+        WS.forEach((w0,a)=>{for(let k=0;k<40;k++){const t=(k+q())/40*4,up=t>.6&&t<3.4;if(!up&&q()<.3)continue;const w=w0+(q()-.5)*.05,g=pt(t,w),r=.009+.005*q(),o=.002+.006*q(),
+            p=[g.p[0]+g.o[0]*o,Math.max(y+r*.8,g.p[1]+g.o[1]*o),g.p[2]+g.o[2]*o];gBall(r,p[0],p[1],p[2],G[k%4],.8,1);
+            if(q()<.5)gBall(r*.75,p[0]+g.o[0]*.006+(q()-.5)*.01,p[1]+(q()-.5)*.012,p[2]+g.o[2]*.006+(q()-.5)*.01,G[(k+1)%4],.8,1);
+            if(q()<nb*(up?1:.4)){const d=[g.o[0]+(q()-.5)*.6,g.o[1]+.35,g.o[2]+(q()-.5)*.6],m=Math.hypot(...d),dn=d.map(v=>v/m);
+              this.bloom(p[0]+dn[0]*r*.8,p[1]+dn[1]*r*.8,p[2]+dn[2]*r*.8,dn,P[(a+k)%2?1:0],.85,.3)}}})},
+      /* a garden rose as grown in a formal rose garden (hybrid teas and floribundas): a low, loose mass of leaves on short visible canes, with the open blooms
+         all over its top and outer face. The leaves are small clumps kept wholly inside an outline (an ellipsoid RX wide, RY high, its middle CY up);
+         each bloom stands on that outline, a little proud of it, facing out and up, so no bloom is ever inside the leaves. In winter the pruned canes of bush(). */
+      rose(x,y,z,col,q){const S=T.season,RX=.04,RY=.026,CY=.04,a0=q()*6.28;if(S==='冬'){this.bush(x,y,z,col,q);return}
+        for(let k=0;k<5;k++){const a=a0+k*1.26+.2*q();gRod([x+Math.cos(a)*.004,y-.006,z+Math.sin(a)*.004],[x+Math.cos(a)*.02,y+CY-.004,z+Math.sin(a)*.02],.0022,'#4f5a30',5)}
+        /* six low clumps in a ring and three on top, each inside the outline */
+        const G=['#3d6e34','#35632f','#47793a'];
+        for(let k=0;k<9;k++){const top=k>5,a=a0+(top?k*2.09+.5:k*1.047),d=top?.01:.022;this.sph(top?.016:.015,x+Math.cos(a)*d,y+CY+(top?.006:-.006),z+Math.sin(a)*d,G[k%3],.8)}
+        /* the blooms, spread evenly over the outline from a little above its widest ring to its top: base on the outline, cup along its normal tipped toward the sky,
+           each on a short stalk from inside the leaves */
+        const n=S==='夏'?3:S==='秋'?8:10,e0=Math.sin(.25);
+        for(let k=0;k<n;k++){const e=Math.asin(e0+(1-e0)*(k+.5)/n),a=a0+k*2.4+.25*q(),dx=Math.cos(e)*Math.cos(a),dy=Math.sin(e),dz=Math.cos(e)*Math.sin(a),
+            m=new THREE.Vector3(dx/RX,dy/RY+.45/Math.max(RX,RY),dz/RX).normalize();
+          const bx=x+dx*RX+m.x*.001,by=y+CY+dy*RY+m.y*.001,bz=z+dz*RX+m.z*.001;gRod([bx-m.x*.018,by-m.y*.018,bz-m.z*.018],[bx,by,bz],.0013,'#4f5a30',4);
+          this.bloom(bx,by,bz,[m.x,m.y,m.z],k%2?mix(col,'#ffffff',.12):col,1.05,0)}},
+      /* [roseedge] the paving of a plot of the rose garden (a lot of the garden, or a plot of the way in to it from the street), worked out for the whole garden at once,
+         so it is the same on both sides of every lot's edge: the paved plan R is every plot level with this one within one plot of it that is paved (a lot of the garden
+         or a street, whole; the way in, a strip .22 either side of its middle line); the walk is what lies M in from the plan's outline (a square of half M round the point
+         inside R), so the garden keeps a strip of lawn M wide all round, follows its inner corners and has no edge at a lot's seam, and the way in is .36 wide.
+         v1 (ぐるりと囲う): an edging E wide along the whole outline, on the walk's side of it, 4 mm over the walk, and round the lawn left in a bed's place.
+         BD: the beds (the walk tucks 2 mm under their kerbs), HO: lawn left where a bed could not be laid (a tree crown, a flight of steps) */
+      pave(c,BD=[],HO=[]){const x0=WX(c.i)+.5,z0=WX(c.j)+.5,ty=topY(c),M=.04,E=.01,HT=[-.002,.01,.014],R=[],V=[[],[],[]],
+          inR=(r,u,v)=>u>r[0]&&u<r[1]&&v>r[2]&&v<r[3];
+        for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const n=C[c.i+a]?.[c.j+b];if(!n||Math.abs(topY(n)-ty)>=.01)continue;
+          if(gdnSpots().has(n)||n.t==='road')R.push([a-.5,a+.5,b-.5,b+.5]);
+          else{const z=ZPATH.find(z=>z.c===n&&z.rose);if(z)[z.e,z.x].forEach(([p,r])=>R.push(p?[a+(p>0?-.22:-.5),a+(p>0?.5:.22),b-.22,b+.22]:[a-.22,a+.22,b+(r>0?-.22:-.5),b+(r>0?.5:.22)]))}}
+        /* is the square of half m round (u,v) wholly paved in the plan */
+        const cov=(u,v,m)=>{const U=[u-m,u+m],W=[v-m,v+m];R.forEach(r=>{[r[0],r[1]].forEach(w=>{if(w>u-m&&w<u+m)U.push(w)});[r[2],r[3]].forEach(w=>{if(w>v-m&&w<v+m)W.push(w)})});
+            U.sort((p,q)=>p-q);W.sort((p,q)=>p-q);
+            for(let i=1;i<U.length;i++)for(let j=1;j<W.length;j++){if(U[i]-U[i-1]<1e-9||W[j]-W[j-1]<1e-9)continue;const pu=(U[i-1]+U[i])/2,pv=(W[j-1]+W[j])/2;if(!R.some(r=>inR(r,pu,pv)))return false}return true},
+          /* a point's kind: -1 a bed, 0 lawn, 1 walk, 2 edging; none on a flight of steps */
+          kind=(u,v)=>{if(BD.some(r=>inR(r,u,v)))return -1;if(!cov(u,v,M)||HO.some(r=>inR(r,u,v)))return 0;
+            if([[-1,-1],[-1,1],[1,-1],[1,1],[0,0]].some(([a,b])=>onSteps(x0+u+a*.004,z0+v+b*.004,.001)))return 0;
+            return !cov(u,v,M+E)||HO.some(r=>inR([r[0]-E,r[1]+E,r[2]-E,r[3]+E],u,v))?2:1},
+          cut=A=>[...new Set(A.filter(w=>w>-.5&&w<.5).concat([-.5,.5]))].sort((p,q)=>p-q),
+          us=cut([...R.flatMap(r=>[r[0],r[1]].flatMap(w=>[w-M-E,w-M,w+M,w+M+E])),...BD.flatMap(r=>[r[0],r[1]]),...HO.flatMap(r=>[r[0]-E,r[0],r[1],r[1]+E])]),
+          vs=cut([...R.flatMap(r=>[r[2],r[3]].flatMap(w=>[w-M-E,w-M,w+M,w+M+E])),...BD.flatMap(r=>[r[2],r[3]]),...HO.flatMap(r=>[r[2]-E,r[2],r[3],r[3]+E])]),
+          KD=us.slice(1).map((u,i)=>vs.slice(1).map((v,j)=>kind((us[i]+u)/2,(vs[j]+v)/2))),
+          /* across the lot's edge: what the next plot lays there if it is paved by pave() too (the same plan, so the same answer), else nothing known */
+          paves=n=>!!n&&Math.abs(topY(n)-ty)<.01&&(gdnSpots().has(n)||ZPATH.some(z=>z.c===n&&z.rose)),
+          nb=[[-1,0],[1,0],[0,-1],[0,1]].map(([a,b])=>paves(C[c.i+a]?.[c.j+b])),
+          quad=(k,a,b,p,d)=>V[k].push(...a,...b,...p,...a,...p,...d);
+        KD.forEach((col,i)=>col.forEach((k,j)=>{if(k<1)return;const u0=us[i],u1=us[i+1],v0=vs[j],v1=vs[j+1],y=ty+HT[k],um=(u0+u1)/2,vm=(v0+v1)/2,
+            /* the next cell on each side (left, right, near, far); at the lot's edge what the next plot lays there if pave() lays it, else undefined */
+            NB=[[KD[i-1]?.[j],-.5,vm],[KD[i+1]?.[j],.5,vm],[col[j-1],um,-.5],[col[j+1],um,.5]].map(([n,pu,pv],s)=>n!==undefined?[n,0]:[nb[s]?kind(pu+(s===0?-.001:s===1?.001:0),pv+(s===2?-.001:s===3?.001:0)):undefined,1]),
+            /* at a lot's edge where the next plot lays the same, the top runs 1 mm on under the next plot's (the same colour, so no seam shows where the two lots' cells do not meet corner to corner) */
+            X=NB.map(([n,e])=>e&&n===k?.001:0);
+          quad(k,[x0+u0-X[0],y,z0+v0-X[2]],[x0+u0-X[0],y,z0+v1+X[3]],[x0+u1+X[1],y,z0+v1+X[3]],[x0+u1+X[1],y,z0+v0-X[2]]);
+          /* a face down on each side where the next cell is lower (the lawn, 2 mm into it); at the lot's edge, half a millimetre inside it, where the next plot is lower there
+             or is not paved by pave() */
+          const I=.0005;NB.forEach(([n,edge],s)=>{if(!edge&&n<0||n!==undefined&&n>=k)return;
+            const o=edge?I:0,y0=ty+HT[Math.max(0,n??0)],[A,B]=[[[u0+o,v1],[u0+o,v0]],[[u1-o,v0],[u1-o,v1]],[[u0,v0+o],[u1,v0+o]],[[u1,v1-o],[u0,v1-o]]][s];
+            quad(k,[x0+A[0],y0,z0+A[1]],[x0+A[0],y,z0+A[1]],[x0+B[0],y,z0+B[1]],[x0+B[0],y0,z0+B[1]])})}));
+        [1,2].forEach(k=>{if(!V[k].length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V[k],3));g.computeVertexNormals();put(g,k===1?'#dbc69e':'#a58262')})},
+      /* the rose garden with its walks (after 神代植物公園 ばら園 and 旧古河庭園): on each lot of the garden two stone-edged beds of roses, a gravel walk between them
+         (under the arch), across both ends and down both sides, edged with low stones against the lawn. A walk runs on to the lot's edge where the street
+         or the next lot of the garden is, so the walks join the pavement and each other. One visitor strolls on a walk of each lot, never into a bed or the arch */
+      garden3(s,x0,ty,z0,q,P){const K=this,c=s.c,
+          /* the visitor's line down the middle walk runs on to the lot's end where the street, the next lot of the garden or the way in to the garden (ZPATH from this lot) is, at the same height */
+          open=(a,b)=>{const n=C[c.i+a]?.[c.j+b];return !!n&&Math.abs(topY(n)-topY(c))<.01&&(n.t==='road'||gdnSpots().has(n)||ZPATH.some(z=>z.c===n&&n.i+z.e[0]===c.i&&n.j+z.e[1]===c.j))},
+          ZL=open(0,-1)?.5:.46,ZR=open(0,1)?.5:.46,
+          beds=[-1,1].filter(e=>[-.13,0,.13].every(u=>[-.36,-.18,0,.18,.36].every(v=>gdnFree(x0+e*.21+u,z0+v,.02))));
+        beds.forEach(e=>{const bx=x0+e*.21,cl=e>0?P[(c.i*3+c.j)%5]:P[(c.i+c.j*3+1)%5];
+          /* the bed: a low stone edging (four kerbs, 12 mm proud) round soil 8 mm proud, the roses standing on the soil */
+          [-1,1].forEach(f=>{put(new THREE.BoxGeometry(.012,.024,.72).translate(bx+f*.124,ty,z0),'#c9bba2');put(new THREE.BoxGeometry(.236,.024,.012).translate(bx,ty,z0+f*.354),'#c9bba2')});
+          put(new THREE.BoxGeometry(.235,.018,.695).translate(bx,ty-.001,z0),'#6b4a33');
+          [-.055,.055].forEach(u=>[-.27,-.09,.09,.27].forEach(v=>K.rose(bx+u,ty+.008,z0+v,cl,q)))});
+        /* the walks: everything round the beds, laid by pave() with the rest of the garden; lawn where a bed could not be laid */
+        K.pave(c,beds.map(e=>[e*.21-.128,e*.21+.128,-.358,.358]),[-1,1].filter(e=>!beds.includes(e)).map(e=>[e*.195-.105,e*.195+.105,-.3,.3]));
+        /* the arch stands over the middle walk at the head of the beds (a tunnel of them on between the beds), its posts on the walk's edges; clear of tree crowns and steps */
+        const AZ=-.33,arch=(c.i+c.j)%2===0&&[-1,1].every(e=>[...Array(3)].every((_,k)=>[-1,1].every(f=>gdnFree(x0+e*.09,z0+AZ+(k-(3-1)/2)*.09+f*.03,.02))));if(arch)K.arch(x0,ty,z0+AZ,0,q,P);
+        /* the visitor: a walk of the lot chosen by the town's own seed (the middle walk, under the arch, where the lot has one), walked to and fro along its middle line */
+        const r=rng((T.seed^0x7e57)+c.i*977+c.j*131),LN=[[0,-ZL+.04,0,ZR-.04],[.42,-.4,.42,.4],[-.42,-.4,-.42,.4]].concat(arch?[]:[[-.4,-.435,.4,-.435]],[[-.4,.435,.4,.435]]),
+          w=(k=>arch?LN[0]:LN[k])(Math.floor(r()*LN.length));
+        if([0,.25,.5,.75,1].every(f=>!onSteps(x0+w[0]+(w[2]-w[0])*f,z0+w[1]+(w[3]-w[1])*f,.04)))K.walker(x0,ty+.01,z0,w,['#e07a5f','#3d78b0','#f2a65a','#e86f9a','#69db7c','#ffb400'][Math.floor(r()*6)],.8,r())},
+      /* one of the town's people (two legs, a body, a head), its soles on the walk at y; it walks from (u0,v0) to (u1,v1) about the lot's middle (x0,z0) at a stroll,
+         pauses at each end to look at the roses, and walks back, its legs swinging. ph: where in its round it starts */
+      walker(x0,y,z0,[u0,v0,u1,v1],col,sc,ph){const o=new THREE.Group();o.position.set(x0,y-.028,z0);world.add(o);
+        const p=new THREE.Group();p.userData.person=1;o.add(p);const lg=mat(mix(col,'#2b2e36',.55)),LG=[-1,1].map(e=>{const h=new THREE.Group();h.position.set(e*.014*sc,.028+.05*sc,0);
+          const l=new THREE.Mesh(new THREE.CylinderGeometry(.011*sc,.012*sc,.05*sc,6),lg);l.position.y=-.025*sc;l.castShadow=true;h.add(l);p.add(h);return h});
+        const b=new THREE.Mesh(new THREE.CapsuleGeometry(.033*sc,.045*sc,3,8),mat(col));b.position.y=.028+.085*sc;const hd=new THREE.Mesh(SPH(.032*sc,10,8),mat('#f1c9a5'));hd.position.y=.028+.17*sc;
+        b.castShadow=hd.castShadow=true;p.add(b,hd);
+        const len=Math.hypot(u1-u0,v1-v0),go=len/.035,st=3,per=2*(go+st),yaw=Math.atan2(u1-u0,v1-v0);
+        anim.push(t=>{const f=(t/1000+ph*per)%per,back=f>=go+st,g=back?f-go-st:f,w=Math.min(1,Math.max(0,(g-st)/go)),k=back?1-w:w,moving=g>st&&w<1;
+          p.position.set(u0+(u1-u0)*k,0,v0+(v1-v0)*k);p.rotation.y=back?yaw+Math.PI:yaw;const sw=moving?Math.sin(k*len*90)*.45:0;LG[0].rotation.x=sw;LG[1].rotation.x=-sw});
+        anim[anim.length-1](0)},
+      draw(s,x0,ty,z0,q){const K=this,P=['#d7263d','#e84a6a','#f7c6d0','#ffd43b','#fbf7ea'];K.garden3(s,x0,ty,z0,q,P)}}
 ,/*[garden kinds]*/}}
     /* [nanolawn] under the 菜の花 a deeper green (the field's own ground) comes down with the plants (a flower instance, FLI): a sheet just over the lawn whose colour
        fades from the lawn at the field's outer edges (where the next plot is not field) to the deeper green a little way in, so the field has no hard edge */
@@ -5147,14 +5319,15 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
         /* [winterbloom] in winter each bed is a kerb of four walls round soil (wbRim, bare); its hedge stands in the soil (.091: 2.5 mm below its lowest clod) and flowers (wBlossom) */
         const bed=(cx,cz,w,d,ry)=>{if(winter)g.add(bedT.wb(B,'#d0c9bd',cx,.06,cz,w,d,.05,.015,.015,'soil'));else{B(w,.05,d,'#d0c9bd',cx,.06,cz);B(w-.03,.052,d-.03,'#7a5a40',cx,.06,cz,{},false)}const hm=hedgeM(w-.08,.08,Math.min(.09,d-.05),true,'round');/* round bushes bulge ~12% past their nominal size: the soil is only a little wider than the hedge */hm.position.set(cx,winter?.091:.11,cz+(d>.15?d/2-.065:0));if(winter)bedT.wbl(hm);g.add(hm)};
         [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{bed(a*.7,b*.82,.42,.14);if(winter)g.add(bedT.wb(B,'#d0c9bd',a*.86,.057,b*.5,.13,.5,.053,.015,.015,'soil'));else{B(.13,.053,.5,'#d0c9bd',a*.86,.057,b*.5);B(.1,.043,.47,'#7a5a40',a*.86,.069,b*.5,{},false)}/* the side bed, butting onto the corner bed; its kerb and soil start a little lower than the paving's and the corner bed's, so no underside shares their plane */;const m=hedgeM(.4,.075,.085,true);m.position.set(a*.86,winter?.091:.11,b*.5);if(winter)bedT.wbl(m);m.rotation.y=Math.PI/2;g.add(m);tree(a*.72,b*.62,.48,winter?'#f38db3':undefined)/* the landmark tree helper by season: blossom in spring, green in summer, autumn leaves; in winter the bare cherry */});
-        /* the base: grey concrete with corner footings under the legs, a glass door, the red name board */
-        const BS=.31,by=.064;B(BS*2,.2,BS*2,'#c9c6c0',0,by,0);B(BS*2+.02,.02,BS*2+.02,'#b9b5ae',0,by+.2,0);
-        [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>B(.15,.27,.15,'#bdb9b2',a*.36,by,b*.36));
+        /* [towerbase] the base: a hall of grey concrete (after the podiums of 東京タワー, 通天閣 and 京都タワー), HB high, corner footings under the legs standing .07 above its cap, a glass door under a slim canopy, the red name board higher up with wall between; everything above the base stands HB-.2 higher than before */
+        const BS=.31,by=.064,HB=.33;B(BS*2,HB,BS*2,'#c9c6c0',0,by,0);B(BS*2+.02,.02,BS*2+.02,'#b9b5ae',0,by+HB,0);
+        [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>B(.15,HB+.07,.15,'#bdb9b2',a*.36,by,b*.36));
+        B(.3,.012,.066,'#b9b5ae',0,by+.138,BS+.027)/* the canopy: its back 6 mm into the wall, its underside 8 mm over the door's top */;
         B(.15,.13,.012,'#4a5058',0,by,BS+.004,{},false);B(.13,.12,.014,lit?winLit:'#6fb6e0',0,by,BS+.006,lit?emis:{roughness:.5,metalness:0},false);B(.004,.12,.016,'#4a5058',0,by,BS+.008,{},false);
-        B(.34,.07,.02,'#ffffff',0,by+.135,BS+.01,{},false);sign('展望タワー','#d6413a','#ffffff',.32,.06,0,by+.17,BS+.022);
+        B(.34,.07,.02,'#ffffff',0,by+.235-.035,BS+.01,{},false);sign('展望タワー','#d6413a','#ffffff',.32,.06,0,by+.235,BS+.022);
         /* square box-section members between two points */
         const sq=(ax,ay,az,bx,by2,bz,w,c)=>{const A=new THREE.Vector3(ax,ay,az),Bv=new THREE.Vector3(bx,by2,bz),m=add(new THREE.BoxGeometry(w,A.distanceTo(Bv),w),c,(ax+bx)/2,(ay+by2)/2,(az+bz)/2);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),Bv.clone().sub(A).normalize());return m};
-        const LG=[[-1,-1],[1,-1],[1,1],[-1,1]],y0=by+.27,DY=1.6,NS=6,leg=f=>.36*(1-f)+.13*f;
+        const LG=[[-1,-1],[1,-1],[1,1],[-1,1]],y0=by+HB+.07,DY=1.4+HB,NS=6,leg=f=>.36*(1-f)+.13*f;
         for(let s=0;s<NS;s++){const f0=s/NS,f1=(s+1)/NS,r0=leg(f0),r1=leg(f1),ya=y0+f0*(DY-y0),yb=y0+f1*(DY-y0),c=s%2?wht:red;
           LG.forEach(([a,b],e)=>{const [c2,d2]=LG[(e+1)%4];sq(a*r0,ya,b*r0,a*r1,yb,b*r1,.042,c);
             /* X-bracing set just inside the legs' faces */const i0=r0-.012,i1=r1-.012;sq(a*i0,ya,b*i0,c2*i1,yb,d2*i1,.013,wht);sq(c2*i0,ya,d2*i0,a*i1,yb,b*i1,.013,wht);
@@ -6274,13 +6447,9 @@ const RFend=(xe,sg)=>{const xm=xe-sg*.055,xi=xm-sg*.03,mz=TZ-.2,gy=x=>Math.abs(x
           const sfFace=(n,tx,w,h,px,py,pz,ry=0,glow=0,warm=false)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial(Object.assign({map:tx,roughness:.5,metalness:0,name:'lamp'},glow>0?{emissive:warm?'#ffe6c4':'#ffffff',emissiveMap:tx,emissiveIntensity:glow}:{})));
             m.position.set(px,py,pz);m.rotation.y=ry;m.receiveShadow=true;g.add(m);return sfTag(m,n)};
           const sfLit=k=>!lit?0:k==='box'?(night?.62:.45):k==='letters'?(night?1.1:.8):(night?.3:.18);
-          /* glass with a lobby behind it: the hall's back wall, ceiling lights, the ticket gates and a timetable; by day the sky's reflection lies over it, at dusk and night the hall is lit */
-          const sfLobby=(n,w,h,px,py,pz,o={})=>{const tx=sfTex(w,h,(x,W,H)=>{const day=!lit,gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,day?'#56616b':'#f6e7c8');gr.addColorStop(.72,day?'#7d858c':'#fff3da');gr.addColorStop(.74,day?'#4a4f55':'#cfc3ad');gr.addColorStop(1,day?'#3b3f44':'#b9ad97');x.fillStyle=gr;x.fillRect(0,0,W,H);
-              x.fillStyle=day?'rgba(230,240,248,.55)':'#fffdf4';for(let q=0;q<Math.max(2,Math.round(W/H*2.2));q++){const lx=(q+.5)/Math.max(2,Math.round(W/H*2.2))*W;x.fillRect(lx-W*.05,H*.05,W*.1,H*.025)}
-              if(o.gates!==false){const n2=Math.max(2,Math.round(W/H*2.4));x.fillStyle=day?'#2d3238':'#8c8f94';for(let q=0;q<n2;q++){const gx=(q+.5)/n2*W;x.fillRect(gx-W*.022,H*.56,W*.044,H*.2);x.fillStyle=day?'#3b6d5a':'#62c49a';x.fillRect(gx-W*.012,H*.56,W*.024,H*.025);x.fillStyle=day?'#2d3238':'#8c8f94'}}
-              if(o.board!==false){x.fillStyle=day?'#2a2d31':'#3a3d42';x.fillRect(W*.62,H*.2,W*.26,H*.16);x.fillStyle=day?'#8a6a2a':'#ffb84a';for(let r=0;r<3;r++)x.fillRect(W*.64,H*(.23+r*.045),W*.18,H*.018)}
-              if(day){const rf=x.createLinearGradient(0,0,W,H);rf.addColorStop(0,'rgba(220,235,245,.55)');rf.addColorStop(.35,'rgba(200,220,235,.18)');rf.addColorStop(.36,'rgba(255,255,255,.32)');rf.addColorStop(.42,'rgba(200,220,235,.08)');rf.addColorStop(1,'rgba(160,185,205,.3)');x.fillStyle=rf;x.fillRect(0,0,W,H)}},1400);
-            const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial(Object.assign({map:tx,roughness:.12,metalness:.15,name:'lamp'},lit?{emissive:'#ffffff',emissiveMap:tx,emissiveIntensity:night?.95:.7}:{})));m.position.set(px,py,pz);m.rotation.y=o.ry||0;m.receiveShadow=true;g.add(m);return sfTag(m,n)};
+          /* [stationinside] the doors' glass: clear, a faint blue-grey tint and a faint diagonal sheen (no picture), so the hall behind it (a real room) shows through and shifts behind the frames as the camera moves */
+          const sfGlass=(n,w,h,px,py,pz)=>{const tx=sfTex(w,h,(x,W,H)=>{const rf=x.createLinearGradient(0,0,W,H);rf.addColorStop(0,'rgba(255,255,255,.55)');rf.addColorStop(.3,'rgba(255,255,255,.12)');rf.addColorStop(.33,'rgba(255,255,255,.5)');rf.addColorStop(.4,'rgba(255,255,255,.08)');rf.addColorStop(1,'rgba(255,255,255,.22)');x.fillStyle=rf;x.fillRect(0,0,W,H)},512);
+            const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({color:lit?'#e8e4dc':'#d6e6ef',map:tx,transparent:true,opacity:lit?.2:.5,depthWrite:false,roughness:.1,metalness:0}));m.position.set(px,py,pz);g.add(m);return sfTag(m,n)};
           /* a window pane the night pass may switch off like the app's other windows (same colour, material and draw order as the three panes it replaces) */
           const sfPane=(n,w,h,px,py,pz,day='#9fb8c9')=>sfTag(add(new THREE.BoxGeometry(w,h,.004),lit?winLit:day,px,py,pz,lit?emis:{roughness:.15,metalness:.1},false),n);
           /* a frame of four bars round an opening (centre cx, bottom y0), standing proud of the face at fz by dep */
@@ -6306,14 +6475,16 @@ const RFend=(xe,sg)=>{const xm=xe-sg*.055,xi=xm-sg*.03,mz=TZ-.2,gy=x=>Math.abs(x
             [[0,r*.6,.006,.012],[r*.45,0,.001,.012]].forEach(([a,b,dp,zc])=>{const L=Math.hypot(a,b),t=.004,u=(L-t)/2/L,h=sAdd(n,new THREE.BoxGeometry(r*.1,L+t,dp),'#2b2e36',cx+a*u,cy+b*u,fz+(dp>.003?.012:.012),{},false);h.rotation.z=-Math.atan2(a,b)});
           };
           /* the house: walls up to WT (a little taller than before, so a door of about 2 m, a canopy and a name board fit under the eaves) and the tiled gable roof on them */
-          const sfHouse=(wall,plinth,roof,WT=.40)=>{B(W,WT-.03,D,wall,0,.03,SZ);B(W+.02,.04,D+.02,plinth,0,.03,SZ);
+          /* [stationinside] the hall behind the front doors: half its width LBX, its back wall's face LBZ, its ceiling LBY; the door opening in the 2 cm front wall (LBO: its half width and its top, the doors' and transom's) */
+          const LBX=.25,LBZ=FZ-.3,LBY=.33,LBO=[.15,FL+.212];
+          const sfHouse=(wall,plinth,roof,WT=.40)=>{/* [stationinside] the walls, hollow behind the doors: the back part, the parts either side of the hall, the slab over it, the front wall beside and over the door opening */B(W,WT-.03,LBZ-(SZ-D/2),wall,0,.03,(SZ-D/2+LBZ)/2);[-1,1].forEach(s=>{B(W/2-LBX,WT-.03,FZ-LBZ,wall,s*(W/2+LBX)/2,.03,(LBZ+FZ)/2);B(LBX-LBO[0],LBY-.03,.02,wall,s*(LBX+LBO[0])/2,.03,FZ-.01)});B(2*LBX,WT-LBY,FZ-LBZ,wall,0,LBY,(LBZ+FZ)/2);B(2*LBO[0],LBY-LBO[1],.02,wall,0,LBO[1],FZ-.01);B(W+.02,.04,D+.02,plinth,0,.03,SZ);
             const rf=new THREE.CylinderGeometry(.24,.24,W+.14,3,1);rf.rotateZ(Math.PI/2);rf.rotateX(Math.PI/6);rf.scale(1,.45,(D+.16)/.415);add(rf,winter?'#e9edf1':roof,0,WT+.05,SZ);/* [stationpoke] the ridge cap (棟) sits on the ridge (its apex at WT+.158): 1.8 cm wide, 4 mm proud of the apex, its foot 1 mm into both slopes, a shade darker than the roof (paler under snow), overhanging each gable by 5 mm (the old dark bar lay 2-4 cm under the ridge, inside the roof, and only its ends stuck out of the gables as two dark blocks) */B(W+.15,.011,.018,winter?'#cdd3da':'#4b535e',0,WT+.151,SZ);return WT-.004};
 /* [stationfront 1] 駅名看板（地方駅の駅舎看板）: a white box sign under the eaves with the name in large kanji and its reading in hiragana under it, a band in the line's colour along its foot, lit from within at dusk and night;
    a flat canopy with a fascia on two square posts and down-lights; aluminium-framed glass doors with a transom; a tiled dado; framed windows; the clock on the wall beside the sign */
           {const EV=sfHouse('#f3efe6','#cdc6b8','#5b6470'),AL='#b9bfc6',DK='#5d646e';
             /* tiled dado either side of the doors, with a capping strip */[-1,1].forEach(s=>{sB('dado',.205,.072,.005,'#d6cdbd',s*.283,FL,FZ+.0025,{},false);sB('dado',.209,.006,.009,'#bcb2a1',s*.283,FL+.072,FZ+.0045,{},false)});
             /* doors: two pairs of aluminium-framed glass doors, the lobby behind them, a transom over them */
-            const DW=.3,DH=.19,TT=.022;sfLobby('door glass',DW,DH+TT,0,FL+(DH+TT)/2,FZ+.003);sfPane('transom',DW,TT-.008,0,FL+DH+.008+(TT-.008)/2,FZ+.0045);
+            const DW=.3,DH=.19,TT=.022;sfGlass('door glass',DW,DH+TT,0,FL+(DH+TT)/2,FZ+.003);
             sfFrame('door frame',0,FL,DW,DH+TT,FZ,.009,.013,AL,{metalness:.5,roughness:.35,noBottom:true});sB('door frame',DW,.008,.012,AL,0,FL+DH,FZ+.006,{metalness:.5,roughness:.35},false);
             [-.075,0,.075].forEach(px=>sB('door frame',px?.008:.012,DH-.014,.012,AL,px,FL+.014,FZ+.006,{metalness:.5,roughness:.35},false));sB('door frame',DW,.014,.012,AL,0,FL,FZ+.006,{metalness:.5,roughness:.35},false);
             [-.0035,.0035,-.075,.075].forEach(px=>{sRod('handle',px,FL+.08,FZ+.0155,px,FL+.13,FZ+.0155,.0018,'#e4e7ea');[.085,.125].forEach(h=>{sAdd('handle',new THREE.BoxGeometry(.0025,.0025,.003),'#e4e7ea',px,FL+h,FZ+.013,{},false).rotation.z=Math.PI/4})});
@@ -6331,10 +6502,23 @@ const RFend=(xe,sg)=>{const xm=xe-sg*.055,xi=xm-sg*.03,mz=TZ-.2,gy=x=>Math.abs(x
             /* windows: aluminium frames, a mullion, a sill; the panes are the app's own lit windows */
             [-1,1].forEach(s=>{const wx=s*.29,wy=FL+.095,ww=.11,wh=.11;sfPane('window',ww,wh,wx,wy+wh/2,FZ+.002);sfFrame('window frame',wx,wy,ww,wh,FZ,.006,.009,AL,{metalness:.5,roughness:.35});sB('window frame',.005,wh,.006,AL,wx,wy,FZ+.0073,{},false);sB('sill',ww+.024,.006,.016,'#d9d4ca',wx,wy-.012,FZ+.008)});
             sfClock('clock',.33,(SY+SH/2+.01),FZ,.026)}
-          /* a ticket gate inside the door line, seen through the glass */for(let q=0;q<3;q++)B(.04,.06,.1,'#c9ced6',-.08+q*.08,.03,SZ+D/2-.06)
+          /* [stationinside] the hall (駅のコンコース) behind the doors, after a small local station's: a pale floor, walls and ceiling lit by two rows of ceiling lights (on by day, warm at dusk and night); three automatic ticket gates (自動改札機) 1.3 m in; two ticket machines (券売機) on the left wall under a lit fare map (運賃表); the ticket window (窓口) on the right; a departure board (発車標) hanging over the gates, its foot 1.45 m up, under the transom bar. Nothing here casts or takes shadows */
+          {const LI=(c,k)=>({emissive:lit?mix(c,'#ffc98a',.55):c,emissiveIntensity:k*(night?1.25:lit?.9:.3)}),L=(n,w,h,d,c,px,py,pz,k=.6,o={})=>{const m=sB(n,w,h,d,c,px,py,pz,Object.assign(LI(c,k),o),false);m.receiveShadow=false;return m},LED=c=>({emissive:c,emissiveIntensity:lit?1.2:.8,name:'lamp'}),F0=FL+.004,HZ=FZ-.02,HD=HZ-LBZ,ZC=(LBZ+HZ)/2,TXT=(w,h,bg,draw)=>sfTex(w,h,(x,W,H)=>{x.fillStyle=bg;x.fillRect(0,0,W,H);draw(x,W,H)},4096,SFG);
+            /* the room: floor (and the door opening's floor), back and side walls on it, the ceiling over them, the lights under it */
+            L('hall floor',LBX*2,.004,HD,'#d9d3c7',0,FL,ZC);L('hall floor',LBO[0]*2,.004,.018,'#d9d3c7',0,FL,HZ+.009);L('hall wall',LBX*2,LBY-.004-F0,.004,'#efe8dc',0,F0,LBZ+.002);[-1,1].forEach(s=>L('hall wall',.004,LBY-.004-F0,HD-.004,'#efe8dc',s*(LBX-.002),F0,ZC+.002));L('hall ceiling',LBX*2,.004,HD,'#f6f4ef',0,LBY-.004,ZC);[LBZ+.07,LBZ+.2].forEach(z=>sB('hall light',.36,.003,.012,'#fffaf0',0,LBY-.007,z,{emissive:'#fff2d8',emissiveIntensity:lit?(night?1.6:1.2):.7,name:'lamp'},false));
+            /* the gates: light grey bodies 1 m high, a green stripe, a dark lid with the blue IC-card reader at the entry end, a small lit display facing the doors, the flaps half closed across each lane */
+            const GZ=LBZ+.11,GL=.09,GH=.095,GX=[-.19,-.105,-.02];GX.forEach((x,i)=>{L('gate',.022,GH,GL,'#dde1e6',x,F0,GZ,.45);L('gate',.028,.012,GL-.008,'#2f9a6a',x,F0+.05,GZ,.4);L('gate',.022,.004,GL*.6,'#3a4d63',x,F0+GH,GZ+GL*.2,.4);sB('gate',.016,.002,.016,'#5cc8f0',x,F0+GH+.004,GZ+GL/2-.014,LED('#5cc8f0'),false);sB('gate',.012,.01,.002,'#7be3a3',x,F0+GH-.022,GZ+GL/2+.001,LED('#7be3a3'),false);[-1,1].forEach(s=>{if(i===0&&s<0||i===GX.length-1&&s>0)return;L('gate',.02,.028,.003,'#d9e1e8',x+s*.021,F0+.045,GZ,.5)})});
+            /* the ticket machines on the left wall, facing the room: silver, a lit screen, the coin and note slots; the fare map over them, lit from behind */
+            const MX=-LBX+.004;[.385,.425].forEach(z=>{L('ticket machine',.032,.14,.036,'#d5d9de',MX+.016,F0,z,.5);L('ticket machine',.004,.036,.026,'#2d6fb3',MX+.034,F0+.07,z,.3,LED('#6fb4f0'));L('ticket machine',.004,.012,.026,'#4a5058',MX+.034,F0+.045,z,.4)});
+            sB('fare map',.003,.06,.09,'#c9ced3',MX+.0015,F0+.155,.405,{},false);sfFace('fare map',TXT(.084,.054,'#ffffff',(x,W,H)=>{x.fillStyle='#16181c';x.font=`700 ${H*.13}px ${SFG}`;x.textAlign='center';x.textBaseline='middle';x.fillText('運賃表',W/2,H*.12);x.strokeStyle=stc;x.lineWidth=H*.05;x.beginPath();x.moveTo(W*.06,H*.55);x.lineTo(W*.94,H*.55);x.stroke();for(let q=0;q<7;q++){const px=W*(.08+q*.14);x.fillStyle=q===3?'#d8352a':'#ffffff';x.strokeStyle=q===3?'#d8352a':stc;x.lineWidth=H*.02;x.beginPath();x.arc(px,H*.55,H*.045,0,7);x.fill();x.stroke();x.fillStyle='#16181c';x.font=`700 ${H*.1}px ${SFG}`;if(q!==3)x.fillText(String(140+Math.abs(q-3)*50),px,H*.75)}}),.084,.054,MX+.0055,F0+.185,.405,Math.PI/2,lit?(night?.9:.7):.45);
+            /* the ticket window: a counter with a wooden top, the frame of its glass screen, its green sign */
+            const WX=.115,WZ=GZ+.005;L('ticket window',.17,.1,.03,'#c9cfd6',WX,F0,WZ,.4);L('ticket window',.176,.006,.036,'#b98d5e',WX,F0+.1,WZ,.4);[-1,1].forEach(s=>L('ticket window',.004,.064,.004,'#aeb4bb',WX+s*.082,F0+.106,WZ,.4));L('ticket window',.168,.004,.004,'#aeb4bb',WX,F0+.17,WZ,.4);L('ticket window',.06,.02,.004,'#2f7d5b',WX,F0+.174,WZ,.3);sfFace('ticket window',TXT(.056,.016,'#2f7d5b',(x,W,H)=>{x.fillStyle='#ffffff';x.font=`700 ${H*.7}px ${SFG}`;x.textAlign='center';x.textBaseline='middle';x.fillText('窓口',W/2,H*.54)}),.056,.016,WX,F0+.184,WZ+.0045,0,lit?(night?.9:.7):.4);
+            /* the departure board over the gates: black, two lines of amber lettering, the train's kind in its colour; on two rods from the ceiling */
+            const BW=.15,BH=.034,BY=F0+.145,BX=GX[1],BZ0=GZ;L('departure board',BW+.008,BH+.008,.012,'#1d2024',BX,BY-.004,BZ0,.1);[-1,1].forEach(s=>sRod('departure board',BX+s*.06,BY+BH+.004,BZ0,BX+s*.06,LBY-.004,BZ0,.0015,'#8a9098'));sfFace('departure board',TXT(BW,BH,'#101215',(x,W,H)=>{x.font=`700 ${H*.3}px ${SFG}`;x.textBaseline='middle';[['普通','#7be37b','上り','10:12'],['快速','#ff7a4a','下り','10:30']].forEach(([k,kc,d,tm],r)=>{const y=H*(.28+r*.45);x.textAlign='left';x.fillStyle=kc;x.fillText(k,W*.05,y);x.fillStyle='#ffb340';x.fillText(d,W*.36,y);x.textAlign='right';x.fillText(tm,W*.95,y)})}),BW,BH,BX,BY+BH/2,BZ0+.0085,0,lit?(night?1.1:.9):.7);
+          }
           /* the way through to the platform (after small Japanese stations): a glazed door in the back wall; outside it a landing at the floor's level (the plinth's top) with an IC-card reader post (簡易改札機); from the landing three steps and, beside them, a gentle ramp (スロープ) up to the platform's deck, with handrails where they stand clear of the house and the platform */
           {const BZ=SZ-D/2,FL=.07,PT=.14,pv='#d6d1c7',pv2='#cdc7bb',hr=x=>FL+Math.min(1,Math.max(0,(x-.02)/.38))*(PT-FL)/* [stationpoke] the ramp's floor: level (FL) for 5 cm past the door landing, up to .40, then level (PT) along its top landing to .55 */;
-            add(new THREE.BoxGeometry(.14,.143,.006),lit?winLit:'#a9c6dc',-.15,FL+.0745,BZ-.004,lit?emis:{roughness:.15},false);B(.006,.15,.008,'#7d858f',-.15,FL,BZ-.008,{},false);B(.16,.012,.012,'#7d858f',-.15,FL+.15,BZ-.006,{},false);
+            /* [stationdoor 2] the back door: an aluminium automatic sliding door (自動ドア, after rebuilt small stations): two full-height glass leaves meeting in the middle, no handles, the door engine's aluminium header, a yellow 「出口」 sign on it, a mat on the landing */{const DX=-.15,GL=lit?winLit:'#bcd0dc',GO=lit?Object.assign({},emis,{name:'lamp'}):{roughness:.12,metalness:.15},pane=(w,h,px,py,pz)=>sAdd('back door glass',new THREE.BoxGeometry(w,h,.002),GL,px,py+h/2,pz,GO,false);const OW=.17,OH=.2,AL='#b9bfc6',AM={metalness:.5,roughness:.35};sfFrame('back door frame',DX,FL,OW,OH,BZ-.012,.007,.012,AL,Object.assign({noBottom:true},AM));[-1,1].forEach(s=>{const cx=DX+s*OW/4,LW=OW/2,z=BZ-.006;pane(LW-.01,OH-.016,cx,FL+.008,z+.001);sB('back door leaf',.005,OH,.005,AL,cx-s*(LW/2-.0025),FL,z,AM,false);sB('back door leaf',.005,OH,.005,AL,cx+s*(LW/2-.0025),FL,z,AM,false);sB('back door leaf',LW-.01,.008,.005,AL,cx,FL,z,AM,false);sB('back door leaf',LW-.01,.008,.005,AL,cx,FL+OH-.008,z,AM,false)});/* the header: the door engine's cover over the frame, the sign on its face */const HY=FL+OH+.007;sB('back door header',OW+.03,.026,.018,AL,DX,HY,BZ-.009,AM,true);{const tx=sfTex(.054,.018,(x,W,H)=>{x.fillStyle='#f2c200';x.fillRect(0,0,W,H);sfT(x,'door sign','出口',W/2,H*.54,H*.78,W*.84,'#16181c',SFG,'700','center',.08)},4096,SFG);sfFace('back door sign',tx,.054,.018,DX,HY+.013,BZ-.0205,Math.PI,sfLit('box'))}/* the mat between the tactile blocks and the door */sB('back door mat',.15,.003,.022,'#4a4f57',DX,FL,BZ-.0245,{roughness:.95},false)}
             B(.24,FL-.03,.06,pv,-.15,.03,.08);[0,1,2].forEach(q=>B(.24,(PT-FL)*(q+1)/3+FL-.03,.04,q%2?pv2:pv,-.15,.03,.03-q*.04));
             /* [stationpoke] the ramp (スロープ) as barrier-free ramps are built: a level start beside the door landing, the slope, and a level landing (踊り場) at the platform's height at its top, 15 cm long (x .40 to .55: past the house's corner, beside the platform, which keeps its length) */{const s=new THREE.Shape([new THREE.Vector2(-.03,.03),new THREE.Vector2(.55,.03),new THREE.Vector2(.55,PT),new THREE.Vector2(.40,PT),new THREE.Vector2(.02,FL),new THREE.Vector2(-.03,FL)]);add(new THREE.ExtrudeGeometry(s,{depth:.18,bevelEnabled:false}),pv,0,0,-.07)}
             /* [slope-rail] each handrail is one bent tube (after barrier-free guidelines for ramps and stairs): it runs on unbroken, level for about 30 cm (.0225) past the ramp's foot
@@ -6591,7 +6775,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
    will reach the road before it could be off the track with .4 s to spare (cell.xta: ms to the train's arrival); that is at most .8 s before the alarm starts */
           /* [traindoor] the run in (RI) and the run out (RO) as before, with a 7 s stop (DW) between; DOP: the doors' opening (0 shut, 1 open), from .8 s after the stop, over .9 s,
    shut again .8 s before the start; always open where the line has no open end */
-          const W0=4000,RI=per*.3,DW=7000,RO=per*.45,PER=W0+RI+DW+RO,from=oN?aN:aP,to=oP&&oN?aP:from,xAt=ms=>{if(!oN&&!oP)return 0;const m=((ms%PER)+PER)%PER;if(m<W0)return from;const s=m-W0;return s<RI?from*(1-Math.sin(s/RI*Math.PI/2)):s<RI+DW?0:to*(1-Math.cos((s-RI-DW)/RO*Math.PI/2))};const DOP=ms=>{if(!oN&&!oP)return 1;const s=((ms%PER)+PER)%PER-W0-RI,e=u=>u<=0?0:u>=1?1:(1-Math.cos(u*Math.PI))/2;return Math.min(e((s-800)/900),e((DW-800-s)/900))},DMV=tr.children.filter(m=>m.userData.dk),TDR=o=>{DMV.forEach(m=>{m.position.x=m.userData.dk*.026*o});MAT.lp.emissiveIntensity=o>0?(lit?2.2:1.6):0;MAT.lp.color.set(o>0?'#ff5a46':'#6a1c1a');};R3.trainX=xAt;/* the train's half length (nose to nose; its meshes are built along x about its centre) */const tHL=(()=>{const B=new THREE.Box3();tr.traverse(m=>{if(m.isMesh){m.geometry.computeBoundingBox();B.union(m.geometry.boundingBox)}});return Math.max(-B.min.x,B.max.x)})();
+          const W0=4000,RI=per*.3,DW=7000,RO=per*.45,PER=W0+RI+DW+RO,from=oN?aN:aP,to=oP&&oN?aP:from,/* [trainrun] the runs as a real train drives them (RN: a run from rest, u its time 0..1: the pull builds up over 0..r, holds, fades away over d0..d1, then a steady speed; the distance covered, 0..1): the run out is one (a gentle start, steady acceleration fading as it gathers speed, then a steady run); the run in is one played backwards (a steady run in, the brake building up over half a second, even braking, the brake eased off over the last second so it stops softly at 0) */rp=(u,a,b)=>u<=a?0:u>=b?1:(u-a)/(b-a),RN=(r,d0,d1)=>{const a=u=>Math.min(rp(u,0,r),1-rp(u,d0,d1)),N=400,P=[0];let v=0;for(let i=1;i<=N;i++){const dv=a((i-.5)/N)/N;P.push(P[i-1]+(v+dv/2)/N);v+=dv}const f=u=>{const g=u*N,i=Math.min(g|0,N-1);return (P[i]+(P[i+1]-P[i])*(g-i))/P[N]};return f},RA=RN(.2,.71,.81),RD=RN(.1,.4,.85),xAt=ms=>{if(!oN&&!oP)return 0;const m=((ms%PER)+PER)%PER;if(m<W0)return from;const s=m-W0;return s<RI?from*RA(1-s/RI):s<RI+DW?0:to*RD((s-RI-DW)/RO)};const DOP=ms=>{if(!oN&&!oP)return 1;const s=((ms%PER)+PER)%PER-W0-RI,e=u=>u<=0?0:u>=1?1:(1-Math.cos(u*Math.PI))/2;return Math.min(e((s-800)/900),e((DW-800-s)/900))},DMV=tr.children.filter(m=>m.userData.dk),TDR=o=>{DMV.forEach(m=>{m.position.x=m.userData.dk*.026*o});MAT.lp.emissiveIntensity=o>0?(lit?2.2:1.6):0;MAT.lp.color.set(o>0?'#ff5a46':'#6a1c1a');};R3.trainX=xAt;/* the train's half length (nose to nose; its meshes are built along x about its centre) */const tHL=(()=>{const B=new THREE.Box3();tr.traverse(m=>{if(m.isMesh){m.geometry.computeBoundingBox();B.union(m.geometry.boundingBox)}});return Math.max(-B.min.x,B.max.x)})();
           anim.push(t=>{const x=xAt(t);tr.position.x=x;tr.visible=x>xs.neg-.7&&x<xs.pos+.7;TCL(t,x,xAt);TDR(DOP(t));
             /* after a jump in time (a hidden tab) every warning starts afresh */if(XC.lt!=null&&(t<XC.lt||t-XC.lt>1000))XC.forEach(X=>{X.w=false});XC.lt=t;
             {const XL=2800,XG=XL*.6,hz=tHL+.3;XC.forEach(X=>{let ta=1e9;for(let k=0;k*100<=XL+1000&&ta>1e8;k++)if(Math.abs(xAt(t+k*100)-X.lx)<hz)ta=k*100;const w=ta<=XL;if(w&&!X.w)X.t0=t;if(!w&&X.cl)X.tu=t;X.w=w;X.cl=w&&t-X.t0>XG;X.c.xw=w||t-(X.tu??-1e9)<700;X.c.xta=ta;X.c.xcl=X.cl})}
@@ -6983,7 +7167,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
         {const bx=.59,bz=.28;/* the rocks' ring kept 2 cm clear of the path's snow banks; the hot water, a milky green-turquoise (乳白色がかった緑の湯), keeps no snow */add(new THREE.CylinderGeometry(.3,.3,.012,28).scale(1,1,.75),new THREE.MeshStandardMaterial({color:night?'#3f7f78':'#74bfa8',roughness:.08,emissive:lit?'#2b6660':'#000000',emissiveIntensity:lit?.5:0}),bx,.07,bz,{},false).userData.nosnow=1;
           const rq=rng(T.seed^0x0e5);for(let q=0;q<22;q++){const a=q/22*Math.PI*2,r=.3+rq()*.03;add(new THREE.DodecahedronGeometry(.045+rq()*.02,0).scale(1,.7,1),'#8a857c',bx+Math.cos(a)*r,.07,bz+Math.sin(a)*r*.75)}
           /* bamboo screen: close-set canes with two ties, kept clear of the path and the rocks */for(let q=0;q<23;q++)CY(.013,.013,.36,6,q%2?(winter?'#c9d6a0':'#7fa34a'):(winter?'#bccb92':'#6f9640'),bx-.24+q*.026,.03,bz+.37);B(.6,.014,.03,'#5a4a30',bx+.05,.3,bz+.37);B(.6,.014,.03,'#5a4a30',bx+.05,.12,bz+.37);
-          [-1,1].forEach(e=>{const p=sitter(bx+e*.12,.06,bz-.06,'#f1c9a5',.8,e*.8);p.children.forEach(m=>{if(m.geometry.type==='CylinderGeometry')m.visible=false})});
+          [-1,1].forEach(e=>{const p=sitter(bx+e*.12,.06,bz-.06,'#f1c9a5',.8,e*.8);/* up to the shoulders in the hot water (top .076): only the head and the top of the shoulders show; the body, cut short, sits 6 mm over the bath's floor (.03), the folded legs hidden */p.position.y=-.004;p.children.forEach(m=>{const t=m.geometry.type;if(t==='CylinderGeometry')m.visible=false;else if(t==='CapsuleGeometry'){m.geometry.dispose();m.geometry=new THREE.CapsuleGeometry(.0264,.0012,3,8);m.position.y=.067}})});
           /* steam: soft puffs that rise, swell and fade; in winter (雪見風呂) thick: more and bigger puffs rising higher, a warm grey-white that is darker low down where it is dense, so it shows against the snow */
           const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);const tx=new THREE.CanvasTexture(c);
           const [nP,rise,s0,s1,op]=winter?[22,.8,.16,.45,.9]:[10,.55,.12,.3,.55],puffs=[];for(let q=0;q<nP;q++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthWrite:false,opacity:0}));g.add(sp);puffs.push([sp,rq()*6,(rq()-.5)*.4,(rq()-.5)*.3])}
@@ -7065,16 +7249,16 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
         /* podium of shops along the street with a canopy */
         B(1.7,.2,.5,'#ece6da',0,0,.3);B(1.6,.15,.012,lit?winLit:'#a9cde0',0,.02,.556,go,false);for(let q=0;q<=8;q++)B(.012,.16,.02,dark,-.8+q*.2,.02,.562);
         B(1.74,.02,.14,'#d8432f',0,.18,.62);B(1.72,.03,.52,'#cfc8bb',0,.2,.3);
-        /* tower A: tall, curtain wall with fins and a setback crown */
-        const tower=(px,pz,w,d,h,gl,col)=>{B(w+.02,.17,d+.02,'#cfc8bb',px,.03,pz);TB(w-.04,.13,.012,tG,px,.03,pz+d/2+.006,false);TB(w,h,d,gl,px,.2,pz);for(let f=1;f*.14<h;f++)B(w+.014,.018,d+.014,frm,px,.2+f*.14,pz,{},false);
-          for(let q=0;q<=6;q++){B(.016,h-.003,.02,col,px-w/2+q*w/6,.2,pz+d/2+.006,{},false);B(.02,h-.003,.016,col,px+w/2+.006,.2,pz-d/2+q*d/6,{},false)}/* [newtownfin] the fins stop just under the roof edge: no top face in the roof's plane */
+        /* tower A: tall, curtain wall with fins and a setback crown. [towerbottom] The curtain wall runs down to the paving (.03): no plinth, the ground storey the same glass, fins and floor bands as the floors above (H: the glass's height from the paving to the crown) */
+        const tower=(px,pz,w,d,h,gl,col)=>{const H=h+.17;TB(w,H,d,gl,px,.03,pz);for(let f=0;f*.14<h;f++)B(w+.014,.018,d+.014,frm,px,.2+f*.14,pz,{},false);
+          for(let q=0;q<=6;q++){B(.016,H-.003,.02,col,px-w/2+q*w/6,.03,pz+d/2+.006,{},false);B(.02,H-.003,.016,col,px+w/2+.006,.03,pz-d/2+q*d/6,{},false)}/* [newtownfin] the fins stop just under the roof edge: no top face in the roof's plane */
           TB(w*.7,.16,d*.7,gl,px,.2+h,pz);B(w*.72,.02,d*.72,frm,px,.36+h,pz);B(w*.3,.12,w*.3,'#b9c0c8',px-w*.15,.38+h,pz);
           const an=CY(.006,.008,.22,5,'#c9ccd1',px+w*.2,.38+h,pz)};
         tower(-.5,-.5,.48,.44,1.35,tG,'#ffffff');tower(-.02,-.62,.34,.32,.95,tG2,'#ffffff');
         /* rooftop garden on the podium */
         for(let q=0;q<6;q++){B(.1,.04,.1,'#bfb6a3',-.78+q*.3,.23,.42);const tm=treeM(T.season==='秋'?'#e08a3a':'#5aa35a',q*7+3,.18);if(tm){tm.position.set(-.78+q*.3,.27,.42);g.add(tm)}}
         /* tower under construction: concrete core, open slabs, columns, the lower floors glazed, scaffold with mesh on the top */
-        const bx=.48,bz=-.42,nf=7,fh=.13;B(.48,.17,.44,'#b9b4ab',bx,.03,bz);B(.14,nf*fh+.16,.14,'#b9b4ab',bx,.2,bz);
+        const bx=.48,bz=-.42,nf=7,fh=.13;B(.48,.17,.44,'#b9b4ab',bx,.03,bz);B(.14,nf*fh,.14,'#b9b4ab',bx,.2,bz);/* [coretop] the core stops just under the top floor's upper face (nf*fh: 6 mm below it), so nothing stands above the deck */
         for(let f=0;f<nf;f++){B(.48,.026,.44,'#f2f0ec',bx,.2+f*fh+.11,bz);if(f<nf-1)[[-1,-1],[1,-1],[-1,1],[1,1],[0,1],[0,-1]].forEach(([a,b])=>B(.02,fh-.02,.02,'#c4bfb6',bx+a*.21,.2+f*fh+.13,bz+b*.19))}
         for(let f=0;f<3;f++){TB(.46,fh-.02,.012,tG,bx,.2+f*fh+.13,bz+.21,false);TB(.012,fh-.02,.42,tG,bx+.23,.2+f*fh+.13,bz,false)}
         {const top=.2+(nf-2)*fh+.11;for(let q=0;q<=6;q++){B(.006,fh*2,.006,'#c9a227',bx-.25+q*.083,top,bz+.24,{},false);B(.006,fh*2,.006,'#c9a227',bx+.26,top,bz-.21+q*.07,{},false)}
@@ -7085,11 +7269,21 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
         /* [crane2] parts for the crane body: bxg a box, rg a round bar between two points (6 sides, as rod()), put merges parts of one colour into one mesh;
            truss: a lattice beam along x (a jib): chords as bars, Warren bracing zigzagging along each face, every brace ending on a chord's axis inside the chord, a little in from the chord ends (those ends sit in a root or tip box; ins may be [root,tip], 0 where the next length of the beam goes on) */
         const CQ=new THREE.Vector3(0,1,0),bxg=(w,h,d,x,y,z)=>new THREE.BoxGeometry(w,h,d).translate(x,y,z),
-          rg=(a,b,r)=>{const A=new THREE.Vector3(...a),Bv=new THREE.Vector3(...b),c=new THREE.CylinderGeometry(r,r,A.distanceTo(Bv),6);c.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(CQ,Bv.clone().sub(A).normalize()));return c.translate((A.x+Bv.x)/2,(A.y+Bv.y)/2,(A.z+Bv.z)/2)},
-          put=(gs,c,par=jib)=>{const m=new THREE.Mesh(BGU.mergeGeometries(gs,false),c.isMaterial?c:mat(c));m.castShadow=m.receiveShadow=true;par.add(m);return m},
+          rg=(a,b,r)=>{const A=new THREE.Vector3(...a),Bv=new THREE.Vector3(...b),c=new THREE.CylinderGeometry(r,r,A.distanceTo(Bv),6);c.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(CQ,Bv.clone().sub(A).normalize()));c.userData.rod=r<.006;return c.translate((A.x+Bv.x)/2,(A.y+Bv.y)/2,(A.z+Bv.z)/2)},
+          /* [craneshadow] the sun's shadow map has texels of 1.1-1.4 cm: a part thinner than that (a bar, a rope, a plate seen edge-on) lands on a different set of texels each frame
+             as the crane moves, and its shadow broke into dashes that came and went. So only solid parts at least 1.15 cm every way cast (thin ones are put in a mesh of their own
+             that casts none); on the moving crane, a mesh only of slender parts (bars, ropes) takes no shadow either. shd: an unseen solid that only casts a shadow
+             (writes neither colour nor depth), standing in for a shape the thin parts make up */
+          V3=new THREE.Vector3(),dims=q=>(q.boundingBox||q.computeBoundingBox(),q.boundingBox.getSize(V3).toArray().sort((a,b)=>a-b)),fat=q=>!q.userData.rod&&dims(q)[0]>=.0115,slim=q=>q.userData.rod||dims(q)[1]<.0115,
+          put=(gs,c,par=jib)=>{const M=c.isMaterial?c:mat(c),f=gs.filter(fat),n=gs.filter(q=>!fat(q)),mk=(a,cs)=>{const m=new THREE.Mesh(BGU.mergeGeometries(a,false),M);m.castShadow=cs;m.receiveShadow=cs||par===g||!a.every(slim);par.add(m);return m};
+            let m;if(n.length)m=mk(n,false);if(f.length)m=mk(f,true);return m},
+          SHM=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}),shd=(geo,par)=>{const m=new THREE.Mesh(geo,SHM);m.castShadow=true;m.raycast=()=>{};par.add(m);return m},
           truss=({x0,x1,n,C0,C1,F,par,col,bands=[[x0,x1,col]],rc=.0042,rl=.0024,ins=.012})=>{const at=(i,x)=>{const s=(x-x0)/(x1-x0);return [x,C0[i][0]+(C1[i][0]-C0[i][0])*s,C0[i][1]+(C1[i][1]-C0[i][1])*s]},bc={},lg=[],sg=Math.sign(x1-x0),[ia,ib]=[].concat(ins,ins),xa=x0+sg*ia,xb=x1-sg*ib;
             bands.forEach(([a,b,c])=>(bc[c]=bc[c]||[]).push(...C0.map((_,i)=>rg(at(i,a),at(i,b),rc))));Object.entries(bc).forEach(([c,gs])=>put(gs,c,par));
-            for(let k=0;k<n;k++){const p=xa+(xb-xa)*k/n,q=xa+(xb-xa)*(k+1)/n;F.forEach(([i,j])=>{const [u,v]=k%2?[j,i]:[i,j];lg.push(rg(at(u,p),at(v,q),rl))})}put(lg,col,par)},
+            for(let k=0;k<n;k++){const p=xa+(xb-xa)*k/n,q=xa+(xb-xa)*(k+1)/n;F.forEach(([i,j])=>{const [u,v]=k%2?[j,i]:[i,j];lg.push(rg(at(u,p),at(v,q),rl))})}put(lg,col,par);
+            /* [craneshadow] the lattice's shadow: a solid beam between the chords' axes, tapering with it (a solid, so it throws a band from any side, never a thin line) */
+            {const pg=new THREE.BoxGeometry(1,1,1).translate(.5,0,0),P=pg.attributes.position;for(let k=0;k<P.count;k++){const s=P.getX(k);
+              P.setXYZ(k,x0+(x1-x0)*s,P.getY(k)*2*(C0[0][0]+(C1[0][0]-C0[0][0])*s),P.getZ(k)*2*(C0[0][1]+(C1[0][1]-C0[0][1])*s))}pg.computeVertexNormals();shd(pg,par)}},
           /* the operator's cab: a white base, glazing all round (lit at night), a white roof a little wider */
           cabin=(x,y,z,w,h,d)=>{put([bxg(w,h*.3,d,x,y+h*.15,z),bxg(w+.004,h*.1,d+.004,x,y+h*.95,z)],'#f1f3f5');put([bxg(w-.004,h*.6,d-.004,x,y+h*.6,z)],lit?mat(winLit,emis):mat('#3c4852',{roughness:.35}))},
           /* the mast: four square chords the whole height, and in each face a brace zigzagging from section to section (horizontals at the joints between).
@@ -7113,7 +7307,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
           const Wc='#f3f4f5',Rc='#d93a2b',Gm='#5d636b',Dk='#41464e',Rp='#555',AP=[-.12,.3,0],L=.6/* the jib: foot pin to head sheave */,RF=.0117/* a fall's offset from its sheave's axle */,
             shv=(x,y,par,z=0)=>put([new THREE.CylinderGeometry(.0105,.0105,.007,14),...[-1,1].map(e=>new THREE.CylinderGeometry(.0125,.0125,.0015,14).translate(0,e*.00425,0))].map(q=>q.rotateX(Math.PI/2).translate(x,y,z)),Dk,par),
             pin=(x,y,l,r)=>new THREE.CylinderGeometry(r,r,l,8).rotateX(Math.PI/2).translate(x,y,0);
-          mast(.035,'#eef0f2');slew();
+          mast(.035,'#eef0f2');slew();shd(bxg(.06,mh,.06,cx,Y+mh/2,cz),g)/* [craneshadow] the mast's shadow: a solid post inside its four corner posts */;
           /* the mast: a joint ring round every chord at each section joint; a ladder up its back face on stand-offs to the horizontals */
           {const a=[],l=[],z=cz-.05,y1=Y+mh-.004;for(let s=1;s<10;s++)[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([u,v])=>a.push(bxg(.018,.014,.018,cx+u*.035,Y+s*mh/10,cz+v*.035)));put(a,'#eef0f2',g);
             [-.01,.01].forEach(x=>{l.push(rg([cx+x,Y-.002,z],[cx+x,y1,z],.0015));for(let s=1;s<10;s++)l.push(rg([cx+x,Y+s*mh/10,z],[cx+x,Y+s*mh/10,cz-.035],.0012))});
@@ -7126,7 +7320,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
           /* the slewing deck, the jib's foot brackets and pin, the machinery house with its red band, door and louvre, the counterweight slabs */
           put([bxg(.405,.03,.17,-.1175,.051,0),...[-1,1].map(e=>bxg(.03,.05,.008,.065,.075,e*.036)),bxg(.17,.09,.12,-.15,.111,0)],Wc);
           put([bxg(.176,.014,.128,-.15,.11,0)],Rc);put([bxg(.03,.032,.004,-.11,.086,.061),bxg(.04,.028,.004,-.18,.086,-.061)],Gm);put([pin(.065,.09,.086,.006)],Dk);
-          put([0,1,2,3].map(k=>bxg(.016,.1,.11,-.247-k*.0175,.116,0)),'#8d9299');
+          put([0,1,2,3].map(k=>bxg(.016,.1,.11,-.247-k*.0175,.116,0)),'#8d9299');shd(bxg(.0685,.1,.11,-.27325,.116,0),jib)/* [craneshadow] the counterweight's shadow: its slabs as one block (the low sun came through the gaps between them in flickering threads) */;
           /* handrails round the deck's walkways (posts, a top and a middle rail), open at the front for the jib and stopping short of the cab */
           {const a=[],post=(x,z)=>a.push(rg([x,.06,z],[x,.098,z],.0012)),rail=(p,q)=>[.096,.081].forEach(y=>a.push(rg([p[0],y,p[1]],[q[0],y,q[1]],.0012)));
             [[.075,.082],[-.005,-.082]].forEach(([x1,z])=>{const n=Math.round((x1+.315)/.04);for(let k=0;k<=n;k++)post(-.315+(x1+.315)*k/n,z);rail([-.315,z],[x1,z])});post(-.315,0);rail([-.315,-.082],[-.315,.082]);
@@ -7152,13 +7346,13 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
             truss({x0:.008,x1:.08,n:2,C0:Q(.01,.018),C1,F,par:lj,col:Wc,ins:[.012,0]});
             truss({x0:.08,x1:.5,n:12,C0:C1,C1,F,par:lj,col:Wc,ins:0,bands:[[.08,.4,Wc],[.4,.45,Rc],[.45,.5,Wc]]});
             truss({x0:.5,x1:.575,n:2,C0:C1,C1:Q(.009,.013),F,par:lj,col:Wc,ins:[0,.012],bands:[[.5,.575,Rc]]})}
-          shv(L,0,lj);put([pin(L,0,.026,.002)],Dk,lj);put([rg([.02,.004,0],[.578,.004,0],.0012),rg([.574,RF,0],[L,RF,0],.0012)],Rp,lj);
+          shd(bxg(.04,.02,.018,L,0,0),lj)/* [craneshadow] the head's shadow: the cheek plates and the sheave between them as one solid */;shv(L,0,lj);put([pin(L,0,.026,.002)],Dk,lj);put([rg([.02,.004,0],[.578,.004,0],.0012),rg([.574,RF,0],[L,RF,0],.0012)],Rp,lj);
           /* the hook block, hanging in the jib's plane: side plates striped yellow and black, the sheave between them on its pin, spacers and the crosshead under it */
           const blk=new THREE.Group();blk.userData.nosnow=1;jib.add(blk);
           {const cv=document.createElement('canvas'),t=cv.getContext('2d');cv.width=cv.height=32;t.fillStyle='#f2b230';t.fillRect(0,0,32,32);t.fillStyle='#24231f';
             for(let k=-2;k<2;k++){t.beginPath();t.moveTo(k*16,32);t.lineTo(k*16+8,32);t.lineTo(k*16+40,0);t.lineTo(k*16+32,0);t.fill()}
             const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;put([-1,1].map(e=>bxg(.034,.03,.003,0,.005,e*.0075)),new THREE.MeshStandardMaterial({map:tx,flatShading:true,roughness:.6}),blk)}
-          shv(0,.012,blk);put([pin(0,.012,.026,.002),...[-1,1].map(e=>bxg(.004,.004,.013,e*.012,-.004,0)),bxg(.02,.006,.013,0,-.01,0)],Dk,blk);
+          shd(bxg(.034,.03,.018,0,.005,0),blk)/* [craneshadow] the hook block's shadow: its side plates and the sheave between them as one solid */;shv(0,.012,blk);put([pin(0,.012,.026,.002),...[-1,1].map(e=>bxg(.004,.004,.013,e*.012,-.004,0)),bxg(.02,.006,.013,0,-.01,0)],Dk,blk);
           /* the hoist rope's two falls from the head sheave to the block's, and the luffing ropes from the A-frame to the jib's head */
           const fl=put([-1,1].map(e=>new THREE.CylinderGeometry(.0012,.0012,1,4).translate(e*RF,.5,0)),Rp),lr=put([-1,1].map(e=>new THREE.CylinderGeometry(.0012,.0012,1,4).translate(0,0,e*.012)),Rp),
             A=new THREE.Vector3(AP[0],.324,0),T=new THREE.Vector3();
@@ -7205,7 +7399,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
   CV.men.forEach(([px,pz,top])=>{const w=person(px,pz,'#ff922b',.75);if(top)w.position.y=SLAB-.03;const hm=new THREE.Mesh(SPH(.028,8,6,0,Math.PI*2,0,Math.PI/2),mat('#ffd43b'));hm.position.y=.158;w.add(hm)});
   /* the moving parts: in a frame turned with the load, the hook and the lifting beam with its slings (from CRB), and the slung piece; the hook block and the hoist rope's falls are CRB's */
   const hang=new THREE.Group();jib.add(hang);
-  const SV=.075,dl=.02+SV+PIECE.sb,sling=CRB.rig(hang,dl,PIECE.h),lm=pm(PIECE.c),load=mesh(PIECE.g,lm,hang);load.position.y=-dl;load.userData.nosnow=sling.userData.nosnow=1;
+  const SV=.075,dl=.02+SV+PIECE.sb,sling=CRB.rig(hang,dl,PIECE.h),lm=pm(PIECE.c),load=mesh(PIECE.g,lm,hang);load.position.y=-dl;load.castShadow=false;shd(bx3(CV.L,PIECE.sb,PIECE.w,0,PIECE.sb/2,0),load)/* [craneshadow] the slung piece's shadow: its body as one solid */;load.userData.nosnow=sling.userData.nosnow=1;
   /* the yard's slot piece and the piece(s) set down on the floor, each with its own material so it can fade */
   const sm=pm(PIECE.c),sp=mesh(PIECE.g,sm);sp.position.set(...slot);sp.rotation.y=yd.yaw;sp.userData.nosnow=1;
   /* with CV.spc the pile on the floor is stacked as in the yard: spacer timbers (桟木) on each piece but the last, the next piece resting on them */
@@ -7976,9 +8170,9 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const st=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,opacity:.62,depthWrite:false,fog:false}));/* soft, not a beacon */skyBack(st,-1);scene.add(st);estar=st;
       /* 一番星 stands fixed in the dusk sky in the west, 20° along the horizon from where the sun has set (its afterglow), so it is seen only facing west; [skyfixed] like the sun it hangs a little outside the island (frame), a little higher than the sun, and it twinkles */const sa=THREE.MathUtils.degToRad(LIGHT['夕方'].az+20),se=THREE.MathUtils.degToRad(16);st.userData.dir=new THREE.Vector3(Math.cos(se)*Math.cos(sa),Math.sin(se),Math.cos(se)*Math.sin(sa));st.userData.ang=N*.055/fitD/* [estar] 0.6x of .091 */;anim.push(t=>{st.userData.k=1+.13*Math.sin(t*.0031)+.05*Math.sin(t*.0113);st.material.rotation=Math.sin(t*.0006)*.12})}else estar=null;
     yield;bloom.enabled=lit;bloom.strength=night?.3:.25;bloom.threshold=night?.9:.92;/* [duskglow] the glows and pools softer at dusk than at night: the sky is still light */glowMat.opacity=night?.55:.5;poolM.opacity=night?.38:.26;LDIM.value=night?1:.6;bloom.radius=.5;
-    const Li=LIGHT[tkey(T)];hemi.color.set(Li.sk);hemi.groundColor.set(Li.gnd);hemi.intensity=Li.hi;sun.color.set(Li.sun);sun.intensity=Li.si;sun.castShadow=!night;
+    const Li=LIGHT[tkey(T)];hemi.color.set(Li.sk);hemi.groundColor.set(Li.gnd);hemi.intensity=Li.hi;sun.color.set(Li.sun);sun.intensity=Li.si;sun.castShadow=!night;sunN.castShadow=shOK&&!night;
     const bow=T.fx.has('rainbow')&&T.time==='昼'/* the rainbow is drawn below */,az=THREE.MathUtils.degToRad(Li.az),sd=sunDir(T);
-    sun.position.copy(sd).multiplyScalar(N*2.5);fill.position.set(-Math.cos(az)*.8,.7,-Math.sin(az)*.8).multiplyScalar(N*2.5);fill.target.position.set(0,0,0);fill.color.set(night?'#7f93d8':mix(Li.sk,'#ffffff',.3));fill.intensity=night?.42:T.time==='夕方'?.75:1.2;/* the side turned from the sun stays bright enough to read its details */sun.target.position.set(0,0,0);const sc=sun.shadow.camera,sk=N*(mtTop>4.5?1.12:.9)/* a tall summit's shadow reaches further */;sc.left=sc.bottom=-sk;sc.right=sc.top=sk;sc.near=.5;sc.far=N*6;sc.updateProjectionMatrix();
+    sun.position.copy(sd).multiplyScalar(N*2.5);fill.position.set(-Math.cos(az)*.8,.7,-Math.sin(az)*.8).multiplyScalar(N*2.5);fill.target.position.set(0,0,0);fill.color.set(night?'#7f93d8':mix(Li.sk,'#ffffff',.3));fill.intensity=night?.42:T.time==='夕方'?.75:1.2;/* the side turned from the sun stays bright enough to read its details */sun.target.position.set(0,0,0);const sc=sun.shadow.camera,sk=N*(mtTop>4.5?1.12:.9)/* a tall summit's shadow reaches further */;sc.left=sc.bottom=-sk;sc.right=sc.top=sk;sc.near=.5;sc.far=N*6;sc.updateProjectionMatrix();sunN.shadow.camera.near=.5;sunN.shadow.camera.far=N*6;sun.userData.sk=sk;sun.userData.k=0;/* [shadowjag] the whole island's half-width; shFit fits the near map within it */
     /* [rainbow] the rainbow (a day with 虹・七・雨かんむり, daytime only): one soft picture-book look for every placement, painted once into a strip and laid along a half ellipse —
        a faint light inside the bow and the bow itself (violet inside, red outside), soft at both edges (no secondary bow).
        Where it stands is set just before it is drawn (onBeforeRender), so it follows every view: turning, zooming, the still demo and reduced motion alike */
@@ -9277,6 +9471,16 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
   function frame(t){requestAnimationFrame(frame);if(!world||R3.busy||document.hidden||!onScreen){lastT=0;return}draw(t)}
   /* when zoomed in, look at the town rather than the rock below it: the height the view looks at, for the eye's distance d and slant ph */
   const eyeY=(d,ph)=>THREE.MathUtils.lerp(.35,-N*.22*(1-THREE.MathUtils.smoothstep(ph,POLAR,controls.maxPolarAngle))+mtDY,Math.min(1,Math.max(0,(d-edgeD)/(controls.maxDistance-edgeD))));
+  /* [shadowjag] the near map: a square round the target as wide as the eye is far from it, in steps of 1.41 down from the whole island (k steps, at most 16 times narrower;
+     narrower only when well clear, wider at once), its middle a whole texel at a time, so it holds still while the view turns or slides. k 0 (seen from afar): the square lies
+     far off the island and the whole-island map is used everywhere, as before. bias and normalBias keep their size in texels. Not at night (no sun shadow) */
+  const shM=new THREE.Matrix4(),shA=new THREE.Vector3(),shB=new THREE.Vector3();
+  const shFit=()=>{const S=sun.userData.sk,nc=sunN.shadow.camera;if(!S||!sunN.castShadow)return;sunN.position.copy(sun.position);sunN.target.position.copy(sun.target.position);
+    const kf=2*Math.log2(S/camera.position.distanceTo(controls.target));let k=sun.userData.k;if(!(kf>=k))k=Math.max(0,Math.floor(kf));else if(kf>=k+1.3)k=Math.min(8,Math.floor(kf));sun.userData.k=k;
+    let s=S,cx=4*S,cy=4*S;if(k){s=S*Math.pow(2,-k/2);const tx=2*s/sunN.shadow.mapSize.x;shM.lookAt(sun.position,sun.target.position,nc.up);const D=shA.copy(controls.target).sub(sun.position);
+      cx=Math.round(D.dot(shB.setFromMatrixColumn(shM,0))/tx)*tx;cy=Math.round(D.dot(shB.setFromMatrixColumn(shM,1))/tx)*tx}
+    if(nc.left!==cx-s||nc.right!==cx+s||nc.bottom!==cy-s||nc.top!==cy+s){nc.left=cx-s;nc.right=cx+s;nc.bottom=cy-s;nc.top=cy+s;nc.updateProjectionMatrix()}
+    sunN.shadow.bias=sun.shadow.bias*s/S;sunN.shadow.normalBias=sun.shadow.normalBias*s/S};
   function draw(t){
     if(Math.abs(rotLeft)>1e-4){const st=reduce.matches?rotLeft:rotLeft*.14;rotLeft-=st;camera.position.sub(controls.target).applyAxisAngle(up,st).add(controls.target)}
     if(zoomTo!==null){const d=camera.position.distanceTo(controls.target),nd=reduce.matches?zoomTo:d+(zoomTo-d)*.16;camera.position.sub(controls.target).setLength(nd).add(controls.target);if(Math.abs(nd-zoomTo)<.01)zoomTo=null}
@@ -9293,7 +9497,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
     if(!RV){const moved=!(R3.co&&R3.co.glides())&&clearSight(),lift=floorAt(camera.position.x,camera.position.z)+.12-camera.position.y;if(lift>0)camera.position.y+=lift;
       if(moved||lift>0){camera.lookAt(controls.target);const lo=THREE.MathUtils.smoothstep(controls.getPolarAngle(),THREE.MathUtils.degToRad(66),controls.maxPolarAngle);if(lo>0)camera.rotateX(lo*.15)}}
     /* near and far planes follow the eye's distance, so depth precision stays the same at every zoom */
-    {const d=camera.position.distanceTo(controls.target);camera.near=Math.max(.02,d*.02);camera.far=d*4+N*3;camera.updateProjectionMatrix()}
+    {const d=camera.position.distanceTo(controls.target);camera.near=Math.max(.02,d*.02);camera.far=d*4+N*3;camera.updateProjectionMatrix()}shFit();
     if(skyDome){skyDome.position.copy(camera.position);skyDome.scale.setScalar(camera.far*.9);/* [starhorizon] the sky's lower edge: looking down on the island (polar up to 62 deg, the starting view's 56 included) it is the eye's own horizon, so no star shows beside the island; lowered toward the side view it slides smoothly down to the town's horizon, the island's ground (y 0) at its far side as the eye sees it (reached at polar 76 deg) */const c=camera.position,D=Math.hypot(c.x,c.z)+N/2,t=THREE.MathUtils.smoothstep(controls.getPolarAngle(),THREE.MathUtils.degToRad(62),THREE.MathUtils.degToRad(76));skyDome.userData.hu.uH.value=t*Math.min(0,-c.y/Math.hypot(D,c.y))}
     /* [skyfixed] the sun, the first star and the moon hang at fixed places, 3 island-widths from the town's centre along their direction, like the lamps of a diorama:
        zoom in and they come nearer and grow, turn or pan the town and they shift against it. Their size is set so that the first view shows them as before.
@@ -9454,7 +9658,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       clock:{t:'時計台',l:['青い屋根に金のふちの時計をのせた、町の時計台です。',['noon','じつはこの針、あなたの町が生まれたときの時刻をさしたまま、ずっと町を見守っているのです。'],['tw','じつはこの長い針、あなたの町が生まれたときの「分」をさしているのです。'],['night','夜には文字盤と窓にあかりがともって、帰り道の目じるしになります。']]},
       mill:{t:'風車',l:['白い塔の風車が、羽根をゆっくりと回しています。','帽子ごとくるりと風上を向いて、町に吹く風をいっぱいに受けとめているのです。']},
       wheel:{t:'観覧車',l:['町のどこからでも見える、大きな観覧車です。',['!lit','ゆっくり回るので、ひとめぐりするあいだに、おしゃべりもはずみます。'],['lit','夜にはゴンドラがひとつ残らず灯って、空に光の輪がうかびます。']]},
-      torii:{t:'丘の鳥居',l:['参道もお社もなく、赤い鳥居だけが野にすっと立っています。',['!sea','いつからそこにあるのか、町の人もよく知らないのだとか。'],['sea','海のきわに立つ鳥居は、海の向こうを静かに見つめています。']]},
+      torii:{t:'鳥居',l:['参道もお社もなく、赤い鳥居だけが野にすっと立っています。',['!sea','いつからそこにあるのか、町の人もよく知らないのだとか。'],['sea','海のきわに立つ鳥居は、海の向こうを静かに見つめています。']]},
       hall:{t:'市役所',l:['町のだいじなことを決める、町の市役所です。','前庭の噴水のまわりでは、待ち合わせの人がひと休みしています。']},
       hospital:{t:'病院',l:['町のみんなの元気を守っている病院です。','救急車はいつでも出られるように待っていて、屋上にはヘリポートもあります。']},
       school:{t:'学校',l:['町の子どもたちが毎日かよう学校です。','校庭にはゴールと鉄棒があって、休み時間は大にぎわい。',['!tw','階段の塔の時計は、町が生まれた時刻をさしています。']]},
@@ -9697,21 +9901,6 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       f=()=>lw(W.copy(lp));return {k,pt:f}}
     /* a box on the stage: its screen rectangle */
     function scrRect(b){let l=1e9,r=-1e9,t=1e9,bt=-1e9,n=0;for(let a=0;a<8;a++){const q=proj(AV.set(a&1?b.max.x:b.min.x,a&2?b.max.y:b.min.y,a&4?b.max.z:b.min.z),0);if(!q)continue;n++;l=Math.min(l,q.x);r=Math.max(r,q.x);t=Math.min(t,q.y);bt=Math.max(bt,q.y)}return n?{l,r,t,b:bt}:null}
-    /* 11: a tap on a thing that reacts shows only its name, in a small tag beside it, so its motion is seen whole; a tap on the tag, or a second tap on the thing, opens its card.
-       A bird opens its card at once: the flock scatters from the finger, so a second tap would seldom find it.
-       The tag keeps beside the thing (right of it, else left, else under it) and fades after a few seconds */
-    let tag=null;
-    function tagOff(){if(!tag)return;const e=tag.el;tag=null;e.classList.remove('on');setTimeout(()=>e.remove(),450)}
-    function tagOn(f,r){tagOff();const e=document.createElement('div');e.className='cotag';e.textContent=r.n;e.setAttribute('role','button');e.tabIndex=0;L.appendChild(e);
-      const t={el:e,k:f.k,n:r.n,bb:r.bb,t0:performance.now()};tag=t;
-      const op=ev=>{ev.stopPropagation();ev.preventDefault();if(tag!==t)return;tagOff();openCard(f.k,f.pt,null,!f.pt)};e.addEventListener('click',op);e.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' ')op(ev)});
-      requestAnimationFrame(()=>e.classList.add('on'));tagPlace()}
-    function tagPlace(){if(!tag)return;if(performance.now()-tag.t0>4500){tagOff();return}const b=tag.bb&&tag.bb(),R=b&&scrRect(b),e=tag.el,w=cvs.clientWidth,h=cvs.clientHeight;
-      if(!R||R.r<0||R.l>w||R.b<0||R.t>h){e.style.visibility='hidden';return}const tw=e.offsetWidth,th=e.offsetHeight,G=8;/* clear of the buttons along the top and the bottom of the picture */const Y0=58,Y1=h-64;let x,y=Math.min(Y1-th,Math.max(Y0,R.t+(R.b-R.t)*.4-th/2));
-      /* the side is chosen once, when the tag first shows, so it does not hop from side to side while the thing moves */
-      const fr=R.r+G+tw<=w-6,fl=R.l-G-tw>=6;if(!tag.sd)tag.sd=fr?'r':fl?'l':'u';const sd=tag.sd==='r'&&(fr||!fl)||tag.sd==='l'&&!fl&&fr?'r':tag.sd==='u'?'u':'l';
-      if(sd==='r')x=Math.min(R.r+G,w-6-tw);else if(sd==='l')x=Math.max(6,R.l-G-tw);else{x=Math.min(w-6-tw,Math.max(6,(R.l+R.r)/2-tw/2));y=R.b+G+th<=Y1?R.b+G:Math.max(Y0,R.t-G-th)}
-      e.style.visibility='visible';e.style.translate=`${x.toFixed(1)}px ${y.toFixed(1)}px`}
     /* a car's model (car_sedan, car_hatchback, car_stationwagon, car_taxi, car_police) by its parts' geometries: a car on the road, one parked in a landmark or on a lot */
     let CG=null;const carKey=o=>{if(!CG){CG=new Map();Object.keys(MODELS).forEach(m=>{if(/^car_/.test(m))MODELS[m].parts.forEach(q=>CG.set(q.g,m))})}let k=null;o.traverse(m=>{if(!k&&m.geometry)k=CG.get(m.geometry)||null});return k};
     /* inside a landmark: the zoo's four animals (each set in its own corner pen), the farm's horses, sheep and ducks, the crane over the building site (its slewing part, and its mast
@@ -9814,8 +10003,45 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
         (src.length&&src[0].lab!==title?`<div class="cot">${src.map(s=>`「${esc(s.src)}」→ ${esc(s.lab)}`).join('　')}</div>`:'')+
         (ls.length?`<div class="coP">${esc(ls.join(''))}</div>`:'')+'</div>';
       L.appendChild(d);return d}
+    /* [tapcard] a tap opens the whole card at once (a thing that reacts reacts as it opens). The card is set where it covers neither the thing nor what it does
+       (its box on the stage, or its boxes: the thing and its motion, when it is tapped), and stays there while the thing moves: it is set again only when the view
+       moves (it glides there). Its width and text height are fixed when it is set and it sits on whole pixels, so its words never reflow or shimmer while the thing moves.
+       案1: next to the thing -- above or below it (in a gap between what it does: a firework's burst over its barge), or right or left of it, where the
+       whole card fits (a card as wide as the stage, which is lower, is tried too) -- its tail toward the thing; where none fits (the thing fills the stage),
+       at the top or the bottom edge, over as little of it as can be */
+    const ovl=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1])),ovs=(r,Rs)=>Rs.reduce((a,R)=>a+ovl(r,R),0),FXV=new THREE.Vector3();
+    /* the thing's rectangles on the stage now (of its box or boxes, else a little square round its point), with a margin; none out of view */
+    function fxRects(){const w=cvs.clientWidth,h=cvs.clientHeight,b=card.bb&&card.bb();let rs=b?[].concat(b).map(scrRect).filter(Boolean).map(R=>[R.l,R.t,R.r,R.b]):[];
+      if(!rs.length){const p=card.pt&&card.pt(),q=p&&proj(p,0);if(q)rs=[[q.x-16,q.y-16,q.x+16,q.y+16]]}
+      return rs.filter(r=>r[2]>0&&r[0]<w&&r[3]>0&&r[1]<h).map(r=>[r[0]-6,r[1]-6,r[2]+6,r[3]+6])}
+    /* the part of the stage on the screen, top to bottom (a stage taller than a phone held sideways is seen in part) */
+    const fxVis=()=>{const r=cvs.getBoundingClientRect(),h=cvs.clientHeight,a=Math.max(0,Math.round(-r.top)),b=Math.min(h,Math.round(innerHeight-r.top));return b-a<160?[0,h]:[a,b]};
+    /* where the view is: the stage's size, its part on the screen, and four points round the view's target on the stage (they move whenever the view does) */
+    const fxSig=()=>{const c=controls.target,o=[cvs.clientWidth,cvs.clientHeight].concat(fxVis());[[0,0,0],[1,0,0],[0,1,0],[0,0,1]].forEach(([a,b,e])=>{const q=proj(FXV.set(c.x+a,c.y+b,c.z+e),0);o.push(q?q.x:1e5,q?q.y:1e5)});return o};
+    function fxPut(){const d=card.el,w=cvs.clientWidth,h=cvs.clientHeight,now=performance.now(),Rs=fxRects(),sg=fxSig(),o=card.sg;
+      if(!o||o[0]!==sg[0]||o[1]!==sg[1])fxSize(w,h);let to=card.to;
+      if(!to||sg.some((v,i)=>Math.abs(v-o[i])>.5)){const c=fxPick(Rs,w,h,sg.slice(2,4));if(!to||c.s!==to.s||c.w!==to.w||c.ih!==to.ih||c.r.some((v,i)=>Math.abs(v-to.r[i])>2))to=c;card.sg=sg}
+      if(to!==card.to){card.to=to;d.style.width=to.w;d.style.maxWidth=to.w&&'none';d.firstChild.style.maxHeight=to.ih+'px';['dn','rt','lf','nt'].forEach(s=>d.classList.toggle(s,to.s===s));d.style.setProperty('--tx',to.tx+'px');d.style.setProperty('--ty',to.ty+'px');if(!card.xy)card.xy=to.r.slice(0,2)}
+      const k=reduce.matches?1:1-Math.exp(-(now-(card.t||now))/90);card.t=now;card.xy=card.xy.map((v,i)=>Math.abs(to.r[i]-v)<.5?to.r[i]:v+(to.r[i]-v)*k);
+      const x=Math.round(card.xy[0]),y=Math.round(card.xy[1]);if(x!==card.px||y!==card.py){card.px=x;card.py=y;d.style.translate=`${x}px ${y}px`}d.style.visibility='visible';card.vis=1}
+    function fxSize(w){const d=card.el,ib=d.firstChild;ib.style.maxHeight='';d.style.width=d.style.maxWidth='';const a=d.offsetWidth,W=w-12;card.sz=[['',a,d.offsetHeight,0]];
+      if(W>a+24){d.style.width=W+'px';d.style.maxWidth='none';card.sz.push([W+'px',W,d.offsetHeight,30]);d.style.width=d.style.maxWidth=''}card.to=null}
+    function fxPick(Rs,w,h,V){const S=keepOff(),M=6,G=10,p=card.pt&&card.pt(),q=p&&proj(p,0),C=[],
+        U=Rs.length?[Math.min(...Rs.map(r=>r[0])),Math.min(...Rs.map(r=>r[1])),Math.max(...Rs.map(r=>r[2])),Math.max(...Rs.map(r=>r[3]))]:null,
+        cx=U?(q&&q.x>U[0]&&q.x<U[2]?q.x:(U[0]+U[2])/2):w/2,cy=U?(q&&q.y>U[1]&&q.y<U[3]?q.y:(U[1]+U[3])/2):h/2;
+      /* the room from top to bottom over x..x+bw, on the screen: the view buttons and 「まん中に戻る」 (S[1], S[2]) are never under the card; the name card (S[0]) may be, for the while it is open */
+      const lim=(x,bw)=>{let t=V[0]+M,b=V[1]-M;S.slice(1).forEach(r=>{if(r[0]<x+bw&&r[2]>x){if(r[1]+r[3]<h)t=Math.max(t,r[3]);else b=Math.min(b,r[1])}});return [t,b]};
+      const add=(s,[wd,bw,nh,pen],x,y,ih)=>{ih=Math.floor(ih);x=Math.round(x);y=Math.round(y);const r=[x,y,x+bw,y+ih];C.push({s,w:wd,r,ih,ov:ovs(r,Rs),ko:ovl(r,S[0]),cut:nh-ih,pen,
+        tx:Math.round(Math.min(bw-18,Math.max(18,cx-x))),ty:Math.round(Math.min(ih-16,Math.max(16,cy-y)))})};
+      card.sz.forEach(z=>{const bw=z[1],nh=z[2],x=Math.min(w-M-bw,Math.max(M,cx-bw/2)),[t,b]=lim(x,bw);let y0=t;const gs=[];
+        Rs.filter(r=>r[0]<x+bw&&r[2]>x).sort((a,c)=>a[1]-c[1]).forEach(r=>{if(r[1]>y0)gs.push([y0,r[1]]);y0=Math.max(y0,r[3])});if(b>y0)gs.push([y0,b]);
+        if(U){gs.forEach(([g0,g1])=>{const up=g1<=cy,a0=g0+(g0>t?G:0),a1=g1-(g1<b?G:0),ih=Math.min(nh,a1-a0);if(ih>=60)add(up?'':'dn',z,x,up?a1-ih:a0,ih)});
+          for(const [s,sx] of [['rt',U[2]+G],['lf',U[0]-G-bw]])if(sx>=M&&sx+bw<=w-M){const [t2,b2]=lim(sx,bw),ih=Math.min(nh,b2-t2);add(s,z,sx,Math.min(b2-ih,Math.max(t2,cy-ih/2)),ih)}}
+        const e=Math.min(nh,(b-t)*.45);add('nt',z,x,t,e);add('nt',z,x,b-e,e)});
+      /* covering the thing is worst; then a text box cut short (it scrolls), lying over the name card, the wider card, then the order above */
+      return C.map((c,i)=>[c,c.ov*1e3+c.cut*40+c.ko*.1+c.pen+i]).sort((a,b)=>a[1]-b[1])[0][0]}
     const closeCard=()=>{if(!card)return;card.el.remove();if(card.chip)card.chip.setAttribute('aria-pressed','false');card=null;if(ring){ring.remove();ring=null}svg.innerHTML=''};
-    function openCard(k,pt,chip,sky){closeCard();const el=cardEl(k);if(!el)return;card={k,el,pt,chip,sky:!pt||sky,show:1};el.style.setProperty('--coh',cvs.clientHeight+'px');if(!reduce.matches)el.classList.add('pop');
+    function openCard(k,pt,chip,sky,tap){closeCard();const el=cardEl(k);if(!el)return;card={k,el,pt,chip,sky:!pt||sky,show:1,tap:!!tap&&!!(pt||tap.bb),bb:tap&&tap.bb};el.style.setProperty('--coh',cvs.clientHeight+'px');if(!reduce.matches)el.classList.add('pop');
       if(chip)chip.setAttribute('aria-pressed','true');if(pt&&!sky){ring=document.createElement('i');ring.className='cor cot2';L.appendChild(ring)}tplace()}
     /* a chip on the name card: its character's card at its thing (the view turns toward a thing out of view first, as in 4) */
     let ct=0;function pickChip(it){clearTimeout(ct);if(card&&card.chip===it.chip){closeCard();return}const p=!it.sky&&!it.mv&&it.pt&&it.pt();let wait=0;
@@ -9823,11 +10049,12 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       closeCard();const f=()=>{if(live())openCard(it.k,it.sky?null:it.pt,it.chip,it.sky)};if(wait)ct=setTimeout(f,wait);else f()}
     /* each frame: the card at its thing (above it, or below near the top), the ring on the point; a thing of the whole sky
        (or one out of view while opened from its chip) has the card under the name card */
-    function tplace(){tagPlace();if(!card)return;const r0=L.getBoundingClientRect(),sr=fig.querySelector('.sign').getBoundingClientRect();let p=null,q0=null;
+    function tplace(){if(!card)return;const r0=L.getBoundingClientRect(),sr=fig.querySelector('.sign').getBoundingClientRect();let p=null,q0=null;
       if(card.pt){p=card.pt();q0=p&&proj(p)}const inV=q0&&q0.in;
-      if(card.chip&&!inV){const cr=card.chip.getBoundingClientRect();card.scr={x:cr.left-r0.left+cr.width/2,y:sr.bottom-r0.top+10,sky:1}}
+      if(card.tap){fxPut();card.at=inV?q0:null}
+      else if(card.chip&&!inV){const cr=card.chip.getBoundingClientRect();card.scr={x:cr.left-r0.left+cr.width/2,y:sr.bottom-r0.top+10,sky:1}}
       else if(!card.pt){card.scr={x:sr.left-r0.left+Math.min(sr.width/2,60),y:sr.bottom-r0.top+10,sky:1}}else card.scr=null;
-      if(card.scr)lay([card]);else pin(q0&&q0.in?q0:null);const q=card.vis&&!card.scr?card.at:null;
+      if(card.scr)lay([card]);else if(!card.tap)pin(q0&&q0.in?q0:null);const q=card.vis&&!card.scr?card.at:null;
       if(ring){ring.style.visibility=q?'visible':'hidden';if(q)ring.style.translate=`${q.x.toFixed(1)}px ${q.y.toFixed(1)}px`}
       }
     /* [guidepin3] a card on its pin, as a map app's bubble stands on its pin: right above it, the tail's tip on the pin (below it, tail up, when there is more room
@@ -9847,10 +10074,13 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
     cvs.addEventListener('pointermove',e=>{if(!TT)return;const [x,y]=rel(e);if(pd&&pd.id===e.pointerId){if(Math.hypot(x-pd.x,y-pd.y)>8){pd.mv=1;closeCard()}return}
       if(e.pointerType==='mouse'&&!e.buttons){const n=performance.now();if(n-hov<90)return;hov=n;cvs.style.cursor=kindAt(x,y)?'pointer':''}});
     const up=e=>{if(!pd||pd.id!==e.pointerId)return;const d=pd;pd=null;if(e.type!=='pointerup'||d.mv||d.multi||e.timeStamp-d.t>600||!TT)return;
-      const [x,y]=rel(e);if(Math.hypot(x-d.x,y-d.y)>8)return;const f=kindAt(x,y);if(!f){closeCard();tagOff();return}const r=poke(TT,f);if(r){const again=tag&&tag.k===f.k&&tag.n===r.n;tagOff();if(!again&&f.k!=='birds'){closeCard();tagOn(f,r);return}openCard(f.k,f.pt,null,!f.pt);return}tagOff();if(card&&!card.chip&&card.k===f.k&&card.pt&&f.pt){const a=card.pt().clone(),b=f.pt();if(a.distanceTo(b)<.6){closeCard();return}}openCard(f.k,f.pt,null,!f.pt)};
+      const [x,y]=rel(e);if(Math.hypot(x-d.x,y-d.y)>8)return;const f=kindAt(x,y);if(!f){closeCard();return}const r=poke(TT,f);
+      /* the same thing again: one that reacts reacts again and its card stays; else its card closes */
+      if(card&&!card.chip&&card.k===f.k&&(!card.pt||!f.pt||card.pt().clone().distanceTo(f.pt())<.6)&&(card.tap||!r)){if(!r){closeCard();return}card.bb=r.bb;return}
+      openCard(f.k,f.pt,null,!f.pt,{bb:r?r.bb:f.pt&&f.pt.bb})};
     cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',up);cvs.addEventListener('pointerleave',()=>{if(!pd)cvs.style.cursor=''});
     addEventListener('keydown',e=>{if(e.key==='Escape')closeCard()});
-    function tstop(){clearTimeout(ct);closeCard();tagOff();row.innerHTML='';TT=null;HL=null;cvs.style.cursor=''}
+    function tstop(){clearTimeout(ct);closeCard();row.innerHTML='';TT=null;HL=null;cvs.style.cursor=''}
     function tgo(T,hits,lab){tstop();TT=T;HL=new Map();const its=list(T,hits,lab);
       its.forEach((it,i)=>{let k=null;try{k=kindOf(T,hits[i])}catch(err){}it.k=k&&CARD[k]?k:null;if(!it.k)return;if(!HL.has(it.k))HL.set(it.k,[]);HL.get(it.k).push({src:it.src,lab:it.lab})});
       its.forEach((it,i)=>{if(!it.k)return;const c=document.createElement('button');c.type='button';c.textContent=it.src;c.setAttribute('aria-label',`${it.src} → ${it.lab}`);c.setAttribute('aria-pressed','false');
@@ -9896,7 +10126,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
           a[v]=p0[v]*c-p0[v+1]*sn;a[v+1]=p0[v]*sn+p0[v+1]*c;na[v]=n0[v]*c-n0[v+1]*sn;na[v+1]=n0[v]*sn+n0[v+1]*c}
         g.attributes.position.needsUpdate=true;g.attributes.normal.needsUpdate=true;g.boundingSphere=null})}
     /* 動物園の動物: what a real one does when someone calls to it, slowly and softly (no shaking): the elephant fans its ears, lifts and curls its trunk and sways its head;
-       the lion lifts its head and looks round, flicks an ear and swishes its tail; the giraffe turns its head on its long neck and chews; the penguins waddle and flap */
+       the lion lifts its head and looks round, flicks an ear and swishes its tail; the giraffe turns its head on its long neck and chews; the emperor penguins slowly look up at you */
     function rxAnimal(A){const u=A.userData,sp=u.sp;if(!sp)return false;const L=A.worldToLocal(camera.position.clone()),az=Math.atan2(-L.z,L.x),cl=(x,m)=>Math.max(-m,Math.min(m,x)),now=performance.now(),B=rxBump;
       if(sp==='el'){const yw=cl(az*.5,.4),E=a=>B(a,0,.9,2.6,3.5);
         rxCh(A,3.6,[[u.hd,'rotation','y',a=>(yw+.05*Math.sin(a*3.5))*E(a)],[u.hd,'rotation','z',a=>.07*E(a)],[u.tr,'rotation','z',a=>.28*B(a,.3,1.3,2.4,3.5)],[u.tl,'rotation','x',a=>.45*Math.sin(a*10)*E(a),30],
@@ -9908,10 +10138,15 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       if(sp==='gi'){const yw=cl(az*.6,.8),E=a=>B(a,0,1.2,2.8,3.9);
         rxCh(A,4,[[u.nk,'rotation','y',a=>yw*.55*E(a)],[u.nk,'rotation','z',a=>.06*Math.sin(a*2.8)*E(a)],[u.hd,'rotation','y',a=>yw*.45*E(a)],[u.hd,'rotation','x',a=>.12*E(a)],
           [u.hd,'rotation','z',a=>.035*Math.sin(a*13.8)*B(a,1.2,1.5,2.6,3),30],[u.tl,'rotation','x',a=>.3*Math.sin(a*7.5)*E(a),24]]);return true}
-      if(sp==='pe'){const E=a=>B(a,0,.8,2.2,3);
-        u.pgs.forEach((g,i)=>{const d=g.userData,Lg=g.worldToLocal(camera.position.clone()),yw=cl(Math.atan2(-Lg.z,Lg.x)*.4,.5);
-          rxCh(g,3,[[d.hd,'rotation','y',a=>yw*E(a)],[d.b,'rotation','x',a=>.13*Math.sin((a+i*.15)*11.3)*B(a,0,.4,1.8,2.6),30],
-            ...d.fl.map(p=>[p,'rotation','x',a=>-p.userData.s*.7*(.5-.5*Math.cos(Math.max(0,a-.3-i*.1)*15))*B(a,.3,.5,1.9,2.6),36])])});return true}
+      if(sp==='pe'){/* [penguintap] 案1 ゆっくり見上げる (ref: emperor penguins move slowly and deliberately): all three slowly turn their heads toward the one who called, the chicks a moment
+         after the parent, which lifts its bowed head (its neck turns, about the body's up); the parent sways once, slowly and a little, side to side (one 2 s swing, about 0.5 Hz) and lifts
+         its flippers a little once (as setFl spreads them); then they settle as they were. No quick back-and-forth; every movement eases in and out */
+        const E=(a,s)=>B(a-s,0,1.1,2.1,3.1),sw=a=>{const v=(a-.3)/2;return v>0&&v<1?Math.sin(2*Math.PI*v)*Math.sin(Math.PI*v):0},fw=a=>.3*B(a,.8,1.5,1.7,2.5);
+        u.pgs.forEach((g,i)=>{const d=g.userData,Lg=g.worldToLocal(camera.position.clone()),az=Math.atan2(-Lg.z,Lg.x);
+          if(d.nk){const w=d.nk.userData.rxw?.rotationy,y0=d.nk.rotation.y-(w&&w.v===d.nk.rotation.y?w.off:0),yw=cl((az-y0)*.6,.7);
+            rxCh(g,3.2,[[d.nk,'rotation','y',a=>yw*E(a,0)],[d.nk,'rotation','z',a=>.25*E(a,0)],[d.b,'rotation','x',a=>.05*sw(a)],
+              ...d.fl.flatMap(p=>{const s=p.userData.s;return [[p,'rotation','x',a=>-s*.5*fw(a)],[p,'rotation','y',a=>s*.45*fw(a)],[p,'rotation','z',a=>.98*fw(a)]]})])}
+          else{const yw=cl(az*.6,.5);rxCh(g,3.5,[[d.hd,'rotation','y',a=>yw*E(a,.15*i)]])}});return true}
       return false}
     /* 噴水: the fountain square's jet shoots up once (a tall column above its own) and falls back; the city hall's jet the same, made taller */
     function rxFountain(top){let j=top.userData.rxJet;if(!j){j=new THREE.Mesh(new THREE.CylinderGeometry(.005,.011,1,10,1,true).translate(0,.5,0),new THREE.MeshStandardMaterial({color:'#f2f9fc',transparent:true,opacity:.62,roughness:.05,depthWrite:false}));
@@ -10008,19 +10243,19 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
         end(){P.forEach(p=>{top.remove(p.s);p.s.material.dispose()})}}},(e,n)=>{e.t0=n})}
     /* the landmark part a tap is on, if it reacts: {n, bb} */
     function rxLm(T,k,i,up,top,lp){const U=top&&top.userData||{};
-      if(U.crowd){const pp=up.find(q=>q.userData.person),l=top.worldToLocal(i.point.clone());if(pp&&U.crowd.includes(pp)||l.z>-.3&&!pp){rxCrowd(U.crowd);return {n:'野外ステージ',bb:rxBB(U.crowd)}}return null}
-      if(k==='wheel'){const wh=up.find(q=>q.userData.gond);if(wh){rxWheel(wh);return {n:'観覧車',bb:rxBB([wh])}}return null}
-      if(k==='mill'){const r=up.find(q=>q.userData.mill);if(r){rxMill(r);return {n:'風車',bb:rxBB([r])}}return null}
-      if(k==='light'){const pv=rxNear(o=>!!o.userData.lbeam,lp,1.2);if(pv){if(lp.y>rxWP(pv).y-.45){rxLight(pv);return {n:'灯台',bb:rxBox(pv,.22)}}return null}
+      if(U.crowd){const pp=up.find(q=>q.userData.person),l=top.worldToLocal(i.point.clone());if(pp&&U.crowd.includes(pp)||l.z>-.3&&!pp){rxCrowd(U.crowd);return {bb:rxBB(U.crowd)}}return null}
+      if(k==='wheel'){const wh=up.find(q=>q.userData.gond);if(wh){rxWheel(wh);return {bb:rxBB([wh])}}return null}
+      if(k==='mill'){const r=up.find(q=>q.userData.mill);if(r){rxMill(r);return {bb:rxBB([r])}}return null}
+      if(k==='light'){const pv=rxNear(o=>!!o.userData.lbeam,lp,1.2);if(pv){if(lp.y>rxWP(pv).y-.45){rxLight(pv);return {bb:rxBox(pv,.22)}}return null}
         /* by day there is no beam: the lamp blinks on twice, softly, as if being tried out */
         if(!top){top=i.object;while(top.parent&&top.parent!==world)top=top.parent;if(top.parent!==world)return null}
         let hm=null,hy=-1e9;top.traverse(m=>{if(!m.isMesh)return;const b=new THREE.Box3().setFromObject(m);if(b.max.y>hy){hy=b.max.y;hm=b}});const lb=hm||new THREE.Box3().setFromObject(top),wl=top.parent.worldToLocal(lb.getCenter(rxV())),ly=top.parent.worldToLocal(rxV(0,lb.max.y,0).add(lb.getCenter(rxV()).setY(0))).y;
         const pd=top.userData.rxPv||(top.userData.rxPv=(()=>{const g=new THREE.Group();g.position.set(wl.x,ly-.1,wl.z);top.parent.add(g);return g})());
-        if(lp.y>rxWP(pd).y-.45){rxLightDay(pd);return {n:'灯台',bb:rxBox(pd,.22)}}return null}
-      if(k==='clock'){const F=[];world.traverse(o=>{if(o.userData.clockFace!==undefined){const p=rxWP(o);if(Math.hypot(p.x-lp.x,p.z-lp.z)<.7)F.push(o)}});if(F.length&&lp.y>rxWP(F[0]).y-.3){rxClock(F);return {n:'時計台',bb:rxBB(F)}}return null}
-      if(k==='temple'){let bg=null;top&&top.traverse(o=>{if(o.userData.bell)bg=o});if(bg){const l=bg.worldToLocal(i.point.clone());if(Math.hypot(l.x,l.z)<.3){rxBell(bg);const sk=bg.userData.sk;return {n:'お寺の鐘',bb:rxBB([bg,sk].filter(Boolean))}}}return null}
-      if(k==='castle'){const F=[];top&&top.traverse(o=>{if(o.userData.flag)F.push(o)});if(F.length){const ym=Math.max(...F.map(f=>rxWP(f).y));if(lp.y>ym-.5){rxFlags(F);return {n:'お城の旗',bb:rxBB(F)}}}return null}
-      if(U.steam){const l=top.worldToLocal(i.point.clone());if(Math.hypot(l.x-U.steam[1],l.z-U.steam[2])<.42){rxSteam(top);const p=(x,y,z)=>top.localToWorld(new THREE.Vector3(x,y,z));return {n:'湯けむり',bb:()=>new THREE.Box3().setFromPoints([p(U.steam[1]-.3,.07,U.steam[2]-.25),p(U.steam[1]+.3,.8,U.steam[2]+.25)])}}return null}
+        if(lp.y>rxWP(pd).y-.45){rxLightDay(pd);return {bb:rxBox(pd,.22)}}return null}
+      if(k==='clock'){const F=[];world.traverse(o=>{if(o.userData.clockFace!==undefined){const p=rxWP(o);if(Math.hypot(p.x-lp.x,p.z-lp.z)<.7)F.push(o)}});if(F.length&&lp.y>rxWP(F[0]).y-.3){rxClock(F);return {bb:rxBB(F)}}return null}
+      if(k==='temple'){let bg=null;top&&top.traverse(o=>{if(o.userData.bell)bg=o});if(bg){const l=bg.worldToLocal(i.point.clone());if(Math.hypot(l.x,l.z)<.3){rxBell(bg);const sk=bg.userData.sk;return {bb:rxBB([bg,sk].filter(Boolean))}}}return null}
+      if(k==='castle'){const F=[];top&&top.traverse(o=>{if(o.userData.flag)F.push(o)});if(F.length){const ym=Math.max(...F.map(f=>rxWP(f).y));if(lp.y>ym-.5){rxFlags(F);return {bb:rxBB(F)}}}return null}
+      if(U.steam){const l=top.worldToLocal(i.point.clone());if(Math.hypot(l.x-U.steam[1],l.z-U.steam[2])<.42){rxSteam(top);const p=(x,y,z)=>top.localToWorld(new THREE.Vector3(x,y,z));return {bb:()=>new THREE.Box3().setFromPoints([p(U.steam[1]-.3,.07,U.steam[2]-.25),p(U.steam[1]+.3,.8,U.steam[2]+.25)])}}return null}
       return undefined}
     /* ---- vehicles, creatures, nature (later_list 343) ---- */
     /* a burst of small soft dots (water drops, spray, petals, fluff, sparks): each from p0 with its own velocity, under gravity g, fading over its life */
@@ -10100,36 +10335,40 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
     function rxShell(){let b=null;world.traverse(o=>{if(o.userData.barge)b=o});if(!b)return null;const p=rxWP(b),top=new THREE.Vector3(p.x+(Math.random()-.5)*.4,p.y+1.7+Math.random()*.3,p.z+(Math.random()-.5)*.4),cs=RXFW[Math.floor(Math.random()*RXFW.length)];
       rxBurst(p.clone().setY(p.y+.05),{n:10,cols:['#fff2c8'],spread:.01,up:(top.y-p.y)/.9/.9,wx:(top.x-p.x)/.9,wz:(top.z-p.z)/.9,g:0,life:.95,size:.05,stag:.12,add:true});
       rxGo({},()=>({t0:0,b:0,f(dt,n){const a=(n-this.t0)/1000;if(a>.9&&!this.b){this.b=1;rxBurst(top,{n:90,cols:cs,spread:.75,up:.05,ring:true,g:.35,drag:1.6,life:2.2,size:.07,add:true,op:1})}return a<1},end(){}}),(e,n)=>{e.t0=n});return b}
-    /* the box round some things, in the scene's frame, as they are now (for the name tag of 11 and for keeping a card off them) */
+    /* the box round some things, in the scene's frame, as they are now (for keeping a card off them and off what they do) */
+    /* the barge, and the sky its shells open in: a shell opens 1.7 to 2 over it (give or take .2 to the side); its stars spread about .5 and sink as they fade */
+    /* the fountain of the square (its basin, .55 round its middle) and its jet, up to 1.45 over its ground */
+    const rxFB=o=>()=>new THREE.Box3(new THREE.Vector3(-.55,0,-.55),new THREE.Vector3(.55,1.45,.55)).applyMatrix4(o.matrixWorld);
+    const rxFW=b=>()=>{const p=rxWP(b);return [rxBB([b])(),wbox(new THREE.Box3(new THREE.Vector3(p.x-.75,p.y+1.1,p.z-.75),new THREE.Vector3(p.x+.75,p.y+2.2,p.z+.75)))]};
     const rxBB=os=>()=>{const b=new THREE.Box3();os.forEach(o=>b.expandByObject(o));return b};
     const rxTB=tr=>{const p=(x,y,z)=>world.localToWorld(new THREE.Vector3(x,y,z));return ()=>new THREE.Box3().setFromPoints([p(tr.x-.18,tr.g,tr.z-.18),p(tr.x+.18,tr.y+.04,tr.z+.18)])};
-    /* a tap that opened a card: the thing under it reacts, if it is one of these. Gives what reacted ({n: its short name, bb: its box}) or nothing */
+    /* a tap that opened a card: the thing under it reacts, if it is one of these. Gives what reacted ({bb: its box, with its motion}) or nothing */
     const rxPB=(lp,r)=>()=>{const c=world.localToWorld(lp.clone()),s=r*world.getWorldScale(rxV()).x;return new THREE.Box3(c.clone().subScalar(s),c.clone().addScalar(s))};
     const RXCHIM=false;/* 煙突: a puff from the chimney only once the chimney's smoke (案2) is adopted */
-    function poke(T,f){if(reduce.matches||!T||!f)return null;const k=f.k,tt=x=>(CARD[x]&&CARD[x].t)||null,night=T.time==='夜'||T.time==='夕方';
-      if(k==='birds'&&f.pt){const B=rxBirds(world.worldToLocal(f.pt().clone()));return B?{n:'鳥',bb:rxBB(B)}:null}
-      if(k==='fireworks'){const b=rxShell();return b?{n:'花火',bb:rxBB([b])}:null}
+    function poke(T,f){if(reduce.matches||!T||!f)return null;const k=f.k,night=T.time==='夜'||T.time==='夕方';
+      if(k==='birds'&&f.pt){const B=rxBirds(world.worldToLocal(f.pt().clone()));return B?{bb:rxBB(B)}:null}
+      if(k==='fireworks'){const b=rxShell();return b?{bb:rxFW(b)}:null}
       const i=f.i;if(!i)return null;const up=[];for(let q=i.object;q&&q!==world;q=q.parent)up.push(q);const top=up[up.length-1],lp=rxWL(i.point);
-      const b=up.find(q=>q.userData.boat||q.userData.yakata||q.userData.barge);if(b){rxBoat(b);if(b.userData.yakata)rxLanterns(b);if(b.userData.barge&&night)rxShell();return {n:tt(k)||'ふね',bb:rxBB([b])}}
-      const A=up.find(q=>q.userData.sp);if(A&&rxAnimal(A))return {n:tt(k)||'どうぶつ',bb:rxBB([A])};
-      const tr=up.find(q=>q.userData.train);if(tr){rxLamps(tr);return {n:'電車',bb:rxBB([tr])}}
+      const b=up.find(q=>q.userData.boat||q.userData.yakata||q.userData.barge);if(b){rxBoat(b);if(b.userData.yakata)rxLanterns(b);if(b.userData.barge&&night)rxShell();return {bb:b.userData.barge&&night?rxFW(b):rxBB([b])}}
+      const A=up.find(q=>q.userData.sp);if(A&&rxAnimal(A))return {bb:rxBB([A])};
+      const tr=up.find(q=>q.userData.train);if(tr){rxLamps(tr);return {bb:rxBB([tr])}}
       const car=up.find(q=>q.userData.rvCar);if(car||/^car_/.test(k)&&k!=='car_ambulance'){return null/* [nocartap] a car gets no tap reaction (later_list 484) */}
-      if(k==='hall_fountain'){let jt=null;top.traverse(o=>{if(o.userData.jet)jt=o});if(jt){rxJet(jt);return {n:'噴水',bb:f.pt&&f.pt.bb||rxBB([jt])}}return null}
-      if(k==='fountain'&&top.userData.rvLm){if(top.userData.still)return null;/* [winterfountain] a frozen or drained fountain sends up no jet */const l=top.worldToLocal(i.point.clone());if(Math.hypot(l.x,l.z)<.55){rxFountain(top);return {n:'噴水',bb:f.pt&&f.pt.bb||rxBB([top])}}return null}
-      if(k==='library'){const bk=top.children.find(o=>o.userData.book);if(bk){const l=bk.worldToLocal(i.point.clone());if(Math.hypot(l.x,l.z)<.2){rxBook(bk);return {n:'本の像',bb:rxBB([bk])}}}return null}
+      if(k==='hall_fountain'){let jt=null;top.traverse(o=>{if(o.userData.jet)jt=o});if(jt){rxJet(jt);return {bb:f.pt&&f.pt.bb||rxBB([jt])}}return null}
+      if(k==='fountain'&&top.userData.rvLm){if(top.userData.still)return null;/* [winterfountain] a frozen or drained fountain sends up no jet */const l=top.worldToLocal(i.point.clone());if(Math.hypot(l.x,l.z)<.55){rxFountain(top);return {bb:rxFB(top)}}return null}
+      if(k==='library'){const bk=top.children.find(o=>o.userData.book);if(bk){const l=bk.worldToLocal(i.point.clone());if(Math.hypot(l.x,l.z)<.2){rxBook(bk);return {bb:rxBB([bk])}}}return null}
       {const r=rxLm(T,k,i,up,top,lp);if(r!==undefined)return r}
-      if(k==='an_duck'||k==='farm'){const D=rxDucks(top,i);if(D&&(k==='an_duck'||D.some(d=>d.getWorldPosition(rxV()).distanceTo(i.point)<.35*world.getWorldScale(rxV()).x)))return {n:'アヒル',bb:rxBB(D)};return null}
-      if(k==='an_horse'||k==='an_sheep'||k==='an_cow'){const F=up.find(q=>q.isGroup&&q.parent===top);if(F){rxFarm(F);return {n:tt(k)||'牧場の動物',bb:rxBB([F])}}return null}
+      if(k==='an_duck'||k==='farm'){const D=rxDucks(top,i);if(D&&(k==='an_duck'||D.some(d=>d.getWorldPosition(rxV()).distanceTo(i.point)<.35*world.getWorldScale(rxV()).x)))return {bb:rxBB(D)};return null}
+      if(k==='an_horse'||k==='an_sheep'||k==='an_cow'){const F=up.find(q=>q.isGroup&&q.parent===top);if(F){rxFarm(F);return {bb:rxBB([F])}}return null}
       if(f.koi){rxRings(f.koi,.07);return null}
-      if(k==='pond'){const K=rxKoi(lp);return K?{n:'鯉',bb:rxPB(lp,.25)}:null}
-      if(k==='whale'){rxSpout(lp);return {n:'クジラ',bb:rxPB(lp,.3)}}
-      if(k==='fall'){const p=rxSplash(lp);return {n:'滝',bb:rxPB(p,.3)}}
-      if(k==='bamboo'){rxGust(lp,T);return {n:'竹林',bb:rxPB(lp,.35)}}
-      if((k==='flowers'||/^fl_/.test(k))&&T.season!=='冬'){rxFlowers(lp,T);return {n:'花畑',bb:rxPB(lp,.2)}}
-      if(night&&/^(house|b_house|b_apt|b_shop)$/.test(k)){rxWindow(i);return {n:'家の明かり',bb:rxPB(lp,.15)}}
-      if(k==='park'||k==='lot_park'){const S=rxSwing(lp);if(S.length)return {n:'ブランコ',bb:rxBB(S)}}
+      if(k==='pond'){const K=rxKoi(lp);return K?{bb:rxPB(lp,.25)}:null}
+      if(k==='whale'){rxSpout(lp);return {bb:rxPB(lp,.3)}}
+      if(k==='fall'){const p=rxSplash(lp);return {bb:rxPB(p,.3)}}
+      if(k==='bamboo'){rxGust(lp,T);return {bb:rxPB(lp,.35)}}
+      if((k==='flowers'||/^fl_/.test(k))&&T.season!=='冬'){rxFlowers(lp,T);return {bb:rxPB(lp,.2)}}
+      if(night&&/^(house|b_house|b_apt|b_shop)$/.test(k)){rxWindow(i);return {bb:rxPB(lp,.15)}}
+      if(k==='park'||k==='lot_park'){const S=rxSwing(lp);if(S.length)return {bb:rxBB(S)}}
       if(T.season==='冬'){const tr=(k==='tree'||k==='snow'||k==='forest'||up.some(q=>q.userData.tree))?rxTree(T,lp,up):null;
-        if(tr){rxSnow(tr);return {n:'雪の木',bb:rxTB(tr)}}}
+        if(tr){rxSnow(tr);return {bb:rxTB(tr)}}}
       return null}
     /* 8 カメラで案内＋紹介カード (a museum audio guide, a picture-book encyclopedia's entries): the tour of 3 — a little after 「できました」 the view glides to each
        character's thing in turn, then to the town's other landmarks, and at last back to the whole island — with that thing's card of 5 at each stop instead of the bubble. The glides take 2.1 s to a
