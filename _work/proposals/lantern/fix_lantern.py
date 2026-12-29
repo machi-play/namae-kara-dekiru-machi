@@ -34,6 +34,9 @@ NEW_L3 = r"""        /* [lantern] 案3 シンプル (after the user's picture): 
            so that it comes down and bounces in one piece with the tower when the town is made */
         const LG=new THREE.Group();LG.userData.nosnow=1;world.add(LG);{
           const LM=(geo,c,o)=>{const m=new THREE.Mesh(geo,mat(c,o));m.castShadow=m.receiveShadow=true;m.userData.nosnow=1;LG.add(m);return m},dk='__FRAME__',ly=gy+.06,TAU=Math.PI*2;
+          /* the gallery floor, a mesh of its own in the town (not in the group, so that snow lies on it in winter as before): while the lamp is lit (dusk and night) it takes no shadow from the low sun
+             or the moon. The lamp stands right over it and, were it a real light, would wash that shadow out (「明かりがすぐ近くから出てるのに、ここに影ができるのはおかしい」); by day it is shaded like everything else */
+          {const fl=new THREE.Mesh(TR(new THREE.CylinderGeometry(.32,.3,.06,16),x,gy+.03,z),mat(dk));fl.castShadow=true;fl.receiveShadow=!lit;world.add(fl)}
           /* the drum has a material of its own: a tap makes it flash (rxLens) */
           /* by day the lamp is out and the drum is glass (ガラス風): on each of its six panes the sky's reflection is painted, lighter toward the top, a little deeper toward the foot, with two slanting glints;
              lit warm gold at dusk and at night */
@@ -59,7 +62,8 @@ NEW_W3 = r"""        /* [lantern] 案3: two small square blue windows up the tow
 """
 OLD_R3 = "{const m=new THREE.Mesh(TR(new THREE.ConeGeometry(.24,.26,10),x,gy+.36+.13,z),mat('#e04848'));"
 NEW_R3 = "{const m=new THREE.Mesh(TR(new THREE.ConeGeometry(.275,.26,12),x,gy+.36+.13,z),mat('__ROOF__'));"
-# 案3: the gallery floor and its posts take the frame's colour
+# 案3: the gallery's posts take the frame's colour; the gallery floor is made with the lantern (NEW_L3): a mesh of its own
+NEW_G3 = "const gy=y+.14+H;for(let q=0;q<10;q++){const a=q/10*Math.PI*2;cyl(.008,.008,.14,4,x+Math.cos(a)*.3,gy+.06,z+Math.sin(a)*.3,'__FRAME__')}"
 OLD_G3 = "const gy=y+.14+H;cyl(.32,.3,.06,16,x,gy,z,'#353c47');for(let q=0;q<10;q++){const a=q/10*Math.PI*2;cyl(.008,.008,.14,4,x+Math.cos(a)*.3,gy+.06,z+Math.sin(a)*.3,'#353c47')}"
 NEW_W = r"""        /* [lantern] 案2: the stair's windows, two small square ones up the tower on the door's side (white frames, panes lit at night) */
         {const fx=Math.round(Math.sin(face)),fz=Math.round(Math.cos(face)),ry=Math.atan2(fx,fz);[.72,1.38].forEach(t=>{const r=.34-.12*t/H;
@@ -91,7 +95,7 @@ def apply(t, v, frame='#353c47', roof='#e04848', lens='#dcebf2'):
         for a in (OLD_R3, OLD_G3):
             if t.count(a) != 1:
                 sys.exit('anchor: ' + a[:40])
-        t = t.replace(OLD_R3, NEW_R3.replace('__ROOF__', roof)).replace(OLD_G3, OLD_G3.replace('#353c47', frame))
+        t = t.replace(OLD_R3, NEW_R3.replace('__ROOF__', roof)).replace(OLD_G3, NEW_G3.replace('__FRAME__', frame))
     t = t.replace(OLD_T, NEW_T).replace(OLD_R, NEW_R)
     i = t.index(OLD_D0); j = t.index(OLD_D1, i) + len(OLD_D1)
     t = t[:i] + NEW_D.lstrip('\n') + t[j:]
