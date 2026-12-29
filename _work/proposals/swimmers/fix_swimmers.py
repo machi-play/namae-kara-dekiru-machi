@@ -90,7 +90,7 @@ def block(v, stroke='crawl'):
            'swim' (the water reaches its shoulders at .115 s; the body and the legs, each leg on its own hip, are under the surface and are seen through the water's tint). hat: a straw hat; cap: a swim cap's colour; ring: a swim ring's two colours, round the chest at the waterline */
         fig=(s,su,pose,o={})=>{const g=new THREE.Group(),P=[];g.userData.person=1;g.userData.swim=1;let arms=[],legs=[];
           if(pose==='lie'){P.push(cg(new THREE.CapsuleGeometry(.033*s,.045*s,3,8),su,0,.033*s,0,Math.PI/2),cg(new THREE.SphereGeometry(.032*s,10,8),SKIN,0,.032*s,-.0815*s));
-            [-1,1].forEach(e=>P.push(cg(new THREE.CylinderGeometry(.012*s,.011*s,.06*s,6),SKIN,e*.014*s,.012*s,.07*s,Math.PI/2),cg(new THREE.CapsuleGeometry(.009*s,.034*s,2,6),SKIN,e*.043*s,.009*s,0,Math.PI/2)))}
+            [-1,1].forEach(e=>P.push(cg(new THREE.CylinderGeometry(.012*s,.011*s,.06*s,6),SKIN,e*.014*s,.012*s,.07*s,Math.PI/2),/* the arms lie along the sides, each sunk a little into the side of the body at the shoulder so no gap shows between them */cg(new THREE.CapsuleGeometry(.009*s,.034*s,2,6),SKIN,e*.034*s,.018*s,-.005*s,Math.PI/2)))}
           else{const by=pose==='sit'?.0555*s:.085*s,sw=pose==='swim';P.push(cg(new THREE.CapsuleGeometry(.033*s,.045*s,3,8),su,0,by),cg(new THREE.SphereGeometry(.032*s,10,8),SKIN,0,by+.085*s));
             if(pose==='stand')[-1,1].forEach(e=>P.push(cg(new THREE.CylinderGeometry(.011*s,.012*s,.05*s,6),SKIN,e*.014*s,.025*s)));
             if(sw)legs=[-1,1].map(e=>{const a=new THREE.Group();a.position.set(e*.014*s,.05*s,0);mesh([cg(new THREE.CylinderGeometry(.011*s,.012*s,.055*s,6),SKIN,0,-.0275*s)],a);g.add(a);return a});
