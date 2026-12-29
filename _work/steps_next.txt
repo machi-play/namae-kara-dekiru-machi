@@ -23,3 +23,4 @@ stemshort stemshort/fix_stemshort.py
 conifersnow conifersnow/fix_conifersnow.py --variant 1
 hilllookout hilllookout/fix_hilllookout.py
 lookoutparts hilllookout/fix_lookoutparts.py
+lstairtop lstairtop/fix_lstairtop.py
