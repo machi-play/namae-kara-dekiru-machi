@@ -29,3 +29,4 @@ swingpush swingpush/fix_swingpush.py
 clockhour clockhour/fix_clockhour.py
 smallfix smallfix/fix_smallfix.py
 cloudtap cloudtap/fix_cloudtap.py
+lantern lantern/fix_lantern.py --variant 3 --frame #3e3832 --roof #b42a2a --lens #7fc3e6
