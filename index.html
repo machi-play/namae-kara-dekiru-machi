@@ -10013,7 +10013,9 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       /* the whale's vertices are moved on the CPU every frame, but its bounds are those it was made with: refresh them, so a tap on the whale where it shows finds it */
       world.traverse(o=>{if(o.isMesh&&o.material&&o.material.customProgramCacheKey&&o.material.customProgramCacheKey()==='whale'){o.geometry.computeBoundingSphere();o.geometry.computeBoundingBox()}});
       world.updateMatrixWorld(true);const hs=SR.intersectObject(world,true);
-      for(const i of hs){const o=i.object;if(!o.isMesh||puff(o))continue;let vis=true,bird=null,bow=null;for(let q=o;q;q=q.parent){if(q.visible===false)vis=false;if(q.userData.bird)bird=q;if(q.isGroup&&q.parent===world&&q.children.length&&q.children.every(m=>m.geometry&&m.geometry.type==='TorusGeometry'))bow=q}
+      for(const i of hs){const o=i.object;if(!o.isMesh)continue;
+        /* [cloudtap] a cloud that is the nearest thing under the tap: its own card, following it as it drifts */
+        if(puff(o)){const cg=o.parent;if(!cg.visible||o.material.opacity<.05||CARD.clouds===undefined)continue;if(best&&best.d<i.distance)break;return {k:'clouds',pt:()=>cg.getWorldPosition(W)}}let vis=true,bird=null,bow=null;for(let q=o;q;q=q.parent){if(q.visible===false)vis=false;if(q.userData.bird)bird=q;if(q.isGroup&&q.parent===world&&q.children.length&&q.children.every(m=>m.geometry&&m.geometry.type==='TorusGeometry'))bow=q}
         if(!vis)continue;if(o.material&&(o.material.opacity<.05||o.material.visible===false))continue;
         if(best&&best.d<i.distance)break;
         if(bird)return {k:'birds',pt:()=>bird.getWorldPosition(W)};
