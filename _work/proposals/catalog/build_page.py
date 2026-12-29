@@ -34,6 +34,8 @@ rep("R3.spin=v=>{controls.autoRotate=v};",
     "controls.update();draw(performance.now())};"
     "R3.home=()=>{R3.catOn=false};")
 rep("car.userData.nosnow=1;car.userData.rvCar=1;car.rotation.order='YXZ'","car.userData.nosnow=1;car.userData.rvCar=1;car.userData.km=km;car.rotation.order='YXZ'")
+# taps on the 3D view open the app's own cards and reactions here too: the guide's start without its tour (tgo) is handed out
+rep("return {go,stop,place:tplace,tick,list,glides:", "return {go,stop,tgo,place:tplace,tick,list,glides:")
 # --- the app's opening, demo and how-to are not used here ---
 rep("}else play()};introPlay(IH);", "}else play()};")
 rep("\nintroDemo();\n", "\n")

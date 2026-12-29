@@ -23,6 +23,7 @@
    if(o.ter)town.ter=o.ter;if(o.season)town.season=o.season;if(o.time)town.time=o.time;if(ST.s)town.season=ST.s;if(ST.t)town.time=ST.t;/* the bar above the list: a season and a time for every card */(o.fx||[]).forEach(f=>town.fx.add(f));(o.nofx||[]).forEach(f=>town.fx.delete(f));(o.cv||[]).forEach(f=>town.cv.add(f));
    if(o.lm){const e=[...LM,...LMX].find(l=>l.k===o.lm);town.A={...town.A,lm:e}}if('lm2' in o)town.lm2=o.lm2?[...LM,...LMX].find(l=>l.k===o.lm2):null;if('flk' in o)town.flk=o.flk;
    town.lay=layout(town);apply(town);R3.cat(town,focus(it.f));
+   /* the app's own cards and tap reactions for this town (no tour: the view stays where the card set it) */{const lab=labFor(town),sn=new Set(),hits=(town.hitsShow||town.hits||[]).filter(h=>{if(lab(h)===null)return false;const q=h.src+'|'+lab(h);return !sn.has(q)&&sn.add(q)}).slice(0,8);R3.co.stop();R3.co.tgo(town,hits,lab)}
    $('tn').textContent=it.n;$('ts').textContent=it.c||'';$('tk').textContent=(k+1)+' / '+IT.length;{const t=CAT_TAP[it.n],e=$('ta');e.hidden=!t;e.textContent=t?'タップすると：'+t:''}
    if(cur)cur.setAttribute('aria-pressed','false');cur=secs.querySelector(`button[data-i="${k}"]`);cur.setAttribute('aria-pressed','true');window.__catK=k};
  window.__catShow=show;window.CAT_ITEMS_N=IT.length;window.CAT_ITEMS_ALL=IT;
