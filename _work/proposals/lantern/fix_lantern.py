@@ -47,8 +47,10 @@ NEW_L3 = r"""        /* [lantern] 案3 シンプル (after the user's picture): 
           [.012,.288].forEach(h=>LM(TR(new THREE.CylinderGeometry(.19,.19,.024,12),x,ly+h,z),dk));
           [.2,.13].forEach((h,i)=>LM(TR(new THREE.TorusGeometry(.3,i?.005:.007,5,24).rotateX(Math.PI/2),x,gy+h,z),dk));LM(TR(new THREE.CylinderGeometry(.004,.008,.09,6),x,gy+.36+.26+.035,z),dk);
           /* the lamp's light on the gallery (「明かりがすぐ近くから出てるのに、ここに影ができるのはおかしい」): the lamp is a glowing surface, not a light the renderer reckons with, so at dusk and at night the deck beside it
-             stayed as dark as the sun's shadow left it. Now a pool of warm light lies on the deck round the drum, brightest against the glass and fading toward the rail (drawn over the deck, added to it) */
-          if(lit){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,37,64,64,64);gr.addColorStop(0,'rgba(255,214,130,.9)');gr.addColorStop(.45,'rgba(255,200,110,.4)');gr.addColorStop(1,'rgba(255,190,100,0)');
+             stayed as dark as the sun's shadow left it. Now a pool of warm light lies on the deck round the drum (drawn over the deck, added to it), painted from what a real light there gives (光の焼きこみ, 12/29: a test build with one point light
+             at the lamp, .15 above the deck, was photographed beside this one): the deck is lit all the way to the rail, by h/(r^2+h^2)^1.5: full against the glass (r .19), .55 of it half way out, .32 at the rail (r .32).
+             The rails and posts catch too little of it to show, so they are left as they are */
+          if(lit){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,37,64,64,64);gr.addColorStop(0,'rgba(255,214,130,.9)');gr.addColorStop(.5,'rgba(255,208,122,.5)');gr.addColorStop(1,'rgba(255,202,114,.29)');
             g.fillStyle=gr;g.fillRect(0,0,128,128);const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;
             const pm=new THREE.Mesh(new THREE.RingGeometry(.19,.32,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:tx,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));pm.position.set(x,gy+.0615,z);pm.userData.nosnow=1;pm.renderOrder=2;LG.add(pm)}}
 """
