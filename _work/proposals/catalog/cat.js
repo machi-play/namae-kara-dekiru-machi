@@ -25,6 +25,8 @@
    town.lay=layout(town);apply(town);R3.cat(town,focus(it.f));
    /* the app's own cards and tap reactions for this town (no tour: the view stays where the card set it) */{const lab=labFor(town),sn=new Set(),hits=(town.hitsShow||town.hits||[]).filter(h=>{if(lab(h)===null)return false;const q=h.src+'|'+lab(h);return !sn.has(q)&&sn.add(q)}).slice(0,8);R3.co.stop();R3.co.tgo(town,hits,lab)}
    $('tn').textContent=it.n;$('ts').textContent=it.c||'';$('tk').textContent=(k+1)+' / '+IT.length;{const t=CAT_TAP[it.n],e=$('ta');e.hidden=!t;e.textContent=t?'タップすると：'+t:''}
+   /* this element's card, where its text changes with the town: the lines and when each is shown */{const ck=it.n==='ふれあい牧場'?'farm':it.f&&it.f.lm||CAT_CARD[it.n],rs=CAT_CVAR[ck],e=$('tv');e.hidden=!rs;
+     e.innerHTML=rs?`<h3>この要素のカードは、まちによって文が変わります<small>${rs.filter(r=>r[0]).length}とおり</small></h3><ul>${rs.map(r=>`<li><b${r[0]?'':' class="cva"'}>${esc(r[0]||'いつも')}</b>${esc(r[1])}</li>`).join('')}</ul>`:''}
    if(cur)cur.setAttribute('aria-pressed','false');cur=secs.querySelector(`button[data-i="${k}"]`);cur.setAttribute('aria-pressed','true');window.__catK=k};
  window.__catShow=show;window.CAT_ITEMS_N=IT.length;window.CAT_ITEMS_ALL=IT;
  /* a card in the list: show it and bring the 3D view back on screen; 前 / 次 under the view step through every card in order */

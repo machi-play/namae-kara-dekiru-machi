@@ -160,3 +160,13 @@ const CAT_TAP={'観覧車':'ゴンドラが順にゆれます','風車':'羽根�
  '平屋の家':'夕方と夜は、窓のあかりがぽっと光ります','2階建ての家':'夕方と夜は、窓のあかりがぽっと光ります','アパート':'夕方と夜は、窓のあかりがぽっと光ります','1階がお店のアパート':'夕方と夜は、窓のあかりがぽっと光ります'};
 /* every flower card: petals lift (not in winter) */
 CAT_ITEMS.forEach(i=>{if(i.g==='flower'&&!CAT_TAP[i.n])CAT_TAP[i.n]='花びらと綿毛がふわっと舞います（冬はなし）'});
+/* the app's card (its key in the app's card table) that goes with a catalog card that is not a landmark's (a landmark's is its own key): for 「カードの文が変わるもの」 under the view */
+const CAT_CARD={'海と砂浜':'sea','海辺のまち':'sea','凪の海':'calm','鯨':'whale','町をながれる川':'river','川沿いのまち':'river','湖':'lake','池':'pond','ハスの咲く池':'pond','滝':'fall','帆船のうかぶ海':'boats','深い森':'forest','竹林':'bamboo','果樹園':'orchard','りんご園':'apple',
+ '空をわたる鳥':'birds','広い空と鳥':'birds','空にかかる虹':'rainbow','雪のふる冬':'snow','満天の星':'stars','夕やけと一番星':'estar','月の夜':'moon','三日月の夜':'crescent','月のない新月の星空':'nomoon','北斗七星の夜空':'dipper','ほうき星の夜空':'comet','雲ひとつない青空':'clear','夏祭りの花火':'fireworks',
+ '灯台と町のあかり':'lights','車がたくさん走る道':'traffic','染め物の旗がはためく通り':'banners','平屋の家':'b_house','2階建ての家':'b_house','えんとつのある家':'b_house','アパート':'b_apt','1階がお店のアパート':'b_shop','通りを歩く人':'person','海水浴の人':'person_swim','ビーチパラソル':'umb',
+ '道路と街灯':'lamp','信号機と横断歩道':'signal','橋':'bridge','川の橋':'bridge','トンネル':'tunnel','階段':'stairs','踏切':'xing','線路':'track','電車':'train','特急電車':'train_ltd','通勤電車':'train_com','屋形船':'yakata','花火の台船':'barge','屋形船と花火の台船':'yakata',
+ 'セダン':'car_sedan','ハッチバック':'car_hatchback','ステーションワゴン':'car_stationwagon','タクシー':'car_taxi','パトカー':'car_police','救急車':'car_ambulance','児童公園':'lot_park','運動場':'lot_gnd','祠':'lot_hok','月極駐車場':'lot_pk','自転車置き場':'lot_bike','バス停':'lot_bus','家庭菜園':'lot_veg',
+ '山あいのまち':'mountain','丘の上のまち':'hill','タワークレーンとできたばかりのビル':'crane','市役所前の噴水':'hall_fountain','牧場のアヒル':'an_duck','牧場のヒツジ':'an_sheep','ふれあい牧場':'farm','動物園の動物':'zoo','温泉の人':'onsen',
+ 'ひまわり':'fl_sun','あじさい':'fl_hydr','バラ':'fl_rose','スズラン':'fl_suzu','アヤメ':'fl_iris','キキョウ':'fl_kikyo','ボタン':'fl_peony','フヨウ':'fl_fuyo','ナデシコ':'fl_nade','スミレ':'fl_violet','ツバキ':'fl_tsubaki','ラン':'fl_orchid','菜の花':'fl_nano','ジャスミン':'fl_jas','ウメ':'fl_ume','タチアオイ':'fl_aoi','デイジー':'fl_daisy','コスモス':'fl_cosmos',
+ '白い花畑':'fl_white','スイセンの花畑':'fl_suisen','春の花畑':'flowers','夏の花畑':'flowers','秋の花畑':'flowers','花桃の里':'fl_momo','藤棚':'fl_fuji','春の木':'tree','夏の木':'tree','秋の紅葉':'tree','冬の木（はだかの木と常緑樹）':'tree','針葉樹':'tree',
+ '水を張った田んぼ':'fields','青々とした田んぼ':'fields','黄金の田んぼ':'fields','雪の田んぼ':'fields'};
