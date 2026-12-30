@@ -5,7 +5,7 @@
   shop     「お店だけど、何屋さんかによって、カードを変える」: a tap on a shop gives the card of its kind (パン屋さん, 花屋さん, 本屋さん, 雑貨屋さん; the kind is the one its room is fitted as),
            each with a line of its own by day; at night (the shutter is down) one line for all four. Wording as the user gave it.
   beamgap  「灯台の夜の光の間隔を縮めて」: the lantern turns once in 4.2 s (was 7 s), so one of its two beams passes every 2.1 s (was 3.5 s)
-  school   the school's card: the line 「階段の塔の時計は、町が生まれた時刻をさしています。」 is taken out (the user's request)
+  school   the school's card: the line 「階段の塔の時計は、町が生まれた時刻をさしています。」 is taken out, and its second line reads 「校庭にはサッカーゴールと鉄棒があって、休み時間は大にぎわいです。」 (the user's wording)
   jet      (not in the default parts) 市役所の噴水 on a tap rose to 5 times its height (「高くまで届き過ぎて不自然」): a lower version, 3.2 times
 usage: fix_smallfix3.py (--check | -o OUT) --src IN [--part clouds]   (never writes inside /home/user/name-town/)"""
 import argparse, os, sys
@@ -22,7 +22,7 @@ P = {
            "      b_shop_zakka:{t:'雑貨屋さん',l:['かわいい小物がならぶ、町の雑貨屋さんです。',['!night','小さな贈りものを買いに、町の人がやってきます。'],['night','夜はシャッターを下ろして、明日の朝をまっています。']]},\n"),
           ("if(night&&/^(house|b_house|b_apt|b_shop)$/.test(k)){rxWindow(i);", "if(night&&/^(house|b_house|b_apt|b_shop(_\\w+)?)$/.test(k)){rxWindow(i);")],
  'beamgap': [("pv.userData.lbeam=bms;anim.push(t=>{pv.rotation.y=t*.0009;", "pv.userData.lbeam=bms;anim.push(t=>{pv.rotation.y=t*.0015/* [smallfix3] a beam passes every 2.1 s (was 3.5 s) */;")],
- 'school': [("'校庭にはゴールと鉄棒があって、休み時間は大にぎわい。',['!tw','階段の塔の時計は、町が生まれた時刻をさしています。']]},", "'校庭にはゴールと鉄棒があって、休み時間は大にぎわい。']},")],
+ 'school': [("'校庭にはゴールと鉄棒があって、休み時間は大にぎわい。',['!tw','階段の塔の時計は、町が生まれた時刻をさしています。']]},", "'校庭にはサッカーゴールと鉄棒があって、休み時間は大にぎわいです。']},")],
  'clouds': [("const a0=k/6*Math.PI*2+q()*.7,rad=", "const a0=k/6*Math.PI*2+q()*.35/* [smallfix3] */,rad="),
             ("anim.push(t=>{const a=a0-t*.00002*/* the lower ones a little faster */(1.15-.3*(yy-ch)/1.4);g.position.x=",
              "anim.push(t=>{const a=a0-t*.00002/* [smallfix3] all at one pace, so they keep their spacing and never bunch */;g.position.x=")],
