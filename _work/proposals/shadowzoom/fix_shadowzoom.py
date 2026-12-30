@@ -5,8 +5,8 @@ the zoom range, and back again on the way out). The map's texels, the 5-texel bl
 every step all shadow edges near the eye became 1.41 times sharper (or softer) and moved a little, in a single frame.
   --variant 1  the steps stay (so the texel grid still holds still between them), but the blur and the bias no longer follow the
                square: the blur's width in the world follows the eye's distance smoothly (5 texels of a square as wide as the eye
-               is far; in the map's own texels 3.15 to 5, the shader's box taking any width), and the bias is sized for that blur
-               (it changes by a twelfth at a step, not by 1.41). A step now only re-samples edges that keep their place and softness.
+               is far; in the map's own texels 3.15 to 5, the shader's box taking any width), and the bias follows the eye's distance
+               too (at most a tenth more than before). A step now only re-samples edges that keep their place and softness.
   --variant 2  no steps: the square is always exactly as wide as the eye is far, so texels, blur and bias all change smoothly;
                the texel grid is re-scaled on every frame of a zoom (and holds still otherwise).
 Both: the first step (whole-island map alone -> near map) is no longer a switch: the near map is blended in while the eye comes from
@@ -32,10 +32,10 @@ E = [(MIX0, "/* [shadowzoom] n: how far the near map is still held back by the z
      (MIX1, "return e<=0.?c:mix(c,getShadow(directionalShadowMap[1],b.shadowMapSize,b.shadowBias,r,vDirectionalShadowCoord[1]),e);}")]
 if a.variant == 1:
     E += [(NOTE, NOTE[:-2] + "\n     [shadowzoom] k 1 begins unseen: the near map is blended in while the eye comes from 0.63 to 0.5 of the island's half-width S. The blur and the bias do not step with the\n"
-           "     square: the blur is as wide as 5 texels of a square exactly as wide as the eye is far (3.15 to 5 of the map's own), the bias is sized for the blur's reach (its half-width and half a texel), so a step leaves\n"
-           "     the softness as it is and the bias within a twelfth */"),
+           "     square: the blur is as wide as 5 texels of a square exactly as wide as the eye is far (3.15 to 5 of the map's own), the bias follows the eye too (1.1 times its old size where the square is as wide as\n"
+           "     the eye is far, enough for the widest square at that distance), so a step changes neither the softness nor the place of a shadow's edge */"),
           (HEAD, "    const d=camera.position.distanceTo(controls.target),kf=2*Math.log2(S/d);let k=sun.userData.k;if(!(kf>=k))k=Math.max(0,Math.floor(kf));else if(kf>=k+1.3)k=Math.min(8,Math.floor(kf));sun.userData.k=k;\n    let s=S,cx=4*S,cy=4*S;if(k){s=S*Math.pow(2,-k/2);const tx="),
-          (TAIL, "    /* [shadowzoom] */const r=Math.max(3.15,5*Math.min(1,d/s));sunN.shadow.radius=r+8*" + FADE + ";const b=s/S*(r+1)/6;sunN.shadow.bias=sun.shadow.bias*b;sunN.shadow.normalBias=sun.shadow.normalBias*b};"),
+          (TAIL, "    /* [shadowzoom] */const q=Math.max(.63,Math.min(1,d/s)),b=1.1*q*s/S;sunN.shadow.radius=5*q+8*" + FADE + ";sunN.shadow.bias=sun.shadow.bias*b;sunN.shadow.normalBias=sun.shadow.normalBias*b};"),
           (PCF, "/* [shadowzoom] the box blur of the near map, shadowRadius (3.15 to 5) texels wide */if(shadowRadius>3.){vec2 ts=vec2(1.)/shadowMapSize,f=fract(shadowCoord.xy*shadowMapSize+.5),u0=shadowCoord.xy-f*ts,lo=f-shadowRadius*.5,hi=f+shadowRadius*.5;float s=0.;for(int i=-2;i<=3;i++){float wx=clamp(min(float(i)+.5,hi.x)-max(float(i)-.5,lo.x),0.,1.);for(int j=-2;j<=3;j++){float wy=clamp(min(float(j)+.5,hi.y)-max(float(j)-.5,lo.y),0.,1.);s+=wx*wy*texture2DCompare(shadowMap,u0+vec2(float(i),float(j))*ts,shadowCoord.z);}}shadow=s/(shadowRadius*shadowRadius);}else{")]
 else:
     E += [(NOTE, "  /* [shadowjag] the near map: a square round the target, its middle a whole texel at a time, so it holds still while the view turns or slides. [shadowzoom] It is exactly as wide as the\n"

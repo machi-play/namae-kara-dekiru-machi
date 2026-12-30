@@ -23,6 +23,7 @@ if a.always:
     E[2] = (E[2][0], E[2][0] + "\n        /* [wheelpick] the wheel's unseen disc is the wheel */")
     E[1:2] = []
     E.pop()
+    E[0] = (E[0][0], E[0][1].replace('pk.userData.wpick=1;', '').replace('(kindAt)', '(every tap through it is on the wheel)'))
 for old, new in E:
     if t.count(old) != 1:
         sys.exit('anchor x%d: %s' % (t.count(old), old[:60]))
