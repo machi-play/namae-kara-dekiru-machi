@@ -9943,6 +9943,10 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       b_house:{t:'一軒家',l:[]},
       b_apt:{t:'マンション',l:[]},
       b_shop:{t:'お店',l:[]},
+      b_shop_pan:{t:'パン屋さん',l:['焼きたてのパンがならぶ、町のパン屋さんです。',['!night','ガラスのむこうから、いいにおいがしてきそうです。'],['night','夜はシャッターを下ろして、明日の朝をまっています。']]},
+      b_shop_hana:{t:'花屋さん',l:['季節の花がならぶ、町の花屋さんです。',['!night','店先には、色とりどりの花がならんでいます。'],['night','夜はシャッターを下ろして、明日の朝をまっています。']]},
+      b_shop_hon:{t:'本屋さん',l:['棚いっぱいに本がならぶ、町の本屋さんです。',['!night','絵本や図鑑、まんがなど、いろいろな本があります。'],['night','夜はシャッターを下ろして、明日の朝をまっています。']]},
+      b_shop_zakka:{t:'雑貨屋さん',l:['かわいい小物がならぶ、町の雑貨屋さんです。',['!night','小さな贈りものを買いに、町の人がやってきます。'],['night','夜はシャッターを下ろして、明日の朝をまっています。']]},
       an_elephant:{t:'ゾウ',l:['動物園のゾウです。','長い鼻をゆらしながら、のんびり過ごしています。']},
       an_giraffe:{t:'キリン',l:['動物園のキリンです。','アカシアの木のそばで、遠くをながめています。']},
       an_lion:{t:'ライオン',l:['岩の上で、どっしりと寝そべるライオンです。','眠そうに見えて、しっぽだけはときどき動いています。']},
@@ -10162,7 +10166,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       /* [sunpin] a plant of a garden that has its own card */if(c.gdB&&T.gk&&CARD['gdn_'+T.gk]&&c.gdB.clone().expandByScalar(.02).containsPoint(p))return 'gdn_'+T.gk;
       const ok=c.o&&c.o.k;
       /* a building: an apartment block (2 to 4 floors) has a shop on its ground floor where it fronts a street on its level; the rest is a house */
-      if(ok==='b'){const b=c.o;if(!b.apt)return 'b_house';const sh=b.shop&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,d])=>{const q=C[ii+a]?.[jj+d];return q&&q.t==='road'&&q.e===c.e});return sh&&p.y<c.e*.3+.45?'b_shop':'b_apt'}
+      if(ok==='b'){const b=c.o;if(!b.apt)return 'b_house';const sh=b.shop&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,d])=>{const q=C[ii+a]?.[jj+d];return q&&q.t==='road'&&q.e===c.e});return sh&&p.y<c.e*.3+.45?/* [smallfix3] the shop's kind (the same draw as its room's and its light's) */'b_shop_'+['zakka','pan','hana','hon'][Math.floor(rng(b.ws^0x5a3e)()*4)]:'b_apt'}
       if(ok==='orc')return c.o.fc==='#e03131'?'apple':'orchard';
       if(ok==='bam')return 'bamboo';
       if(ok==='boat')return 'boats';
@@ -10599,7 +10603,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       if(k==='fall'){const p=rxSplash(lp);return {bb:rxPB(p,.3)}}
       if(k==='bamboo'){rxGust(lp,T);return {bb:rxPB(lp,.35)}}
       if((k==='flowers'||/^fl_/.test(k))&&T.season!=='冬'){rxFlowers(lp,T);return {bb:rxPB(lp,.2)}}
-      if(night&&/^(house|b_house|b_apt|b_shop)$/.test(k)){rxWindow(i);return {bb:rxPB(lp,.15)}}
+      if(night&&/^(house|b_house|b_apt|b_shop(_\w+)?)$/.test(k)){rxWindow(i);return {bb:rxPB(lp,.15)}}
       if(k==='park'||k==='lot_park'){const S=rxSwing(lp);if(S.length)return {bb:rxBB(S)}}
       if(T.season==='冬'){const tr=(k==='tree'||k==='snow'||k==='forest'||up.some(q=>q.userData.tree))?rxTree(T,lp,up):null;
         if(tr){rxSnow(tr);return {bb:rxTB(tr)}}}
