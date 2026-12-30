@@ -55,3 +55,4 @@ shopcard smallfix3/fix_smallfix3.py --part shop
 carhood carhood/fix_carhood.py --variant 1
 nofreeze nofreeze/fix_nofreeze.py
 xingfile xingfile/fix_xingfile.py
+whitepave whitepave/fix_whitepave.py --tone 2
