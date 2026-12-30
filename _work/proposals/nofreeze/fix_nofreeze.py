@@ -11,6 +11,7 @@ The fix:
  1. They squeeze past after 0.2 s; where they cannot pass one backs off after 1.2 s, and one held up 2 s turns back (a line of schoolchildren keeps its own times).
  2. One giving way turns back only if it has a wider spot behind or a way it came by (not where it has just turned round).
  3. One waiting at a kerb is walked past as close as two squeezing past each other (bodies and 6 mm), without stopping.
+ 5. One giving way walks to its waiting spot no quicker than it need be there as the other comes by (down to .4 of its pace), so it stands there less.
  4. The last resort: one (not a schoolchild) that has got no further than 3 cm for 2.5 s turns back; if 2.5 s later it still has not got on, it fades out where it stands and
     comes back in at a free spot elsewhere (the town's own way of leaving); by a crossing it first stands aside three times (3 s each), then turns back, then fades.
 No draw is added to the town's layout; nobody passes through anybody (the rule that a step into someone is not taken is unchanged, but for 3).
@@ -38,6 +39,10 @@ EDITS = [
  ("if((w.sd+=dt)>(kx?6000:8000)){", "if((w.sd+=dt)>(w.G?kx?6000:8000:kx?3000:2500)){"),
  ("if(o&&kx&&(w.yc<3||w.s.k==='x')&&!w.G){w.sq=o;if(!o.sq)o.sq=w;w.yd=o.G?6000:2500}else if(w.s.k==='p'&&!w.G){w.d=-w.d;w.hs=[];w.yb=undefined;w.gb=null;w.er=0;w.yc=0;w.su=w.u}}}",
   "if(!w.G&&w.yc>(kx?4:1)){if(!w.fv)fade(w,-1)}else if(o&&kx&&w.yc<4&&!w.G){w.sq=o;if(!o.sq)o.sq=w;w.yd=o.G?6000:2500}else if(w.s.k==='p'&&!w.G){w.d=-w.d;w.hs=[];w.yb=undefined;w.gb=null;w.er=0;w.su=w.u}}}"),
+ # 5. giving way: no hurry to its waiting spot
+ ("if(w.yf){let r=0;for(const p of way(w))if(p.s===w.ys.s){r=Math.max(0,p.t0+(w.ys.u-p.u0)*p.d);break}va=Math.min(va,Math.sqrt(Math.max(0,Math.min(1,(r-.002)/.06))))}",
+  "if(w.yf){let r=0;const Wy=way(w),to=onc(Wy,w.yf);for(const p of Wy)if(p.s===w.ys.s){r=Math.max(0,p.t0+(w.ys.u-p.u0)*p.d);break}va=Math.min(va,Math.sqrt(Math.max(0,Math.min(1,(r-.002)/.06))));"
+  "/* [nofreeze] (and it walks there no quicker than it need to be there as the other comes by, down to .4 of its pace: so it strolls up rather than stand waiting) */if(to>r)va=Math.min(va,Math.max(.4,r*w.yf.v/((to-r)*w.v)))}"),
 ]
 ap = argparse.ArgumentParser(); ap.add_argument('--src', required=True); ap.add_argument('-o'); ap.add_argument('--check', action='store_true')
 a = ap.parse_args()
