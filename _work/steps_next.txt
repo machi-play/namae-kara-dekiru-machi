@@ -53,3 +53,5 @@ schooldusk schooldusk/fix_schooldusk.py --variant 2
 schoolcard smallfix3/fix_smallfix3.py --part school
 shopcard smallfix3/fix_smallfix3.py --part shop
 carhood carhood/fix_carhood.py --variant 1
+nofreeze nofreeze/fix_nofreeze.py
+xingfile xingfile/fix_xingfile.py

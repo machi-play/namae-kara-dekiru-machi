@@ -20,19 +20,27 @@ TAIL = "    sunN.shadow.bias=sun.shadow.bias*s/S;sunN.shadow.normalBias=sun.shad
 NOTE = ("  /* [shadowjag] the near map: a square round the target as wide as the eye is far from it, in steps of 1.41 down from the whole island (k steps, at most 16 times narrower;\n"
         "     narrower only when well clear, wider at once), its middle a whole texel at a time, so it holds still while the view turns or slides. k 0 (seen from afar): the square lies\n"
         "     far off the island and the whole-island map is used everywhere, as before. bias and normalBias keep their size in texels. Not at night (no sun shadow) */")
+MIX0 = "float e=q.z>1.?-1.:min(min(q.x,q.y),min(1.-q.x,1.-q.y))/.05;if(e>=1.)return getShadow(directionalShadowMap[1],b.shadowMapSize,b.shadowBias,b.shadowRadius,vDirectionalShadowCoord[1]);"
+MIX1 = "return e<=0.?c:mix(c,getShadow(directionalShadowMap[1],b.shadowMapSize,b.shadowBias,b.shadowRadius,vDirectionalShadowCoord[1]),e);}"
+PCF = "if(shadowRadius==5.){vec2 ts=vec2(1.)/shadowMapSize,f=fract(shadowCoord.xy*shadowMapSize+.5),u0=shadowCoord.xy-f*ts;float s=0.;for(int i=-2;i<=3;i++){float wx=i==-2?1.-f.x:i==3?f.x:1.;for(int j=-2;j<=3;j++){float wy=j==-2?1.-f.y:j==3?f.y:1.;s+=wx*wy*texture2DCompare(shadowMap,u0+vec2(float(i),float(j))*ts,shadowCoord.z);}}shadow=s/25.;}else{"
+FADE = "(32-Math.round(32*Math.min(1,Math.max(0,(.7*S-d)/(.15*S)))))"
+# both variants: the near map is blended in over a stretch of the zoom; how far (33 levels) rides on the near sun's shadowRadius, in eights above the blur's own width
+E = [(MIX0, "/* [shadowzoom] n: how far the near map is still held back by the zoom (0 to 32), r: the width of its blur */float n=floor(b.shadowRadius/8.),r=b.shadowRadius-8.*n,e=q.z>1.?-1.:min(min(min(q.x,q.y),min(1.-q.x,1.-q.y))/.05,1.)*(1.-n/32.);if(e>=1.)return getShadow(directionalShadowMap[1],b.shadowMapSize,b.shadowBias,r,vDirectionalShadowCoord[1]);"),
+     (MIX1, "return e<=0.?c:mix(c,getShadow(directionalShadowMap[1],b.shadowMapSize,b.shadowBias,r,vDirectionalShadowCoord[1]),e);}")]
 if a.variant == 1:
-    E = [(NOTE, NOTE[:-2] + "\n     [shadowzoom] the blur and the bias do not step with the square: the blur is as wide as 5 texels of a square exactly as wide as the eye is far (3.2 to 5 of the map's own),\n"
-          "     the bias follows it, so a step changes neither the softness nor the place of a shadow's edge */"),
-         (HEAD, "    const d=camera.position.distanceTo(controls.target),kf=2*Math.log2(S/d);let k=sun.userData.k;if(!(kf>=k))k=Math.max(0,Math.floor(kf));else if(kf>=k+1.3)k=Math.min(8,Math.floor(kf));sun.userData.k=k;\n    let s=S,cx=4*S,cy=4*S;if(k){s=S*Math.pow(2,-k/2);const tx="),
-         (TAIL, "    /* [shadowzoom] */const r=Math.max(3.15,5*Math.min(1,d/s));sunN.shadow.radius=r;sunN.shadow.bias=sun.shadow.bias*s/S*r/5;sunN.shadow.normalBias=sun.shadow.normalBias*s/S*r/5};"),
-         ("if(shadowRadius==5.){vec2 ts=vec2(1.)/shadowMapSize,f=fract(shadowCoord.xy*shadowMapSize+.5),u0=shadowCoord.xy-f*ts;float s=0.;for(int i=-2;i<=3;i++){float wx=i==-2?1.-f.x:i==3?f.x:1.;for(int j=-2;j<=3;j++){float wy=j==-2?1.-f.y:j==3?f.y:1.;s+=wx*wy*texture2DCompare(shadowMap,u0+vec2(float(i),float(j))*ts,shadowCoord.z);}}shadow=s/25.;}else{",
-          "/* [shadowzoom] the near map's box blur, shadowRadius (3.15 to 5) texels wide */if(shadowRadius>3.){vec2 ts=vec2(1.)/shadowMapSize,f=fract(shadowCoord.xy*shadowMapSize+.5),u0=shadowCoord.xy-f*ts,lo=f-shadowRadius*.5,hi=f+shadowRadius*.5;float s=0.;for(int i=-2;i<=3;i++){float wx=clamp(min(float(i)+.5,hi.x)-max(float(i)-.5,lo.x),0.,1.);for(int j=-2;j<=3;j++){float wy=clamp(min(float(j)+.5,hi.y)-max(float(j)-.5,lo.y),0.,1.);s+=wx*wy*texture2DCompare(shadowMap,u0+vec2(float(i),float(j))*ts,shadowCoord.z);}}shadow=s/(shadowRadius*shadowRadius);}else{")]
+    E += [(NOTE, NOTE[:-2] + "\n     [shadowzoom] k 1 begins unseen (the eye 0.71 of the island's half-width S away): the near map is blended in from 0.7 S to 0.55 S. The blur and the bias do not step with the\n"
+           "     square: the blur is as wide as 5 texels of a square exactly as wide as the eye is far (3.15 to 5 of the map's own), the bias follows it, so a step changes neither the softness\n"
+           "     nor the place of a shadow's edge */"),
+          (HEAD, "    const d=camera.position.distanceTo(controls.target),kf=2*Math.log2(S/d);let k=sun.userData.k;if(!(kf>=k))k=Math.max(0,Math.floor(kf));else if(kf>=k+(k?1.3:1))k=Math.min(8,Math.floor(kf));sun.userData.k=k;\n    let s=S,cx=4*S,cy=4*S;if(k){s=S*Math.pow(2,-k/2);const tx="),
+          (TAIL, "    /* [shadowzoom] */const r=Math.max(3.15,5*Math.min(1,d/s));sunN.shadow.radius=r+8*" + FADE + ";sunN.shadow.bias=sun.shadow.bias*s/S*r/5;sunN.shadow.normalBias=sun.shadow.normalBias*s/S*r/5};"),
+          (PCF, "/* [shadowzoom] the box blur of the near map, shadowRadius (3.15 to 5) texels wide */if(shadowRadius>3.){vec2 ts=vec2(1.)/shadowMapSize,f=fract(shadowCoord.xy*shadowMapSize+.5),u0=shadowCoord.xy-f*ts,lo=f-shadowRadius*.5,hi=f+shadowRadius*.5;float s=0.;for(int i=-2;i<=3;i++){float wx=clamp(min(float(i)+.5,hi.x)-max(float(i)-.5,lo.x),0.,1.);for(int j=-2;j<=3;j++){float wy=clamp(min(float(j)+.5,hi.y)-max(float(j)-.5,lo.y),0.,1.);s+=wx*wy*texture2DCompare(shadowMap,u0+vec2(float(i),float(j))*ts,shadowCoord.z);}}shadow=s/(shadowRadius*shadowRadius);}else{")]
 else:
-    E = [(NOTE, "  /* [shadowjag] the near map: a square round the target, its middle a whole texel at a time, so it holds still while the view turns or slides. [shadowzoom] It is exactly as wide as the\n"
-          "     eye is far from it (at most 16 times narrower than the whole island), so its texels, its blur and its bias follow the zoom smoothly and no shadow changes at a stroke. k 0 (seen from\n"
-          "     afar, till the eye is 0.66 of the island's half-width away; again from 0.71 on the way out): the square lies far off the island and the whole-island map is used everywhere, as before.\n"
-          "     bias and normalBias keep their size in texels. Not at night (no sun shadow) */"),
-         (HEAD, "    const d=camera.position.distanceTo(controls.target),k=sun.userData.k=d<S*(sun.userData.k?.707:.66)?1:0;\n    let s=S,cx=4*S,cy=4*S;if(k){s=Math.max(S/16,d);const tx=")]
+    E += [(NOTE, "  /* [shadowjag] the near map: a square round the target, its middle a whole texel at a time, so it holds still while the view turns or slides. [shadowzoom] It is exactly as wide as the\n"
+           "     eye is far from it (at most 16 times narrower than the whole island), so its texels, its blur and its bias follow the zoom smoothly and no shadow changes at a stroke. k 0 (seen from\n"
+           "     afar, the eye more than 0.7 of the island's half-width S away): the square lies far off the island and the whole-island map is used everywhere, as before; from 0.7 S to 0.55 S the\n"
+           "     near map is blended in. bias and normalBias keep their size in texels. Not at night (no sun shadow) */"),
+          (HEAD, "    const d=camera.position.distanceTo(controls.target),k=sun.userData.k=d<.7*S?1:0;\n    let s=S,cx=4*S,cy=4*S;if(k){s=Math.max(S/16,d);const tx="),
+          (TAIL, "    /* [shadowzoom] */sunN.shadow.radius=5+8*" + FADE + ";" + TAIL.strip())]
 for old, new in E:
     if t.count(old) != 1:
         sys.exit('anchor x%d: %s' % (t.count(old), old[:50]))

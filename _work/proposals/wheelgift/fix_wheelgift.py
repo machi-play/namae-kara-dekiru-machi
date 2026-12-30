@@ -60,19 +60,20 @@ BAL = r"""    /* [wheelgift] 観覧車: a balloon in the cabin's colour slips ou
     const rxWhB=new WeakMap();
     function rxWhBal(g,wait){const wh=g.parent,grp=wh.parent,now=performance.now();if((rxWhB.get(g)||0)>now)return;
       rxGo({},()=>{rxWhB.set(g,now+(wait+1.4)*1000);const R=.045,S=g.scale.x,L=.11,tm=TT.time,col=new THREE.Color(g.userData.cc),sd=grp.worldToLocal(camera.position.clone()).z<0?-1:1,
-          mb=new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:tm==='夜'?.5:tm==='夕方'?.22:.05,roughness:.32,transparent:true,opacity:0}),ms=new THREE.MeshStandardMaterial({color:'#efe9dc',roughness:.9,transparent:true,opacity:0}),
-          B=new THREE.Group(),/* a pear: a sphere drawn in a little toward the knot */gb=new THREE.LatheGeometry([...Array(17)].map((_,i)=>{const t=i/16,an=t*Math.PI;return new THREE.Vector2(R*Math.sin(an)*(1-.2*(1-t)**1.6),-R*1.1*Math.cos(an))}),24),gk=new THREE.ConeGeometry(.0085,.013,8).translate(0,-R*1.1-.004,0),gs=new THREE.CylinderGeometry(.0022,.0022,1,5),
+          mb=new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:tm==='夜'?.5:tm==='夕方'?.22:.05,roughness:.32,transparent:true,opacity:0}),ms=new THREE.MeshStandardMaterial({color:'#fbf7ee',roughness:.9,transparent:true,opacity:0}),
+          B=new THREE.Group(),/* a pear: a sphere drawn in a little toward the knot */gb=new THREE.LatheGeometry([...Array(17)].map((_,i)=>{const t=i/16,an=t*Math.PI;return new THREE.Vector2(R*Math.sin(an)*(1-.2*(1-t)**1.6),-R*1.1*Math.cos(an))}),24),gk=new THREE.ConeGeometry(.0085,.013,8).translate(0,-R*1.1-.004,0),gs=new THREE.CylinderGeometry(.0026,.0026,1,5),
           hl=new THREE.Sprite(new THREE.SpriteMaterial({map:rxGlowT(),color:'#ffffff',transparent:true,depthWrite:false,opacity:0})),sg=[0,1,2,3].map(()=>new THREE.Mesh(gs,ms)),Q=[0,1,2,3,4].map(()=>new THREE.Vector3()),
-          H=new THREE.Vector3(),K=new THREE.Vector3(),V=new THREE.Vector3(),U=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0),last=new THREE.Vector3(),wind=(Math.random()<.5?-1:1)*(.02+Math.random()*.02),ph0=Math.random()*6.28;
+          H=new THREE.Vector3(),K=new THREE.Vector3(),V=new THREE.Vector3(),P0=new THREE.Vector3(),V0=new THREE.Vector3(),U=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0),last=new THREE.Vector3(),wind=(Math.random()<.5?-1:1)*(.02+Math.random()*.02),ph0=Math.random()*6.28;
         B.add(new THREE.Mesh(gb,mb),new THREE.Mesh(gk,mb),hl);B.children.forEach(m=>{m.raycast=()=>{}});hl.scale.setScalar(R*.95);B.visible=false;grp.add(B);sg.forEach(m=>{m.raycast=()=>{};m.visible=false;grp.add(m)});
         let PH=null,cut=0,free=0,tilt=0,tl=0;
         return {t0:0,f(dt,n){const a=(n-this.t0)/1000-wait;if(a<0)return true;const c=Math.cos(wh.rotation.z),s=Math.sin(wh.rotation.z),px=g.position.x*c-g.position.y*s,py=g.position.x*s+g.position.y*c,p=B.position;
             if(PH===null){const al=Math.atan2(-py,-px);PH=Math.abs(al)<.8?al+.8:0;last.set(px+S*.066,py-S*.049,0)}
             H.set(px+S*.0655,py-S*.049,0);const u=rxSm(0,.5,a);
             if(a<1.3){const w=rxSm(0,.6,(a-.5)/.8),ph=-.08+(PH+.08)*w,rho=.072+.013*w,lx=.066+(rho*Math.cos(ph)-.066)*u,ly=-.049+(rho*Math.sin(ph)+.049)*u;
-              p.set(px+S*lx,py+S*ly,sd*.23*rxSm(.35,1,(a-.5)/.8));if(n>tl&&tl)V.copy(p).sub(last).multiplyScalar(1000/(n-tl))}
-            else{if(!free){free=1;V.z=0}const k=1-Math.exp(-dt/.45);V.x+=(wind+.05*Math.cos((a-1.3)*1.9+ph0)-V.x)*k;V.y+=(.3-V.y)*k;p.x+=V.x*dt;p.y+=V.y*dt;p.z=sd*.23}
-            last.copy(p);tl=n;const o=rxSm(0,.15,a)*(1-rxSm(4,4.9,a)),sc=(.2+.8*u)*(1-.14*rxSm(3.9,4.9,a));mb.opacity=ms.opacity=o;B.visible=true;B.scale.setScalar(sc);
+              p.set(px+S*lx,py+S*ly,sd*.23*rxSm(.35,1,(a-.5)/.8))}
+            else{/* let go: from the speed it had (V0, the cabin's) it eases in .45 s to a rise of .3 a second, a slow drift and a sway; a closed form in the time since, so it does not depend on the frame rate */if(!free){free=1;P0.copy(p);V0.copy(V)}
+              const tf=a-1.3,q=.45*(1-Math.exp(-tf/.45));p.set(P0.x+wind*tf+(V0.x-wind)*q+.026*(Math.sin(tf*1.9+ph0)-Math.sin(ph0))*rxSm(0,.8,tf),P0.y+.3*tf+(V0.y-.3)*q,sd*.23)}
+            if(n>tl&&tl)V.copy(p).sub(last).multiplyScalar(1000/(n-tl));if(n>tl){last.copy(p);tl=n}const o=rxSm(0,.15,a)*(1-rxSm(4,4.9,a)),sc=(.2+.8*u)*(1-.14*rxSm(3.9,4.9,a));mb.opacity=ms.opacity=o;B.visible=true;B.scale.setScalar(sc);
             tilt+=((a<1.3?0:Math.max(-.3,Math.min(.3,-V.x*2.2)))-tilt)*(1-Math.exp(-dt*5));B.rotation.z=tilt;
             /* a soft highlight, up and to the left as the eye sees it, just in front of the skin */
             U.copy(grp.worldToLocal(camera.position.clone())).sub(p).normalize();K.crossVectors(Y,U).normalize();hl.position.copy(U).multiplyScalar(R*1.06).addScaledVector(Y,R*.45).addScaledVector(K,-R*.34);hl.material.opacity=o*(tm==='夜'?.3:.55);
