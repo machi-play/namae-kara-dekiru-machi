@@ -7871,7 +7871,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
         const add=(geo,c,px,py,pz,o,sh=true)=>{const m=new THREE.Mesh(geo,mat(c,o));m.position.set(px,py,pz);m.castShadow=sh;m.receiveShadow=true;g.add(m);return m};
         const wall='#fcf9f2',slab='#ece6dc',mul='#f4f0e8',gl=lit?winLit:'#8cc8f0',go=lit?emis:{roughness:.18,metalness:.1},BZ=-.56,BD=.42,BW=1.78,FH=.3,
           /* [schoolgate] the school's lights: at night none at all (every window, the tower's glass strip and the entrance doors are plain night glass); at dusk every window and the tower's strip are lit, but not the entrance doors */
-          SG=night?[glass,{roughness:.2}]:[gl,go],SGD=(c,o)=>lit&&c===winLit?[glass,{roughness:.05,metalness:.3}]:[c,o];if(lit)g.userData.allLit=1;/* so the town's dusk/night step that turns about half of a landmark's lit panes off leaves the school's on */
+          SG=night?[glass,{roughness:.2}]:lit?/* [schooldusk] at dusk the windows are a calm grey-blue glass; SGB: a band of classrooms (floor f, left or right of the entrance), some of them lit */[mix(glass,'#555a66',.45),{roughness:.2}]:[gl,go],SGB=(f,left)=>lit&&!night&&(f===1)!==left?[winLit,emis]:SG,SGD=(c,o)=>lit&&c===winLit?[glass,{roughness:.05,metalness:.3}]:[c,o];if(lit)g.userData.allLit=1;/* so the town's dusk/night step that turns about half of a landmark's lit panes off leaves the school's on */
         /* [schoolglass] by day the glass is painted as glass (the sky's reflection, lighter toward the top, two slanting glints on each pane); glz: a pane of it, the picture repeated rx across and ry up */
         const GTX=lit?null:(()=>{const c=document.createElement('canvas');c.width=64;c.height=128;const x=c.getContext('2d'),k=new THREE.Color('#6aaee0'),mx=(q,u)=>'#'+k.clone().lerp(new THREE.Color(q),u).getHexString(),gr=x.createLinearGradient(0,0,0,128);
             gr.addColorStop(0,mx('#ffffff',.16));gr.addColorStop(.55,mx('#ffffff',0));gr.addColorStop(1,mx('#2f6fa8',.08));x.fillStyle=gr;x.fillRect(0,0,64,128);x.fillStyle='#ffffff';
@@ -7902,7 +7902,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
           for(let f=0;f<3;f++){const y0=.04+f*FH;
             if(f)add(new THREE.BoxGeometry(BW+.02,.03,.06),slab,0,y0,fz+sg*.025);
             [[-BW/2+.08,-.24],[.24,BW/2-.08]]/* [schoolgate] the bands stop clear of the entrance canopy */.forEach(([a,b])=>{const w=b-a,cx=(a+b)/2;
-              glz(new THREE.BoxGeometry(w,.15,.012),6,1,cx,y0+.15,fz+sg*.006);
+              if(lit){const q=SGB(f,a<0);add(new THREE.BoxGeometry(w,.15,.012),q[0],cx,y0+.15,fz+sg*.006,q[1],false)}else glz(new THREE.BoxGeometry(w,.15,.012),6,1,cx,y0+.15,fz+sg*.006);
               add(new THREE.BoxGeometry(w,.014,.02),mul,cx,y0+.075,fz+sg*.01,{},false);add(new THREE.BoxGeometry(w,.014,.02),mul,cx,y0+.225,fz+sg*.01,{},false);
               for(let u=0;u<=6;u++)add(new THREE.BoxGeometry(.014,.15,.02),mul,a+w*u/6,y0+.15,fz+sg*.01,{},false)})}});
         [-1,1].forEach(sx=>{for(let f=0;f<3;f++)glz(new THREE.BoxGeometry(.012,.12,.16),1,1,sx*(BW/2+.004),.19+f*FH,BZ)});
@@ -9858,7 +9858,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       torii:{t:'鳥居',l:['参道もお社もなく、赤い鳥居だけがすっと立っています。',['!sea','いつからそこにあるのか、町の人もよく知らないのだとか。'],['sea','海のきわに立つ鳥居は、海の向こうを静かに見つめています。']]},
       hall:{t:'市役所',l:['町のだいじなことを決める、町の市役所です。','前庭の噴水のまわりでは、待ち合わせの人がひと休みしています。']},
       hospital:{t:'病院',l:['町のみんなの元気を守っている病院です。','救急車はいつでも出られるように待っていて、屋上にはヘリポートもあります。']},
-      school:{t:'学校',l:['町の子どもたちが毎日かよう学校です。','校庭にはゴールと鉄棒があって、休み時間は大にぎわい。',['!tw','階段の塔の時計は、町が生まれた時刻をさしています。']]},
+      school:{t:'学校',l:['町の子どもたちが毎日かよう学校です。','校庭にはサッカーゴールと鉄棒があって、休み時間は大にぎわいです。']},
       park:{t:'公園',l:['ブランコにすべり台、砂場もある、子どもたちのお気に入りの公園です。','だれもいないときでも、ブランコはゆらゆらとゆれています。']},
       stage:{t:'野外ステージ',l:['今日もライブで大もりあがりの野外ステージです。',['!night','色とりどりの大画面と、ゆらめくスポットライトの下で、歓声がやむことはありません。'],['night','日が暮れると、スポットライトがいっそう明るくかがやきます。']]},
       stadium:{t:'スタジアム',l:[['!冬','赤いトラックに芝のピッチ、町じまんのスタジアムです。'],['冬','冬の季節は、大きな白いドームに早変わり。'],['冬&!night','雪にまけず、今日も試合がひらかれます。'],['冬&night','夜になると、ドームのすそにぐるりと明かりがともります。'],['!lit&!冬','スコアボードのボールのマークが、次の試合を待っています。'],['lit&!冬','試合のあとのスタジアム。照明が消えるまで、もう少しだけ明るいままです。']]},
