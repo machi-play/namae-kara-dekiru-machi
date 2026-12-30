@@ -4,6 +4,7 @@
            minutes they caught each other up and bunched. Now all go round at one pace and keep their spacing; the start's jitter is halved (same draws).
   shop     「お店だけど、何屋さんかによって、カードを変える」: a tap on a shop gives the card of its kind (パン屋さん, 花屋さん, 本屋さん, 雑貨屋さん; the kind is the one its room is fitted as),
            each with a line of its own by day; at night (the shutter is down) one line for all four. Wording as the user gave it.
+  beamgap  「灯台の夜の光の間隔を縮めて」: the lantern turns once in 4.2 s (was 7 s), so one of its two beams passes every 2.1 s (was 3.5 s)
   jet      (not in the default parts) 市役所の噴水 on a tap rose to 5 times its height (「高くまで届き過ぎて不自然」): a lower version, 3.2 times
 usage: fix_smallfix3.py (--check | -o OUT) --src IN [--part clouds]   (never writes inside /home/user/name-town/)"""
 import argparse, os, sys
@@ -19,11 +20,12 @@ P = {
            "      b_shop_hon:{t:'本屋さん',l:['棚いっぱいに本がならぶ、町の本屋さんです。',['!night','絵本や図鑑、まんがなど、いろいろな本があります。'],['night','夜はシャッターを下ろして、明日の朝をまっています。']]},\n"
            "      b_shop_zakka:{t:'雑貨屋さん',l:['かわいい小物がならぶ、町の雑貨屋さんです。',['!night','小さな贈りものを買いに、町の人がやってきます。'],['night','夜はシャッターを下ろして、明日の朝をまっています。']]},\n"),
           ("if(night&&/^(house|b_house|b_apt|b_shop)$/.test(k)){rxWindow(i);", "if(night&&/^(house|b_house|b_apt|b_shop(_\\w+)?)$/.test(k)){rxWindow(i);")],
+ 'beamgap': [("pv.userData.lbeam=bms;anim.push(t=>{pv.rotation.y=t*.0009;", "pv.userData.lbeam=bms;anim.push(t=>{pv.rotation.y=t*.0015/* [smallfix3] a beam passes every 2.1 s (was 3.5 s) */;")],
  'clouds': [("const a0=k/6*Math.PI*2+q()*.7,rad=", "const a0=k/6*Math.PI*2+q()*.35/* [smallfix3] */,rad="),
             ("anim.push(t=>{const a=a0-t*.00002*/* the lower ones a little faster */(1.15-.3*(yy-ch)/1.4);g.position.x=",
              "anim.push(t=>{const a=a0-t*.00002/* [smallfix3] all at one pace, so they keep their spacing and never bunch */;g.position.x=")],
 }
-ap = argparse.ArgumentParser(); ap.add_argument('--src', required=True); ap.add_argument('-o'); ap.add_argument('--check', action='store_true'); ap.add_argument('--part', default='clouds,shop')
+ap = argparse.ArgumentParser(); ap.add_argument('--src', required=True); ap.add_argument('-o'); ap.add_argument('--check', action='store_true'); ap.add_argument('--part', default='clouds,shop,beamgap')
 a = ap.parse_args()
 t = open(a.src, encoding='utf-8').read()
 for k in a.part.split(','):
