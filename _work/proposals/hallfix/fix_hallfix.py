@@ -35,7 +35,7 @@ E = {'pillar': [
     ("asph(PX0,PX1,PZ0,.9888);",
      "asph(PX0,PX1,PZ0,.5);asph(.596,PX1,.5,.9888)/* [hallfix] an L: the bays and their aisle, then the way in from the street */;"),
     ("/* the car park's front: a hedged planter on the asphalt, left of its way in from the street (x .62-.94) */{const p0=PX0,p1=.59,L=p1-p0;B(L,.049,.07,kerb,(p0+p1)/2,.021,.93);const m=hedgeM(L-.012,.065,.056);m.position.set((p0+p1)/2,.07,.93);g.add(m)}",
-     "/* [hallfix] the car park's front, left of its way in from the street (x .62-.94): where the asphalt led nowhere, a raised lawn bed (kerb, then the grass on top, as the strip beside the drive), the hedge along its front */{const p0=PX0,p1=.596,cx=(p0+p1)/2,z0=.5,z1=.965,cz=(z0+z1)/2;B(p1-p0,.03,z1-z0,kerb,cx,.02,cz);B(p1-p0-.03,.004,z1-z0-.03,lawn(cx,cz),cx,.05,cz,{},false);const m=hedgeM(.258,.065,.056);m.position.set(cx,.054,.93);g.add(m)}")],
+     "/* [hallfix] the car park's front, left of its way in from the street (x .62-.94): where the asphalt led nowhere, a raised lawn bed (kerb, then the grass on top, as the strip beside the drive), the hedge along its front */{const p0=PX0,p1=.596,cx=(p0+p1)/2,z0=.5,z1=.965,cz=(z0+z1)/2;B(p1-p0,.03,z1-z0,kerb,cx,.02,cz);B(p1-p0-.03,.004,z1-z0-.03,lawn(cx,cz),cx,.05,cz,{},false);const m=hedgeM(.225,.065,.056)/* within the lawn */;m.position.set(cx,.054,.93);g.add(m)}")],
   'flag': [
     ("const flag=(fx,fz,fy,L=.5)=>{add(new THREE.CylinderGeometry(.006,.009,L,6),'#c8ccd1',fx,fy+L/2,fz);add(new THREE.SphereGeometry(.011,8,6),'#d6b24a',fx,fy+L+.005,fz);\n"
      "            /* flags are taken down at sunset: at night only the bare pole stands (in the evening it still flies) */if(night)return;\n"
