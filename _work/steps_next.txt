@@ -50,3 +50,4 @@ parkcar parkcar/fix_parkcar.py
 doorbar doorbar/fix_doorbar.py
 schoolglass schoolglass/fix_schoolglass.py --colour 3
 schooldusk schooldusk/fix_schooldusk.py --variant 2
+schoolcard smallfix3/fix_smallfix3.py --part school
