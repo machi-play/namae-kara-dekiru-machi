@@ -1221,22 +1221,17 @@ function render3D(T,on,done){if(R3.ready)R3.make(T,on,done);else R3.pending=[T,o
   /* soft sky fill from the side away from the sun, no shadows: faces and ground out of the sun stay readable instead of going murky */const fill=new THREE.DirectionalLight(0xe4eeff,0);scene.add(fill,fill.target);
 
   const MC=new Map();
-  /* [cobble] 石畳の旧市街: the streets' granite blocks and the pavements' slabs, drawn in the shader of the road top (COBR) and of the pavement (COBP)
+  /* [cobble] 石畳の旧市街: the streets' granite blocks, drawn in the shader of the road top (COBR; [whitepave] the pavements are plain, as in every town)
      from the town's own coordinates and a map of its street cells (COBU.uCM, one texel a cell: r cobbled, g the street's way (i, j or a crossing),
      b the sides where a cobbled street meets asphalt (a band of kerb stones), a any street). The joints fade out before they come
      closer than about three pixels apart and a stone's tone fades into the mean as it shrinks (fwidth), so no pattern shimmers in the far view. Winter (uCW): the packed snow of the streets, the
      stones showing through it faintly close up, snow in the joints */
   const COBU={uCM:{value:null},uCN:{value:1},uCW:{value:0}},
-    cobSh=pv=>sh=>{Object.assign(sh.uniforms,COBU);
+    cobSh=sh=>{Object.assign(sh.uniforms,COBU);
       sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vCbP;varying float vCbN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvCbP=transformed;vCbN=normal.y;');
       sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vCbP;varying float vCbN;uniform sampler2D uCM;uniform float uCN,uCW;\nfloat cbH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat cbLn(float d,float P,float w){float h=max(.0008,w*.75);return (1.-smoothstep(P*.12,P*.3,w))*(1.-smoothstep(h,h+w,d));}\nfloat cbV(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(cbH(i),cbH(i+vec2(1,0)),f.x),mix(cbH(i+vec2(0,1)),cbH(i+vec2(1,1)),f.x),f.y);}')
         .replace('#include <color_fragment>','#include <color_fragment>\nfloat cbS=0.;{vec2 P=vCbP.xz+uCN*.5,ci=floor(P),f=P-ci-.5;vec4 cm=texture2D(uCM,(ci+.5)/uCN);float w=length(fwidth(vCbP.xz)),mo=cbV(vCbP.xz*2.3)*.5+cbV(vCbP.xz*7.)*.5;vec3 col;'
-          +(pv?/* the pavement: a kerb of long granite stones along the carriageway, then three courses of slabs (staggered) */
-            'float fd=1.-smoothstep(.0022,.006,w),ax=abs(f.x),az=abs(f.y);bool X=cm.a<.5?ax>az:cm.g>.75?(ax>.37&&az>.37?ax<az:ax>az):abs(cm.g-.5)<.25;float ac=X?ax:az,al=X?vCbP.z:vCbP.x,d;'
-            +'if(ac<.389){float q=al/.075;d=min(min(fract(q),1.-fract(q))*.075,abs(ac-.389));col=vec3(.50,.48,.44)*(.92+.16*cbH(vec2(floor(q),3.)));}'
-            +'else{float r=(ac-.389)/.037,k=floor(r),q=al/.06+cbH(vec2(k,7.)),m=floor(q);vec2 id=vec2(k,m);d=min(min(fract(r),1.-fract(r))*.037,min(fract(q),1.-fract(q))*.06);col=mix(vec3(.46,.43,.38),vec3(.42,.41,.39),cbH(id))*(.88+.24*cbH(id+5.1));}'
-            +'float jt=1.-smoothstep(.0007,.0007+w,d);col=mix(vec3(.44,.42,.38)*(.94+.12*mo),mix(col,vec3(.17,.16,.14),jt),fd);col*=mix(1.,1.-.45*cbLn(d,.037,w),1.-fd);if(vCbN<.5)col=vec3(.47,.45,.41);cbS=(1.-jt)*fd*.5;'
-            :/* the carriageway: large granite pavers (about 40 x 80 cm against the figures) in straight courses across the street, each course half a stone along from the last
+          +(/* the carriageway: large granite pavers (about 40 x 80 cm against the figures) in straight courses across the street, each course half a stone along from the last
                (running bond), a light to mid grey with a gentle tone of its own, thin darker joints; along each kerb one darker course laid lengthwise. The joints keep at least a pixel's
                width and fade out before they come closer than about three pixels apart; a stone's own tone fades into the mean once the stones are only a few pixels across */
             'bool J=abs(cm.g-.5)<.25;float s=J?vCbP.z:vCbP.x,u=J?f.x:f.y,k=floor(s/.045),t=(u+.37)/.09+.5*mod(k,2.),eg=step(.33,abs(u)),'
@@ -1254,7 +1249,7 @@ function render3D(T,on,done){if(R3.ready)R3.make(T,on,done);else R3.pending=[T,o
             +'if(vCbN<.5){col=diffuseColor.rgb;cbS=0.;}')
           +'diffuseColor.rgb=col;}')
         .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.5,cbS*.6);')},
-    COBR={name:'cobR',onBeforeCompile:cobSh(0),customProgramCacheKey:()=>'cobR'},COBP={name:'cobP',onBeforeCompile:cobSh(1),customProgramCacheKey:()=>'cobP'};
+    COBR={name:'cobR',onBeforeCompile:cobSh,customProgramCacheKey:()=>'cobR'};
   /* round things are drawn round: enough segments that a ball never shows its facets (small petals and leaves keep their light meshes) */
   const SPH=(r,w=32,h=16,...a)=>new THREE.SphereGeometry(r,w>=10?Math.max(w,24):w,w>=10?Math.max(h,16):h,...a);
   /* a soft round puff for chimney smoke, painted once */let SMK=null;const smokeTex=()=>{if(SMK)return SMK;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,2,32,32,31);r.addColorStop(0,'rgba(255,255,255,.9)');r.addColorStop(.5,'rgba(255,255,255,.45)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);SMK=new THREE.CanvasTexture(c);return SMK};
@@ -2175,7 +2170,7 @@ vec4 sdf(vec2 p){return texture2D(uSDF,(p+uHN)/(2.*uHN));}
     const seamCap=(c,w,h,d,NT)=>{const g=new THREE.BoxGeometry(w,h,d),P=g.attributes.position;[[0,1,0],[4,-1,0],[16,0,1],[20,0,-1]].forEach(([s,a,b])=>{const n=C[c.i+a]?.[c.j+b];
         if(!n||isW(n)||MSET.has(n)||n.t==='bridge'||Math.abs(topY(n)-topY(c))>.001||n.o?.k==='lm'&&LFL[n.o.ref.lm]||NT&&(a&&a===NT[0]||b&&b===NT[1]))return;
         for(let k=s;k<s+4;k++)if(P.getY(k)>0)P.setY(k,P.getY(k)-(winter?.01:.002))});return g};/* in winter 1 cm: under the snow sheet laid inside the slab (below) */
-    const COB=T.pal.n==='石畳の旧市街',/* [cobble] the cobbled street cells: every street cell */cobAt=c=>!!c&&COB&&c.t==='road',pvO=c=>COB&&!winter?COBP:{},GK={gnd:'5'+T.season},GO=c=>c.t==='grass'||LG(c)&&(c.g0||'grass')==='grass'?GK:cobAt(c)?COBR:{};/* [cobble] the town's map of street cells for the shaders */if(COB){const D=new Uint8Array(N*N*4);L.all.forEach(c=>{if(c.t!=='road')return;const k=(c.j*N+c.i)*4;D[k+1]=c.dir==='j'?128:c.dir==='x'?255:0;D[k+3]=255;if(!cobAt(c))return;D[k]=255;let e=0;[[1,0,1],[-1,0,2],[0,1,4],[0,-1,8]].forEach(([a,b,m])=>{const n=C[c.i+a]?.[c.j+b];if(n&&n.t==='road'&&!cobAt(n))e+=m});D[k+2]=e*16});/* [cobbletunnel] a tunnel's hill cell: the bore's way, for the road on its floor */TUN.forEach((e,n)=>{if(e.j>e.i)D[(n.j*N+n.i)*4+1]=128});const tx=new THREE.DataTexture(D,N,N);tx.needsUpdate=true;COBU.uCM.value?.dispose();COBU.uCM.value=tx;COBU.uCN.value=N;COBU.uCW.value=winter?1:0}
+    const COB=T.pal.n==='石畳の旧市街',/* [cobble] the cobbled street cells: every street cell */cobAt=c=>!!c&&COB&&c.t==='road',pvC=c=>COB&&!winter?mix(c,'#8f8b82',0.22):c/* [whitepave] the cobbled town's pavements: a greyer white, toward the stone's grey */,GK={gnd:'5'+T.season},GO=c=>c.t==='grass'||LG(c)&&(c.g0||'grass')==='grass'?GK:cobAt(c)?COBR:{};/* [cobble] the town's map of street cells for the shaders */if(COB){const D=new Uint8Array(N*N*4);L.all.forEach(c=>{if(c.t!=='road')return;const k=(c.j*N+c.i)*4;D[k+1]=c.dir==='j'?128:c.dir==='x'?255:0;D[k+3]=255;if(!cobAt(c))return;D[k]=255;let e=0;[[1,0,1],[-1,0,2],[0,1,4],[0,-1,8]].forEach(([a,b,m])=>{const n=C[c.i+a]?.[c.j+b];if(n&&n.t==='road'&&!cobAt(n))e+=m});D[k+2]=e*16});/* [cobbletunnel] a tunnel's hill cell: the bore's way, for the road on its floor */TUN.forEach((e,n)=>{if(e.j>e.i)D[(n.j*N+n.i)*4+1]=128});const tx=new THREE.DataTexture(D,N,N);tx.needsUpdate=true;COBU.uCM.value?.dispose();COBU.uCM.value=tx;COBU.uCN.value=N;COBU.uCW.value=winter?1:0}
     /* the ground's own colour at a spot (the plot's colour and tone, snow in winter), and a landmark's lawn laid as one slab per plot in it, so a lawn reads as the ground round it:
        x,y,z,f the landmark's centre and turn, u0..u1 x v0..v1 the lawn in its frame (+v toward the street), h its height */
     const lawnAt=(X,Z)=>{const q=C[Math.floor(X+N/2)]?.[Math.floor(Z+N/2)];return q?capTone(q,capC(q)):capC({t:'grass',e:1})},
@@ -2215,7 +2210,7 @@ vec4 sdf(vec2 p){return texture2D(uSDF,(p+uHN)/(2.*uHN));}
     const lgBlock=(x,z)=>APR.some(a=>a.box&&x>a.box[0]&&x<a.box[1]&&z>a.box[2]&&z<a.box[3]);
     /* a pavement along a street cell, its kerb dropped (a low ramp-topped strip) where a driveway crosses */
     const lgPave=(c,al,s,x0,ty,z0)=>{const cs=(KC.get(c)||[]).filter(k=>k.s===s).map(k=>[Math.max(-.5,k.a0),Math.min(.5,k.a1),k.h??.012,k.lv]).filter(k=>k[1]-k[0]>(k[3]?.0005:.02)).sort((p,q)=>p[0]-q[0]),
-        seg=(a,b,h,col)=>{if(b-a<.004)return;const m=(a+b)/2;box(al?b-a:.13,h,al?.13:b-a,x0+(al?m:s*.435),ty,z0+(al?s*.435:m),col,pvO(c),0,false)};
+        seg=(a,b,h,col)=>{if(b-a<.004)return;const m=(a+b)/2;box(al?b-a:.13,h,al?.13:b-a,x0+(al?m:s*.435),ty,z0+(al?s*.435:m),pvC(col),{},0,false)};
       let p=-.5;cs.forEach(([a,b,h])=>{a=Math.max(a,p);if(b<=a)return;seg(p,a,.035,'#dcdcd8');if(h)seg(a,b,h,'#d2d2cd');p=b});seg(p,.5,.035,'#dcdcd8')};
     /* the way in itself, drawn with its landmark */
     const lgSea=R=>{const a=APR.find(a=>a.R===R);return a&&a.sea!==undefined?{r:a.sea,d:0}:null};
@@ -2980,8 +2975,8 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
             /* the stop line: a white bar across the incoming (left) lane, a little before the crossing; cars stop with their front at it */if(!cobAt(n))box(a?.026:.34,.007,a?.34:.026,x0+a*.8-b*.19,ty-.003,z0+b*.8+a*.19,'#fbfaf5',{},0,false)});
           /* crossroads: the kerbs of the meeting roads join at each corner (where the signal poles stand), and a side with no road gets a full footway */
           const rd=q=>q&&(q.t==='road'||q.t==='bridge');
-          /* [density] a lane's T-junction has a side with no road: its footway stops at the corner slabs instead of running over them */const FW=.74;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{if(rd(C[c.i+a]?.[c.j+b]))return;box(a?.13:FW,.035,a?FW:.13,x0+a*.435,ty,z0+b*.435,'#dcdcd8',pvO(c),0,false)});
-          [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>box(.13,.035,.13,x0+a*.435,ty,z0+b*.435,'#dcdcd8',pvO(c),0,false))}}
+          /* [density] a lane's T-junction has a side with no road: its footway stops at the corner slabs instead of running over them */const FW=.74;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{if(rd(C[c.i+a]?.[c.j+b]))return;box(a?.13:FW,.035,a?FW:.13,x0+a*.435,ty,z0+b*.435,pvC('#dcdcd8'),{},0,false)});
+          [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>box(.13,.035,.13,x0+a*.435,ty,z0+b*.435,pvC('#dcdcd8'),{},0,false))}}
       if(c.t==='field'){/* 田んぼ, soft and low-poly: chunky levees (畦) all round, half as wide where the next plot is a paddy at the same level so the two meet as one;
            inside, one slab of water / green / gold / snow with faint raised rows of rice (in winter under the snow: only the levees show), and in spring two pale streaks of sheen on the water between the rows.
            The levees and the slab stand on the plate and meet exactly; the paddy stops at the inner face of a river's coping, which reaches .02 into the plot */
