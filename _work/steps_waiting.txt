@@ -1,2 +1,3 @@
-xingfile xingfile/fix_xingfile.py (作り直し中)
-nofreeze / walksmooth (作成中)
+smallfix2b smallfix2/fix_smallfix2.py --part chime,beam,exit (まとめページで確認待ち)
+smallfix3 smallfix3/fix_smallfix3.py (雲、確認待ち)
+xingfile / nofreeze / walksmooth (作成中)

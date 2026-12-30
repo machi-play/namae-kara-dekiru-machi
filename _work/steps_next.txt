@@ -41,4 +41,4 @@ nostill nostill/fix_nostill.py
 traintap traintap/fix_traintap.py --variant 2
 towerdoor3 towerdoor/fix_towerdoor3.py --variant 1 --glass bright
 stationclear stationclear/fix_stationclear.py
-smallfix2 smallfix2/fix_smallfix2.py
+smallfix2 smallfix2/fix_smallfix2.py --part label,clock
