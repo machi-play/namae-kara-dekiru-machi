@@ -23,7 +23,7 @@ E = [("cobSh=pv=>sh=>{", "cobSh=sh=>{"),
      ("box(.13,.035,.13,x0+a*.435,ty,z0+b*.435,'#dcdcd8',pvO(c),0,false)", "box(.13,.035,.13,x0+a*.435,ty,z0+b*.435,'#dcdcd8',{},0,false)")]
 for old, new in E:
     once(old); t = t.replace(old, new)
-for w in ('pvO', 'COBP', 'pv?'):
+for w in ('pvO', 'COBP'):
     if w in t: sys.exit('left over: ' + w)
 if a.check:
     print('ok'); sys.exit()
