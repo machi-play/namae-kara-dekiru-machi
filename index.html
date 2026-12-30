@@ -1655,10 +1655,10 @@ const WBH=new Map(),wBlossom=m=>{const geo=m.geometry;let G=WBH.get(geo);
     lampSpr=(m,g)=>{const s=new THREE.Sprite(m);if(g){s.geometry=g;s.frustumCulled=false}s.raycast=()=>{};return s},
     /* [lampreal] the street lamps nearest the middle of the view shine as real lights (W.userData.lamps: each lamp's lens x, y, z and its ground's height). Four soft warm spots, always four
        (a light switched off would make every shader be built again, so one not in use only goes dark): each frame they stand at the four lamps nearest the point the eye looks at, each as
-       bright as it is nearer than the fifth nearest (so it has gone dark when it is handed to another lamp), all of them fading out as the eye pulls back from 5 to 9 */
-    lampReal=W=>{const NL=4,S=[...Array(NL)].map(()=>{const s=new THREE.SpotLight('#ffe2b0',0,1.9,1.05,.9,2);W.add(s);W.add(s.target);return s}),P=new THREE.Vector3();
+       bright as it is nearer than the fifth nearest (so it has gone dark when it is handed to another lamp), all of them fading out as the eye pulls back from 5 to 14, the fade following over about half a second so a turn of the wheel never switches them ([lampfade]) */
+    lampReal=W=>{const NL=4,S=[...Array(NL)].map(()=>{const s=new THREE.SpotLight('#ffe2b0',0,1.9,1.05,.9,2);W.add(s);W.add(s.target);return s}),P=new THREE.Vector3();S.z=0;
       anim.push(()=>{const A=W.userData.lamps;if(!A||!A.length)return;W.worldToLocal(P.copy(controls.target));const D=A.map(l=>[Math.hypot(l[0]-P.x,l[2]-P.z),l]).sort((a,b)=>a[0]-b[0]),dN=D[NL]?D[NL][0]:0,
-          z=1-THREE.MathUtils.smoothstep(camera.position.distanceTo(controls.target),5,9);
+          z=(S.z+=(1-THREE.MathUtils.smoothstep(camera.position.distanceTo(controls.target),5,14)-S.z)*.07,S.z<.004?0:S.z);
         S.forEach((s,i)=>{const e=D[i];if(!e||z<=0){s.intensity=0;return}const l=e[1];s.intensity=1.5*LDIM.value*z*(dN?THREE.MathUtils.smoothstep((dN-e[0])/dN,0,.3):1);s.position.set(l[0],l[1],l[2]);s.target.position.set(l[0],l[3],l[2])})})};
   /* the inverse of the world's matrix, kept fresh each frame: vehicles darken by their depth into a tunnel bore in world-local space */const TUNU={uInvW:{value:new THREE.Matrix4()}};
   let moon=null,estar=null,sunSpr=null,skyDome=null,B,world=null,anim=[],fade=[],N=13,fitD=40,mtDY=0,firstFit=true,lastN=0,rvL=null,RV=null,PRE=null;/* rvL: the layout the reveal reads ground heights from; RV: the reveal under way; PRE: the reveal made ready behind the show */
@@ -4306,7 +4306,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
         if(isD&&o.shop){/* shop front: stall riser, framed display windows with mullions, a glazed entrance door with push bar, mat */
           const SB=(bw,bh,bd,uu,out,yy,c,op={})=>{const [qx,qz]=at(uu,out);box(bw,bh,bd,qx,yy,qz,c,op,ry,false)},mt='#3a3f46',W8=w*.82,h8=W8/2,rs=mix(stone,'#000000',.1);
           if(night){/* [shopnight] night: the shop has closed. Its grey ribbed roll shutter is down from the box under the awning to the plinth, between two guide rails; no light is left on */
-            SB(W8+.004,.258,.004,0,.021,y0+.012,'#b9bdc3');for(let y=.024;y<.265;y+=.02)SB(W8,.005,.002,0,.024,y0+y,'#d3d6da');
+            SB(W8+.004,.258,.004,0,.021,y0+.012,'#b9bdc3');/* [shutter] six broad ribs: they stay wider than a pixel from afar */for(let y=.03;y<.265;y+=.04)SB(W8,.012,.002,0,.024,y0+y,'#d3d6da');
             SB(W8+.004,.012,.005,0,.0215,y0,'#8b9096');[-1,1].forEach(s=>SB(.01,.27,.0245,s*(h8+.003),.01225,y0,'#8b9096'));SB(W8+.018,.028,.034,0,.017,y0+.27,'#9aa0a6')}
           else{/* [shop3d] open: the frame is a ring round the glass and the door, the room shows through (clear glass at dusk, half see-through day glass by day) */
             [-1,1].forEach(s=>{SB(.02,.29,.02,s*h8,.008,y0-.005,mt);SB(h8-.08,.045,.024,s*(h8+.08)/2,.012,y0,rs);SB(.02,.27,.03,s*.08,.016,y0,mt)});
@@ -10217,7 +10217,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
     const fxSig=()=>{const c=controls.target,o=[cvs.clientWidth,cvs.clientHeight].concat(fxVis());[[0,0,0],[1,0,0],[0,1,0],[0,0,1]].forEach(([a,b,e])=>{const q=proj(FXV.set(c.x+a,c.y+b,c.z+e),0);o.push(q?q.x:1e5,q?q.y:1e5)});return o};
     function fxPut(){const d=card.el,w=cvs.clientWidth,h=cvs.clientHeight,now=performance.now(),Rs=fxRects(),sg=fxSig(),o=card.sg;
       if(!o||o[0]!==sg[0]||o[1]!==sg[1])fxSize(w,h);let to=card.to;
-      if(!to||sg.some((v,i)=>Math.abs(v-o[i])>.5)){const c=fxPick(Rs,w,h,sg.slice(2,4));if(!to||c.s!==to.s||c.w!==to.w||c.ih!==to.ih||c.r.some((v,i)=>Math.abs(v-to.r[i])>2))to=c;card.sg=sg}
+      /* [cardscroll] sc: only the page has scrolled (the view itself has not moved) */const sc=to&&sg.every((v,i)=>i===2||i===3||Math.abs(v-o[i])<=.5);if(sc)card.sg=sg/* the card stays where it is on the stage */;else if(!to||sg.some((v,i)=>Math.abs(v-o[i])>.5)){const c=fxPick(Rs,w,h,sg.slice(2,4));if(!to||c.s!==to.s||c.w!==to.w||c.ih!==to.ih||c.r.some((v,i)=>Math.abs(v-to.r[i])>2))to=c;card.sg=sg}
       if(to!==card.to){card.to=to;d.style.width=to.w;d.style.maxWidth=to.w&&'none';['dn','rt','lf','nt'].forEach(s=>d.classList.toggle(s,to.s===s));d.style.setProperty('--tx',to.tx+'px');d.style.setProperty('--ty',to.ty+'px');if(!card.xy)card.xy=to.r.slice(0,2)}
       const k=reduce.matches?1:1-Math.exp(-(now-(card.t||now))/90);card.t=now;card.xy=card.xy.map((v,i)=>Math.abs(to.r[i]-v)<.5?to.r[i]:v+(to.r[i]-v)*k);
       const x=Math.round(card.xy[0]),y=Math.round(card.xy[1]);if(x!==card.px||y!==card.py){card.px=x;card.py=y;d.style.translate=`${x}px ${y}px`}d.style.visibility='visible';card.vis=1}

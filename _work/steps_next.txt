@@ -45,3 +45,4 @@ smallfix2 smallfix2/fix_smallfix2.py --part label
 noring noring/fix_noring.py
 shutter shutter/fix_shutter.py --variant 1
 cardscroll cardscroll/fix_cardscroll.py --variant 1
+lampfade lampfade/fix_lampfade.py --variant 3
