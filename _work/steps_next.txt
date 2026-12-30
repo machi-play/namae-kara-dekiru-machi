@@ -46,3 +46,5 @@ noring noring/fix_noring.py
 shutter shutter/fix_shutter.py --variant 1
 cardscroll cardscroll/fix_cardscroll.py --variant 1
 lampfade lampfade/fix_lampfade.py --variant 3
+parkcar parkcar/fix_parkcar.py
+doorbar doorbar/fix_doorbar.py
