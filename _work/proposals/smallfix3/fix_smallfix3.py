@@ -3,7 +3,7 @@
   clouds   「雲が一か所に集まりすぎ」: the six clouds start a sixth of a turn apart, but the lower ones went round up to a third faster than the higher ones, so within a few
            minutes they caught each other up and bunched. Now all go round at one pace and keep their spacing; the start's jitter is halved (same draws).
   shop     「お店だけど、何屋さんかによって、カードを変える」: a tap on a shop gives the card of its kind (パン屋さん, 花屋さん, 本屋さん, 雑貨屋さん; the kind is the one its room is fitted as),
-           title only, no text (as the house and the apartment block).
+           each with a line of its own by day; at night (the shutter is down) one line for all four. Wording as the user gave it.
   jet      (not in the default parts) 市役所の噴水 on a tap rose to 5 times its height (「高くまで届き過ぎて不自然」): a lower version, 3.2 times
 usage: fix_smallfix3.py (--check | -o OUT) --src IN [--part clouds]   (never writes inside /home/user/name-town/)"""
 import argparse, os, sys
@@ -14,10 +14,10 @@ P = {
            "return sh&&p.y<c.e*.3+.45?/* [smallfix3] the shop's kind (the same draw as its room's and its light's) */'b_shop_'+['zakka','pan','hana','hon'][Math.floor(rng(b.ws^0x5a3e)()*4)]:'b_apt'}"),
           ("      b_shop:{t:'お店',l:[]},\n",
            "      b_shop:{t:'お店',l:[]},\n"
-           "      b_shop_pan:{t:'パン屋さん',l:[]},\n"
-           "      b_shop_hana:{t:'花屋さん',l:[]},\n"
-           "      b_shop_hon:{t:'本屋さん',l:[]},\n"
-           "      b_shop_zakka:{t:'雑貨屋さん',l:[]},\n"),
+           "      b_shop_pan:{t:'パン屋さん',l:['焼きたてのパンがならぶ、町のパン屋さんです。',['!night','ガラスのむこうから、いいにおいがしてきそうです。'],['night','夜はシャッターを下ろして、明日の朝をまっています。']]},\n"
+           "      b_shop_hana:{t:'花屋さん',l:['季節の花がならぶ、町の花屋さんです。',['!night','だれかへの贈りものを、ゆっくり選んでみませんか。'],['night','夜はシャッターを下ろして、明日の朝をまっています。']]},\n"
+           "      b_shop_hon:{t:'本屋さん',l:['棚いっぱいに本がならぶ、町の本屋さんです。',['!night','気になる一冊が、きっと見つかります。'],['night','夜はシャッターを下ろして、明日の朝をまっています。']]},\n"
+           "      b_shop_zakka:{t:'雑貨屋さん',l:['かわいい小物がならぶ、町の雑貨屋さんです。',['!night','のぞくだけのつもりが、つい長居してしまいます。'],['night','夜はシャッターを下ろして、明日の朝をまっています。']]},\n"),
           ("if(night&&/^(house|b_house|b_apt|b_shop)$/.test(k)){rxWindow(i);", "if(night&&/^(house|b_house|b_apt|b_shop(_\\w+)?)$/.test(k)){rxWindow(i);")],
  'clouds': [("const a0=k/6*Math.PI*2+q()*.7,rad=", "const a0=k/6*Math.PI*2+q()*.35/* [smallfix3] */,rad="),
             ("anim.push(t=>{const a=a0-t*.00002*/* the lower ones a little faster */(1.15-.3*(yy-ch)/1.4);g.position.x=",
