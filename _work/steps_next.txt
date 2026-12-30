@@ -52,3 +52,4 @@ schoolglass schoolglass/fix_schoolglass.py --colour 3
 schooldusk schooldusk/fix_schooldusk.py --variant 2
 schoolcard smallfix3/fix_smallfix3.py --part school
 shopcard smallfix3/fix_smallfix3.py --part shop
+carhood carhood/fix_carhood.py --variant 1
