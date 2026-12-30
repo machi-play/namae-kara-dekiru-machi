@@ -43,3 +43,4 @@ towerdoor3 towerdoor/fix_towerdoor3.py --variant 1 --glass bright
 stationclear stationclear/fix_stationclear.py
 smallfix2 smallfix2/fix_smallfix2.py --part label
 noring noring/fix_noring.py
+shutter shutter/fix_shutter.py --variant 1
