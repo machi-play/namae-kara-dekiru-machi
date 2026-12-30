@@ -13,7 +13,7 @@ The fix:
  3. One waiting at a kerb is walked past as close as two squeezing past each other (bodies and 6 mm), without stopping.
  5. One giving way walks to its waiting spot no quicker than it need be there as the other comes by (down to .4 of its pace), so it stands there less.
  4. The last resort: one (not a schoolchild) that has got no further than 3 cm for 2.5 s turns back; if 2.5 s later it still has not got on, it fades out where it stands and
-    comes back in at a free spot elsewhere (the town's own way of leaving); by a crossing it first stands aside three times (3 s each), then turns back, then fades. Waiting aside for one who is himself standing, or for longer than 3 s, counts as not getting on.
+    comes back in at a free spot elsewhere (the town's own way of leaving); by a crossing it first stands aside twice (after 2 and 4 s), then turns back (6 s), then fades (8 s). Waiting aside for one who is himself standing, or for longer than 3 s, counts as not getting on.
 No draw is added to the town's layout; nobody passes through anybody (the rule that a step into someone is not taken is unchanged, but for 3).
 usage: fix_nofreeze.py (--check | -o OUT) --src IN   (never writes inside /home/user/name-town/)"""
 import argparse, os, sys
@@ -34,11 +34,11 @@ EDITS = [
  # 4. the last resort
  ("elsewhere it turns back at once; one that turns back so leaves at the next bend or door */",
   "elsewhere it turns back at once; one that turns back so leaves at the next bend or door.\n"
-  "               [nofreeze] the times are now 2.5 s (at a crossing 3 s; a line of schoolchildren as before), and one that has turned back (at a crossing: stood aside three times and then turned back, or could not) and\n"
-  "               still has not got on fades out where it stands and comes back in elsewhere (see [leaving]): so nobody stands in a knot longer than 5 s (at a crossing 12 s) */"),
- ("if((w.sd+=dt)>(kx?6000:8000)){", "if((w.sd+=dt)>(w.G?kx?6000:8000:kx?3000:2500)){"),
+  "               [nofreeze] the times are now 2.5 s (at a crossing 2 s; a line of schoolchildren as before), and one that has turned back (at a crossing: stood aside twice and then turned back, or could not) and\n"
+  "               still has not got on fades out where it stands and comes back in elsewhere (see [leaving]): so nobody stands in a knot longer than 5 s (at a crossing 8 s) */"),
+ ("if((w.sd+=dt)>(kx?6000:8000)){", "if((w.sd+=dt)>(w.G?kx?6000:8000:kx?2000:2500)){"),
  ("if(o&&kx&&(w.yc<3||w.s.k==='x')&&!w.G){w.sq=o;if(!o.sq)o.sq=w;w.yd=o.G?6000:2500}else if(w.s.k==='p'&&!w.G){w.d=-w.d;w.hs=[];w.yb=undefined;w.gb=null;w.er=0;w.yc=0;w.su=w.u}}}",
-  "if(!w.G&&w.yc>(kx?4:1)){if(!w.fv)fade(w,-1)}else if(o&&kx&&w.yc<4&&!w.G){w.sq=o;if(!o.sq)o.sq=w;w.yd=o.G?6000:2500}else if(w.s.k==='p'&&!w.G){w.d=-w.d;w.hs=[];w.yb=undefined;w.gb=null;w.er=0;w.su=w.u}}}"),
+  "if(!w.G&&w.yc>(kx?3:1)){if(!w.fv)fade(w,-1)}else if(o&&kx&&w.yc<3&&!w.G){w.sq=o;if(!o.sq)o.sq=w;w.yd=o.G?6000:2500}else if(w.s.k==='p'&&!w.G){w.d=-w.d;w.hs=[];w.yb=undefined;w.gb=null;w.er=0;w.su=w.u}}}"),
  # 5. giving way: no hurry to its waiting spot
  ("if(w.yf){let r=0;for(const p of way(w))if(p.s===w.ys.s){r=Math.max(0,p.t0+(w.ys.u-p.u0)*p.d);break}va=Math.min(va,Math.sqrt(Math.max(0,Math.min(1,(r-.002)/.06))))}",
   "if(w.yf){let r=0;const Wy=way(w),to=onc(Wy,w.yf);for(const p of Wy)if(p.s===w.ys.s){r=Math.max(0,p.t0+(w.ys.u-p.u0)*p.d);break}va=Math.min(va,Math.sqrt(Math.max(0,Math.min(1,(r-.002)/.06))));"
