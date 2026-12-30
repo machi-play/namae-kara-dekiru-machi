@@ -4118,10 +4118,10 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
       const st=o.steps||0,so=o.so||.02,n=Math.max(1,Math.round(st/.04)),sc=o.stone||'#d8d2c6';
       if(st>.001)for(let i=0;i<n;i++){const hh=st*(n-i)/n;Bx(w+.14,hh,.065,0,so+.065*(i+.5),y-st,mix(sc,'#ffffff',i%2?.12:0),{},true)}
       else Bx(w+.14,.02,.08,0,.05,y-.005,sc,{},true)}
-    function autoDoor(B,w,h,px,py,pz,tr=.8/* the transom bar's height as a share of the door's, 0 for none */){const fr='#48505a',gc=lit?winLit:'#c4dde8',go2=lit?emis:{roughness:.05,metalness:.3};
+    function autoDoor(B,w,h,px,py,pz){const fr='#48505a',gc=lit?winLit:'#c4dde8',go2=lit?emis:{roughness:.05,metalness:.3};
       B(w+.03,h+.02,.012,fr,px,py,pz);B(w,h,.012,'#26303a',px,py,pz+.003);
       [-1,1].forEach(e=>{B(w/2-.008,h-.014,.008,gc,px+e*w/4,py+.007,pz+.011,go2,false);B(.004,h*.32,.01,'#dfe3e8',px+e*.016,py+h*.3,pz+.018,{metalness:.6,roughness:.3},false)});
-      B(.008,h,.016,fr,px,py,pz+.012,{},false);if(tr)B(w,.01,.016,fr,px,py+h*tr,pz+.012,{},false);B(w+.03,.012,.016,fr,px,py+h,pz+.012,{},false);B(w+.03,.012,.016,fr,px,py,pz+.012,{},false);
+      B(.008,h,.016,fr,px,py,pz+.012,{},false);B(w+.03,.012,.016,fr,px,py+h,pz+.012,{},false);B(w+.03,.012,.016,fr,px,py,pz+.012,{},false);
       [-1,1].forEach(e=>B(.012,h+.02,.016,fr,px+e*(w/2+.009),py,pz+.012,{},false));
       B(w*.85,.004,.08,'#4a4f57',px,py,pz+.055,{roughness:.95},false)}
     /* a house's windows and balcony doors: each is a few faces in the window's own frame (x across, y up from the bottom of the pane, z out of the wall; the wall face is z=0),
@@ -7627,9 +7627,10 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
             B(w+.02,.025,.05,slab,(x0+x1)/2,yb+FH-.012,fz+sg*.02,{},false);
             if(fin)for(let u=0;u<=Math.round(w/.13);u++){const fx=x0+u*w/Math.round(w/.13);if(cut&&fx>gap[0]-.02&&fx<gap[1]+.02)continue;B(.022,FH*.62,.035,fin,fx,yb+FH*.21,fz+sg*.012,{},false)}}});
           [x0,x1].forEach((ex,e)=>{for(let f=0;f<nf;f++){const on=lit&&wr()<.3;B(.012,FH*.45,dep*.5,on?gl:dkG,ex+(e?.004:-.004),y0+f*FH+FH*.3,zc,on?go:{roughness:.15,metalness:.15},false)}})};
-        const car=(px,pz,ry,col)=>{const c=new THREE.Group();c.position.set(px,.024,pz);/* wheels stand on the car-park surface, not the slab under it */c.rotation.y=ry;c.userData.rvCar=1;g.add(c);const M=(geo,cl,o)=>{const m=new THREE.Mesh(geo,mat(cl,o));m.castShadow=true;c.add(m);return m};
-          M(new THREE.BoxGeometry(.11,.04,.2),col).position.set(0,.04,0);M(new THREE.BoxGeometry(.095,.035,.1),'#2d3a48',{roughness:.2}).position.set(0,.077,-.01);M(new THREE.BoxGeometry(.1,.008,.104),col).position.set(0,.097,-.01)/* .104: no face flush with the cabin glass */;
-          [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>M(new THREE.CylinderGeometry(.02,.02,.018,10).rotateZ(Math.PI/2),'#222').position.set(a*.052,.02,b*.065))};
+        const car=(px,pz,ry,col)=>{const c=new THREE.Group();c.position.set(px,.024,pz);/* wheels stand on the car-park surface, not the slab under it */c.rotation.y=ry;c.userData.rvCar=1;g.add(c);/* [parkcar] the street's car in small (its parts at .235), its nose toward +z */const S=.235,M=(geo,cl,o)=>{const m=new THREE.Mesh(geo.scale(S,S,S),mat(cl,o));m.castShadow=true;c.add(m)},bx=(w,h,d,x,y,z)=>new THREE.BoxGeometry(w,h,d).translate(x,y+h/2,z);
+          M(bx(.42,.15,.92,0,.07,0),col);M(bx(.436,.042,.94,0,.078,0),'#5b6068');M(bx(.38,.1,.5,0,.22,-.04),'#2f3d4d',{roughness:.25});M(bx(.39,.04,.51,0,.32,-.04),col)/* the roof reaches just past the glass all round, so the glass's shiny top never shows as a pale line from above */;M(bx(.4,.03,.2,0,.2,.29),col);M(bx(.4,.03,.16,0,.2,-.36),col);
+          [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([a,b])=>{M(new THREE.CylinderGeometry(.085,.085,.05,10).rotateZ(Math.PI/2).translate(a*.2,.085,b*.29),'#24262b');M(new THREE.CylinderGeometry(.045,.045,.066,8).rotateZ(Math.PI/2).translate(a*.2,.085,b*.29),'#c9ccd1')});
+          [-.13,.13].forEach(x=>{M(bx(.08,.04,.012,x,.15,.462),'#fff3c4',{emissive:'#fff3c4',emissiveIntensity:.3});M(bx(.08,.035,.012,x,.15,-.462),'#d8322c')})};
         const tree=(px,pz,c2)=>{const col=c2||(T.season==='秋'?'#d9883a':'#5aa35a'),tm=treeM(col,hash(k+px+pz)%997,.46);if(tm){tm.position.set(px,0,pz);g.add(tm)}};
         const park=(x0,x1,z0,z1,n,cols)=>{B(x1-x0,.012,z1-z0,'#8d9096',(x0+x1)/2,.012,(z0+z1)/2,{roughness:.9},false);const w=(x1-x0)/n;
           for(let u=0;u<=n;u++)B(.008,.002,(z1-z0)*.55,'#f4f4f4',x0+u*w,.024,z0+(z1-z0)*.3,{},false);cols.forEach((c2,u)=>{if(c2)car(x0+w*(u+.5),z0+(z1-z0)*.42,0,c2)})};
@@ -7907,7 +7908,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
         /* entrance canopy and doors */
         /* [schoolgate] a canopy a little wider than the tower, clear of the window bands, its underside at .2575 so the doors' transom glass shows under it; the posts start inside the yard's ground */
         add(new THREE.BoxGeometry(.4,.025,.2),'#bfb9ae',0,.27,tz+.13);[-.18,.18].forEach(px=>add(new THREE.CylinderGeometry(.012,.012,.2525,8),'#9aa0a8',px,.13625,tz+.21));
-        autoDoor((w,h,d,c,px,py,pz,o,sh)=>{const [c2,o2]=SGD(c,o);add(new THREE.BoxGeometry(w,h,d),c2,px,py+h/2,pz,o2,sh)},.22,.2,0,.02,tz+.04,.75);
+        autoDoor((w,h,d,c,px,py,pz,o,sh)=>{const [c2,o2]=SGD(c,o);add(new THREE.BoxGeometry(w,h,d),c2,px,py+h/2,pz,o2,sh)},.22,.2,0,.02,tz+.04);
         /* earthen path from the street to the main gate */
         if(!LGV&&fo.d&&fo.flat){const L=fo.d-1+.08-(PCUT.has(x+','+z)?NOTD+.04:0);add(new THREE.BoxGeometry(.42,.014,L),'#e2c798',0,.007,1+L/2-.04,{},false);
           for(let u=0;u<L*7;u++){const q=hash('st'+u+x)%100/100;add(new THREE.CylinderGeometry(.018+q*.01,.02+q*.01,.006,7),'#cdbda6',(q-.5)*.3,.016,1.02+u/7,{},false)}}
@@ -9708,7 +9709,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       const sc=new THREE.Group();parts.forEach(p=>sc.add(new THREE.Mesh(p.g,p.m)));/* R: the model's widest reach from its axis (a tree's crown) */let R=0;parts.forEach(p=>{const a=p.g.attributes.position;for(let i=0;i<a.count;i++)R=Math.max(R,Math.hypot(a.getX(i),a.getZ(i)))});MODELS[k]={parts,size:box.getSize(new THREE.Vector3()),scene:sc,off:new THREE.Matrix4(),R}};
     const bx=(w,h,d,x,y,z)=>new THREE.BoxGeometry(w,h,d).translate(x,y+h/2,z),cy=(rt,rb,h,n,x,y,z)=>new THREE.CylinderGeometry(rt,rb,h,n).translate(x,y+h/2,z);
     /* cars: chunky body, glass band, roof, four wheels, lamps. A car is drawn at about .38 scale, so faces that would share a plane stand 8 mm apart here (3 mm on the road): the bumper band's underside above the body's, the hub's discs proud of the tyre's */
-    const car=(k,col,extra=[],roofCol)=>{const L=[[bx(.42,.15,.92,0,.07,0),col],[bx(.436,.042,.94,0,.078,0),'#5b6068'],[bx(.38,.1,.5,0,.22,-.04),'#2f3d4d',{roughness:.25}],[bx(.36,.04,.46,0,.32,-.04),roofCol||col],
+    const car=(k,col,extra=[],roofCol)=>{const L=[[bx(.42,.15,.92,0,.07,0),col],[bx(.436,.042,.94,0,.078,0),'#5b6068'],[bx(.38,.1,.5,0,.22,-.04),'#2f3d4d',{roughness:.25}],[bx(.39,.04,.51,0,.32,-.04)/* [parkcar] the roof reaches just past the glass all round, so the glass's shiny top never shows as a pale line from above */,roofCol||col],
         [bx(.4,.03,.2,0,.2,.29),col],[bx(.4,.03,.16,0,.2,-.36),col]];
       wheels(L);lamps(L);reg(k,L.concat(extra))},wheels=L=>[[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([a,b])=>{L.push([cy(.085,.085,.05,10,0,-.025,0).rotateZ(Math.PI/2).translate(a*.2,.085,b*.29),'#24262b']);L.push([cy(.045,.045,.066,8,0,-.033,0).rotateZ(Math.PI/2).translate(a*.2,.085,b*.29),'#c9ccd1'])}),
       lamps=L=>[-.13,.13].forEach(x=>{L.push([bx(.08,.04,.012,x,.15,.462),'#fff3c4',{emissive:'#fff3c4',emissiveIntensity:.3}]);L.push([bx(.08,.035,.012,x,.15,-.462),'#d8322c',{name:'tail'}])});
