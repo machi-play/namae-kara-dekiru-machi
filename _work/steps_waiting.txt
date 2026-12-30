@@ -1,2 +1,2 @@
-xingfile xingfile/fix_xingfile.py
-towerdoor3 towerdoor/fix_towerdoor3.py --variant ?
+xingfile xingfile/fix_xingfile.py (作り直し中)
+nofreeze / walksmooth (作成中)
