@@ -7604,9 +7604,9 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
         const NC=14;for(let q=0;q<NC;q++){const a=q/NC*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);
           [-.15,.15].forEach(zz=>{/* each spoke runs straight on past the rim to the cabin's pivot */rod(0,0,ca*Rp,sa*Rp,zz,.012)});
           const bar=new THREE.Mesh(new THREE.CylinderGeometry(.013,.013,.32,8).rotateX(Math.PI/2),steel);bar.position.set(ca*Rp,sa*Rp,0);bar.userData.noCast=1;/* [wheelshadow2] nor does the cross-bar a gondola hangs from (2.6 cm, as thin as a spoke) */wh.add(bar);
-          const pv=new THREE.Group();pv.position.set(ca*Rp,sa*Rp,0);pv.scale.setScalar(1.2);pv.userData.nosnow=1;
+          const pv=new THREE.Group();pv.position.set(ca*Rp,sa*Rp,0);pv.scale.setScalar(1.2);pv.userData.nosnow=1;/* [wheelgift] its colour: its balloon is this colour, its passengers wear another */pv.userData.cc=G[q%4];
           cabin(G[q%4]).forEach(([g,m])=>{const me=new THREE.Mesh(g,m);if(m===SHM)me.raycast=()=>{};else if(m.transparent)me.renderOrder=m===gIn?3:4;else{me.userData.noCast=1;me.receiveShadow=true}pv.add(me)});wh.add(pv);gond.push(pv)}
-        grp.traverse(m=>{if(m.isMesh&&!m.material.transparent)m.castShadow=!m.userData.noCast});wh.userData.gond=gond;anim.push(t=>{const a=t*.00022;wh.rotation.z=a;gond.forEach(g=>{g.rotation.z=-a})})}
+        grp.traverse(m=>{if(m.isMesh&&!m.material.transparent)m.castShadow=!m.userData.noCast});wh.userData.gond=gond;{/* [wheelpick] an unseen disc over the wheel's face: a tap in a gap between the spokes finds the wheel (every tap through it is on the wheel) */const pk=new THREE.Mesh(new THREE.CircleGeometry(Rp+.1,28),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:THREE.DoubleSide}));wh.add(pk)}anim.push(t=>{const a=t*.00022;wh.rotation.z=a;gond.forEach(g=>{g.rotation.z=-a})})}
       else if(k==='hall'||k==='hospital'){
         const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=face;world.add(g);
         const add=(geo,c,px,py,pz,o,sh=true)=>{const m=new THREE.Mesh(geo,mat(c,o));m.position.set(px,py,pz);m.castShadow=sh;m.receiveShadow=true;g.add(m);return m};
@@ -10051,6 +10051,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
         if(puff(o)){const cg=o.parent;if(!cg.visible||o.material.opacity<.05||CARD.clouds===undefined)continue;if(best&&best.d<i.distance)break;return {k:'clouds',pt:()=>cg.getWorldPosition(W)}}let vis=true,bird=null,bow=null;for(let q=o;q;q=q.parent){if(q.visible===false)vis=false;if(q.userData.bird)bird=q;if(q.isGroup&&q.parent===world&&q.children.length&&q.children.every(m=>m.geometry&&m.geometry.type==='TorusGeometry'))bow=q}
         if(!vis)continue;if(o.material&&(o.material.opacity<.05||o.material.visible===false))continue;
         if(best&&best.d<i.distance)break;
+        /* [wheelpick] the wheel's unseen disc is the wheel */
         if(bird)return {k:'birds',pt:()=>bird.getWorldPosition(W)};
         if(bow){const r=bow.children[0].geometry.parameters.radius;return {k:'rainbow',pt:()=>bow.localToWorld(W.set(0,r,0))}}
         const h=hitAt(T,i,cx,cy);if(h===undefined)continue;if(!h)return null;land=1;h.i=i;return h}
@@ -10459,8 +10460,32 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
         end(){rx(pv,'rotation','y',0);sp.visible=false;(pv.userData.lbeam||[]).forEach(m=>rx(m,'material','opacity',0))}}),(e,n)=>{if(!e.t0||n-e.t0>D*1000)e.t0=n})}
     /* 風車: the sails speed up, turn three times round, and slow back to their own pace */
     function rxMill(rot){const D=3.4;rxGo(rot,()=>({t0:0,f(dt,n){const a=(n-this.t0)/1000,u=Math.min(1,a/D);rx(rot,'rotation','z',a<D?-Math.PI*6*(u*u*u*(u*(u*6-15)+10)):0);return a<D},end(){rx(rot,'rotation','z',0)}}),(e,n)=>{if(!e.t0||n-e.t0>D*1000)e.t0=n})}
-    /* 観覧車: the cabins sway gently one after another round the wheel, and settle */
-    function rxWheel(wh){const G=wh.userData.gond||[];rxCh(wh,3.8,G.map((g,i)=>{const d=i*.1;return [g,'rotation','z',a=>.2*Math.sin((a-d)*5.2)*rxBump(a,d,d+.35,d+1.6,d+2.6),24]}))}
+    /* 観覧車 ([wheelgift] 1): the people in the tapped cabin wave from its window */
+    /* [wheelgift] 観覧車: the people in a cabin wave from its window on the viewer's side, and are gone again (4.1 s). F is a frame in the cabin whose +z is that window.
+       By day: a grown-up and a child in the town's figure style (legs, capsule body, head; arms on shoulder pivots), sitting on the benches turned to the window, drawn before the clear glass.
+       At dusk and night the glass is opaque and lit, so they are flat dark silhouettes 1.2 mm in front of the end window (behind its frame, mullion and waist bar, which stand prouder);
+       the arm lies .4 mm behind the body and is drawn after it, so where they overlap it fails the depth test and the shadow is not doubled. The child sits on the roof hatch's side */
+    function rxWhWave(g){rxGo(g,()=>{const lit=TT.time==='夜'||TT.time==='夕方',sd=g.worldToLocal(camera.position.clone()).z<0?-1:1,F=new THREE.Group(),GS=[],MS=[],P=[],YW=-.1627;
+        F.rotation.y=sd>0?0:Math.PI;g.add(F);F.updateWorldMatrix(true,false);const cam=F.worldToLocal(camera.position.clone());
+        const add=(par,geo,m,x,y,z,ro)=>{const me=new THREE.Mesh(geo,m);me.position.set(x,y,z);me.renderOrder=ro;me.raycast=()=>{};GS.push(geo);par.add(me);return me};
+        if(lit){const m=new THREE.MeshBasicMaterial({color:'#3a281d',transparent:true,opacity:0});MS.push(m);
+          [[-sd*.047,.6,1.5,.3,.15],[sd*.047,.46,2,.42,0]].forEach(([x,sc,hz,amp,dl])=>{const p=new THREE.Group();p.position.set(x,YW,.0862);F.add(p);
+            const b=new THREE.Shape();b.moveTo(-.034,-.003);b.lineTo(-.034,.09);b.absarc(-.016,.09,.018,Math.PI,Math.PI/2,true);b.lineTo(-.0155,.108);b.absarc(0,.136,.032,4.207,-1.065,true);b.lineTo(.016,.108);b.absarc(.016,.09,.018,Math.PI/2,0,true);b.lineTo(.034,-.003);
+            add(p,new THREE.ShapeGeometry(b,10).scale(sc,sc,1),m,0,0,0,5);
+            const h=new THREE.Shape(),r=.0095,la=.046;h.moveTo(-r,0);h.lineTo(-r,-la);h.absarc(0,-la,r,Math.PI,Math.PI*2,false);h.lineTo(r,0);h.absarc(0,0,r,0,Math.PI,false);
+            const arm=new THREE.Group();arm.position.set(sd*.025*sc,.094*sc,-.0004);p.add(arm);add(arm,new THREE.ShapeGeometry(h,8).scale(sc,sc,1),m,0,0,0,6);P.push({p,arm,e:sd,hz,amp,dl})})}
+        else{const mk=c=>{const m=new THREE.MeshStandardMaterial({color:c,flatShading:true,roughness:.85,transparent:true,opacity:0});MS.push(m);return m},skin=mk('#f1c9a5'),C=['#e07a5f','#3d78b0','#f2a65a','#e86f9a','#69db7c','#ffb400'].filter(c=>c!==g.userData.cc),i0=Math.floor(Math.random()*C.length);
+          [[-sd*.05,.56,1.5,.3,.15,C[i0]],[sd*.05,.43,2,.42,0,C[(i0+1+Math.floor(Math.random()*(C.length-1)))%C.length]]].forEach(([x,sc,hz,amp,dl,col])=>{const p=new THREE.Group();p.position.set(x,YW+.0095,.03);p.rotation.y=Math.max(-.55,Math.min(.55,Math.atan2(cam.x-x,cam.z-.03)));F.add(p);
+            const top=mk(col),lg=mk(mix(col,'#2b2e36',.55));
+            [-1,1].forEach(e=>add(p,new THREE.CylinderGeometry(.011*sc,.012*sc,.05*sc,6).rotateX(Math.PI/2),lg,e*.014*sc,.012*sc,.03*sc,2));/* legs out along the bench */
+            add(p,new THREE.CapsuleGeometry(.033*sc,.045*sc,3,8),top,0,.0555*sc,0,2);add(p,new THREE.SphereGeometry(.032*sc,14,10),skin,0,.1405*sc,0,2);
+            [-1,1].forEach(e=>{const s=new THREE.Group();s.position.set(e*.034*sc,.094*sc,0);p.add(s);add(s,new THREE.CapsuleGeometry(.0085*sc,.034*sc,3,8),top,0,-.02*sc,0,2);add(s,new THREE.SphereGeometry(.0095*sc,8,6),skin,0,-.046*sc,0,2);
+              if(e===sd){s.rotation.x=-.2;P.push({p,arm:s,e,hz,amp,dl})}else s.rotation.set(-.7,0,e*.12)/* the other hand rests on the lap */})})}
+        return {t0:0,f(dt,n){const a=(n-this.t0)/1000,v=rxSm(0,.45,a)*(1-rxSm(3.5,4.1,a));MS.forEach(m=>{m.opacity=v*(lit?.86:1)});
+            P.forEach(o=>{const b=a-o.dl,w=Math.sin((b-.95)*o.hz*6.2832)*rxSm(.8,1.1,b)*(1-rxSm(2.7,3,b));/* the arm comes up from the shoulder, waves, and goes down */
+              o.arm.rotation.z=o.e*rxSm(.4,.95,b)*(1-rxSm(2.9,3.4,b))*(2.5+o.amp*w);o.p.rotation.z=-o.e*.05*w;o.p.scale.setScalar(.93+.07*rxSm(0,.45,a))});return a<4.1},
+          end(){g.remove(F);GS.forEach(q=>q.dispose());MS.forEach(m=>m.dispose())}}},(e,n)=>{if(!e.t0)e.t0=n})}
+    function rxWheel(g){rxWhWave(g)}
     /* 時計台: the hands sweep on an hour (the hour hand with them) and stop there, an hour on at every tap; 6 s after the last tap's sweep only the hour hand moves quietly back (the minute hand stays). The bell's chime spreads from the top ([clockhour]) */
     function rxClock(F){const fm=F[0].material;
       rxGo(fm,()=>{const m0=fm.map,e0=fm.emissiveMap,[h,mi]=clockNow(F[0].userData.clockFace),put=t=>{if(fm.map!==m0&&fm.map!==t)fm.map.dispose();fm.map=t;if(e0)fm.emissiveMap=t};
@@ -10488,7 +10513,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
     /* the landmark part a tap is on, if it reacts: {n, bb} */
     function rxLm(T,k,i,up,top,lp){const U=top&&top.userData||{};
       if(U.crowd){const pp=up.find(q=>q.userData.person),l=top.worldToLocal(i.point.clone());if(pp&&U.crowd.includes(pp)||l.z>-.3&&!pp){rxCrowd(U.crowd);return {bb:rxBB(U.crowd)}}return null}
-      if(k==='wheel'){const wh=up.find(q=>q.userData.gond);if(wh){rxWheel(wh);return {bb:rxBB([wh])}}return null}
+      if(k==='wheel'){const wh=up.find(q=>q.userData.gond);if(wh){/* [wheelgift] the cabin tapped, or the one nearest the point */const G=wh.userData.gond;rxWheel(up.find(q=>G.includes(q))||G.map(q=>[rxWP(q).distanceTo(lp),q]).sort((a,b)=>a[0]-b[0])[0][1]);return {bb:rxBB([wh])}}return null}
       if(k==='mill'){const r=up.find(q=>q.userData.mill);if(r){rxMill(r);return {bb:rxBB([r])}}return null}
       if(k==='light'){/* [lantern] a tap anywhere on the lighthouse: its lens flashes twice (by day and by night); at night the beam sweeps round as well */
         const lz=rxNear(o=>o.userData.lhLens!==undefined,lp,1.2),pv=rxNear(o=>!!o.userData.lbeam,lp,1.2);if(!lz)return null;rxLens(lz);if(pv)rxLight(pv);return {bb:rxBox(lz,.3)}}
