@@ -7872,6 +7872,12 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
         const wall='#fcf9f2',slab='#ece6dc',mul='#f4f0e8',gl=lit?winLit:'#8cc8f0',go=lit?emis:{roughness:.18,metalness:.1},BZ=-.56,BD=.42,BW=1.78,FH=.3,
           /* [schoolgate] the school's lights: at night none at all (every window, the tower's glass strip and the entrance doors are plain night glass); at dusk every window and the tower's strip are lit, but not the entrance doors */
           SG=night?[glass,{roughness:.2}]:[gl,go],SGD=(c,o)=>lit&&c===winLit?[glass,{roughness:.05,metalness:.3}]:[c,o];if(lit)g.userData.allLit=1;/* so the town's dusk/night step that turns about half of a landmark's lit panes off leaves the school's on */
+        /* [schoolglass] by day the glass is painted as glass (the sky's reflection, lighter toward the top, two slanting glints on each pane); glz: a pane of it, the picture repeated rx across and ry up */
+        const GTX=lit?null:(()=>{const c=document.createElement('canvas');c.width=64;c.height=128;const x=c.getContext('2d'),k=new THREE.Color('#6aaee0'),mx=(q,u)=>'#'+k.clone().lerp(new THREE.Color(q),u).getHexString(),gr=x.createLinearGradient(0,0,0,128);
+            gr.addColorStop(0,mx('#ffffff',.16));gr.addColorStop(.55,mx('#ffffff',0));gr.addColorStop(1,mx('#2f6fa8',.08));x.fillStyle=gr;x.fillRect(0,0,64,128);x.fillStyle='#ffffff';
+            [[.13,4,22,60,44],[.07,30,37,64,58]].forEach(([al,a0,a1,b1,b0])=>{x.globalAlpha=al;x.beginPath();x.moveTo(a0,128);x.lineTo(a1,128);x.lineTo(b1,0);x.lineTo(b0,0);x.fill()});const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;return tx})(),GM=new Map(),
+          glz=(geo,rx,ry,px,py,pz)=>{if(!GTX)return add(geo,SG[0],px,py,pz,SG[1],false);const key=rx+'x'+ry;if(!GM.has(key)){const tx=GTX.clone();tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(rx,ry);tx.needsUpdate=true;GM.set(key,new THREE.MeshStandardMaterial({map:tx,roughness:.3,metalness:.03}))}
+            const m=new THREE.Mesh(geo,GM.get(key));m.position.set(px,py,pz);m.receiveShadow=true;g.add(m);return m};
         /* schoolyard */
         add(new THREE.BoxGeometry(1.98,.02,1.98),'#ecd5ab',0,.01,0,{},false);
         /* [pitch] the lime lines (石灰の白線) of a junior football pitch (少年サッカー・8人制) on the yard: touchlines and goal lines (the goals stand on them), the halfway line, the centre circle and spot,
@@ -7896,13 +7902,13 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
           for(let f=0;f<3;f++){const y0=.04+f*FH;
             if(f)add(new THREE.BoxGeometry(BW+.02,.03,.06),slab,0,y0,fz+sg*.025);
             [[-BW/2+.08,-.24],[.24,BW/2-.08]]/* [schoolgate] the bands stop clear of the entrance canopy */.forEach(([a,b])=>{const w=b-a,cx=(a+b)/2;
-              add(new THREE.BoxGeometry(w,.15,.012),SG[0],cx,y0+.15,fz+sg*.006,SG[1],false);
+              glz(new THREE.BoxGeometry(w,.15,.012),6,1,cx,y0+.15,fz+sg*.006);
               add(new THREE.BoxGeometry(w,.014,.02),mul,cx,y0+.075,fz+sg*.01,{},false);add(new THREE.BoxGeometry(w,.014,.02),mul,cx,y0+.225,fz+sg*.01,{},false);
               for(let u=0;u<=6;u++)add(new THREE.BoxGeometry(.014,.15,.02),mul,a+w*u/6,y0+.15,fz+sg*.01,{},false)})}});
-        [-1,1].forEach(sx=>{for(let f=0;f<3;f++)add(new THREE.BoxGeometry(.012,.12,.16),SG[0],sx*(BW/2+.004),.19+f*FH,BZ,SG[1],false)});
+        [-1,1].forEach(sx=>{for(let f=0;f<3;f++)glz(new THREE.BoxGeometry(.012,.12,.16),1,1,sx*(BW/2+.004),.19+f*FH,BZ)});
         /* stair tower with clock */
         const TH=3*FH+.32,tz=BZ+BD/2+.02;add(new THREE.BoxGeometry(.34,TH,.18),'#f8f4ec',0,TH/2,tz-.05);add(new THREE.BoxGeometry(.38,.05,.22),'#c4beb3',0,TH+.025,tz-.05);
-        add(new THREE.BoxGeometry(.08,3*FH-.25,.012),SG[0],0,.3+(3*FH-.25)/2,tz+.046,SG[1],false);
+        glz(new THREE.BoxGeometry(.08,3*FH-.25,.012),1,4,0,.3+(3*FH-.25)/2,tz+.046);/* [schoolglass] three transoms: four panes */[1,2,3].forEach(q=>add(new THREE.BoxGeometry(.08,.012,.018),mul,0,.3+(3*FH-.25)*q/4,tz+.049,{},false));
         add(new THREE.CylinderGeometry(.13,.13,.02,32).rotateX(Math.PI/2),'#c9a24f',0,TH-.15,tz+.046,{metalness:.4,roughness:.4},false);
         const cf=new THREE.Mesh(new THREE.CircleGeometry(.115,32),new THREE.MeshStandardMaterial({map:clockTex(...clockNow(tkey(T))),roughness:.55}));cf.position.set(0,TH-.15,tz+.057);g.add(cf);
         /* entrance canopy and doors */
