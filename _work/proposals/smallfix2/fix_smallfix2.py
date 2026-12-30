@@ -3,7 +3,7 @@
   label    「灯」→ 灯台と町のあかり: in the morning and by day the town's lights are not on, so the label reads 灯台 only
   clock    the clock tower's card: the user's wording (first line and the three lines by time of day)
   chime    the clock tower's tap: the three rings of sound cut through the tower (「建物の中をこの円が貫通している」); instead each clock face glows softly three times, a halo standing just off the face
-  beam     the lighthouse's tap at night was plain (「地味」): the beam goes twice round (was once), brighter, and ends in a larger flash
+  beam     the lighthouse's tap at night was plain (「地味」): the beam goes twice round in 4 s (was once in 1.7 s), much brighter (.8, was .3), and ends in a larger flash
   exit     the station's way out to the platform has no door (「出口に扉がいらないかも」): an open doorway under the 出口 sign; the frame and the sign stay
 usage: fix_smallfix2.py (--check | -o OUT) --src IN [--part label,clock,chime,beam,exit]   (never writes inside /home/user/name-town/)"""
 import argparse, os, sys
@@ -16,10 +16,10 @@ P = {
             "/* [smallfix2] the chime: each face glows softly three times (a halo 1.2 cm off the face, outward from the tower's middle), no rings through the tower */{const c=F.reduce((s,f)=>s.add(rxWP(f)),rxV()).multiplyScalar(1/F.length),bong=a=>.8*Math.max(...[0,.55,1.1].map(k=>Math.exp(-(((a-.25-k)/.2)**2))));"
             "F.forEach(f=>{const p=rxWP(f),d=p.clone().sub(c).setY(0);if(d.lengthSq()>1e-8)p.add(d.normalize().multiplyScalar(.012));f.geometry.computeBoundingSphere();rxGlow(world,p,'#ffe9b0',f.geometry.boundingSphere.radius*3,bong,1.9)})}}"),
            ("The bell's chime spreads from the top ([clockhour]) */", "The bell's chime: the faces glow three times ([clockhour], [smallfix2]) */")],
- 'beam': [("s.renderOrder=4;s.position.copy(pv.position);pv.parent.add(s);return s})()),D=1.7;", "s.renderOrder=4;s.position.copy(pv.position);pv.parent.add(s);return s})()),D=2.6/* [smallfix2] twice round */;"),
+ 'beam': [("s.renderOrder=4;s.position.copy(pv.position);pv.parent.add(s);return s})()),D=1.7;", "s.renderOrder=4;s.position.copy(pv.position);pv.parent.add(s);return s})()),D=4/* [smallfix2] twice round, slowly enough to follow */;"),
           ("rx(pv,'rotation','y',a<D?Math.PI*2*u*u*(3-2*u):0);const fl=Math.exp(-(((a-D)/.2)**2));sp.visible=fl>.01;sp.material.opacity=fl;sp.scale.setScalar(.45+1.2*fl);",
            "rx(pv,'rotation','y',a<D?Math.PI*4*u*u*(3-2*u):0);const fl=Math.exp(-(((a-D)/.25)**2));sp.visible=fl>.01;sp.material.opacity=fl;sp.scale.setScalar(.6+2.2*fl);"),
-          ("(pv.userData.lbeam||[]).forEach(m=>rx(m,'material','opacity',.3*Math.sin(Math.PI*Math.min(1,a/(D+.5)))));", "(pv.userData.lbeam||[]).forEach(m=>rx(m,'material','opacity',.5*Math.sin(Math.PI*Math.min(1,a/(D+.5)))));"),
+          ("(pv.userData.lbeam||[]).forEach(m=>rx(m,'material','opacity',.3*Math.sin(Math.PI*Math.min(1,a/(D+.5)))));", "(pv.userData.lbeam||[]).forEach(m=>rx(m,'material','opacity',.8*Math.sin(Math.PI*Math.min(1,a/(D+.5)))));"),
           ("/* 灯台: the light sweeps once round, quickly and smoothly, and flashes bright as it comes back */", "/* 灯台: the light sweeps twice round, smoothly, brighter than it stands, and flashes wide as it comes back ([smallfix2]) */")],
  'exit': [("{const DX=LBD[0],/* [stationclear] clear glass (the front doors'), turned to face the platform, over the opening into the hall */pane=(w,h,px,py,pz)=>{sfGlass('back door glass',w,h,px,py+h/2,pz).rotation.y=Math.PI};const OW=LBD[1],",
            "{const DX=LBD[0],/* [smallfix2] an open doorway: no leaves, no glass */OW=LBD[1],"),
