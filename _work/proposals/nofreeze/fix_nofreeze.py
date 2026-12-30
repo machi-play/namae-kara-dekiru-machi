@@ -13,7 +13,7 @@ The fix:
  3. One waiting at a kerb is walked past as close as two squeezing past each other (bodies and 6 mm), without stopping.
  5. One giving way walks to its waiting spot no quicker than it need be there as the other comes by (down to .4 of its pace), so it stands there less.
  4. The last resort: one (not a schoolchild) that has got no further than 3 cm for 2.5 s turns back; if 2.5 s later it still has not got on, it fades out where it stands and
-    comes back in at a free spot elsewhere (the town's own way of leaving); by a crossing it first stands aside three times (3 s each), then turns back, then fades.
+    comes back in at a free spot elsewhere (the town's own way of leaving); by a crossing it first stands aside three times (3 s each), then turns back, then fades. Waiting aside for one who is himself standing, or for longer than 3 s, counts as not getting on.
 No draw is added to the town's layout; nobody passes through anybody (the rule that a step into someone is not taken is unchanged, but for 3).
 usage: fix_nofreeze.py (--check | -o OUT) --src IN   (never writes inside /home/user/name-town/)"""
 import argparse, os, sys
@@ -43,6 +43,10 @@ EDITS = [
  ("if(w.yf){let r=0;for(const p of way(w))if(p.s===w.ys.s){r=Math.max(0,p.t0+(w.ys.u-p.u0)*p.d);break}va=Math.min(va,Math.sqrt(Math.max(0,Math.min(1,(r-.002)/.06))))}",
   "if(w.yf){let r=0;const Wy=way(w),to=onc(Wy,w.yf);for(const p of Wy)if(p.s===w.ys.s){r=Math.max(0,p.t0+(w.ys.u-p.u0)*p.d);break}va=Math.min(va,Math.sqrt(Math.max(0,Math.min(1,(r-.002)/.06))));"
   "/* [nofreeze] (and it walks there no quicker than it need to be there as the other comes by, down to .4 of its pace: so it strolls up rather than stand waiting) */if(to>r)va=Math.min(va,Math.max(.4,r*w.yf.v/((to-r)*w.v)))}"),
+ ("if(!w.xw&&!(w.pz>0)&&!w.yf&&w.s===w.ss&&Math.abs(w.u-w.su)<.03){",
+  "if(!w.xw&&!(w.pz>0)&&/* [nofreeze] (waiting aside counts as waiting only while the one it waits for is walking, and for 3 s) */!(w.yf&&w.yf.cv>0&&!(w.yw>3000))&&w.s===w.ss&&Math.abs(w.u-w.su)<.03){"),
+ ("if(me){if(pw.sp){w.yf=o;w.ys=pw.sp;w.yw=0}",
+  "if(me){if(pw.sp){w.yf=o;w.ys=pw.sp;/* [nofreeze] (giving way to one after another without a step between, its wait runs on) */if(w.cv>0)w.yw=0}"),
 ]
 ap = argparse.ArgumentParser(); ap.add_argument('--src', required=True); ap.add_argument('-o'); ap.add_argument('--check', action='store_true')
 a = ap.parse_args()
