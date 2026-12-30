@@ -1,3 +1,4 @@
-smallfix2b smallfix2/fix_smallfix2.py --part chime,beam,exit (まとめページで確認待ち)
+smallfix2b smallfix2/fix_smallfix2.py --part beam,exit (まとめページで確認待ち)
 smallfix3 smallfix3/fix_smallfix3.py (雲、確認待ち)
 xingfile / nofreeze / walksmooth (作成中)
+時計台の文とタップ (smallfix2 の clock,chime) は取りやめ：元のまま
