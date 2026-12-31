@@ -1,42 +1,84 @@
 #!/usr/bin/env python3
-"""[tunnelfade] a road tunnel turned dark in one step at its mouth (user, 12/31: "can't it get dark little by little?").
-How the dark is made: the bore's lining is unlit with baked vertex colours (concrete at the mouth, near black at the back), and the road inside is
-the ordinary lit street with one see-through "film" lying on it whose darkness (alpha) is baked per vertex. Two things made the step:
- (a) the film's alpha was (depth)^0.7, a curve that is steepest right at the mouth, while the day lining stayed at full brightness for the first
-     12 % of the bore, so the road dropped at once and the walls only later;
- (b) the road inside is lit by the sun like any street, so the hill and the headwall cast their real shadow on it: a hard line (about a quarter
-     darker) that lies just inside the mouth whenever the sun stands in front of the portal.
---variant 1 (default) mends (a): one ramp (a smoothstep: no slope at the mouth, none at the dark end, over the whole bore) drives both the film's
-  alpha and the lining's colour, day and night; the film has 16 strips instead of 8. Same meshes, materials and end values; the street under the
-  film is untouched. The sun's shadow line (b) stays.
---variant 2 mends (a) and (b): the road on a bored tunnel's floor becomes one mesh of its own per mouth (the floor in the hill, as before, and a
-  1 mm skin over the street from the hill's face out to the headwall's front, sloping into the street at its end) in the street's own material (asphalt, winter road, cobbles), whose
-  shadow lookup is moved to the line just outside the mouth: the floor takes the sun or shade the street has there, so no shadow line crosses the
-  mouth and the film alone darkens it. One draw call more per mouth, no light, no pass, nothing per frame.
-No random draw is touched by either.
+"""[tunnelfade] a road tunnel turned dark at once behind its arch (user, 12/31: "can't it get dark little by little?", then "it still feels sudden;
+you may build more than one cell's worth").
+How the dark is made: the bore's lining is unlit with baked vertex colours, and the road inside is the ordinary lit street with one see-through
+"film" lying on it whose darkness (alpha) is baked per vertex; cars darken themselves per fragment by their depth (tDark). What made it sudden:
+ (a) the film's alpha was (depth)^0.7, steepest right at the mouth; the lining went to near black ('#121115') within a dead end's .62;
+ (b) the road inside is lit by the sun like any street, so the hill and the headwall cast a hard shadow line just inside the mouth.
+Both variants:
+ - a dead-end road bore is deeper: .95 (was .62), and 1.5, on into the hill cell behind, where that cell is plain hill at least as high (no
+   water, street, rail, pond, stair notch, landmark, tunnel of its own, mountain field; not in the cobbled town, whose paving map knows one
+   cell); the cell behind is carved like the first. Railway bores and through bores keep their length.
+ - one ramp, depth^1.6 from the headwall's front (no slope at the mouth) to .3 before a dead end's wall, drives the film's alpha, the lining's
+   colour (now mixed in display space, so walls and road dim at the same rate) and the cars' darkening (same curve, same end, same depth of
+   dark), so a car is never brighter or darker than the road under it. The last .3 stays plain dark: there the cars vanish, as before.
+   Through a hill the ramp runs to the middle and stops at 60 % (road bores), so the middle is dim, not black.
+ - by day the darkest lining is a deep grey-brown ('#2b2724'), the end cap's centre '#141210'. Night colours are unchanged.
+ - the cars' run into a dead end and back out is longer by the added depth.
+--variant 1 (default): the above; the sun's shadow line (b) stays.
+--variant 2: also mends (b): the road on a bored tunnel's floor is one mesh of its own per mouth (the floor in the hill, and a 1 mm skin over the
+   street under the arch that slopes into the street's top just in front of the headwall) in the street's own material, whose shadow lookup is
+   moved to the line just outside the mouth and runs out to no shift where the skin meets the street; the skin's slope carries the street's
+   normal. So no shadow line crosses the mouth and the skin's edge is lit exactly as the street beside it. One draw call more per mouth.
+No random draw of the town's generation is touched.
 usage: fix_tunnelfade.py (--check | -o OUT) --src IN [--variant 1|2]"""
 import argparse, os, sys
 ap = argparse.ArgumentParser(); ap.add_argument('--src', required=True); ap.add_argument('-o'); ap.add_argument('--check', action='store_true')
 ap.add_argument('--variant', type=int, default=1, choices=[1, 2])
 a = ap.parse_args()
 t = open(a.src, encoding='utf-8').read()
-R = [("const colF=(o,u,y)=>{const t=(oF-o)/(oF-oB),base=tLerp(night?nf:front,back,THREE.MathUtils.smoothstep(t,night?0:.12,1.02)**(night?.9:1.15));",
-      "/* [tunnelfade] one ramp for the lining and the road's film, 0 at the headwall's front to 1 at the bore's end, with no slope at either end, so nothing steps at the mouth */"
-      "const ramp=o=>THREE.MathUtils.smoothstep((D-o)/(D-oB),0,1);\n"
-      "      const colF=(o,u,y)=>{const t=(oF-o)/(oF-oB),base=tLerp(night?nf:front,back,ramp(o)**(night?.9:1));"),
+V2 = a.variant == 2
+R = [("const front=tCol('#a9a398'),back=tCol('#121115'),",
+      "const front=tCol('#a9a398'),back=tCol(night?'#121115':'#2b2724')/* [tunnelfade] by day the dark end is a deep grey-brown, not black */,"),
+     ("const colF=(o,u,y)=>{const t=(oF-o)/(oF-oB),base=tLerp(night?nf:front,back,THREE.MathUtils.smoothstep(t,night?0:.12,1.02)**(night?.9:1.15));",
+      "/* [tunnelfade] one ramp for the lining, the road's film and the cars (tDark has the same curve): 0 at the headwall's front, rising without a step (depth^1.6) to 1 at .3 before a dead end's wall"
+      " (the plain dark where the cars vanish); through a hill to the middle, where a road bore is only 60 % dark; a railway bore to its end. By day the lining's colour is mixed in display space, so it dims at the film's rate */\n"
+      "      const oK=rail||thru?oB:Math.min(D-.08,oB+.3),ramp=o=>(thru&&!rail?.6:1)*Math.min(1,Math.max(0,(D-o)/(D-oK)))**1.6,"
+      "sL=(p,q,k)=>{const A=p.getRGB({},THREE.SRGBColorSpace),B=q.getRGB({},THREE.SRGBColorSpace);return new THREE.Color().setRGB(A.r+(B.r-A.r)*k,A.g+(B.g-A.g)*k,A.b+(B.b-A.b)*k,THREE.SRGBColorSpace)};\n"
+      "      const colF=(o,u,y)=>{const t=(oF-o)/(oF-oB),base=night?tLerp(nf,back,ramp(o)**.9):sL(front,back,ramp(o));"),
+     ("colF(oB,0,hs),tCol(night?'#050407':'#070609')));", "colF(oB,0,hs),tCol(night?'#050407':'#141210')));"),
      ("emit('film',film(r-.01,oB,D,rail?.066:.0065,o=>Math.min(.92,Math.max(0,(D-o)/(D-oB))**.7*.95),night?[.12,.06,.02]:[.02,.02,.025]));",
-      "emit('film',film(r-.01,oB,D,rail?.066:.0065,o=>.92*ramp(o),night?[.12,.06,.02]:[.02,.02,.025],16));")]
-if a.variant == 2:
+      "emit('film',film(r-.01,oB,D,rail?.066:.0065,o=>.92*ramp(o),night?[.12,.06,.02]:[.02,.02,.025],24));"),
+     ("`{float dd=dot(vTW-uTO,uTD),k=uTn*smoothstep(-uTa,-uTb,dd);outgoingLight*=mix(vec3(1.),vec3(1.,.78,.5),min(1.,k*1.4)*.55)*(1.-.94*k);}\\n#include <opaque_fragment>`",
+      "/* [tunnelfade] the bore's own ramp (tunBuild's), and as deep a dark as the film lays on the road (80 % in display terms) */"
+      "`{float dd=dot(vTW-uTO,uTD),k=uTn*pow(clamp((dd+uTa)/(uTa-uTb),0.,1.),1.6);outgoingLight*=mix(vec3(1.),vec3(1.,.78,.5),min(1.,k*1.4)*.55)*pow(1.-.8*k,2.2);}\\n#include <opaque_fragment>`"),
+     ("U.uTa.value=best.oF;U.uTb.value=best.thru?best.oB:Math.min(best.oF-.08,best.oB+.3);U.uTn.value=1;",
+      "U.uTa.value=best.D;U.uTb.value=best.thru?best.oB:Math.min(best.D-.08,best.oB+.3);U.uTn.value=best.thru?.6:1;/* [tunnelfade] the ramp's own ends and depth */"),
+     ("if(!(lat<.45&&dd>-1.2&&dd<1.4))continue;", "if(!(lat<.45&&dd>-1.2&&dd<Math.max(1.4,.6-p.oB)))continue;"),
+     ("      const tunPair=(c,d)=>{",
+      "      /* [tunnelfade] how far a car runs from the street's end into a dead end (and back out of it): past the place where it vanishes, .19 before the end wall; 1.1 for a bore of .62 or none */\n"
+      "      const tunLen=(c,d)=>{const p=TUNP.find(p=>p.c===c&&p.a===DIR[d][0]&&p.b===DIR[d][1]);return 1.1+Math.max(0,-.62-(p?p.oB:0))};\n"
+      "      const tunPair=(c,d)=>{"),
+     ("car.seg=line([s2.E[0]-h[0]*1.1,s2.E[1]-h[1]*1.1],s2.E,c,'in');car.next=s2;car.inD=din;",
+      "{const Lq=tunLen(c,d);car.seg=line([s2.E[0]-h[0]*Lq,s2.E[1]-h[1]*Lq],s2.E,c,'in')}car.next=s2;car.inD=din;"),
+     ("car.seg=line([sg.E[0]-h[0]*1.1,sg.E[1]-h[1]*1.1],sg.E,c,'in');car.next=sg;car.s=0;",
+      "{const Lq=tunLen(c,d);car.seg=line([sg.E[0]-h[0]*Lq,sg.E[1]-h[1]*Lq],sg.E,c,'in')}car.next=sg;car.s=0;"),
+     ("L=pr?1:1.1;car.seg=line(sg.X,", "L=pr?1:tunLen(sg.c,sg.dout);car.seg=line(sg.X,"),
+     ("    const tunBore=n=>{if(n._tb!==undefined)return n._tb;",
+      "    /* [tunnelfade] may a dead-end road bore in n (entered along q) run on into the hill cell behind? Only into plain hill at least as high, with nothing cut into it and no other bore coming into it;"
+      " not in a mountain's field, nor in the cobbled town (its paving map knows one cell of bore) */\n"
+      "    const tunDeep=(n,q)=>{const m=C[n.i+q.a]?.[n.j+q.b];return T.pal.n!=='石畳の旧市街'&&T.ter!=='山あい'&&!!m&&!isW(m)&&m.t!=='road'&&m.t!=='bridge'&&!m.rail&&!m.wet&&!m.o?.ref&&m.o?.k!=='lm'&&!notchOf(m)&&!notchOf(n)&&!TUN.has(m)&&topY(m)>=topY(n)-.001"
+      "&&!tunSides(m).length&&[[1,0],[-1,0],[0,1],[0,-1]].every(([a,b])=>{const k=C[m.i-a]?.[m.j-b];return !k||k===n||!tunSides(k).some(s=>C[k.i+s.a]?.[k.j+s.b]===m)})};\n"
+      "    const tunBore=n=>{if(n._tb!==undefined)return n._tb;"),
+     ("if(ok&&(S.length===1||thru))R={S,thru,L:thru?.5:.62}}", "if(ok&&(S.length===1||thru))R={S,thru,L:thru?.5:S[0].rail?.62:tunDeep(n,S[0])?1.5:.95}}"),
+     ("const tunCarve=(n,yT,col)=>{const R=tunBore(n);if(!R)return false;const x0=WX(n.i)+.5,z0=WX(n.j)+.5;",
+      "const tunCarve=(n,yT,col)=>{let R=tunBore(n),H=n;if(!R){/* [tunnelfade] the cell behind a deep dead end (H: the bore's own cell) holds its far half */"
+      "H=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>C[n.i-a]?.[n.j-b]).find(k=>{const Q=k&&tunBore(k);return Q&&Q.L>1&&C[k.i+Q.S[0].a]?.[k.j+Q.S[0].b]===n});if(!H)return false;R=tunBore(H)}const x0=WX(H.i)+.5,z0=WX(H.j)+.5;"),
+     ("const A=R.S[0];if(R.thru){holed(A,-1,0);return true}\n",
+      "const A=R.S[0];if(R.thru){holed(A,-1,0);return true}\n"
+      "      if(H!==n){holed(A,-R.L,-1);put(fr(A)(bx(-.5,.5,-.3-A.yR,yT-A.yR,-2,-R.L)),col);return true}if(R.L>1){holed(A,-1,0);return true}\n")]
+if V2:
     R += [("/* the darkening every vehicle's materials get near a portal: per fragment, by its depth into the bore (uniforms per vehicle) */",
            "/* [tunnelfade] the material of the road on a bore's floor: the street's own (cobbled where the street is), but its sun and shade are looked up on the line just outside the mouth"
-           " (aTM: from each vertex out to that line), so the hill's and the headwall's shadow draws no line across the mouth or inside it; the film alone darkens the floor. Its normals are its geometry's own (not the screen's flat ones), so the skin's slope can carry the street's */\n"
+           " (aTM: from each vertex out to that line), so the hill's and the headwall's shadow draws no line across the mouth or inside it; the film alone darkens the floor."
+           " Its normals are its geometry's own (not the screen's flat ones), so the skin's slope can carry the street's */\n"
            "    const tunFM=cob=>({name:cob?'tunFc':'tunF',flatShading:false,onBeforeCompile:sh=>{if(cob)cobSh(sh);sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\\nattribute vec3 aTM;')"
            ".replace('#include <shadowmap_vertex>','#ifdef USE_SHADOWMAP\\nworldPosition.xyz+=mat3(modelMatrix)*aTM;\\n#endif\\n#include <shadowmap_vertex>')},customProgramCacheKey:()=>cob?'tunFc':'tunF'});\n"
            "    /* the darkening every vehicle's materials get near a portal: per fragment, by its depth into the bore (uniforms per vehicle) */"),
           ("const TRR=.35;", "const TRR=.35;/* [tunnelfade] the headwall's front, out from the hill's face */const TUD=.14;"),
           ("crown=hs+r,D=.14,oB=bore?-bore.L:", "crown=hs+r,D=TUD,oB=bore?-bore.L:"),
           ("      const holed=(q,o0,o1)=>{const r=(q.rail?.215:TRR)+.004,",
-           "      /* [tunnelfade] the road on the floor, one mesh per mouth: the floor in the hill from o0 to the face, and a skin 1 mm proud of the street from the face to just past the headwall's front"
+           "      /* [tunnelfade] the road on the floor, one mesh per mouth: the floor in the hill from o0 to the face, and a skin 1 mm proud of the street from the face to just under the headwall's front"
            " (inside the arch trim; under the lamps' pool of light at 2 mm, the cars' blob shadow at 3 mm and the film at 6.5 mm), which then slopes down into the street (meeting its top 3 mm in front of the headwall), so it ends in no step */\n"
            "      const floor=(s,o0)=>{const g=BGU.mergeGeometries([bx(-TRR-.004,TRR+.004,-.013,0,o0,0).toNonIndexed(),extU([[0,-.002],[TUD+.02,-.002],[TUD-.005,.001],[0,.001]],.002-TRR,TRR-.002)],false),P=g.attributes.position,Nn=g.attributes.normal,A=new Float32Array(P.count*3);\n"
            "        /* the slope keeps the street's own normal, and the shift runs out to nothing along it (0 where it meets the street's top), so the two are lit alike there: no line */\n"
@@ -44,7 +86,8 @@ if a.variant == 2:
            "        const m=new THREE.Mesh(fr(s)(g),mat(capC(s.c),tunFM(cobAt(s.c))));m.receiveShadow=true;m.userData.rvStill=1;world.add(m)};\n"
            "      const holed=(q,o0,o1)=>{const r=(q.rail?.215:TRR)+.004,"),
           ("if(!q.rail)put(fr(q)(bx(-r,r,-.013,0,o0,o1)),capC(q.c),cobAt(q.c)?COBR:{}/* [cobbletunnel] a cobbled street stays cobbled inside the bore */);else{",
-           "if(!q.rail)(R.thru?R.S:[q]).forEach(s=>floor(s,R.thru?-.5:o0))/* [cobbletunnel] a cobbled street stays cobbled inside the bore; [tunnelfade] through a hill each mouth lays its half */;else{")]
+           "if(!q.rail){/* [cobbletunnel] a cobbled street stays cobbled inside the bore; [tunnelfade] laid once, from the mouth's own cell: through a hill each mouth lays its half */"
+           "if(o1===0)(R.thru?R.S:[q]).forEach(s=>floor(s,R.thru?-.5:-R.L))}else{")]
 for o, n in R:
     if t.count(o) != 1:
         sys.exit('anchor x%d: %s' % (t.count(o), o[:50]))
