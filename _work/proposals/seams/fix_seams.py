@@ -37,6 +37,13 @@
   plot line, so the pale strip has one straight lawn-side edge from the street's pavement to the hospital; its ends are the box's own
   square ends (against the pavement's inner face and on the floor slab's edge), nothing overlaps and no top shares a plane with another.
 
+--part laneslab
+  "Do not make this higher than what is round it": the piece of the street's pavement between the hospital's two drive lanes (at the
+  street end of the lawn strip) was ordinary pavement, 3.5 cm high, between two 4 cm pieces already lowered to the lanes' kerbs' 2 cm,
+  so it stood 1.5 cm proud of the kerbs it joins (it did so before this script too). Where two such lowered kerb pieces of level ways in
+  face each other along one pavement, the pavement between them is now laid with them as one piece at their height (2 cm, their colour):
+  one top from lane to lane, level with the lanes' kerbs, no step and no joint in it.
+
 No random draw is added, removed or moved.
 usage: fix_seams.py (--check | -o OUT) --src IN [--part roadline ...]   (default: every part)"""
 import argparse, os, sys
@@ -61,6 +68,10 @@ PARTS = {
    "if(rd(C[c.i+a]?.[c.j+b]))return;pvBox(a?.13:FW,.035,a?FW:.13,x0+a*.435,ty,z0+b*.435,pvC('#dcdcd8'),a?[4,5]:[0,1]/* [seams] its ends stand against the corner slabs */)});"),
   ("[[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>box(.13,.035,.13,x0+a*.435,ty,z0+b*.435,pvC('#dcdcd8'),{},0,false))}}",
    "[[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>{/* [seams] no face toward the pavement of the street that leaves on either side, nor toward this cell's footway */const cut=[];if(pvFlush(C[c.i+a]?.[c.j],'i',b,-a,ty))cut.push(a>0?0:1);if(pvFlush(C[c.i]?.[c.j+b],'j',a,-b,ty))cut.push(b>0?4:5);if(!rd(C[c.i+a]?.[c.j]))cut.push(b>0?5:4);if(!rd(C[c.i]?.[c.j+b]))cut.push(a>0?1:0);pvBox(.13,.035,.13,x0+a*.435,ty,z0+b*.435,pvC('#dcdcd8'),cut)})}}"),
+ ],
+ 'laneslab': [
+  ("let p=-.5;cs.forEach(([a,b,h])=>{a=Math.max(a,p);",
+   "/* [seams] the pavement between two level ways in (the hospital's lanes) is one piece with their lowered kerb pieces, at their height */for(let k=0;k+1<cs.length;k++)if(cs[k][3]&&cs[k+1][3]&&cs[k][2]&&cs[k][2]===cs[k+1][2]){cs.splice(k,2,[cs[k][0],cs[k+1][1],cs[k][2],1]);k--}\n      let p=-.5;cs.forEach(([a,b,h])=>{a=Math.max(a,p);"),
  ],
  'drivejoint': [
   ("ge.rotateX(-Math.PI/2);add(ge,asph,0,.02,0,{roughness:.9},false)});",

@@ -1,0 +1,335 @@
+#!/usr/bin/env python3
+"""「まちを送る」 (SNS sharing), variant 6 「空にうかぶまち」, for the current app body. Self-contained: it replaces share/fix_share.py + share/fix_share6.py
+(which no longer apply) and carries only what variant 6 needs.
+
+  python3 fix_share6b.py --src IN --check                  verify that every anchor occurs exactly once (prints ok)
+  python3 fix_share6b.py --src IN -o OUT                   write the patched app
+  python3 fix_share6b.py ... --layout FILE.json            the same, with the picture's layout values from FILE.json (see LAYOUT)
+  python3 fix_share6b.py ... --birds draw|big|off          how the town's birds show in the picture (see BIRDS; default draw)
+
+What it adds
+  * a button 「まちを送る」 beside 「このまちを残す」 (a generic share icon; it is dimmed until a town is there) and a sheet in the cards' cream with the
+    picture and the buttons 送る (where the system's share sheet takes a file: phones) or 保存 (elsewhere), 文とリンクをコピー and 閉じる.
+  * the picture, 4:5 (1080×1350): a soft sky, a coral label 「名前からできたまち」, the town's name big in navy in 「」, whose town it is between two thin
+    lines, the town cut out of its sky as a floating island, and a cream card with the tags and six of the profile's rows
+    (季節・時間 / 地形・人口 / シンボル・名物).
+    The island is the app's own render: the town is drawn twice, on black and on white, with the sky, the sun, the moon, the clouds (and the birds) put
+    away; how little a pixel changes between the two is its cover. Everything the render touches (the eye, the canvas size, the fog, the shadows'
+    fit, what was hidden) is put back afterwards, no random number is drawn and no animation is stepped, so the town on the stage goes on as it was.
+  * the tags (next_week.md item 30): one tag per character with what it made, for EVERY character that made something (characters of one person that
+    made the same thing share a tag, as in the app's story). They are laid out in rows (one row when they fit at 80% size or more, else two or three:
+    the card grows and the island gets a little less room). When the full wording does not fit one row, known long wordings are shortened first
+    (S6SHORT: 雲ひとつない青空 -> 青空). In a two-person town the first person's tags are pink and the second person's light blue (the people in the
+    order they were typed in), and there is no month tag. In a one-person town the month tag (「5月 春」) is kept only while it fits on the same row at
+    full size; the season is in the table below anyway.
+  * never fewer than three tags when the town has anything more to show (item 13): the row is filled up, in this order, with the month tag, the town's
+    places (green: its landmarks and collected sights that are not on the picture yet, then the symbol itself), then the flower of the month and the
+    town's bird from the profile (green too).
+  * the post text 「わたしの名前からできたまちは「…」。「翔」は空をわたる鳥、… #名前からできるまち」 and the link: #name|2000-MM-01, or
+    #name|2000-MM-01|name|2000-MM-01 for two (percent-encoded). Opened, the link builds that town at once (the opening steps aside); it is read once
+    and taken off the address. Only the month of the date counts (as in the app's form), so any date is read as 2000-MM-01. A hash that is not such a
+    link (wrong number of parts, no name, no valid date) is left alone and the normal start screen shows.
+
+Every piece of code put into the app is marked /* [share6] ... */. Every anchor must occur exactly once in IN, else the script stops and names it.
+It refuses to write under /home/user/name-town.
+"""
+import argparse, json, os, sys
+
+FORBIDDEN = '/home/user/name-town'
+
+ICON = ('<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" '
+        'stroke-linecap="round" stroke-linejoin="round" d="M10 12.5V3M6.5 6.5 10 3l3.5 3.5M5.5 9.5H4v7.5h12V9.5h-1.5"/></svg>')
+
+# the picture's layout (S6L in the app), in px of the 1080×1350 picture. --layout FILE.json (any of these keys, the rest stay as here) bakes other values in.
+LAYOUT = dict(
+    labelY=30, labelH=82,          # the coral label: its top, its height (its type and padding follow the height)
+    nameY=224, nameMax=152,        # the name: its baseline before the size's share (baseline = nameY + size*.36), its largest size
+    whoY=372,                      # 「〜のまち」: its baseline (the two thin lines 17 above it)
+    isleTop=30, isleBottom=-16,    # the town: the room from 「〜のまち」 to its top; the gap from its foot to the card (under 0: it overlaps the card)
+    isleSide=45, isleMax=1.25,     # the room left and right of it; its largest scale
+    isleDY=0,                      # then moved down (or up, under 0) by this
+    cardSide=60, cardBottom=50,    # the cream card: the room left and right of it, below it
+    cardH=404, cardR=56,           # its height with one row of tags (each further row adds its pitch), its corners' radius
+    pillY=28, tableY=122,          # in the card: the first row of tags and the table, from the card's top
+    rowH=88, cardPad=48,           # the table's row pitch; the room inside the card left and right
+    cloudY=470, cloudS=1)          # the clouds: the left one's base (the right one 20 lower), their size
+
+# ---------------------------------------------------------------- CSS, the button, the sheet
+CSS_OLD = ".cocard .coin{max-height:none!important;overflow:visible}\n</style>"
+CSS = r"""/* [share6] 「まちを送る」: its button beside 「このまちを残す」 (dimmed until there is a town); the sheet in the cards' cream: the picture as it will be sent, always whole
+   (its box takes the height the buttons leave, at most 520px, the picture fitted into it), and what to do with it; in a low, wide window (a phone on its side) the buttons go beside it */
+#s6b svg{vertical-align:-3px}#keep:disabled~#s6b{opacity:.45;pointer-events:none}
+.s6d{border:0;border-radius:20px;padding:0;background:#fffaf2;color:#26231e;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 12px 40px rgba(60,40,20,.3)}
+.s6d::backdrop{background:rgba(38,35,30,.78)}
+.s6in{display:flex;flex-direction:column;gap:12px;padding:16px;box-sizing:border-box;max-height:calc(100dvh - 24px)}
+.s6p{position:relative;flex:0 1 520px;min-height:120px;background:#f3e6d3;border-radius:14px}
+.s6p>*{position:absolute;inset:10px;margin:auto;max-width:calc(100% - 20px);max-height:calc(100% - 20px);border-radius:8px;box-shadow:0 4px 14px rgba(80,50,20,.2)}
+@media (orientation:landscape) and (max-height:500px){.s6d{width:min(720px,calc(100vw - 24px))}.s6in{display:grid;grid-template:1fr/minmax(0,1fr) 15em;height:calc(100dvh - 24px)}.s6d .btns{align-self:start}}
+.s6d .btns{margin:0}.s6d .btn{background:#fff;color:#26231e;border-color:#26231e}.s6d .btn.main{background:#d65f1c;border-color:#d65f1c;color:#fff;font-size:17px}
+.s6d [hidden]{display:none}
+"""
+
+BTN_OLD = '<button class="btn" type="submit" id="keep" disabled>このまちを残す</button>'
+BTN_NEW = BTN_OLD + '\n      <!-- [share6] --><button class="btn" type="button" id="s6b">%s まちを送る</button>' % ICON
+
+FOOT_OLD = '<p class="foot">漢字データ：'
+DIALOG = ('<!-- [share6] the sheet of 「まちを送る」 --><dialog class="s6d" id="s6d" aria-label="まちを送る"><form method="dialog" class="s6in">\n'
+          '  <div class="s6p" id="s6p"></div>\n'
+          '  <div class="btns"><button type="button" class="btn main" id="s6go">送る</button><button type="button" class="btn main" id="s6sv">保存</button>'
+          '<button type="button" class="btn" id="s6ln">文とリンクをコピー</button><button class="btn" value="close">閉じる</button></div>\n'
+          '</form></dialog>\n')
+
+# ---------------------------------------------------------------- the town drawn alone, inside the 3D closure
+LENS_OLD = "R3.spin=v=>{controls.autoRotate=v};R3.resetView=()=>{firstFit=true};"
+LENS = r"""
+  /* [share6] the town alone for the share picture, to be cut out of its sky: W×H pixels, from the starting view's distance and height for that shape (a little further back
+     for a mountain's summit), turned to the side the view faces now. o.vo [FW,FH,x,y]: the picture is the part at x,y of a view FW×FH (a close crop of the town drawn
+     large); o.low: the eye lowered by that angle (radians). While it is open the stage is not drawn, and the sky is put away: everything on the scene but the town and the
+     lights (backdrop, dome, sun, moon, stars), the clouds and the haze@BIRDNOTE@; the fog too.
+     L.draw(c,bg,empty) draws it on the plain colour bg into the 2D context c (empty: the backdrop alone). L.done() puts everything back exactly as it was (the eye, the
+     sizes, the fog, the shadows' fit, what was hidden) and draws the stage once; the turn's clock restarts, so nothing jumps. No animation is stepped meanwhile */
+  R3.s6lens=(W,H,o={})=>{R3.rvStop();const V=THREE.Vector3,pr=renderer.getPixelRatio(),sz=renderer.getSize(new THREE.Vector2()),vw=camera.view&&camera.view.enabled?{...camera.view}:null,
+      was={p:camera.position.clone(),q:camera.quaternion.clone(),a:camera.aspect,n:camera.near,f:camera.far,k:sun.userData.k,bg:scene.background,fn:scene.fog&&scene.fog.near,ff:scene.fog&&scene.fog.far,
+        cc:renderer.getClearColor(new THREE.Color()),ca:renderer.getClearAlpha()},hid=[],off=x=>{if(x.visible){x.visible=false;hid.push(x)}},
+      t=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),[FW,FH]=o.vo||[W,H],need=Math.max(N*1.08/(2*t),N*1.5/(2*t*FW/FH))*(world.userData.peak?1.15:1),
+      tg=new V(0,-N*.22+mtDY,0),az=Math.atan2(was.p.x-controls.target.x,was.p.z-controls.target.z)-Math.PI/4,L={birds:0};R3.busy=L;
+    scene.children.forEach(x=>{if(x!==world&&!x.isLight)off(x)});world.children.forEach(x=>{if(x.renderOrder===6)off(x)});@BIRD3D@
+    scene.background=null;if(scene.fog){scene.fog.near=1e6;scene.fog.far=2e6}
+    renderer.setPixelRatio(1);renderer.setSize(W,H,false);composer.setPixelRatio(1);composer.setSize(W,H);camera.aspect=FW/FH;if(o.vo)camera.setViewOffset(FW,FH,o.vo[2],o.vo[3],W,H);else camera.clearViewOffset();
+    resetPose(camera,need);camera.position.y+=mtDY;if(o.low){const s=new THREE.Spherical().setFromVector3(camera.position.sub(tg));s.phi+=o.low;camera.position.setFromSpherical(s).add(tg)}
+    camera.position.sub(tg).applyAxisAngle(new V(0,1,0),az).add(tg);camera.lookAt(tg);{const d=camera.position.distanceTo(tg);camera.near=Math.max(.02,d*.02);camera.far=d*4+N*3}
+    camera.updateProjectionMatrix();camera.updateMatrixWorld();shFit();
+    L.draw=(c,bg,empty)=>{world.visible=!empty;renderer.setClearColor(bg,1);bloom.enabled?composer.render():renderer.render(scene,camera);world.visible=true;c.drawImage(cvs,0,0)};
+    L.done=()=>{hid.forEach(x=>x.visible=true);@BIRDBACK@scene.background=was.bg;if(scene.fog){scene.fog.near=was.fn;scene.fog.far=was.ff}renderer.setClearColor(was.cc,was.ca);
+      renderer.setPixelRatio(pr);renderer.setSize(sz.x,sz.y,false);composer.setPixelRatio(pr);composer.setSize(sz.x,sz.y);camera.aspect=was.a;
+      if(vw)camera.setViewOffset(vw.fullWidth,vw.fullHeight,vw.offsetX,vw.offsetY,vw.width,vw.height);else camera.clearViewOffset();
+      camera.position.copy(was.p);camera.quaternion.copy(was.q);camera.near=was.n;camera.far=was.f;camera.updateProjectionMatrix();sun.userData.k=was.k;
+      if(R3.busy===L)R3.busy=null;lastT=0;if(!document.hidden&&onScreen)draw(performance.now())};
+    return L};"""
+
+# the town's birds in the picture (the 3D birds are small dark marks there): --birds draw (default) | big | off
+#   draw  the 3D birds put away with the sky; three navy bird silhouettes drawn in the sky beside the island, clear of it, the words and the clouds
+#   big   the 3D birds kept, 2.4 times as large, a little higher, wings spread flat (gliding)
+#   off   the 3D birds put away, none drawn
+HIDE = "world.traverse(x=>{if(x.userData.bird&&x.visible){L.birds++;off(x)}});"
+BIRDDEF = r'''/* [share6] a bird in flight seen from below, wings raised (x,y its body, s its size: 100*s across) */
+const s6Bird=(c,x,y,s)=>{c.beginPath();c.moveTo(x-6*s,y+6*s);c.quadraticCurveTo(x-24*s,y-10*s,x-50*s,y-16*s);c.quadraticCurveTo(x-18*s,y-24*s,x,y-3*s);
+  c.quadraticCurveTo(x+18*s,y-24*s,x+50*s,y-16*s);c.quadraticCurveTo(x+24*s,y-10*s,x+6*s,y+6*s);c.quadraticCurveTo(x,y+12*s,x-6*s,y+6*s);c.fill()};
+/* [share6] a town with birds in its sky: three birds in a loose line, in the sky nearest the island's top right (in front of a cloud is fine), clear of the island
+   (its cover in I) and of the words above y0; smaller where the sky beside the island is narrow (a flat town), none if there is no room at all */
+const s6Birds=(c,W,I,ix,iy,iw,ih,y0)=>{const free=(x,y,s)=>{if(x-56*s<20||x+56*s>W-20||y-30*s<y0)return false;
+      for(let u=-56;u<=56;u+=8)for(let v=-30;v<=16;v+=8){const sx=Math.round(I.sx+(x+u*s-ix)*I.sw/iw),sy=Math.round(I.sy+(y+v*s-iy)*I.sh/ih);
+        if(sx>=0&&sy>=0&&sx<I.A.width&&sy<I.A.height&&I.A.data[(sy*I.A.width+sx)*4+3]>8)return false}return true};
+  for(const k of [1,.8,.62]){const F=[[0,0,.8],[-80,-36,.66],[-142,10,.56]].map(([x,y,s])=>[x*k,y*k,s*k]);let best=null;
+    for(let y=y0;y<iy+ih*.6;y+=12)for(let x=40;x<W-40;x+=12){if(!F.every(([dx,dy,s])=>free(x+dx,y+dy,s)))continue;
+      const d=Math.hypot(x-(ix+iw*.8),y-(iy+ih*.12));if(!best||d<best[2])best=[x,y,d]}
+    if(best){c.fillStyle=S6.navy;F.forEach(([dx,dy,s])=>s6Bird(c,best[0]+dx,best[1]+dy,s));return}}};
+'''
+BIRDS = dict(
+    draw=dict(BIRDNOTE=', and the birds (the picture draws its own; L.birds: how many there were)', BIRD3D=HIDE, BIRDBACK='', BIRDDEF=BIRDDEF,
+              BIRDS2D="if(I.birds)s6Birds(c,W,I,ix,iy,iw,ih,L.whoY+24);"),
+    big=dict(BIRDNOTE=' (the birds: larger, higher, wings spread, while it lasts)', BIRDBACK='big.forEach(([x,k,y,g])=>{x.scale.setScalar(k);x.position.y=y;g.forEach(([q,r])=>q.rotation.x=r)});',
+             BIRD3D="const big=[];world.traverse(x=>{if(!x.userData.bird)return;const g=[];x.traverse(q=>{if(q!==x&&q.isGroup){g.push([q,q.rotation.x]);q.rotation.x=0}});big.push([x,x.scale.x,x.position.y,g]);x.scale.multiplyScalar(2.4);x.position.y+=.4});",
+             BIRDDEF='', BIRDS2D=''),
+    off=dict(BIRDNOTE=', and the birds', BIRD3D=HIDE, BIRDBACK='', BIRDDEF='', BIRDS2D=''))
+
+# ---------------------------------------------------------------- what the making-of show found, kept for the picture
+SHOWN_OLD = ".slice(0,8);\n  /* one character at a time"
+SHOWN_NEW = ".slice(0,8);/* [share6] for the share picture: the characters the show names, their wording, and who was typed in first */T.s6={hits,lab,n1:v.n1,b1:v.b1};\n  /* one character at a time"
+
+# ---------------------------------------------------------------- the link: read once at the start, taken off the address, the town built when the page is ready
+LINK_OLD = "let mode='two';\n"
+LINK_NEW = """let mode='two';
+/* [share6] a link sent from 「まちを送る」 (#name|date, or #name|date|name|date for two) opens straight onto that town: it is read once and taken off the address.
+   Only the date's month counts, as in the form (2000-MM-01). Anything else in the hash is not a link: it is left alone and the start screen shows as always */
+const S6LINK=(()=>{if(location.hash.length<2)return null;let p;try{p=decodeURIComponent(location.hash.slice(1)).split('|')}catch(e){return null}
+  if(p.length!==2&&p.length!==4)return null;const q=p.map((s,i)=>{if(i%2===0)return [...norm(s)].slice(0,24).join('');const m=/^\\d{4}-(\\d\\d)-\\d\\d$/.exec(s);return m&&+m[1]>=1&&+m[1]<=12?`2000-${m[1]}-01`:''});
+  if(q.some(s=>!s))return null;try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){}return q})();
+"""
+OPEN_OLD = "  cta.addEventListener('click',()=>close(true));\n"
+OPEN_NEW = "  cta.addEventListener('click',()=>close(true));\n  /* [share6] a town sent as a link: the opening steps aside at once */if(S6LINK)close(false);\n"
+END_OLD = "renderSaved();setMode('one');\n}\n</script>"
+END_NEW = ("renderSaved();setMode('one');\n/* [share6] a town sent as a link is built at once */if(S6LINK){const [a,b,c='',d='']=S6LINK;$('n1').value=a;$('b1').value=b;$('n2').value=c;$('b2').value=d;"
+           "syncMD();setMode(c?'two':'one');go()}\n}\n</script>")
+
+# ---------------------------------------------------------------- the picture and the sheet (UI side)
+JS_OLD = "$('copy').addEventListener('click',async()=>{const b=$('copy');"
+JS = r"""
+/* ---- [share6] 「まちを送る」 空にうかぶまち: a picture made by the app's own renderer (the town as a floating island cut out of its sky, on a soft sky, with its name,
+   the name's characters and what each made, and six of the profile's rows), and a link that builds the same town ---- */
+const S6F='"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif',
+  S6={navy:'#1d3766',coral:'#f2857a',pink:'#fcd7d3',blue:'#d5e8fb',lab:'#4a86c8',cream:'#fffaf1',rule:'#dfe5ec',green:'#dcefd8',pin:'#4e9a5f'},
+  S6SKY={昼:['#86ccf4','#bfe4fa','#eaf7fe'],朝:['#93d2f5','#c8e9fb','#eef8fe'],夕方:['#f6c3a4','#fde2cd','#fff4e8'],夜:['#9fb8e3','#cad9f1','#edf2fb']},
+  S6T='名前からできたまち季節時間地形人口シンボル名物月のまち「」＆・0123456789,人●—',
+  /* [share6] long wordings and their short form for a tag, used only when a row would not hold the full ones */
+  S6SHORT={'雲ひとつない青空':'青空','雪雲の切れ間の青空':'青空','夕やけと一番星':'一番星','月のない新月の星空':'新月の星空','波の静かな凪の海':'凪の海','滝の流れ落ちるまち':'滝','雲の流れる空と鳥':'雲と鳥'};
+/* [share6] the picture's layout, in px of the 1080×1350 picture (fix_share6b.py --layout FILE.json bakes other values in) */
+const S6L=@S6L@;
+const s6Cv=(W,H)=>{const v=document.createElement('canvas');v.width=W;v.height=H;return v};
+const s6Font=(c,wt,px)=>{c.font=`${wt} ${px}px ${S6F}`;return px};
+/* [share6] the largest size up to px at which s fits in w */
+const s6Fit=(c,s,wt,px,w)=>{s6Font(c,wt,px);const m=c.measureText(s).width;return m>w?s6Font(c,wt,Math.floor(px*w/m)):px};
+const s6Line=(c,s,x,y,wt,px,col,w)=>{c.textBaseline='alphabetic';c.textAlign='left';c.fillStyle=col;s6Fit(c,s,wt,px,w);c.fillText(s,x,y)};
+/* [share6] the town cut out of its sky, in units of a W×H view: drawn on black and on white with the sky put away, and the empty backdrop; a pixel's cover is how little
+   it changed between black and white. Trimmed to the island (rows and columns with a few covered pixels: a stray snowflake does not count). A small first look finds the
+   island; a flat town (more than 1.35 times as wide as high: no mountain; seen from high up it is a thin, wide slab) is seen from a lower eye, by up to 8°, so that its
+   houses' sides and its soil show (a town with a mountain, about 1.25, stays as it was). Then only the island is drawn, large (about 2160 px across, at most about
+   3 million pixels), to be scaled down into the picture, never up: it is at I.sx,I.sy, I.sw×I.sh in I.cv (its pixels I.A); I.w×I.h is its size in the view's units */
+const s6Isle=(W,H)=>{let birds=0;const cut=(w,h,o,th)=>{const L=R3.s6lens(w,h,o),cx=(x,y)=>s6Cv(x,y).getContext('2d',{willReadFrequently:true}),a=cx(w,h),b=cx(w,h),e=cx(1,1);
+    L.draw(a,'#000000');L.draw(b,'#ffffff');L.draw(e,'#ffffff',true);L.done();birds=L.birds;
+    const A=a.getImageData(0,0,w,h),d=A.data,B=b.getImageData(0,0,w,h).data,E=e.getImageData(0,0,1,1).data,k=[0,1,2].map(j=>Math.max(1,E[j])),rw=new Uint16Array(h),cl=new Uint16Array(w);
+    for(let i=0,p=0;i<d.length;i+=4,p++){let s=0;for(let j=0;j<3;j++)s+=(B[i+j]-d[i+j])/k[j];const al=Math.min(1,Math.max(0,1-s/3));
+      if(al<.01){d[i]=d[i+1]=d[i+2]=d[i+3]=0;continue}for(let j=0;j<3;j++)d[i+j]=Math.min(255,d[i+j]/al);d[i+3]=Math.round(al*255);if(al>.5){rw[(p/w)|0]++;cl[p%w]++}}
+    const lo=(v,n)=>{let i=0;while(i<n-1&&v[i]<th)i++;return i},hi=(v,n)=>{let i=n-1;while(i>0&&v[i]<th)i--;return i},x0=lo(cl,w),x1=hi(cl,w),y0=lo(rw,h),y1=hi(rw,h);
+    a.putImageData(A,0,0);return {cv:a.canvas,A,x:x0,y:y0,w:Math.max(1,x1-x0+1),h:Math.max(1,y1-y0+1)}};
+  const q=.3,o={},look=()=>cut(Math.round(W*q),Math.round(H*q),o,2);let f=look();if(f.w/f.h>1.35){o.low=Math.min(8,(f.w/f.h-1.35)*40)*Math.PI/180;f=look()}
+  const X=(f.x-4)/q,Y=(f.y-4)/q,w=(f.w+8)/q,h=(f.h+8)/q,Q=Math.min(2160/w,Math.sqrt(3e6/(w*h)),4096/Math.max(w,h)),
+    g=cut(Math.round(w*Q),Math.round(h*Q),{...o,vo:[W*Q,H*Q,X*Q,Y*Q]},Math.round(4*Q));
+  return {cv:g.cv,A:g.A,sx:g.x,sy:g.y,sw:g.w,sh:g.h,w:g.w/Q,h:g.h/Q,birds}};
+@BIRDDEF@/* [share6] a soft cloud of round puffs with a flat base, (x,y) its base's middle, s its size */
+const s6Cloud=(c,x,y,s)=>{const g=c.createLinearGradient(0,y-110*s,0,y);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#e4f0fa');c.fillStyle=g;c.beginPath();
+  [[-95,-26,42],[-40,-58,60],[30,-72,70],[95,-38,48],[-10,-30,50]].forEach(([dx,dy,r])=>{c.moveTo(x+dx*s+r*s,y+dy*s);c.arc(x+dx*s,y+dy*s,r*s,0,Math.PI*2)});c.roundRect(x-130*s,y-34*s,270*s,34*s,17*s);c.fill()};
+/* [share6] short yellow strokes sparkling out from the corner (x,y) of the name, at angles q (degrees, screen) */
+const s6Spark=(c,x,y,q)=>{c.strokeStyle='#f7d548';c.lineCap='round';c.lineWidth=12;q.forEach(a=>{const u=Math.cos(a*Math.PI/180),v=Math.sin(a*Math.PI/180);c.beginPath();c.moveTo(x+u*44,y+v*44);c.lineTo(x+u*92,y+v*92);c.stroke()})};
+/* [share6] a tag: (x,y), height h, its parts [text, weight, size, colour (navy if none)] side by side with gap g; returns its width (dry run with draw false) */
+const s6Pill=(c,x,y,h,bg,parts,g,pad,draw=true)=>{let w=pad*2-g;parts.forEach(([s,wt,px])=>{s6Font(c,wt,px);w+=c.measureText(s).width+g});if(!draw)return w;
+  c.fillStyle=bg;c.beginPath();c.roundRect(x,y,w,h,h/2);c.fill();c.textBaseline='middle';c.textAlign='left';let cx=x+pad;
+  parts.forEach(([s,wt,px,col])=>{s6Font(c,wt,px);c.fillStyle=col||S6.navy;c.fillText(s,cx,y+h/2+px*.04);cx+=c.measureText(s).width+g});return w};
+/* [share6] the profile's value without its reasons in brackets, nested ones too (two people's シンボル keeps both landmarks) */
+const s6Val=k=>{const dt=[...$('prof').querySelectorAll('dt')].find(x=>x.textContent===k);if(!dt)return '';let v=dt.nextElementSibling.textContent;while(/（[^（）]*）/.test(v))v=v.replace(/（[^（）]*）/g,'');return v.trim()};
+/* [share6] what the share is about: the town; its people in the order they were typed in (the town is the same either way); the tags of the characters: each character
+   that made something with what it made, characters of one person that made the same thing sharing a tag (who: 0 the first person, 1 the second); the link */
+const s6About=()=>{const T=town,{hits,lab,n1,b1}=T.s6,[P,Q]=T.two&&T.B.n===n1&&T.B.b===b1&&!(T.A.n===n1&&T.A.b===b1)?[T.B,T.A]:[T.A,T.B],ks=[];
+  hits.forEach(h=>{const l=lab(h),who=T.two&&!P.hits.show.includes(h)&&Q.hits.show.includes(h)?1:0;if(!l)return;const q=ks.find(x=>x.lab===l&&x.who===who);
+    if(q){if(!q.src.includes(h.src))q.src+=h.src}else if(!ks.some(x=>x.who===who&&x.src.includes(h.src)))ks.push({src:h.src,lab:l,who})});
+  return {T,ks,P,Q,who:T.two?`${P.n}＆${Q.n}`:P.n,link:location.href.split('#')[0]+'#'+encodeURIComponent((T.two?[P.n,P.b,Q.n,Q.b]:[P.n,P.b]).join('|'))}};
+/* [share6] more tags for a town with fewer than three (green): its landmarks and the sights the app's collection counts in it (「あつめた名所と特殊効果」) that are not on the
+   picture yet, then the symbol itself, then the month's flower and the town's bird from the profile */
+const s6More=S=>{const s=seenIn(S.T),sym=s6Val('シンボル'),n=[...s.lm.map(k=>(CLM.find(l=>l.k===k)||{}).n),...s.fx.map(k=>(CFX.find(([q])=>q===k)||[])[1])].filter(x=>x&&!S.ks.some(q=>q.lab===x));
+  return [...new Set([...n.filter(x=>!sym.includes(x)),...n.filter(x=>sym.includes(x)),...['花','町の鳥'].map(s6Val).filter(Boolean)])]};
+/* [share6] the card's tags in rows: the characters' tags (two people: the first person's pink, the second's light blue); one person: the month and its season while it
+   still fits the same row at full size; fewer than three: filled up with the month and s6More's, while they fit that row. One row if it fits at 80% size or more, else
+   two or three (smaller only if three rows are not enough). Long wordings are shortened (S6SHORT) before a row is given up. Returns {k, rows:[[tag, width]]}, a tag [colour, parts, gap] */
+const s6Tags=(c,S,pw)=>{const T=S.T,pill=(q,sh,k)=>[q.who?S6.blue:S6.pink,[[q.src,900,Math.round(48*k)],[sh&&S6SHORT[q.lab]||q.lab,700,Math.round(30*k)]],Math.round(24*k)],
+    mon=k=>[T.two?S6.green:S6.blue,T.mon?[[T.mon+'月',900,Math.round(42*k)],[T.season,900,Math.round(42*k)]]:[[T.season,900,Math.round(42*k)]],Math.round(34*k)],
+    more=(s,k)=>[S6.green,[['●',900,Math.round(22*k),S6.pin],[s,900,Math.round(34*k)]],Math.round(12*k)],
+    wd=(t,k)=>s6Pill(c,0,0,0,t[0],t[1],t[2],30*k,false),
+    wrap=(ts,k)=>{const rows=[[]];let x=0;ts.forEach(t=>{const w=wd(t,k);if(x&&x+w>pw){rows.push([]);x=0}rows[rows.length-1].push([t,w]);x+=w+20*k});return rows},
+    fits=(mk,n)=>{for(const k of [1,.95,.9,.85,.8])if(wrap(mk(k),k).length<=n)return k;return 0};
+  let sh=false,ex=[],k=0,n=1;const mk=k=>[...S.ks.map(q=>pill(q,sh,k)),...ex.map(f=>f(k))];
+  if(fits(mk,1)<1)sh=true;while(n<=3&&!(k=fits(mk,n)))n++;
+  if(!k){n=3;k=.8;while(k>.4&&wrap(mk(k),k).length>3)k-=.05}
+  /* the month, then the fillers, only while the row count and the full size stay */
+  const add=f=>{if(k<1)return;ex.push(f);if(wrap(mk(1),1).length>n)ex.pop()};
+  if(!T.two)add(mon);if(S.ks.length+ex.length<3){if(!T.two&&!ex.length)add(mon);for(const s of s6More(S)){if(S.ks.length+ex.length>=3)break;add(q=>more(s,q))}}
+  return {k,rows:wrap(mk(k),k)}};
+const s6Card=(c,W,H,S)=>{const L=S6L,T=S.T,sk=S6SKY[T.time]||S6SKY.昼,bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,sk[0]);bg.addColorStop(.55,sk[1]);bg.addColorStop(1,sk[2]);c.fillStyle=bg;c.fillRect(0,0,W,H);
+  const hg=c.createRadialGradient(W/2,240,30,W/2,240,460);hg.addColorStop(0,'rgba(255,255,255,.75)');hg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=hg;c.fillRect(0,0,W,H);
+  s6Cloud(c,120,L.cloudY,L.cloudS);s6Cloud(c,W-110,L.cloudY+20,.82*L.cloudS);
+  /* the label, its type and padding in step with its height */const lk=L.labelH/82;c.letterSpacing=5*lk+'px';s6Font(c,900,40*lk);const lt='名前からできたまち',lw=c.measureText(lt).width+86*lk;c.fillStyle=S6.coral;c.beginPath();c.roundRect((W-lw)/2,L.labelY,lw,L.labelH,L.labelH/2);c.fill();
+  c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(lt,W/2+2.5*lk,L.labelY+L.labelH/2+2*lk);c.letterSpacing='0px';
+  /* the name, as big as fits */const nt=`「${T.name}」`,nf=s6Fit(c,nt,900,L.nameMax,W-260),nw=c.measureText(nt).width;c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle=S6.navy;c.fillText(nt,W/2,L.nameY+nf*.36);
+  s6Spark(c,Math.max(128,W/2-nw/2+24),L.nameY-42,[-128,-168]);s6Spark(c,Math.min(W-128,W/2+nw/2-24),L.nameY-42,[-52,-12]);
+  /* whose town, between two thin lines */c.letterSpacing='6px';const wt=`${S.who} のまち`;s6Fit(c,wt,900,50,W-380);const ww=c.measureText(wt).width;c.textAlign='center';c.fillStyle=S6.navy;c.fillText(wt,W/2+3,L.whoY);c.letterSpacing='0px';
+  {const ll=Math.min(110,(W-ww)/2-60);if(ll>24){c.fillStyle=S6.navy;c.fillRect(W/2-ww/2-26-ll,L.whoY-17,ll,3);c.fillRect(W/2+ww/2+26,L.whoY-17,ll,3)}}
+  /* the tags' rows, and the card's place: each row after the first makes it taller */const cx=L.cardSide,cw=W-2*L.cardSide,px=cx+L.cardPad,pw=cw-2*L.cardPad,G=s6Tags(c,S,pw),ph=G.rows.length>1?68:76,pp=ph+12,
+    ch=L.cardH+(G.rows.length-1)*pp,cy=H-L.cardBottom-ch;
+  /* the town, as large as fits between whose town it is and the card (its foot just over the card's edge: a gap below it under 0), then moved up or down by isleDY, on a soft shadow */
+  const I=s6Isle(1200,1100),y0=L.whoY+L.isleTop,y1=cy-L.isleBottom,s=Math.min((W-2*L.isleSide)/I.w,(y1-y0)/I.h,L.isleMax),iw=I.w*s,ih=I.h*s,ix=(W-iw)/2,iy=y1-ih+L.isleDY;
+  const sg=c.createRadialGradient(0,0,0,0,0,1);sg.addColorStop(0,'rgba(60,110,165,.26)');sg.addColorStop(1,'rgba(60,110,165,0)');c.save();c.translate(W/2,iy+ih*.8);c.scale(iw*.5,ih*.16);c.fillStyle=sg;c.beginPath();c.arc(0,0,1,0,Math.PI*2);c.fill();c.restore();
+  c.save();c.shadowColor='rgba(40,90,140,.16)';c.shadowBlur=36;c.shadowOffsetY=10;c.fillStyle=S6.cream;c.beginPath();c.roundRect(cx,cy,cw,ch,L.cardR);c.fill();c.restore();
+  c.imageSmoothingQuality='high';c.drawImage(I.cv,I.sx,I.sy,I.sw,I.sh,ix,iy,iw,ih);@BIRDS2D@
+  /* the tags, each row centred */G.rows.forEach((r,i)=>{let x=px+(pw-r.reduce((a,[,w])=>a+w+20*G.k,-20*G.k))/2;r.forEach(([t,w])=>{s6Pill(c,x,cy+L.pillY+i*pp,ph,t[0],t[1],t[2],30*G.k);x+=w+20*G.k})});
+  /* six of the profile's rows, in two columns */const tr=[['季節','時間'],['地形','人口'],['シンボル','名物']],gw=56,colw=(pw-gw)/2,ty=cy+L.tableY+(G.rows.length-1)*pp;
+  c.fillStyle=S6.rule;c.fillRect(px+colw+gw/2-1,ty+14,2,3*L.rowH-28);
+  tr.forEach((r,i)=>r.forEach((key,j)=>{const x=px+j*(colw+gw),y=ty+i*L.rowH;s6Line(c,key,x,y+28,700,25,S6.lab,colw);s6Line(c,s6Val(key)||'—',x,y+70,900,36,S6.navy,colw);
+    if(i<2){c.fillStyle=S6.rule;c.fillRect(x,y+L.rowH-4,colw,2)}}))};
+/* [share6] the post's text: two people's towns say that their two towns joined; then the town's name and the first two meanings, each with its characters
+   (characters that made the same thing share one: 「結」と「愛」はハートの広場); a name that made nothing says the month's season */
+const s6Text=S=>{const T=S.T,why=S.ks.reduce((a,q)=>{const p=a.find(x=>x.lab===q.lab);if(p)p.src.push(...q.src);else a.push({lab:q.lab,src:[...q.src]});return a},[]).map(q=>`${q.src.map(s=>`「${s}」`).join('と')}は${q.lab}`);
+  if(T.mon&&!T.two)why.push(`「${T.mon}月」は${T.season}`);
+  return `${T.two?`${S.P.n}のまちと${S.Q.n}のまちがつながりました。ふたりの`:'わたしの'}名前からできたまちは「${T.name}」。${why.length?why.slice(0,2).join('、')+'。':''} #名前からできるまち`};
+/* [share6] the sheet: the picture is made once the sheet is up (the fonts first); the system's share sheet where it takes a file (phones), elsewhere: save it, and copy the text with the link */
+let s6S=null,s6B=null,s6U='';
+const s6File=()=>new File([s6B],`${s6S.T.name}.png`,{type:'image/png'});
+const s6Show=async()=>{const S=s6S;if(document.fonts)await Promise.all(['700','900'].map(w=>document.fonts.load(`${w} 40px "Zen Maru Gothic"`,S6T+S.who+S.T.name+S.ks.map(q=>q.src+q.lab).join('')+s6More(S).join('')))).catch(()=>{});
+  await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));if(S!==s6S||!$('s6d').open||R3.busy)return;const cv=s6Cv(1080,1350);s6Card(cv.getContext('2d'),1080,1350,S);
+  cv.toBlob(b=>{if(!b||S!==s6S)return;s6B=b;URL.revokeObjectURL(s6U);s6U=URL.createObjectURL(b);const im=new Image();im.alt=`「${S.T.name}」 ${S.who} のまち`;im.src=s6U;$('s6p').replaceChildren(im)},'image/png')};
+$('s6b').addEventListener('click',()=>{if(!town||!town.s6||R3.busy||!R3.s6lens)return;s6S=s6About();s6B=null;
+  let can=false;try{can=!!navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.png',{type:'image/png'})]})}catch(e){}$('s6go').hidden=!can;$('s6sv').hidden=can;
+  $('s6p').replaceChildren();$('s6d').showModal();s6Show()});
+$('s6go').addEventListener('click',()=>{if(!s6B)return;navigator.share({files:[s6File()],text:s6Text(s6S)+'\n'+s6S.link}).catch(()=>{})});
+$('s6sv').addEventListener('click',()=>{if(!s6B)return;const a=document.createElement('a');a.href=s6U;a.download=s6File().name;a.click()});
+$('s6ln').addEventListener('click',async()=>{const b=$('s6ln');try{await navigator.clipboard.writeText(s6Text(s6S)+'\n'+s6S.link);b.textContent='コピーしました'}catch(e){b.textContent='コピーできませんでした'}setTimeout(()=>b.textContent='文とリンクをコピー',1800)});
+"""
+
+
+def fill(s, d):
+    for k, v in d.items():
+        s = s.replace('@%s@' % k, v)
+    assert '@' not in s.replace('@media', ''), s[s.index('@'):][:40]
+    return s
+
+
+def load_layout(path):
+    """LAYOUT with the values in the JSON file at path (an object of LAYOUT's keys and numbers) put in"""
+    with open(path, encoding='utf-8') as f:
+        got = json.load(f)
+    if not isinstance(got, dict):
+        sys.exit('--layout: %s is not a JSON object' % path)
+    bad = [k for k, v in got.items() if k not in LAYOUT or isinstance(v, bool) or not isinstance(v, (int, float))]
+    if bad:
+        sys.exit('--layout: unknown key or not a number: %s (keys: %s)' % (', '.join(bad), ', '.join(LAYOUT)))
+    return {**LAYOUT, **got}
+
+
+def edits(lay, birds):
+    """[(what, old, new)]: each old must occur exactly once in the app"""
+    b = dict(BIRDS[birds], S6L=json.dumps(lay, separators=(',', ':')))
+    return [
+        ('the end of the style sheet', CSS_OLD, CSS_OLD.replace('</style>', CSS + '</style>')),
+        ('the button 「このまちを残す」', BTN_OLD, BTN_NEW),
+        ('the KANJIDIC2 footer (the sheet goes before it)', FOOT_OLD, DIALOG + FOOT_OLD),
+        ('R3.spin / R3.resetView at the end of the 3D part', LENS_OLD, LENS_OLD + fill(LENS, b)),
+        ("the making-of show's characters in build()", SHOWN_OLD, SHOWN_NEW),
+        ("let mode='two' at the start of the UI part", LINK_OLD, LINK_NEW),
+        ("the opening's cta click", OPEN_OLD, OPEN_NEW),
+        ('the last lines of the script', END_OLD, END_NEW),
+        ('the 紹介文をコピー handler (the share code goes before it)', JS_OLD, fill(JS, b) + JS_OLD),
+    ]
+
+
+def main():
+    ap = argparse.ArgumentParser(description='「まちを送る」 variant 6 「空にうかぶまち」 for the current app body')
+    ap.add_argument('--src', required=True)
+    ap.add_argument('-o', '--out')
+    ap.add_argument('--check', action='store_true')
+    ap.add_argument('--layout')
+    ap.add_argument('--birds', choices=sorted(BIRDS), default='draw')
+    a = ap.parse_args()
+    t = open(a.src, encoding='utf-8').read()
+    ed = edits(load_layout(a.layout) if a.layout else LAYOUT, a.birds)
+    bad = [(what, t.count(old), old) for what, old, _ in ed if t.count(old) != 1]
+    for mark in ('[share6]', 'id="s6', 'S6LINK'):
+        if mark in t:
+            bad.append(('already patched? found %r' % mark, t.count(mark), mark))
+    if bad:
+        for what, n, old in bad:
+            print('anchor count %d, %s: %r' % (n, what, old[:90]), file=sys.stderr)
+        sys.exit(1)
+    if a.check:
+        print('ok: every anchor occurs exactly once (%d anchors)' % len(ed))
+        return
+    if not a.out:
+        ap.error('-o OUT is needed (or --check)')
+    out = os.path.realpath(a.out)
+    if out == FORBIDDEN or out.startswith(FORBIDDEN + os.sep):
+        sys.exit('refusing to write under ' + FORBIDDEN)
+    for _, old, new in ed:
+        t = t.replace(old, new, 1)
+    open(out, 'w', encoding='utf-8').write(t)
+    print('wrote', out, '(birds: %s)' % a.birds)
+
+
+if __name__ == '__main__':
+    main()
