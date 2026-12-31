@@ -23,8 +23,8 @@ rep("R3.buildGen=function*(T){WT.yc=0;", "R3.buildGen=function*(T){R3.lms=[];WT.
 rep("    {const dy=eyeY(camera.position.distanceTo(controls.target),",
     "    if(!R3.catOn){const dy=eyeY(camera.position.distanceTo(controls.target),")
 # build a town at once (no reveal, no curtain), then cut straight to the given framing
-rep("R3.spin=v=>{controls.autoRotate=v};",
-    "R3.spin=v=>{controls.autoRotate=v};"
+rep("R3.resetView=()=>{firstFit=true};",
+    "R3.resetView=()=>{firstFit=true};"
     "R3.cat=(T,F)=>{R3.rvStop();R3.catOn=false;firstFit=true;const g=R3.buildGen(T);R3.busy=g;try{for(const _ of g);}finally{R3.busy=null}"
     "controls.autoRotate=false;rotLeft=0;zoomTo=null;zf=null;controls.minDistance=Math.min(controls.minDistance,.45);"
     "anim.forEach(f=>{try{f(performance.now())}catch(e){}});const P=F&&F(T,R3.lms,world,N);"
