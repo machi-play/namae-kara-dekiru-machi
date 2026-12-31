@@ -44,6 +44,17 @@
   face each other along one pavement, the pavement between them is now laid with them as one piece at their height (2 cm, their colour):
   one top from lane to lane, level with the lanes' kerbs, no step and no joint in it.
 
+  Also in this part ("the part that gets lower is a little out of line"): the lowered piece beside a level way in was always 4 cm wide,
+  but across a forecourt the ambulance lane's outer kerb runs out to the plot's line (8 cm, part jog), so the step up to the full pavement
+  stood 4 cm inside the kerb's outer edge. Where that kerb reaches the plot's line the lowered piece now ends on the plot's line too.
+
+--part lanecolour
+  "Can just these parts match the hospital's colour?": the lowered pieces of the street's pavement in front of the hospital were the
+  dropped kerbs' grey ('#d2d2cd', greyer still in the cobbled town), so a colour joint showed at the plot's line against the hospital's
+  own kerbs ('#dcdcd8') and walk ('#d2ccc1'). Each lowered piece now takes the colour of the hospital piece it continues, as that piece
+  has it (not greyed in the cobbled town): the pieces beside and between the lanes the kerbs' colour, the piece at the walk's street end
+  the walk's own colour. The ordinary pavement beyond is unchanged. (Written against the base that already has parts roadline, pavejoint.)
+
 No random draw is added, removed or moved.
 usage: fix_seams.py (--check | -o OUT) --src IN [--part roadline ...]   (default: every part)"""
 import argparse, os, sys
@@ -71,7 +82,18 @@ PARTS = {
  ],
  'laneslab': [
   ("let p=-.5;cs.forEach(([a,b,h])=>{a=Math.max(a,p);",
-   "/* [seams] the pavement between two level ways in (the hospital's lanes) is one piece with their lowered kerb pieces, at their height */for(let k=0;k+1<cs.length;k++)if(cs[k][3]&&cs[k+1][3]&&cs[k][2]&&cs[k][2]===cs[k+1][2]){cs.splice(k,2,[cs[k][0],cs[k+1][1],cs[k][2],1]);k--}\n      let p=-.5;cs.forEach(([a,b,h])=>{a=Math.max(a,p);"),
+   "/* [seams] the pavement between two level ways in (the hospital's lanes) is one piece with their lowered kerb pieces, at their height */for(let k=0;k+1<cs.length;k++)if(cs[k][3]&&cs[k+1][3]&&cs[k][2]&&cs[k][2]===cs[k+1][2]){cs.splice(k,2,[cs[k][0],cs[k+1][1],cs[k][2],1,cs[k][4]]);k--}\n      let p=-.5;cs.forEach(([a,b,h])=>{a=Math.max(a,p);"),
+  ("[[sp3[0],sp3[1],0],[sp3[0]-.04,sp3[0],.02],[sp3[1],sp3[1]+.04,.02]].forEach(([p,r,h])=>",
+   "[[sp3[0],sp3[1],0],[sp3[0]-.04,sp3[0],.02],[sp3[1],vr>S/2+.5&&S/2-sp3[1]<.085?S/2/* [seams] out to the plot's line, as the kerb across the forecourt there */:sp3[1]+.04,.02]].forEach(([p,r,h])=>"),
+ ],
+ 'lanecolour': [
+  ("...(sp.wk||[]).filter(w=>w[5]).map(w=>[w[0],w[1],w[2],1])", "...(sp.wk||[]).filter(w=>w[5]).map(w=>[w[0],w[1],w[2],1,w[4]/* [seams] its colour */])"),
+  ("KC.get(q).push({s,a0:Math.min(...e),a1:Math.max(...e),h:sp3[2]})", "KC.get(q).push({s,a0:Math.min(...e),a1:Math.max(...e),h:sp3[2],col:sp3[4]})"),
+  ("a1:Math.max(m(p),m(r)),h,lv:1}))", "a1:Math.max(m(p),m(r)),h,lv:1,col:'#dcdcd8'/* [seams] the landmark's kerbs' colour */}))"),
+  (".map(k=>[Math.max(-.5,k.a0),Math.min(.5,k.a1),k.h??.012,k.lv])", ".map(k=>[Math.max(-.5,k.a0),Math.min(.5,k.a1),k.h??.012,k.lv,k.col])"),
+  ("if(h)seg(a,b,h,'#d2d2cd');p=b})", "if(h){/* [seams] a lowered piece that continues a landmark's kerb or walk is drawn in that piece's own colour */const k=cs.find(k=>k[0]<=a&&k[1]>=b);seg(a,b,h,k&&k[4]||'#d2d2cd',!!(k&&k[4]))}p=b})"),
+  ("seg=(a,b,h,col)=>{if(b-a<.004)return;", "seg=(a,b,h,col,raw)=>{if(b-a<.004)return;"),
+  ("pvC(col),cut)};", "raw?col:pvC(col),cut)};"),
  ],
  'drivejoint': [
   ("ge.rotateX(-Math.PI/2);add(ge,asph,0,.02,0,{roughness:.9},false)});",

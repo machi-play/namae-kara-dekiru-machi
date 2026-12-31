@@ -81,6 +81,7 @@ bridgecross bridgewalk/fix_bridgecross.py
 bridgeseam2 bridgewalk/fix_bridgeseam2.py
 lightbeam lightbeam/fix_lightbeam.py --variant 3 --end view --turns 1.25 --dur 4
 hokshide hokora/fix_hokshide.py
+hospfix hospfix/fix_hospfix.py --part slope,lamp
 parkcolour seams/fix_parkcolour.py
 seams seams/fix_seams.py --part roadline --part pavejoint --part drivejoint --part jog
 bridgelampcol bridgelampcol/fix_bridgelampcol.py --variant 1 --dusk a
