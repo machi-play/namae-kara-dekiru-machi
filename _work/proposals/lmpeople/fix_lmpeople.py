@@ -4,11 +4,10 @@ Standing figures only, built with the landmarks' own person() (the pill figure o
 in clothes colours those figures already wear, chosen from a private stream (rng(T.seed^0x1a9e0^...)): no existing stream gains or loses a draw.
 They stay out in winter and at night, as the existing landmark figures do. No motion, nothing per frame.
 Parts (--part, default all):
-  lookout   deck: one at the telescope, three at the rail over the view (rail ones only where the deck is wide enough);
-            terrace: three at the parapet, two at the orientation table; timber tower: two on the gallery, one at the telescope on the ground.
-            Each spot is dropped where the way in from the gate passes (the landmark's own clear()).
+  lookout   on the wooden deck (the lookout the town builds: LKOPT.v 1; the terrace and timber-tower options, not in use, get nobody):
+            one at the telescope, three at the rail over the view (the rail ones only where the deck is wide enough)
   fountain  three on the middle paving ring between the benches, one nearer the basin watching the water (the card already speaks of people here)
-  tower     two talking on the plaza left of the way in, one on the right looking up at the tower (feet between the paving's joint lines)
+  tower     two talking at the front of the plaza left of the way in, one on the right looking up at the tower (feet between the paving's joint lines)
   park      two grown-ups on the paved square, two children (smaller figures) on the sand beside the slide's chute and near the swings
 usage: fix_lmpeople.py (--check | -o OUT) --src IN [--part lookout,fountain,tower,park]"""
 import argparse, os, sys
@@ -23,22 +22,17 @@ HELP = ("p.add(b,h);par.add(p);return p};",
 P = {
  'lookout': [
   ("(wide?[cx-.27,cx+.27]:[cx]).forEach(x=>bench(x,.5,0,dy));scope(cx,.8,dy);",
-   "/* [lmpeople] on the deck: one at the telescope's eyepieces, and where the deck is wide enough three at the rail over the view (2 cm off the rail, 8 cm or more from each other and the side rails) */"
-   "{lmStand(vg,cx,dy,.715);const a=Math.min(.3,(dr-dl)/2-.08);if(a>=.2){lmStand(vg,cx-a,dy,.86);lmStand(vg,cx-a+.085,dy,.86);lmStand(vg,cx+a,dy,.86)}}"),
-  ("CY(0,.012,.02,4,'#5a4325',0,.154,.39)});",
-   "\n          /* [lmpeople] on the terrace: three at the parapet looking out, two at the orientation table; none where the way in from the gate passes or past the parapet's ends */"
-   "\n          pick([[-.2,.8],[-.115,.8],[.24,.8]],.06).filter(([x])=>x>pa+.08&&x<pb-.08).forEach(([x,z])=>lmStand(vg,x,.02,z));pick([[0,.17,0],[.16,.33,-Math.PI/2]],.06).forEach(([x,z,r])=>lmStand(vg,x,.02,z,r));"),
-  (".slice(0,1).forEach(([x,z])=>scope(x,z,.02));",
-   "\n          /* [lmpeople] two on the gallery, between the upper storey's louvres and the rail, on the view's side; one at the telescope on the ground */"
-   "\n          [-.3,.32].forEach(a=>lmStand(vg,tx+Math.sin(a)*.28,.365,tz+Math.cos(a)*.28,a));pick([[.72,.62],[-.72,.62]],.06).slice(0,1).forEach(([x,z])=>lmStand(vg,x,.02,z-.085));")],
+   "/* [lmpeople] on the deck: one at the telescope's eyepieces (3 mm off the deck's middle, where a plank joint runs: the figure is not lifted onto the joint), and where the deck is wide enough"
+   " three at the rail over the view, 2 cm off the rail, 8 cm or more from the side rails, their feet between the plank joints (every .24 from the middle) */"
+   "{lmStand(vg,cx+.003,dy,.715);const h=(dr-dl)/2-.08,a=h>=.3?.3:h>=.2?.2:0;if(a){lmStand(vg,cx-a,dy,.86);lmStand(vg,cx-a+.085,dy,.86);lmStand(vg,cx+a,dy,.86)}}")],
  'fountain': [
   ("        /* benches, flower beds, lamps, a few strollers */",
    "\n        /* [lmpeople] the strollers: three on the middle paving ring (top .047) between the benches, one on the inner ring (top .049, between its joint lines) watching the water; all turned to the fountain, off the way in at the front */"
    "\n        [[160,.62,.047],[168.5,.62,.047],[15,.62,.047],[-27,.5,.049]].forEach(([d,r,y])=>{const c=Math.cos(d*Math.PI/180),s=Math.sin(d*Math.PI/180);lmStand(g,c*r,y,s*r,Math.atan2(-c,-s))});\n")],
  'tower': [
   ("        lant(-.42,.62);lant(.42,.62);lant(-.55,-.2);lant(.55,-.2);",
-   "\n        /* [lmpeople] on the plaza's tiles (top .064), feet between the joint lines: two talking left of the way in, one on the right looking up at the tower */"
-   "\n        lmStand(g,-.45,.064,.45,Math.PI/4);lmStand(g,-.35,.064,.55,-Math.PI*3/4);lmStand(g,.35,.064,.75,Math.PI);")],
+   "\n        /* [lmpeople] on the plaza's tiles (top .064), feet between the joint lines: two talking left of the way in (clear of the lantern, the corner bed and the steps), one on the right looking up at the tower */"
+   "\n        lmStand(g,-.35,.064,.75);lmStand(g,-.35,.064,.85,Math.PI);lmStand(g,.35,.064,.75,Math.PI);")],
  'park': [
   ("        /* round low-poly trees */",
    "        /* [lmpeople] two grown-ups on the paved square, clear of the bench, the lamp and the way in; two children on the sand, one beside the foot of the slide, one near the swings (outside the swinging seat's reach) */"

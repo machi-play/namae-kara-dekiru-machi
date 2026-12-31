@@ -36,9 +36,9 @@ if a.variant == 2:
           ("const TRR=.35;", "const TRR=.35;/* [tunnelfade] the headwall's front, out from the hill's face */const TUD=.14;"),
           ("crown=hs+r,D=.14,oB=bore?-bore.L:", "crown=hs+r,D=TUD,oB=bore?-bore.L:"),
           ("      const holed=(q,o0,o1)=>{const r=(q.rail?.215:TRR)+.004,",
-           "      /* [tunnelfade] the road on the floor, one mesh per mouth: the floor in the hill from o0 to the face, and a skin 2 mm proud of the street from the face to the headwall's front"
-           " (inside the arch trim; under the cars' blob shadow at 3 mm and the film at 6.5 mm), whose last 3 cm slope down into the street, so it ends in no step */\n"
-           "      const floor=(s,o0)=>{const g=BGU.mergeGeometries([bx(-TRR-.004,TRR+.004,-.013,0,o0,0).toNonIndexed(),extU([[0,-.002],[TUD,-.002],[TUD-.03,.002],[0,.002]],.002-TRR,TRR-.002)],false),P=g.attributes.position,A=new Float32Array(P.count*3);\n"
+           "      /* [tunnelfade] the road on the floor, one mesh per mouth: the floor in the hill from o0 to the face, and a skin 2 mm proud of the street from the face to just past the headwall's front"
+           " (inside the arch trim; under the cars' blob shadow at 3 mm and the film at 6.5 mm), which then slopes down into the street over 3 cm (meeting its top 5 mm in front of the headwall), so it ends in no step */\n"
+           "      const floor=(s,o0)=>{const g=BGU.mergeGeometries([bx(-TRR-.004,TRR+.004,-.013,0,o0,0).toNonIndexed(),extU([[0,-.002],[TUD+.02,-.002],[TUD-.01,.002],[0,.002]],.002-TRR,TRR-.002)],false),P=g.attributes.position,A=new Float32Array(P.count*3);\n"
            "        for(let i=0;i<P.count;i++){const k=TUD+.04-P.getZ(i);A[i*3]=-s.a*k;A[i*3+2]=-s.b*k}g.setAttribute('aTM',new THREE.BufferAttribute(A,3));g.deleteAttribute('uv');\n"
            "        const m=new THREE.Mesh(fr(s)(g),mat(capC(s.c),tunFM(cobAt(s.c))));m.receiveShadow=true;m.userData.rvStill=1;world.add(m)};\n"
            "      const holed=(q,o0,o1)=>{const r=(q.rail?.215:TRR)+.004,"),
