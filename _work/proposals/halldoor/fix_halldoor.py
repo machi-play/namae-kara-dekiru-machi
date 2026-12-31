@@ -4,7 +4,7 @@ clear glass (the user: 「扉の半分だけ光るのは違和感」「側面も
 Cause: a pass turns about half of a landmark's lit panes dark, pane by pane; the two leaves of the automatic doors, the porch's side lights and its
 glass sides were lit panes of their own, so one leaf could stay lit while the other went dark, and the porch's glass glowed like a lamp.
 Change (city hall and hospital; by day nothing changes):
-  - the doors' leaves get a light of their own (entE), calmer than a window's, with a dimmer band along the top (the lobby's ceiling seen through the glass);
+  - the doors' leaves get a light of their own (entE), calmer than a window's;
   - the city hall's porch glass (its sides and the fixed side lights) is unlit glass in the night's glass colour;
   - the pass leaves all of these alone but still takes one random draw for each, so every other window is lit or dark as before;
   - the glow that hung under the city hall's canopy in front of the doors is gone (it lay over the glass as a smear).
@@ -18,12 +18,9 @@ ap.add_argument('--glow', type=int, choices=[1, 2], default=2)
 a = ap.parse_args()
 n, d = {1: ('.8', '.57'), 2: ('.4', '.28')}[a.glow]
 EDITS = [("lampE=Object.assign({},emis,{name:'lamp'});",
-          "lampE=Object.assign({},emis,{name:'lamp'}),\n      /* [halldoor] an entrance's glass doors at dusk and at night: the lit lobby seen through them, calmer than a window's light (entE), "
-          "and the lobby's ceiling as a dimmer band along the top (entT). The name 'entry' marks an entrance's glass for the night pass */"
-          "entE=Object.assign({},emis,{name:'entry',emissiveIntensity:night?%s:%s}),entT=Object.assign({},entE,{name:'lamp',emissiveIntensity:entE.emissiveIntensity*.5});" % (n, d)),
+          "lampE=Object.assign({},emis,{name:'lamp'}),\n      /* [halldoor] an entrance's glass doors at dusk and at night: the lit lobby seen through them, calmer than a window's light. "
+          "The name 'entry' marks an entrance's glass for the night pass */entE=Object.assign({},emis,{name:'entry',emissiveIntensity:night?%s:%s});" % (n, d)),
          ("go2=lit?emis:{roughness:.05,metalness:.3};", "go2=lit?entE/* [halldoor] */:{roughness:.05,metalness:.3};"),
-         ("B(w/2-.008,h-.014,.008,gc,px+e*w/4,py+.007,pz+.011,go2,false);",
-          "B(w/2-.008,h-.014,.008,gc,px+e*w/4,py+.007,pz+.011,go2,false);if(lit)B(w/2-.013,h*.16,.004,gc,px+e*w/4,py+h*.84-.0095,pz+.0155,entT,false)/* [halldoor] the ceiling's band: 2.5 mm proud of the leaf and 2.5 mm in from its top and sides, behind the stile's face */;"),
          ("pg=lit?winLit:'#c4dde8',po=lit?emis:{roughness:.05,metalness:.3}/* the doors' own glass */",
           "pg=lit?/* [halldoor] unlit glass at dusk and at night: the light is the lobby behind the doors, not the porch's glass */(night?glass:mix(glass,'#555a66',.45)):'#c4dde8',"
           "po=Object.assign({roughness:.05,metalness:.3},lit&&{name:'entry'})/* the doors' own glass */"),

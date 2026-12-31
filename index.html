@@ -1214,7 +1214,7 @@ function render3D(T,on,done){if(R3.ready)R3.make(T,on,done);else R3.pending=[T,o
   const fitS=(k,foot,h)=>{const z=MODELS[k]?.size;if(!z)return 1;return h?h/z.y:foot/Math.max(z.x,z.z)};
   {const rt=new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,samples:4});composer=new PP[0].EffectComposer(renderer,rt);composer.addPass(new PP[1].RenderPass(scene,camera));
    bloom=new PP[2].UnrealBloomPass(new THREE.Vector2(256,256),.8,.55,.86);composer.addPass(bloom);composer.addPass(new PP[3].OutputPass());}
-  controls.enablePan=true;controls.screenSpacePanning=false;controls.enableDamping=true;controls.dampingFactor=.08;controls.rotateSpeed=.55;controls.zoomSpeed=.9;controls.autoRotateSpeed=2/* one turn in 30 s by the clock: draw() passes the time since the last frame */;
+  controls.enablePan=true;controls.screenSpacePanning=false;controls.enableDamping=true;controls.dampingFactor=.08;controls.rotateSpeed=.55;controls.zoomSpeed=.9;controls.autoRotateSpeed=2/* one turn in 30 s by the clock: draw() turns the eye itself ([camspeed]) */;
   const POLAR=THREE.MathUtils.degToRad(56);controls.minPolarAngle=THREE.MathUtils.degToRad(28);controls.maxPolarAngle=THREE.MathUtils.degToRad(80);
   const hemi=new THREE.HemisphereLight(0xffffff,0x777777,1.2);scene.add(hemi);
   const sun=new THREE.DirectionalLight(0xffffff,3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.025;sun.shadow.radius=2.5;scene.add(sun,sun.target);/* [shadowjag] the near sun: unlit, its map (2048) over the part near the eye, fitted by shFit */const sunN=new THREE.DirectionalLight(0xffffff,0);sunN.shadow.mapSize.set(2048,2048);sunN.shadow.radius=5;scene.add(sunN,sunN.target);
@@ -9347,7 +9347,8 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
   R3.build=T=>{const g=R3.buildGen(T),own=()=>R3.busy===g,ms=()=>opMoves()?12:1e9;R3.busy=g;slices(g,own,()=>slices(warmGen(),own,()=>{R3.busy=null},ms),ms)};
 
   /* ---- camera, controls ---- */
-  let rotLeft=0,zoomTo=null,edgeD=1,zf=null,zd=0,lastT=0,spinK=0;
+  let rotLeft=0,zoomTo=null,edgeD=1,zf=null,zd=0,lastT=0,spinK=0,spinV=0,held=false;
+  /* [camspeed] held: a finger or the mouse is on the town (the controls' own state), when the turn rests */controls.addEventListener('start',()=>{held=true});controls.addEventListener('end',()=>{held=false});
   function resetPose(cam,need){const az=Math.PI/4,t=new THREE.Vector3(0,-N*.22,0);cam.position.set(Math.sin(POLAR)*Math.sin(az)*need,Math.cos(POLAR)*need,Math.sin(POLAR)*Math.cos(az)*need).add(t);cam.lookAt(t)}
   function fit(reset){const w=host.clientWidth||1,h=host.clientHeight||1;renderer.setSize(w,h,false);composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(w,h);camera.aspect=w/h;
     const t=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),wide=Math.max(N*1.08/(2*t),N*1.5/(2*t*Math.max(1,camera.aspect))),ed=wide*.26*(camera.aspect<1?.8:1),mn=ed*0.087/.26;let need=Math.max(N*1.08/(2*t),N*1.5/(2*t*camera.aspect));
@@ -9697,8 +9698,12 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
     if(zoomTo!==null){const d=camera.position.distanceTo(controls.target),nd=reduce.matches?zoomTo:d+(zoomTo-d)*.16;camera.position.sub(controls.target).setLength(nd).add(controls.target);if(Math.abs(nd-zoomTo)<.01)zoomTo=null}
     {const dy=eyeY(camera.position.distanceTo(controls.target),controls.getPolarAngle())-controls.target.y;controls.target.y+=dy;camera.position.y+=dy}
     controls.autoRotate=controls.autoRotate&&!reduce.matches;
-    /* the turn follows the clock, not the frame count, so it keeps one speed whatever the screen's frame rate; a spin eases in over its first 1.5 s */
-    {const dt=lastT?Math.min(.25,Math.max(0,t-lastT)/1000):0;lastT=t;spinK=controls.autoRotate?Math.min(1,spinK+dt/1.5):0;controls.update(dt*spinK*spinK*(3-2*spinK))}panTick();R3.co&&R3.co.tick(t);
+    /* the turn follows the clock, not the frame count, so it keeps one speed whatever the screen's frame rate; a spin eases in over its first 1.5 s.
+       [camspeed] the eye is turned here, not by the controls (their damping works by the frame, which made the speed follow each frame's length):
+       spinV, the speed now (rad/s), follows the wanted one softly (0.2 s, as the damping did at 60 frames a second) and is summed exactly over the frame's time */
+    {const dt=lastT?Math.min(.25,Math.max(0,t-lastT)/1000):0;lastT=t;spinK=controls.autoRotate?Math.min(1,spinK+dt/1.5):0;
+      const w=held?0:controls.autoRotateSpeed*Math.PI/30*spinK*spinK*(3-2*spinK),e=Math.exp(-dt/.2),a=w*dt+(spinV-w)*.2*(1-e);spinV=w+(spinV-w)*e;
+      if(a)camera.position.sub(controls.target).applyAxisAngle(up,-a).add(controls.target);controls.update(0)}panTick();R3.co&&R3.co.tick(t);
     /* lowered to the island's edge, the eye lifts a little toward the sky, where the moon and the stars hang above the horizon */{const lo=THREE.MathUtils.smoothstep(controls.getPolarAngle(),THREE.MathUtils.degToRad(66),controls.maxPolarAngle);if(lo>0)camera.rotateX(lo*.15)}
     R3.rvTick();if(world)TUNU.uInvW.value.copy(world.matrixWorld).invert();
     if(!reduce.matches)(R3.still?anim.filter(f=>f.live):anim).forEach(f=>f(t));fade.forEach(f=>f());
@@ -9760,7 +9765,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
     reg('bushL',[[crown(.15,0,1,.8,1,-.08,.11,0,10),'#5aa35a',{},true],[crown(.14,0,1,.8,1,.1,.1,.04,11),'#5aa35a',{},true],[crown(.1,0,1,.8,1,0,.08,-.13,12),'#5aa35a',{},true]]);
     /* street light: curved arm toward -x */
     reg('lamp',[[cy(.035,.045,.06,8,0,0,0),'#5d636c'],[cy(.014,.018,.9,8,0,.05,0),'#7d848d'],[bx(.2,.02,.03,-.1,.93,0),'#7d848d'],[bx(.09,.035,.06,-.2,.9,0),'#5d636c'],[bx(.07,.01,.045,-.2,.893,0),'#fff3c4',{emissive:'#fff3c4',emissiveIntensity:.4}]]);}
-  R3.spin=v=>{controls.autoRotate=v};R3.resetView=()=>{firstFit=true};
+  R3.spin=v=>{controls.autoRotate=v;/* [camspeed] stopped from outside (the demo town gives way to a town being made) the turn ends at once, so the new town's first view is the same every time */if(!v)spinV=0};R3.resetView=()=>{firstFit=true};
   /* [callout] once the town stands: which character of the name became what, shown at the thing itself (a cream speech bubble, the character in red as in the
      opening's chips). Anchors are found on the finished town: a landmark's top, a cell of the sea, river, field, grove or pond, the summit, a flying bird, the sun,
      the moon or the first star; a thing of the whole sky (a clear sky, the stars) is shown in the sky at the top of the view. Nothing here draws from the town's
@@ -10831,7 +10836,7 @@ const toName=()=>{const n=$('n1');n.scrollIntoView({behavior:'smooth',block:'cen
 $('go').addEventListener('click',go);$('igo').addEventListener('click',toName);
 /* the opening screen's demo: an isometric island drawn in SVG, played as one short story. When the card appears (introPlay(IH)) it first stands
    fully shown for IH ms; each start, then and every IL ms after, fades the fields out softly first (.35 s) */
-let introT=0,introH=0;const IH=3000,IL=13500;const introPlay=(hold=0)=>{const it=$('intro'),st=it.querySelector(it.classList.contains('two')?'.ist.v2':'.ist.v1'),all=it.querySelectorAll('.ist'),on=()=>$('fig').classList.contains('pre');clearTimeout(introH);clearInterval(introT);
+let introT=0,introH=0;const IH=9700/* [introhold] as long as the demo town shows in each later round (it rises at 3.8 s of IL) */,IL=13500;const introPlay=(hold=0)=>{const it=$('intro'),st=it.querySelector(it.classList.contains('two')?'.ist.v2':'.ist.v1'),all=it.querySelectorAll('.ist'),on=()=>$('fig').classList.contains('pre');clearTimeout(introH);clearInterval(introT);
   const play=()=>{if(!on())return;all.forEach(e=>e.classList.remove('play','hold','out'));void st.offsetWidth;st.classList.add('play');introT=setInterval(fade,IL)},
     fade=()=>{clearInterval(introT);if(!on())return;st.classList.add('out');introH=setTimeout(play,350)};
   if(hold>0&&!reduce.matches){all.forEach(e=>e.classList.remove('play','hold','out'));st.classList.add('hold');introH=setTimeout(fade,hold)}else play()};introPlay(IH);

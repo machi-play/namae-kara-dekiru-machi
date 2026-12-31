@@ -7,7 +7,7 @@ Now it is an 11 mm knob on the stile (the plain upright between the panels and t
 lock rail between the ledge's top (.142) and the light's frame (.162): .1465 to .1575 up, 1.0 m on a 2.1 m door. It touches the leaf only.
 The shared panelled door (doorW: the clock tower's) had the same layout (the knob over the panel's edge, .8 mm above the ledge at this door's height and
 in it at the default height): its knob goes to the same place by the door's own measures (the stile's middle w*.45, the lock rail's middle .02 + h*.4).
-Checked and left: the school gate house's door (its knob 5 mm above the panels) and the cafe's door (a round knob on the stile).
+Checked and left: the windmill's door (its knob 5 mm above the panels) and the cafe's door (a round knob on the stile).
 
 usage: fix_doorknob.py --src IN --check | -o OUT"""
 import argparse, os, sys
