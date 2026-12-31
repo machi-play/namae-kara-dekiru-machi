@@ -48,7 +48,7 @@ parts = [p for p in a.part.split(',') if p]
 for p in parts:
     if p not in P:
         sys.exit('unknown part %s (have: %s)' % (p, ','.join(P)))
-R = ([HELP] if parts else []) + [(o, o + n) if not o.startswith('        /*') else (o, n.lstrip('\n') + o) for p in parts for o, n in P[p]]
+R = [(o, n.lstrip('\n') + o) if o.startswith('        /*') else (o, o + n) for o, n in ([HELP] if parts else []) + [x for p in parts for x in P[p]]]
 for o, n in R:
     if t.count(o) != 1:
         sys.exit('anchor x%d: %s' % (t.count(o), o[:50]))

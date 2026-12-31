@@ -10,7 +10,7 @@ the ordinary lit street with one see-through "film" lying on it whose darkness (
   alpha and the lining's colour, day and night; the film has 16 strips instead of 8. Same meshes, materials and end values; the street under the
   film is untouched. The sun's shadow line (b) stays.
 --variant 2 mends (a) and (b): the road on a bored tunnel's floor becomes one mesh of its own per mouth (the floor in the hill, as before, and a
-  2 mm skin over the street from the hill's face out to the headwall's front) in the street's own material (asphalt, winter road, cobbles), whose
+  2 mm skin over the street from the hill's face out to the headwall's front, sloping into the street at its end) in the street's own material (asphalt, winter road, cobbles), whose
   shadow lookup is moved to the line just outside the mouth: the floor takes the sun or shade the street has there, so no shadow line crosses the
   mouth and the film alone darkens it. One draw call more per mouth, no light, no pass, nothing per frame.
 No random draw is touched by either.
@@ -37,8 +37,8 @@ if a.variant == 2:
           ("crown=hs+r,D=.14,oB=bore?-bore.L:", "crown=hs+r,D=TUD,oB=bore?-bore.L:"),
           ("      const holed=(q,o0,o1)=>{const r=(q.rail?.215:TRR)+.004,",
            "      /* [tunnelfade] the road on the floor, one mesh per mouth: the floor in the hill from o0 to the face, and a skin 2 mm proud of the street from the face to the headwall's front"
-           " (inside the arch trim; under the cars' blob shadow at 3 mm and the film at 6.5 mm) */\n"
-           "      const floor=(s,o0)=>{const g=BGU.mergeGeometries([bx(-TRR-.004,TRR+.004,-.013,0,o0,0),bx(.002-TRR,TRR-.002,-.002,.002,0,TUD)],false).toNonIndexed(),P=g.attributes.position,A=new Float32Array(P.count*3);\n"
+           " (inside the arch trim; under the cars' blob shadow at 3 mm and the film at 6.5 mm), whose last 3 cm slope down into the street, so it ends in no step */\n"
+           "      const floor=(s,o0)=>{const g=BGU.mergeGeometries([bx(-TRR-.004,TRR+.004,-.013,0,o0,0).toNonIndexed(),extU([[0,-.002],[TUD,-.002],[TUD-.03,.002],[0,.002]],.002-TRR,TRR-.002)],false),P=g.attributes.position,A=new Float32Array(P.count*3);\n"
            "        for(let i=0;i<P.count;i++){const k=TUD+.04-P.getZ(i);A[i*3]=-s.a*k;A[i*3+2]=-s.b*k}g.setAttribute('aTM',new THREE.BufferAttribute(A,3));g.deleteAttribute('uv');\n"
            "        const m=new THREE.Mesh(fr(s)(g),mat(capC(s.c),tunFM(cobAt(s.c))));m.receiveShadow=true;m.userData.rvStill=1;world.add(m)};\n"
            "      const holed=(q,o0,o1)=>{const r=(q.rail?.215:TRR)+.004,"),
