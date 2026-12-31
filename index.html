@@ -5437,7 +5437,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
               [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>rod(sx+a*.2404,.31,sz+b*.2404,sx,.46,sz,.008,'#3e4643'));CY(.01,.017,.032,8,'#3e4643',sx,.448,sz);
               if(winter){rf.userData.nosnow=1;CY(0,.2*Math.SQRT2,.137,4,'#f1f4f7',sx,.329,sz,{},false).rotation.y=Math.PI/4}
               benchG(g).add(B(.3,.02,.08,wood,sx,.08,sz-.12),...[-1,1].map(e=>B(.02,.048,.06,woodD,sx+e*.12,.032,sz-.12)));CY(.06,.06,.012,10,wood,sx,.1,sz+.04);CY(.014,.018,.07,6,woodD,sx,.032,sz+.04)});
-            if(lit)inV(()=>{B(.03,.04,.03,winLit,sx,.24,sz,lampE,false);const sp=new THREE.Sprite(glowMat);sp.position.set(sx,.26,sz);sp.scale.setScalar(.35);g.add(sp)})}
+            }
           corner.forEach(([x,z],q)=>treeV(x,z,.46,q%2?maple():cherry()));edge.forEach(([x,z],q)=>treeV(x,z,.42,q%2?cherry():maple()));pick([[-.82,.1],[.82,.1]],.06).forEach(([x,z])=>lampV(x,z))}
         else if(V===2){/* after the terraces of hilltop parks with a view over the harbour (港の見える丘公園 展望台, Yokohama): pale stone paving, a low stone parapet with an iron railing along the edge,
              benches facing out over it, an orientation table (方位盤) in the middle, rose beds and a pergola behind, cherries and maples at the corners */
