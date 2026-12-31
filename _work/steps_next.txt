@@ -75,3 +75,4 @@ clouds smallfix3/fix_smallfix3.py --part clouds
 hallfix hallfix/fix_hallfix.py --part pillar,planter
 bannergap bannerband/fix_bannergap.py
 jet2 smallfix3/fix_smallfix3.py --part jet2
+parklamp parklamp/fix_parklamp.py --variant 1

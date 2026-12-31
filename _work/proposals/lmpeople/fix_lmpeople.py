@@ -24,7 +24,7 @@ P = {
   ("(wide?[cx-.27,cx+.27]:[cx]).forEach(x=>bench(x,.5,0,dy));scope(cx,.8,dy);",
    "/* [lmpeople] on the deck: one at the telescope's eyepieces (3 mm off the deck's middle, where a plank joint runs: the figure is not lifted onto the joint), and where the deck is wide enough"
    " three at the rail over the view, 2 cm off the rail, 8 cm or more from the side rails, their feet between the plank joints (every .24 from the middle) */"
-   "{lmStand(vg,cx+.003,dy,.715);const h=(dr-dl)/2-.08,a=h>=.3?.3:h>=.2?.2:0;if(a){lmStand(vg,cx-a,dy,.86);lmStand(vg,cx-a+.085,dy,.86);lmStand(vg,cx+a,dy,.86)}}")],
+   "{lmStand(vg,cx+.003,dy,.715);const h=(dr-dl)/2-.08,a=h>=.3?.3:h>=.2?.2:0;if(a){lmStand(vg,cx-a,dy,.86);lmStand(vg,cx-a+.09,dy,.86);lmStand(vg,cx+a,dy,.86)}}")],
  'fountain': [
   ("        /* benches, flower beds, lamps, a few strollers */",
    "\n        /* [lmpeople] the strollers: three on the middle paving ring (top .047) between the benches, one on the inner ring (top .049, between its joint lines) watching the water; all turned to the fountain, off the way in at the front */"

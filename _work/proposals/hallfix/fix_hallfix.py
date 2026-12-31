@@ -15,8 +15,8 @@
              aisle and the way in), and the 24 mm of asphalt that ran in front of the planter is the plot's paving again.
   flag     「国旗をタップで揺らしたい」: the flag was a flat box that only yawed with the wind. Its cloth is now a plane of its own (14 x 2 squares) with the red
            disc painted on it (one texture, both faces: the disc stays on the cloth, nothing to z-fight), the same size, place and colours as before.
-           A tap on the cloth, the pole or its ball sends a gust along it for about 5 s: waves born at the pole run to the free edge at one speed and grow toward the edge, the gust breathing,
-           the free edge drawn in a little; it swells over 1 s and dies away over 2 s and the cloth settles flat. (The first version rose in .2 s: "too sudden"; the second swung the
+           A tap on the cloth, the pole or its ball lets the wind take it for about 8 s, after a film of a real flag the user sent: the cloth hangs away from the pole on a slant that deepens as the
+           wind drops and lifts as it fills, one big slow billow running to the free edge with its crests on the slant; it swells over 1.2 s and dies away over 2.5 s and the cloth settles flat. (The first version rose in .2 s: "too sudden"; the second swung the
            whole flag from side to side: "I cannot picture how the wind blows" - no swing now, only waves carried downwind.) Other taps on the hall behave as before; at night the flag is still taken down.
 
 No seeded random draw is added, removed or moved.
@@ -44,10 +44,10 @@ E = {'pillar': [
      "            [.0035,-.0035].forEach(o=>{const d=new THREE.Mesh(new THREE.CircleGeometry(.028,24),mat('#d23b3b',{side:THREE.DoubleSide}));d.position.set(0,0,o);fl.add(d)});\n",
      "const flag=(fx,fz,fy,L=.5)=>{const pole=[add(new THREE.CylinderGeometry(.006,.009,L,6),'#c8ccd1',fx,fy+L/2,fz),add(new THREE.SphereGeometry(.011,8,6),'#d6b24a',fx,fy+L+.005,fz)];\n"
      "            /* flags are taken down at sunset: at night only the bare pole stands (in the evening it still flies) */if(night)return;\n"
-     "            /* [hallfix] the cloth: a plane of its own (14 x 2 squares, so a tap can ripple it: rxHFlag), the red disc painted on it - one sheet for both faces, the disc always on the cloth.\n"
-     "               Its bounds are given room for the ripple, so a tap finds it while it moves; the cloth, the pole and its ball carry userData.hflag (the cloth) for the tap */\n"
+     "            /* [hallfix] the cloth: a plane of its own (14 x 6 squares, so a tap can ripple it: rxHFlag), the red disc painted on it - one sheet for both faces, the disc always on the cloth.\n"
+     "               Its bounds are given room for the billow and the droop, so a tap finds it while it moves; the cloth, the pole and its ball carry userData.hflag (the cloth) for the tap */\n"
      "            const cv=document.createElement('canvas');cv.width=192;cv.height=128;{const c=cv.getContext('2d');c.fillStyle='#ffffff';c.fillRect(0,0,192,128);c.fillStyle='#d23b3b';c.beginPath();c.arc(96,64,.028/.1*128,0,7);c.fill()}\n"
-     "            const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;const fg=new THREE.PlaneGeometry(.15,.1,14,2).translate(.08,.05,0);fg.boundingBox=new THREE.Box3(new THREE.Vector3(.005,0,-.03),new THREE.Vector3(.155,.1,.03));fg.boundingSphere=fg.boundingBox.getBoundingSphere(new THREE.Sphere());\n"
+     "            const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;const fg=new THREE.PlaneGeometry(.15,.1,14,6).translate(.08,.05,0);fg.boundingBox=new THREE.Box3(new THREE.Vector3(.005,-.12,-.04),new THREE.Vector3(.155,.1,.04));fg.boundingSphere=fg.boundingBox.getBoundingSphere(new THREE.Sphere());\n"
      "            const fl=new THREE.Mesh(fg,new THREE.MeshStandardMaterial({color:'#ffffff',map:tx,flatShading:false/* smooth, so a ripple shades as cloth, not as folded facets; flat at rest all the same */,roughness:.85,metalness:0,side:THREE.DoubleSide})),pv=new THREE.Group();fl.receiveShadow=true;pv.userData.nosnow=1;pv.position.set(fx,fy+L-.115,fz);g.add(pv);pv.add(fl);/* it hangs from the pole (pv) and streams downwind */\n"
      "            [fl,...pole].forEach(m=>{m.userData.hflag=fl});\n"),
     ("      if(k==='castle'){const F=[];top&&top.traverse(o=>{if(o.userData.flag)F.push(o)});",
@@ -58,11 +58,11 @@ E = {'pillar': [
      "       quicker one over it, and the flag swings a little more in the wind - then it settles flat. The cloth's own points are moved and given back as they were;\n"
      "       a tap while it flutters carries it on (the strength is eased, the wave's phase runs on the clock) */\n"
      "    function rxHFlag(fl){const P=fl.geometry.attributes.position,B=fl.userData.p0||(fl.userData.p0=P.array.slice()),\n"
-     "      /* a gust along the cloth: waves are born at the pole and carried to the free edge at the wind's own pace (both ripples at one speed, 1.1 flag lengths a second, so they read as\n"
-     "         one wind blowing from the pole's side), growing toward the edge (the pole holds the cloth still), the lower corner trailing a little; the gust breathes (strong, weaker, strong),\n"
-     "         and the cloth, taking up the waves, draws its free edge in a little toward the pole (cloth does not stretch) */\n"
-     "      put=(e,t)=>{const g=e*(.8+.2*Math.sin(t*1.7));for(let i=0;i<P.count;i++){const x=B[i*3],u=(x-.005)/.15,v=B[i*3+1]/.1-.5,A=.02*Math.pow(Math.max(0,u),1.4);P.setX(i,x-g*g*.009*u*u);P.setZ(i,g*A*(Math.sin(7.9*u-8.6*t+.9*v)+.35*Math.sin(15*u-16.4*t-1.4*v)))}P.needsUpdate=true;fl.geometry.computeVertexNormals()};\n"
-     "      rxGo(fl,()=>({c:rxEase(a=>rxBump(a,0,1,2.8,5),5,8),f(dt,n){const on=this.c.step(dt,n);put(on?this.c.c:0,n/1000);return on},end(){put(0,0)}}),e=>e.c.go(performance.now()))}\n"
+     "      /* wind on the cloth, after a film of a real flag on a pole (the user's, 12/31): the pole holds the hoist edge; the cloth hangs away from it on a downward slant, the free corner\n"
+     "         lowest, and the slant deepens when the wind drops and lifts when it fills again (the wind breathes, w); one big slow billow runs from the pole to the free edge with its crests\n"
+     "         on the slant (upper hoist to lower fly), a smaller fold riding on it at the same speed, both growing toward the free edge; drooping, the cloth draws in toward the pole */\n"
+     "      put=(e,t)=>{const w=.6+.4*Math.sin(t*1.1+1.3*Math.sin(t*.47)),th=e*(.28+.5*(1-w)),ct=Math.cos(th),st=Math.sin(th),bw=e*(.45+.55*w);for(let i=0;i<P.count;i++){const x=B[i*3],d=x-.005,u=d/.15,v=B[i*3+1]/.1-.5;P.setXYZ(i,.005+d*ct,B[i*3+1]-d*st,bw*(.025*Math.pow(Math.max(0,u),1.2)*Math.sin(4.2*u-5*t+2.2*v)+.008*u*Math.sin(9*u-10.7*t-1.5*v+1)))}P.needsUpdate=true;fl.geometry.computeVertexNormals()};\n"
+     "      rxGo(fl,()=>({c:rxEase(a=>rxBump(a,0,1.2,5.5,8),8,8),f(dt,n){const on=this.c.step(dt,n);put(on?this.c.c:0,n/1000);return on},end(){put(0,0)}}),e=>e.c.go(performance.now()))}\n"
      "    function rxJet(jt){")]}
 t = open(a.src, encoding='utf-8').read()
 for p in ('pillar', 'planter', 'flag'):
