@@ -17,8 +17,8 @@ By day (none at night, none while it snows; in winter in coats, knit caps, scarv
     (this replaces the old turn on the spot, run to the fence, turn, side-steps);
   - a parent on the bench, turning a little toward the child on the slide.
 No sound, no speech. The colours come from the lot's own generator (q=rng(u.sd), made for this lot and read by nothing after the park), so no draw
-of the town's streams is added, removed or reordered. The run's second curve needs about 70 cm of ground between the ladder's foot and the back fence
-(there are 115 cm now).
+of the town's streams is added, removed or reordered. Limit: the turn behind the ladder needs at least 1 m of ground between the ladder's foot and
+the back fence (there are 1.15 m now); if the slide were moved nearer the fence than that, the run would touch the fence.
 Each anchor must be found exactly once, or the script stops and names it.
 usage: fix_kidsplay2.py --check --src IN  |  fix_kidsplay2.py --src IN -o OUT   (OUT never under /home/user/name-town)"""
 import argparse, os, sys
