@@ -59,3 +59,4 @@ whitepave whitepave/fix_whitepave.py --tone 2
 wheelgift wheelgift/fix_wheelgift.py --variant 1
 wheelpick wheelpick/fix_wheelpick.py --always
 shadowzoom shadowzoom/fix_shadowzoom.py --variant 1
+cobblebridge cobblebridge/fix_cobblebridge.py
