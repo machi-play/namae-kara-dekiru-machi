@@ -6,7 +6,9 @@ at 60 fps, 30 fps and an uneven 16/33/16/50 ms and logging every walker every fr
          walk turned (once in how far along the new walk it stands, once more as the step aside itself), and two walks' ends do not always meet
          (pavements of different widths end up to 3.5 cm apart). It now starts the new walk exactly where it is drawn, and what that leaves beside
          the way eases out as any step aside does; along the way it fades at no more than .3 of the walker's pace (it used to add up to its whole
-         pace). The same going out over the island's edge: it used to stand a frame, jump to the middle of the way and face the way out at once.
+         pace). The same going out over the island's edge (it used to stand a frame, jump to the middle of the way and face the way out at once)
+         and coming in over it. And where the room beside the way narrows from one step to the next, one stepped aside jumped in by a centimetre
+         or more: it now comes in at its own pace (from at most 1.5 cm outside the room, for a tenth of a second).
   turn   at a corner it froze until it had turned to within 69 degrees, then went at full pace in one frame. It now walks on round the corner,
          slowing to no less than .3 of its pace while it turns and picking up again; only a turn right round (over 109 degrees) is made standing,
          and from any stand (a turn round, a pause, being held up) it sets off over 0.3 s instead of at full pace at once. The turn itself
@@ -56,6 +58,11 @@ R = {
    "eu=w.eu+(ex?1:-1)*w.v*dt,nx=e.x+e.out[0]*eu+(ex?w.eo[0]:0),nz=e.z+e.out[1]*eu+(ex?w.eo[1]:0),"),
   ("w.est=bk?(w.est||0)+dt:0;if(st){w.eu=eu;w.x=nx;w.z=nz;if(w.G)tp(w.G,w)}",
    "w.est=bk?(w.est||0)+dt:0;if(st){w.eu=eu;w.x=nx;w.z=nz;if(w.G)tp(w.G,w)}if(ex){let dy=Math.atan2(e.out[0],e.out[1])-w.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));w.yaw+=Math.sign(dy)*Math.min(Math.abs(dy),.006*dt)}"),
+  ("w.u=w.d>0?0:s.len;w.hs=[];w.xw=false;w.ox=w.oz=w.ovx=w.ovz=0}",
+   "w.u=w.d>0?0:s.len;w.hs=[];w.xw=false;w.ovx=w.ovz=0;/* [walksmooth] (coming in over the edge it starts its walk where it is drawn: the way in and the pavement's line are up to 1.5 cm apart, and it used to jump across) */{const b=pos(s,w.u,[0,0,0]);w.ox=w.x-b[0];w.oz=w.z-b[2]}}"),
+  ("l=ox*nx+oz*nz,lc=Math.max(lo,Math.min(hi,l)),ax=ox-nx*l,",
+   "l=ox*nx+oz*nz,lh=Math.max(lo,Math.min(hi,l)),/* [walksmooth] (where the room narrows from one step to the next it comes in at its own pace, from no more than 1.5 cm outside: it used to jump in, a centimetre or more at once) */"
+   "lc=lh+Math.sign(l-lh)*Math.max(0,Math.min(.015,Math.abs(l-lh)-w.v*dt)),ax=ox-nx*l,"),
   ("az=oz-nz*l,f=1-Math.min(1,dt/300);",
    "az=oz-nz*l,/* [walksmooth] (it fades at no more than .3 of its pace: it used to add as much as its whole pace for a moment) */al=Math.hypot(ax,az),f=al>0?1-Math.min(1,dt/300,.3*w.v*dt/al):1;"),
  ],
