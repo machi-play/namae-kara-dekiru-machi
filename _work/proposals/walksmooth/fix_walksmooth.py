@@ -95,7 +95,7 @@ R = {
  'held': [
   ("if(!w.sq){[w.ox,w.oz]=cl(ox0,oz0);w.ovx=w.ovz=0}",
    "/* [walksmooth] (exactly where it is drawn: the part along the way used to go on fading unseen, a jump when it stepped on; and squeezing past, alone, each step aside that does not bring it nearer anyone is drawn as it is made, not all at once later) */"
-   "if(!w.sq){w.ox=ox0;w.oz=oz0;w.ovx=w.ovz=0}else if(!car&&!w.G){pos(w.s,w.u,q);q[0]+=w.ox;q[2]+=w.oz;if(!near(q[0],q[2])){w.x=q[0];w.z=q[2]}}"),
+   "if(!w.sq){w.ox=ox0;w.oz=oz0;w.ovx=w.ovz=0}else if(!car&&!w.G){pos(w.s,w.u,q);const ex=q[0]+w.ox-w.x,ez=q[2]+w.oz-w.z,el=Math.hypot(ex,ez);if(!near(w.x+ex,w.z+ez)){w.x+=ex;w.z+=ez}/* (and a step aside that cannot be drawn does not run more than 3 mm ahead of where it stands: it used to pile up unseen and show all at once, a slide quicker than it walks) */else if(el>.003){w.ox-=ex*(1-.003/el);w.oz-=ez*(1-.003/el);w.ovx=w.ovz=0}}"),
  ],
  'kerb': [
   ("let va=1;for(const o of P){if(o===w||!o.g.visible||w.G&&o.G===w.G)continue;const dx=o.x-w.x,dz=o.z-w.z,ah=dx*hx+dz*hz;if(ah<=0||ah>.3",
