@@ -7678,7 +7678,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
             const ph=fx*7,wy=windYaw(pv);anim.push(t=>{pv.rotation.y=wy+Math.sin(t*.003+ph)*.12})};
           /* ---------- forecourt parts ---------- */
           const planterHedge=(x0,x1,pz,d=.09,lo=false)=>{const L=x1-x0,kh=lo?.018:.05/* lo: a low hedge in front of the building, under its ground-floor sill */;B(L,kh,d,kerb,(x0+x1)/2,.02,pz);const m=hedgeM(L-.012,lo?.04:.065,d-.014);m.position.set((x0+x1)/2,.02+kh,pz);g.add(m)};
-          const ptree=(px,pz,h=.42,sq=.2)=>{if(winter)g.add(bedT.wb(B,kerb,px,.02,pz,sq,sq,.04,.02,.02,'tree'))/* [winterbloom] a kerb of four walls, the tree in its soil (.049: below the soil at the trunk), winter flowers round its foot */;else{B(sq,.04,sq,kerb,px,.02,pz);B(sq-.04,.042,sq-.04,lawn(px,pz),px,.02,pz,{},false)}const tm=treeM(crown,hash('hall'+px+pz)%997,h);if(tm){tm.position.set(px,winter?.049:.062,pz);g.add(tm)}};
+          const ptree=(px,pz,h=.42,sq=.2)=>{if(winter)g.add(bedT.wb(B,kerb,px,.02,pz,sq,sq,.04,.02,.02,'tree'))/* [winterbloom] a kerb of four walls, the tree in its soil (.049: below the soil at the trunk), winter flowers round its foot */;else{/* [hallfix] the kerb is four walls round the lawn: no face of it lies under the lawn's top (2 mm under it, it flickered through) */[[0,1],[0,-1],[1,0],[-1,0]].forEach(([e,f])=>B(e?.02:sq,.04,e?sq-.04:.02,kerb,px+e*(sq/2-.01),.02,pz+f*(sq/2-.01)));B(sq-.04,.042,sq-.04,lawn(px,pz),px,.02,pz,{},false)}const tm=treeM(crown,hash('hall'+px+pz)%997,h);if(tm){tm.position.set(px,winter?.049:.062,pz);g.add(tm)}};
           const ltreeAt=(px,pz,py,h)=>{const tm=treeM(crown,hash('ha'+px+pz)%997,h);if(tm){tm.position.set(px,py,pz);g.add(tm)}};
           const bench=(px,pz,ry,py=.02)=>{const b=benchG(g,px,py,pz,ry);const M=(w,h,d,c,x2,y2,z2)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x2,y2+h/2,z2);m.castShadow=true;m.receiveShadow=true;b.add(m)};
             M(.2,.014,.055,'#c58f55',0,.035,0);[-1,1].forEach(e=>M(.012,.035,.045,'#4b5057',e*.08,0,0))};
@@ -7725,7 +7725,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
           /* ---- entrance: porte-cochère, a canopy on two square columns over the glass doors, the name on its fascia ---- */
           const CW=.46,CD=.38,CH=.245/* its roof (top .28) under the first floor's sill, its soffit 4 mm into the porch's roof */;
           B(CW+.04,.015,.22,'#ecebe6',EX,.02,Z1+.11);B(CW,.035,CD,'#f6f6f3',EX,CH,Z1+CD/2);B(CW+.012,.1,.03,'#fbfbf9',EX,CH-.045,Z1+CD-.008);
-          [-1,1].forEach(e=>B(.05,CH-.065,.05,'#f9f9f7',EX+e*(CW/2-.045),.02,Z1+CD-.05));
+          [-1,1].forEach(e=>B(.05,CH-.018,.05,'#f9f9f7',EX+e*(CW/2-.045),.02,Z1+CD-.05))/* [hallfix] the columns run up 2 mm into the canopy's slab (they stopped at the fascia's foot, 45 mm under it) */;
           if(lit){const sp=new THREE.Sprite(glowMat);sp.position.set(EX,CH-.03,Z1+CD*.5);sp.scale.setScalar(.3);g.add(sp)}
           doors(EX,Z1,EW,.2);
           fasciaLetters(EX,CH+.005,Z1+CD+.007,.056,'#4a3828');
@@ -7733,10 +7733,10 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
           const DX0=EX-.16,DX1=EX+.16,PX0=.32,PX1=.95,PZ0=-.31;
           {const wk=[B(DX1-DX0,.003,.99-(Z1+.22),SETT[0],EX,.02,(Z1+.22+.99)/2,SETT[2],false)];/* the entrance's walk: granite setts from the canopy, running on to the street's pavement (its footpath on: setts) */
             for(let q=Z1+.26;q<.98;q+=.08)wk.push(B(DX1-DX0-.01,.0008,.004,SETT[1],EX,.023,q,{},false));if(SETTC)wk.forEach(m=>{m.userData.nosnow=1})}
-          asph(PX0,PX1,PZ0,.9888);/* [walkmat] the driveway's kerbs carried on into the car park, in line with them and as high (their ends .5 mm apart) */[[.94,PZ0+.005],[.596,.895]].forEach(([k0,z0])=>B(.024,.029,.986-z0,'#dcdcd8',k0+.012,.015,(z0+.986)/2,{},false))/* to the plot's edge, where the street's driveway into it starts */;
+          asph(PX0,PX1,PZ0,.86);asph(.596,PX1,.86,.9888)/* [hallfix] an L: the bays and their aisle, then the way in from the street */;/* [walkmat] the driveway's kerbs carried on into the car park, in line with them and as high (their ends .5 mm apart) */[[.94,PZ0+.005],[.596,.895]].forEach(([k0,z0])=>B(.024,.029,.986-z0,'#dcdcd8',k0+.012,.015,(z0+.986)/2,{},false))/* to the plot's edge, where the street's driveway into it starts */;
           bays(PX0+.02,PX1-.02,PZ0+.01,PZ0+.37,4,['#e0453c','#3a78d6','#f4f4f4','']);
           planterHedge(PX0-.02,PX1-.01,WZ1+.06,.07,true);
-          /* the car park's front: a hedged planter on the asphalt, left of its way in from the street (x .62-.94) */{const p0=PX0,p1=.59,L=p1-p0;B(L,.049,.07,kerb,(p0+p1)/2,.021,.93);const m=hedgeM(L-.012,.065,.056);m.position.set((p0+p1)/2,.07,.93);g.add(m)}
+          /* [hallfix] the car park's front, left of its way in from the street (x .62-.94): a raised lawn bed 1 m deep (kerb, then the grass on top, as the strip beside the drive: the user's line, 4 cm behind the hedge), the hedge along it */{const p0=PX0,p1=.596,cx=(p0+p1)/2,z0=.86,z1=.965,cz=(z0+z1)/2;B(p1-p0,.03,z1-z0,kerb,cx,.02,cz);B(p1-p0-.03,.004,z1-z0-.03,lawn(cx,cz),cx,.05,cz,{},false);const m=hedgeM(.225,.065,.056)/* within the lawn */;m.position.set(cx,.054,.93);g.add(m)}
           /* the strip between the drive and the car park: a raised bed (kerb, then the grass on top) */
           {const sx0=DX1+.02,sx1=PX0-.02,cx=(sx0+sx1)/2;B(sx1-sx0,.03,.5,kerb,cx,.02,.36);B(sx1-sx0-.03,.004,.47,lawn(cx,.36),cx,.05,.36,{},false);
             if(sx1-sx0>.3){ltreeAt(cx,.48,.054,.36);bench(cx,.18,Math.PI,.054)}else[.2,.36,.52].forEach(pz=>{const m=hedgeM(.1,.05,.06);m.position.set(cx,.054,pz);g.add(m)})/* three clipped hedges along the lawn strip */}
