@@ -1,30 +1,33 @@
 #!/usr/bin/env python3
-"""[tunnelfade] a road tunnel turned dark at once behind its arch (user, 12/31: "can't it get dark little by little?", then "it still feels sudden;
-you may build more than one cell's worth").
+"""[tunnelfade] a road tunnel turned dark at once behind its arch (user, 12/31: "can't it get dark little by little?", then "it still feels like
+it gets dark suddenly; you may build more than one cell's worth").
 How the dark is made: the bore's lining is unlit with baked vertex colours, and the road inside is the ordinary lit street with one see-through
 "film" lying on it whose darkness (alpha) is baked per vertex; cars darken themselves per fragment by their depth (tDark). What made it sudden:
- (a) the film's alpha was (depth)^0.7, steepest right at the mouth; the lining went to near black ('#121115') within a dead end's .62;
+ (a) the film's alpha was (depth)^0.7, steepest right at the mouth; the lining went to near black ('#121115') within a dead end's .62, and the
+     end wall just behind the arch was black;
  (b) the road inside is lit by the sun like any street, so the hill and the headwall cast a hard shadow line just inside the mouth.
 Both variants:
  - a dead-end road bore is deeper: .95 (was .62), and 1.5, on into the hill cell behind, where that cell is plain hill at least as high (no
    water, street, rail, pond, stair notch, landmark, tunnel of its own, mountain field; not in the cobbled town, whose paving map knows one
    cell); the cell behind is carved like the first. Railway bores and through bores keep their length.
- - one ramp, depth^1.6 from the headwall's front (no slope at the mouth) to .3 before a dead end's wall, drives the film's alpha, the lining's
-   colour (now mixed in display space, so walls and road dim at the same rate) and the cars' darkening (same curve, same end, same depth of
-   dark), so a car is never brighter or darker than the road under it. The last .3 stays plain dark: there the cars vanish, as before.
-   Through a hill the ramp runs to the middle and stops at 60 % (road bores), so the middle is dim, not black.
- - by day the darkest lining is a deep grey-brown ('#2b2724'), the end cap's centre '#141210'. Night colours are unchanged.
- - the cars' run into a dead end and back out is longer by the added depth.
---variant 1 (default): the above; the sun's shadow line (b) stays.
---variant 2: also mends (b): the road on a bored tunnel's floor is one mesh of its own per mouth (the floor in the hill, and a 1 mm skin over the
-   street under the arch that slopes into the street's top just in front of the headwall) in the street's own material, whose shadow lookup is
-   moved to the line just outside the mouth and runs out to no shift where the skin meets the street; the skin's slope carries the street's
-   normal. So no shadow line crosses the mouth and the skin's edge is lit exactly as the street beside it. One draw call more per mouth.
+ - one ramp, depth^1.5 from the headwall's front (no slope at the mouth) to .2 before a dead end's wall, drives the film's alpha, the lining's
+   colour (by day mixed in display space, so walls and road dim at the same rate) and the cars' darkening (same curve, same ends).
+ - how dark the ramp gets depends on the bore's length: full at 1.5 deep, 80 % at .95, 60 % in the middle of a through bore. So a short bore
+   ends in a dim grey-brown (about 30 % of the daylit lining), not in black. Railway bores and unbored portals keep the full dark.
+ - by day the darkest lining is a deep grey-brown ('#2b2724'), and the end wall's middle is a shade under its rim. Night colours are unchanged.
+ - cars: the same ramp, as deep a dark as the lining's; over the last stretch of a dead end a car takes on the end wall's colour, so it is
+   swallowed by the end and not switched off in front of a wall that is no longer black. Their run in and back out is longer by the added depth.
+--variant 2 (default, the one to use): also mends (b): the road on a bored tunnel's floor is one mesh of its own per mouth (the floor in the
+   hill, and a 1 mm skin over the street under the arch that slopes into the street's top just in front of the headwall) in the street's own
+   material, whose shadow lookup is moved to the line just outside the mouth and runs out to no shift where the skin meets the street; the
+   skin's slope carries the street's normal. So no shadow line crosses the mouth and the skin's edge is lit exactly as the street beside it.
+   One draw call more per mouth.
+--variant 1: without that floor; the sun's shadow line (b) stays.
 No random draw of the town's generation is touched.
 usage: fix_tunnelfade.py (--check | -o OUT) --src IN [--variant 1|2]"""
 import argparse, os, sys
 ap = argparse.ArgumentParser(); ap.add_argument('--src', required=True); ap.add_argument('-o'); ap.add_argument('--check', action='store_true')
-ap.add_argument('--variant', type=int, default=1, choices=[1, 2])
+ap.add_argument('--variant', type=int, default=2, choices=[1, 2])
 a = ap.parse_args()
 t = open(a.src, encoding='utf-8').read()
 V2 = a.variant == 2
@@ -41,8 +44,8 @@ R = [("const front=tCol('#a9a398'),back=tCol('#121115'),",
      ("emit('film',film(r-.01,oB,D,rail?.066:.0065,o=>Math.min(.92,Math.max(0,(D-o)/(D-oB))**.7*.95),night?[.12,.06,.02]:[.02,.02,.025]));",
       "emit('film',film(r-.01,oB,D,rail?.066:.0065,o=>.92*ramp(o),night?[.12,.06,.02]:[.02,.02,.025],24));"),
      ("`{float dd=dot(vTW-uTO,uTD),k=uTn*smoothstep(-uTa,-uTb,dd);outgoingLight*=mix(vec3(1.),vec3(1.,.78,.5),min(1.,k*1.4)*.55)*(1.-.94*k);}\\n#include <opaque_fragment>`",
-      "/* [tunnelfade] the bore's own ramp (tunBuild's) and as deep a dark as the lining's (86 % in display terms); over the last stretch of a dead-end bore the car takes on the end wall's colour (uTc), so it is swallowed by the end, not switched off in front of it */"
-      "`{float dd=dot(vTW-uTO,uTD),k=uTn*pow(clamp((dd+uTa)/(uTa-uTb),0.,1.),1.5);outgoingLight*=mix(vec3(1.),vec3(1.,.78,.5),min(1.,k*1.4)*.55)*pow(1.-.86*k,2.2);outgoingLight=mix(outgoingLight,uTc.rgb,uTc.a*smoothstep(-uTb-.45,-uTb-.1,dd));}\\n#include <opaque_fragment>`"),
+      "/* [tunnelfade] the bore's own ramp (tunBuild's) and as deep a dark as the lining's and the road's (82 % in display terms); over the last stretch of a dead-end bore the car takes on the end wall's colour (uTc), so it is swallowed by the end, not switched off in front of it */"
+      "`{float dd=dot(vTW-uTO,uTD),k=uTn*pow(clamp((dd+uTa)/(uTa-uTb),0.,1.),1.5);outgoingLight*=mix(vec3(1.),vec3(1.,.78,.5),min(1.,k*1.4)*.55)*pow(1.-.82*k,2.2);outgoingLight=mix(outgoingLight,uTc.rgb,uTc.a*smoothstep(-uTb-.45,-uTb-.1,dd));}\\n#include <opaque_fragment>`"),
      ("uniform vec3 uTO,uTD;uniform float uTa,uTb,uTn;varying vec3 vTW;", "uniform vec3 uTO,uTD;uniform vec4 uTc;uniform float uTa,uTb,uTn;varying vec3 vTW;"),
      ("uTn:{value:0}});", "uTn:{value:0},uTc:{value:new THREE.Vector4()}});"),
      ("return {D,oF,oB,lampO,crown,Hw,r,hs}};", "return {D,oF,oB,lampO,crown,Hw,r,hs,oK,kM,endC:colF(oB,0,hs)}};"),

@@ -14,6 +14,7 @@ inside it, ever narrower, of the beam's own material and faint each - the user: 
                --end view (the user: "can it turn until it faces the way I am looking?"): it comes to rest along the viewer's line of sight instead
                (one beam toward the camera, one away), following the camera if it moves meanwhile; and the glow round the lantern swells each time a beam
                swings past the viewer ("make the light round here grow stronger when one streak points at me") instead of once at the end.
+               By night the lens's two quick flashes at the start are left out (the user: "the lantern lights up a little at first - not needed").
                Replaces the tap's old single quick sweep; do not apply smallfix2 --part beam or smallfix3 --part beamgap with it.
 usage: fix_lightbeam.py (--check | -o OUT) --src IN [--variant 1|2|3] [--turns N] [--dur SECONDS]"""
 import argparse, os, sys
@@ -39,7 +40,9 @@ R = [("new THREE.MeshBasicMaterial({color:'#fff3b0',alphaMap:am,transparent:true
 if tap:
     if a.end == 'view':
         R.append(("    function rxLight(pv){", "    const rxLV=new THREE.Vector3();\n    function rxLight(pv){"))
-    R += [("s.renderOrder=4;s.position.copy(pv.position);pv.parent.add(s);return s})()),D=1.7;", "s.renderOrder=4;s.position.copy(pv.position);pv.parent.add(s);return s})()),D=%g;" % a.dur),
+    R += [("if(!lz)return null;rxLens(lz);if(pv)rxLight(pv);return {bb:rxBox(lz,.3)}}", "if(!lz)return null;/* [lightbeam] by night the beams' sweep is the whole reaction: the lens's two quick flashes are for the day only */if(pv)rxLight(pv);else rxLens(lz);return {bb:rxBox(lz,.3)}}"),
+          ("its lens flashes twice (by day and by night); at night the beam sweeps round as well */", "by day its lens flashes twice; at night the beams sweep round instead */"),
+          ("s.renderOrder=4;s.position.copy(pv.position);pv.parent.add(s);return s})()),D=1.7;", "s.renderOrder=4;s.position.copy(pv.position);pv.parent.add(s);return s})()),D=%g;" % a.dur),
           ("rx(pv,'rotation','y',a<D?Math.PI*2*u*u*(3-2*u):0);const fl=Math.exp(-(((a-D)/.2)**2));sp.visible=fl>.01;sp.material.opacity=fl;sp.scale.setScalar(.45+1.2*fl);",
            (("pv.rotation.y=pv.userData.sea-Math.PI*%g*(1-u*u*(3-2*u));const fl=Math.exp(-(((a-D)/.25)**2));" if a.end == 'sea' else "const w=Math.PI*%g*(1-u*u*(3-2*u)),dl=w-Math.PI*Math.round(w/Math.PI),c=pv.parent.worldToLocal(rxLV.copy(camera.position));/* [lightbeam] it comes to rest along the line of sight (one beam toward the viewer, the other away); the glow round the lantern swells each time a beam swings past the viewer */pv.rotation.y=Math.atan2(pv.position.z-c.z,c.x-pv.position.x)-w;const fl=Math.exp(-((dl/.3)**2))*Math.min(1,a/.6)*Math.max(0,Math.min(1,(D+.4-a)/.4));") % (2 * a.turns) + "sp.visible=fl>.01;sp.material.opacity=fl;sp.scale.setScalar(.6+2.2*fl);")),
           ("(pv.userData.lbeam||[]).forEach(m=>rx(m,'material','opacity',.3*Math.sin(Math.PI*Math.min(1,a/(D+.5)))));return a<D+.6},",

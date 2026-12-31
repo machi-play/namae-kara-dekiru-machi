@@ -7,8 +7,8 @@ Now every zebra crossing of a signalled junction has a head at each of its two e
 along the crossing, and showing the phase the walkers use for that crossing (people cross a street while its cars wait):
  - where a signal pole stands at the crossing's end (the left end, seen from the junction, of a street that cars also enter from
    opposite) the head hangs on that pole, 3.2 m up, held off it toward the road by two short arms (one above, one below), under the mast arm
- - at every other end a slim post of its own stands on the pavement right behind the end of the crossing, 1 m back from the kerb
-   (in line with the signal poles, behind the line people walk), with the head on its top (its bottom 3 m up)
+ - at every other end a slim post of its own stands on the pavement right behind the end of the crossing, 1.1 m back from the kerb
+   (about in line with the signal poles, behind the line people walk and clear of an umbrella on it), with the head on its top (its bottom 3 m up)
  - a pole whose street has no crossing at its foot (the stem of a T) carries no pedestrian head any more
  - one yellow push-button box on each pole or post that carries a head, on its side, where it was (2.3 m; fix_pedsignal_v2.py lowers it)
 The head itself is built in one place (pedHead). No random draw is involved; cars, walkers and the zebras are untouched.
@@ -25,8 +25,8 @@ E = [("const hoodG=new THREE.CylinderGeometry(.023,.023,.03,10,1,true,Math.PI/2,
       "          hoodG=new THREE.CylinderGeometry(.023,.023,.03,10,1,true,Math.PI/2,Math.PI).rotateX(Math.PI/2),"),
      ("DIR.forEach(([hx,hz],d)=>{if(!link(c,opp(d)))return;const lx=hz,lz=-hx,st=!link(c,d),fa=",
       "DIR.forEach(([hx,hz],d)=>{const lx=hz,lz=-hx,st=!link(c,d),/* [pedheads] zb: a zebra lies across this street (.64 out from the junction's middle, kerbs .37 either side); pa: the phase its walkers use, the other axis's; hp: this street's signal pole stands at the zebra's left end and carries that end's head */zb=nb(c,d)?.t==='road',pa=ax(d)==='i'?'j':'i',hp=link(c,opp(d))&&!st;\n"
-      "          /* [pedheads] the zebra's other ends: a post on the pavement .1 behind the kerb, square behind the zebra's end (.06 behind the line people walk, as the poles are), facing along the zebra, the head on its top and the push-button box on its side toward the junction */\n"
-      "          if(zb)[1,-1].forEach(s=>{if(s>0&&hp)return;const q=new THREE.Group();q.position.set(cx+hx*.64+lx*s*.47,y+.035,cz+hz*.64+lz*s*.47);q.rotation.y=Math.atan2(-lx*s,-lz*s);world.add(q);q.userData.rvStill=1;q.userData.signal=1;\n"
+      "          /* [pedheads] the zebra's other ends: a post on the pavement .11 behind the kerb, square behind the zebra's end (.07 behind the line people walk, so that one with an umbrella or a parasol still passes: .05 clear up to .25), facing along the zebra, the head on its top and the push-button box on its side toward the junction */\n"
+      "          if(zb)[1,-1].forEach(s=>{if(s>0&&hp)return;const q=new THREE.Group();q.position.set(cx+hx*.64+lx*s*.48,y+.035,cz+hz*.64+lz*s*.48);q.rotation.y=Math.atan2(-lx*s,-lz*s);world.add(q);q.userData.rvStill=1;q.userData.signal=1;\n"
       "            M3(postG,poleM,0,0,0,q);pedHead(q,0,.344,0,0,pa);M3(btnG,btnM,-s*.019,.23,0,q).rotation.y=Math.PI/2});\n"
       "          if(!link(c,opp(d)))return;const fa="),
      ("M3(hoodG,hoodM,x,0,.032,hd)});\n"
