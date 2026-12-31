@@ -13,10 +13,12 @@ along the crossing, and showing the phase the walkers use for that crossing (peo
  - one yellow push-button box on each pole or post that carries a head, on its side, where it was (2.3 m; fix_pedsignal_v2.py lowers it)
 The head itself is built in one place (pedHead). No random draw is involved; cars, walkers and the zebras are untouched.
 Replaces pedsignal/fix_pedturn.py (do not apply both).
+  --out      (with --noposts) the head hangs under one short arm that sticks out of the pole (.075 off it), as on a real pole, and there is
+             no push-button box
   --noposts  no stand-alone posts: a head only where a signal pole stands at the crossing's end, turned to face along the crossing
 usage: fix_pedheads.py (--check | -o OUT) --src IN   (never writes inside /home/user/name-town/)"""
 import argparse, os, sys
-ap = argparse.ArgumentParser(); ap.add_argument('--src', required=True); ap.add_argument('-o'); ap.add_argument('--check', action='store_true'); ap.add_argument('--noposts', action='store_true')
+ap = argparse.ArgumentParser(); ap.add_argument('--src', required=True); ap.add_argument('-o'); ap.add_argument('--check', action='store_true'); ap.add_argument('--noposts', action='store_true'); ap.add_argument('--out', action='store_true')
 a = ap.parse_args()
 t = open(a.src, encoding='utf-8').read()
 E = [("const hoodG=new THREE.CylinderGeometry(.023,.023,.03,10,1,true,Math.PI/2,Math.PI).rotateX(Math.PI/2),",
@@ -45,6 +47,18 @@ if a.noposts:
     E[1] = (E[1][0], cutp(E[1][1], "          /* [pedheads] the zebra's other ends:", "M3(btnG,btnM,-s*.019,.23,0,q).rotation.y=Math.PI/2});\n"))
     if 'postG' in E[0][1] + E[1][1]:
         sys.exit('noposts: postG left')
+if a.out:
+    if not a.noposts:
+        sys.exit('--out goes with --noposts')
+    def sub(x, old, new):
+        if x.count(old) != 1:
+            sys.exit('out: x%d %s' % (x.count(old), old[:50]))
+        return x.replace(old, new)
+    n = sub(E[0][1], "armG=BGU.mergeGeometries([.03,-.03].map(v=>new THREE.BoxGeometry(.012,.008,.017).translate(0,v,-.0225))),btnG=new THREE.BoxGeometry(.03,.045,.022)", "armG=new THREE.BoxGeometry(.01,.008,.086).translate(0,.048,-.036)")
+    E[0] = (E[0][0], sub(n, "armG: the two arms that hold a head off a pole, behind it", "armG: the arm out of the pole that a head hangs under"))
+    n = sub(E[-1][1], "pedHead(g,.037,.36,0,Math.PI/2,pa));M3(btnG,btnM,0,.23,.024,g)}", "pedHead(g,.075,.36,0,Math.PI/2,pa))}")
+    E[-1] = (E[-1][0], sub(n, "held .037 off the pole by the two arms; the push-button box stays on the pole's side", "hung .075 off the pole under one arm; no push-button box"))
+    E.append((",\n        btnM=mat('#e8c33a');['r','g']", ";['r','g']"))
 for old, new in E:
     if t.count(old) != 1:
         sys.exit('anchor x%d: %s' % (t.count(old), old[:60]))
