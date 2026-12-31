@@ -6,6 +6,9 @@
   python3 fix_share6b.py --src IN -o OUT                   write the patched app
   python3 fix_share6b.py ... --layout FILE.json            the same, with the picture's layout values from FILE.json (see LAYOUT)
   python3 fix_share6b.py ... --birds draw|big|off          how the town's birds show in the picture (see BIRDS; default draw)
+  python3 fix_share6b.py ... --tod 0|1|2|3                 how morning, dusk and night towns look in the picture (see TOD; default 0: as before;
+                                                           1 the sky follows the time in gentle colours, 2 in fuller colours, 3 = 2 with the town lit up
+                                                           a little; day towns: the same in all)
 
 What it adds
   * a button 「まちを送る」 beside 「このまちを残す」 (a generic share icon; it is dimmed until the town stands: while a town is built and comes down it
@@ -56,6 +59,56 @@ LAYOUT = dict(
     rowH=88, cardPad=48,           # the table's row pitch; the room inside the card left and right
     cloudY=470, cloudS=1)          # the clouds: the left one's base (the right one 20 lower), their size
 
+# the picture's look by the town's time of day (S6TH in the app). --tod picks the set; 昼 is the same in all of them.
+#   0 (default)  as the first version: a pale blue sky for every time (a little warm at dusk, a little grey at night), the day's card and tags, the town as dark as on the stage
+#   1  やさしい色   the sky follows the time in gentle pastels: morning light blue down to pale peach, dusk soft apricot down to pink, night a dusky blue
+#                   (not too dark) with a few stars and a moon; the night's card stays off-white
+#   2  しっかり色   fuller colours: morning a sunrise with a low sun's glow, dusk strong orange down to rose with a warm glow, night deep navy with stars and a
+#                   moon and a deep slate card with light type and gold labels
+#   3  = 2, and the dusk and night town (a little the morning one too) is lit up for the picture, so the town itself reads; windows and lamps still glow
+# In 1..3 each time has its own palette for the whole picture (words, label, card, tags; see P_ASA, P_YU, P_YORU_*): morning fresh (apricot and sky-blue tags,
+# teal row labels), dusk warm (brown type, coral and amber tags, terracotta labels, a cream label with coral type), night gold accents (cream name on the sky,
+# the rays beside the name become stars, a gold label). The two people's tags keep two different colours in every palette.
+NAVY, CORAL, CREAM = '#1d3766', '#f2857a', '#fff3d6'
+def _pal(navy=NAVY, pt=None, pink='#fcd7d3', blue='#d5e8fb', green='#dcefd8', pin='#4e9a5f', lab='#4a86c8', cream='#fffaf1', rule='#dfe5ec'):
+    return dict(navy=navy, pt=pt or navy, pink=pink, blue=blue, green=green, pin=pin, lab=lab, cream=cream, rule=rule)
+def _th(sky, lift=None, ink=NAVY, halo=(255, 255, 255, .75), cl=('#ffffff', '#e4f0fa', 1), lb=(CORAL, '#fff'), sp='#f7d548', pal=None, stars=0, glow=None):
+    d = dict(sky=sky, ink=ink, halo=list(halo), cl=list(cl), lb=list(lb), sp=sp, lift=lift, pal=pal or _pal())
+    if stars:
+        d['stars'] = stars
+    if glow:
+        d['glow'] = glow
+    return d
+DAY = _th(['#86ccf4', '#bfe4fa', '#eaf7fe'])
+# each time's whole palette (sky, words, label, card, tags) as one design
+BROWN, DUSKLB, GOLDLB = '#3d2a26', ('#fffaf1', '#cf4a3a'), ('#f3c95f', '#1a2447')
+P_ASA = _pal(pink='#ffd6bf', blue='#cfe8f7', green='#dcefd2', pin='#2b6f40', lab='#2c7488', cream='#fffaf2', rule='#e6ebe6')                    # fresh: apricot, sky blue, teal labels
+P_YU = _pal(navy=BROWN, pink='#f9c5b4', blue='#f7dc9c', green='#dfe6bd', pin='#566420', lab='#a8482a', cream='#fff3e3', rule='#f0dcc8')  # warm: coral, amber, terracotta
+P_YORU_LIGHT = _pal(navy='#1f2a52', pink='#f8d9b0', blue='#cddcf5', green='#d8ead9', pin='#2b6f40', lab='#4a5fa3', cream='#fbf7ee', rule='#e3e4ee')    # off-white card: soft gold, pale blue
+P_YORU_DARK = _pal(navy='#f6efd9', pt='#1a2447', pink='#f3d089', blue='#b9c9f2', green='#bfe0c4', pin='#22603a', lab='#f0c96a', cream='#1f2b55', rule='#3b4a80')  # slate card, gold labels
+def _full(l1, l2, l3):
+    return dict(昼=DAY,
+                朝=_th(['#8ecdf4', '#fbe3cc', '#ffc9a0'], l1, cl=('#ffffff', '#ffe3cf', 1), lb=('#e2604f', '#fff'), pal=P_ASA, glow=[540, 800, 560, '255,214,150', .85]),
+                夕方=_th(['#ee7f52', '#f5a17e', '#f1a6bb'], l2, ink=BROWN, halo=(255, 232, 196, .55), cl=('#ffe9d6', '#f6b7a0', .95), lb=DUSKLB, sp='#fff0b8', pal=P_YU,
+                       glow=[540, 820, 600, '255,196,120', .8]),
+                夜=_th(['#0e1a40', '#1c2f6b', '#3a4f96'], l3, ink=CREAM, halo=(110, 140, 230, .4), cl=('#7f93cf', '#52669f', .75), lb=GOLDLB, sp='#f7d548', pal=P_YORU_DARK, stars=46))
+TOD = {
+    '0': dict(昼=DAY, 朝=_th(['#93d2f5', '#c8e9fb', '#eef8fe']), 夕方=_th(['#f6c3a4', '#fde2cd', '#fff4e8']), 夜=_th(['#9fb8e3', '#cad9f1', '#edf2fb'])),
+    '1': dict(昼=DAY, 朝=_th(['#b5def7', '#e6eff6', '#ffe1cf'], cl=('#ffffff', '#ffece0', 1), lb=('#e2604f', '#fff'), pal=P_ASA),
+              夕方=_th(['#f8c198', '#fbd3bd', '#f7cfda'], ink=BROWN, halo=(255, 244, 226, .6), cl=('#fff6ec', '#fbd9c8', 1), lb=DUSKLB, sp='#fff3c4', pal=P_YU),
+              夜=_th(['#3c5193', '#6178b6', '#a3b3dd'], ink=CREAM, halo=(150, 170, 235, .35), cl=('#c5d0ee', '#94a6d6', .8), lb=GOLDLB, pal=P_YORU_LIGHT, stars=22)),
+    '2': _full(None, None, None),
+    '3': _full([1.1, 1.05, .1], [1.35, 1.1, .2], [2.0, 1.35, .3]),
+}
+# the time's own sky (--tod 1..3): a low sun's glow behind the town (th.glow [x,y,r,'r,g,b',a]); at night stars (th.stars of them; their places follow from a fixed
+# formula: no random number) and a moon with its glow, clear of the name and the clouds
+TODSKY = r"""
+  /* the time's own sky: a low sun's glow; at night the stars and the moon */if(th.glow){const [x,y,r,col,a]=th.glow,g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(0,0,W,H)}
+  if(th.stars){const fr=v=>v-Math.floor(v);c.fillStyle='#fff6dc';for(let i=1;i<=th.stars;i++){const x=fr(Math.sin(i*12.9898)*43758.5453)*W,y=fr(Math.sin(i*78.233)*43758.5453)*640,r=1.4+fr(Math.sin(i*39.425)*43758.5453)*2.4;
+      c.globalAlpha=.45+.5*fr(i*.618);c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}c.globalAlpha=1;
+    const mx=W-104,my=306,mg=c.createRadialGradient(mx,my,20,mx,my,190);mg.addColorStop(0,'rgba(255,240,196,.5)');mg.addColorStop(1,'rgba(255,240,196,0)');c.fillStyle=mg;c.fillRect(mx-190,my-190,380,380);
+    c.fillStyle='#fff3cf';c.beginPath();c.arc(mx,my,36,0,Math.PI*2);c.fill()}"""
+
 # ---------------------------------------------------------------- CSS, the button, the sheet
 CSS_OLD = ".cocard .coin{max-height:none!important;overflow:visible}\n</style>"
 CSS = r"""/* [share6] 「まちを送る」: its button beside 「このまちを残す」 (dimmed until there is a town); the sheet in the cards' cream: the picture as it will be sent, always whole
@@ -86,20 +139,22 @@ LENS_OLD = "R3.spin=v=>{controls.autoRotate=v};R3.resetView=()=>{firstFit=true};
 LENS = r"""
   /* [share6] the town alone for the share picture, to be cut out of its sky: W×H pixels, from the starting view's distance and height for that shape (a little further back
      for a mountain's summit), turned to the side the view faces now. o.vo [FW,FH,x,y]: the picture is the part at x,y of a view FW×FH (a close crop of the town drawn
-     large); o.low: the eye lowered by that angle (radians). While it is open the stage is not drawn, and the sky is put away: everything on the scene but the town and the
+     large); o.low: the eye lowered by that angle (radians); o.lift [a,b,c]: the town lit up for the picture
+     (the sky's light times a, the exposure times b, the light from below whitened by c; lit windows and lamps glow as they do). While it is open the stage is not drawn, and the sky is put away: everything on the scene but the town and the
      lights (backdrop, dome, sun, moon, stars), the clouds and the haze@BIRDNOTE@; the fog too.
      L.draw(c,bg,empty,glow) draws it on the plain colour bg into the 2D context c (empty: the backdrop alone; glow: with the lights' bloom, where the town has it: L.glow;
      without, an edge stays crisp whatever the backdrop). L.done() puts everything back exactly as it was (the eye, the
-     sizes, the fog, the shadows' fit, what was hidden) and draws the stage once; the turn's clock restarts, so nothing jumps. No animation is stepped meanwhile.
+     sizes, the fog, the lights, the exposure, the shadows' fit, what was hidden) and draws the stage once; the turn's clock restarts, so nothing jumps. No animation is stepped meanwhile.
      R3.s6ok(): the town stands (not being built, not coming down), so a picture can be made without cutting its arrival short */
   R3.s6ok=()=>!!world&&!RV&&!PRE&&!R3.busy;
   R3.s6lens=(W,H,o={})=>{const V=THREE.Vector3,pr=renderer.getPixelRatio(),sz=renderer.getSize(new THREE.Vector2()),vw=camera.view&&camera.view.enabled?{...camera.view}:null,
       was={p:camera.position.clone(),q:camera.quaternion.clone(),a:camera.aspect,n:camera.near,f:camera.far,k:sun.userData.k,bg:scene.background,fn:scene.fog&&scene.fog.near,ff:scene.fog&&scene.fog.far,
-        cc:renderer.getClearColor(new THREE.Color()),ca:renderer.getClearAlpha()},hid=[],off=x=>{if(x.visible){x.visible=false;hid.push(x)}},
+        cc:renderer.getClearColor(new THREE.Color()),ca:renderer.getClearAlpha(),hi:hemi.intensity,hg:hemi.groundColor.clone(),ex:renderer.toneMappingExposure},hid=[],off=x=>{if(x.visible){x.visible=false;hid.push(x)}},
       t=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),[FW,FH]=o.vo||[W,H],need=Math.max(N*1.08/(2*t),N*1.5/(2*t*FW/FH))*(world.userData.peak?1.15:1),
       tg=new V(0,-N*.22+mtDY,0),az=Math.atan2(was.p.x-controls.target.x,was.p.z-controls.target.z)-Math.PI/4,L={birds:0,glow:bloom.enabled};R3.busy=L;
     scene.children.forEach(x=>{if(x!==world&&!x.isLight)off(x)});world.children.forEach(x=>{if(x.renderOrder===6)off(x)});@BIRD3D@
     scene.background=null;if(scene.fog){scene.fog.near=1e6;scene.fog.far=2e6}
+    if(o.lift){hemi.intensity*=o.lift[0];renderer.toneMappingExposure*=o.lift[1];hemi.groundColor.lerp(new THREE.Color('#ffffff'),o.lift[2])}
     renderer.setPixelRatio(1);renderer.setSize(W,H,false);composer.setPixelRatio(1);composer.setSize(W,H);camera.aspect=FW/FH;if(o.vo)camera.setViewOffset(FW,FH,o.vo[2],o.vo[3],W,H);else camera.clearViewOffset();
     resetPose(camera,need);camera.position.y+=mtDY;if(o.low){const s=new THREE.Spherical().setFromVector3(camera.position.sub(tg));s.phi+=o.low;camera.position.setFromSpherical(s).add(tg)}
     camera.position.sub(tg).applyAxisAngle(new V(0,1,0),az).add(tg);camera.lookAt(tg);{const d=camera.position.distanceTo(tg);camera.near=Math.max(.02,d*.02);camera.far=d*4+N*3}
@@ -108,7 +163,7 @@ LENS = r"""
     L.done=()=>{hid.forEach(x=>x.visible=true);@BIRDBACK@scene.background=was.bg;if(scene.fog){scene.fog.near=was.fn;scene.fog.far=was.ff}renderer.setClearColor(was.cc,was.ca);
       renderer.setPixelRatio(pr);renderer.setSize(sz.x,sz.y,false);composer.setPixelRatio(pr);composer.setSize(sz.x,sz.y);camera.aspect=was.a;
       if(vw)camera.setViewOffset(vw.fullWidth,vw.fullHeight,vw.offsetX,vw.offsetY,vw.width,vw.height);else camera.clearViewOffset();
-      camera.position.copy(was.p);camera.quaternion.copy(was.q);camera.near=was.n;camera.far=was.f;camera.updateProjectionMatrix();sun.userData.k=was.k;
+      camera.position.copy(was.p);camera.quaternion.copy(was.q);camera.near=was.n;camera.far=was.f;camera.updateProjectionMatrix();sun.userData.k=was.k;hemi.intensity=was.hi;hemi.groundColor.copy(was.hg);renderer.toneMappingExposure=was.ex;
       if(R3.busy===L)R3.busy=null;lastT=0;if(!document.hidden&&onScreen)draw(performance.now())};
     return L};"""
 
@@ -121,18 +176,18 @@ BIRDDEF = r'''/* [share6] a bird in flight seen from below, wings raised (x,y it
 const s6Bird=(c,x,y,s)=>{c.beginPath();c.moveTo(x-6*s,y+6*s);c.quadraticCurveTo(x-24*s,y-10*s,x-50*s,y-16*s);c.quadraticCurveTo(x-18*s,y-24*s,x,y-3*s);
   c.quadraticCurveTo(x+18*s,y-24*s,x+50*s,y-16*s);c.quadraticCurveTo(x+24*s,y-10*s,x+6*s,y+6*s);c.quadraticCurveTo(x,y+12*s,x-6*s,y+6*s);c.fill()};
 /* [share6] a town with birds in its sky: three birds in a loose line, in the sky nearest the island's top right (in front of a cloud is fine), clear of the island
-   (its cover in I) and of the words above y0; smaller where the sky beside the island is narrow (a flat town), none if there is no room at all */
-const s6Birds=(c,W,I,ix,iy,iw,ih,y0)=>{const free=(x,y,s)=>{if(x-56*s<20||x+56*s>W-20||y-30*s<y0)return false;
+   (its cover in I) and of the words above y0, in the colour col; smaller where the sky beside the island is narrow (a flat town), none if there is no room at all */
+const s6Birds=(c,W,I,ix,iy,iw,ih,y0,col)=>{const free=(x,y,s)=>{if(x-56*s<20||x+56*s>W-20||y-30*s<y0)return false;
       for(let u=-56;u<=56;u+=8)for(let v=-30;v<=16;v+=8){const sx=Math.round(I.sx+(x+u*s-ix)*I.sw/iw),sy=Math.round(I.sy+(y+v*s-iy)*I.sh/ih);
         if(sx>=0&&sy>=0&&sx<I.A.width&&sy<I.A.height&&I.A.data[(sy*I.A.width+sx)*4+3]>8)return false}return true};
   for(const k of [1,.8,.62]){const F=[[0,0,.8],[-80,-36,.66],[-142,10,.56]].map(([x,y,s])=>[x*k,y*k,s*k]);let best=null;
     for(let y=y0;y<iy+ih*.6;y+=12)for(let x=40;x<W-40;x+=12){if(!F.every(([dx,dy,s])=>free(x+dx,y+dy,s)))continue;
       const d=Math.hypot(x-(ix+iw*.8),y-(iy+ih*.12));if(!best||d<best[2])best=[x,y,d]}
-    if(best){c.fillStyle=S6.navy;F.forEach(([dx,dy,s])=>s6Bird(c,best[0]+dx,best[1]+dy,s));return}}};
+    if(best){c.fillStyle=col;F.forEach(([dx,dy,s])=>s6Bird(c,best[0]+dx,best[1]+dy,s));return}}};
 '''
 BIRDS = dict(
     draw=dict(BIRDNOTE=', and the birds (the picture draws its own; L.birds: how many there were)', BIRD3D=HIDE, BIRDBACK='', BIRDDEF=BIRDDEF,
-              BIRDS2D="if(I.birds)s6Birds(c,W,I,ix,iy,iw,ih,L.whoY+24);"),
+              BIRDS2D="if(I.birds)s6Birds(c,W,I,ix,iy,iw,ih,L.whoY+24,th.ink);"),
     big=dict(BIRDNOTE=' (the birds: larger, higher, wings spread, while it lasts)', BIRDBACK='big.forEach(([x,k,y,g])=>{x.scale.setScalar(k);x.position.y=y;g.forEach(([q,r])=>q.rotation.x=r)});',
              BIRD3D="const big=[];world.traverse(x=>{if(!x.userData.bird)return;const g=[];x.traverse(q=>{if(q!==x&&q.isGroup){g.push([q,q.rotation.x]);q.rotation.x=0}});big.push([x,x.scale.x,x.position.y,g]);x.scale.multiplyScalar(2.4);x.position.y+=.4});",
              BIRDDEF='', BIRDS2D=''),
@@ -165,13 +220,17 @@ JS = r"""
 /* ---- [share6] 「まちを送る」 空にうかぶまち: a picture made by the app's own renderer (the town as a floating island cut out of its sky, on a soft sky, with its name,
    the name's characters and what each made, and six of the profile's rows), and a link that builds the same town ---- */
 const S6F='"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif',
-  S6={navy:'#1d3766',coral:'#f2857a',pink:'#fcd7d3',blue:'#d5e8fb',lab:'#4a86c8',cream:'#fffaf1',rule:'#dfe5ec',green:'#dcefd8',pin:'#4e9a5f'},
-  S6SKY={昼:['#86ccf4','#bfe4fa','#eaf7fe'],朝:['#93d2f5','#c8e9fb','#eef8fe'],夕方:['#f6c3a4','#fde2cd','#fff4e8'],夜:['#9fb8e3','#cad9f1','#edf2fb']},
+  /* [share6] the picture's look by the town's time of day (fix_share6b.py --tod): sky (top, middle, bottom), ink (the name, whose town, the birds), halo behind the name [r,g,b,a],
+     cl (the clouds: top, base, opacity), lb (the label: ground, type), sp (the rays beside the name), lift (the town lit up for the picture, see R3.s6lens; null: as on the stage),
+     pal (the card: navy its type, pt the tags' type, pink / blue the first / second person's tags (blue the month's too), green and pin the place tags, lab the rows' labels, cream its ground, rule its lines)@THNOTE@ */
+  S6TH=@S6TH@,
   S6T='名前からできたまち季節時間地形人口シンボル名物月のまち「」＆・0123456789,人●—',
   /* [share6] long wordings and their short form for a tag, used only when a row would not hold the full ones */
   S6SHORT={'雲ひとつない青空':'青空','雪雲の切れ間の青空':'青空','夕やけと一番星':'一番星','月のない新月の星空':'新月の星空','波の静かな凪の海':'凪の海','滝の流れ落ちるまち':'滝','雲の流れる空と鳥':'雲と鳥'};
 /* [share6] the picture's layout, in px of the 1080×1350 picture (fix_share6b.py --layout FILE.json bakes other values in) */
 const S6L=@S6L@;
+/* [share6] the palette (pal) of the picture being drawn */
+let S6;
 const s6Cv=(W,H)=>{const v=document.createElement('canvas');v.width=W;v.height=H;return v};
 const s6Font=(c,wt,px)=>{c.font=`${wt} ${px}px ${S6F}`;return px};
 /* [share6] the largest size up to px at which s fits in w */
@@ -181,8 +240,9 @@ const s6Line=(c,s,x,y,wt,px,col,w)=>{c.textBaseline='alphabetic';c.textAlign='le
    and the empty backdrop; a pixel's cover is how little it changed between black and white. Trimmed to the island (rows and columns with a few covered pixels: a stray snowflake does not count). A small first look finds the
    island; a flat town (more than 1.35 times as wide as high: no mountain; seen from high up it is a thin, wide slab) is seen from a lower eye, by up to 8°, so that its
    houses' sides and its soil show (a town with a mountain, about 1.25, stays as it was). Then only the island is drawn, large (about 2160 px across, at most about
-   3 million pixels), to be scaled down into the picture, never up: it is at I.sx,I.sy, I.sw×I.sh in I.cv (its pixels I.A); I.w×I.h is its size in the view's units */
-const s6Isle=(W,H)=>{let birds=0;const cut=(w,h,o,th)=>{const L=R3.s6lens(w,h,o),cx=(x,y)=>s6Cv(x,y).getContext('2d',{willReadFrequently:true}),a=cx(w,h),b=cx(w,h),e=cx(1,1);
+   3 million pixels), to be scaled down into the picture, never up: it is at I.sx,I.sy, I.sw×I.sh in I.cv (its pixels I.A); I.w×I.h is its size in the view's units.
+   lift: the town lit up for the picture (R3.s6lens's o.lift), or null */
+const s6Isle=(W,H,lift)=>{let birds=0;const cut=(w,h,o,th)=>{const L=R3.s6lens(w,h,o),cx=(x,y)=>s6Cv(x,y).getContext('2d',{willReadFrequently:true}),a=cx(w,h),b=cx(w,h),e=cx(1,1);
     L.draw(a,'#000000');L.draw(b,'#ffffff');L.draw(e,'#ffffff',true);const A=a.getImageData(0,0,w,h),d=A.data;if(L.glow)L.draw(a,'#000000',false,true);L.done();birds=L.birds;
     /* G: the town's colours on black, with its lights' glow where it has one (the glow reaches past the town's edge: there the pixel is as covered as it is bright) */
     const G=L.glow?a.getImageData(0,0,w,h).data:d,B=b.getImageData(0,0,w,h).data,E=e.getImageData(0,0,1,1).data,k=[0,1,2].map(j=>Math.max(1,E[j])),rw=new Uint16Array(h),cl=new Uint16Array(w);
@@ -190,19 +250,20 @@ const s6Isle=(W,H)=>{let birds=0;const cut=(w,h,o,th)=>{const L=R3.s6lens(w,h,o)
       if(al2<.01){d[i]=d[i+1]=d[i+2]=d[i+3]=0;continue}for(let j=0;j<3;j++)d[i+j]=Math.min(255,G[i+j]/al2);d[i+3]=Math.round(al2*255);if(al>.5){rw[(p/w)|0]++;cl[p%w]++}}
     const lo=(v,n)=>{let i=0;while(i<n-1&&v[i]<th)i++;return i},hi=(v,n)=>{let i=n-1;while(i>0&&v[i]<th)i--;return i},x0=lo(cl,w),x1=hi(cl,w),y0=lo(rw,h),y1=hi(rw,h);
     a.putImageData(A,0,0);return {cv:a.canvas,A,x:x0,y:y0,w:Math.max(1,x1-x0+1),h:Math.max(1,y1-y0+1)}};
-  const q=.3,o={},look=()=>cut(Math.round(W*q),Math.round(H*q),o,2);let f=look();if(f.w/f.h>1.35){o.low=Math.min(8,(f.w/f.h-1.35)*40)*Math.PI/180;f=look()}
+  const q=.3,o={lift},look=()=>cut(Math.round(W*q),Math.round(H*q),o,2);let f=look();if(f.w/f.h>1.35){o.low=Math.min(8,(f.w/f.h-1.35)*40)*Math.PI/180;f=look()}
   const X=(f.x-4)/q,Y=(f.y-4)/q,w=(f.w+8)/q,h=(f.h+8)/q,Q=Math.min(2160/w,Math.sqrt(3e6/(w*h)),4096/Math.max(w,h)),
     g=cut(Math.round(w*Q),Math.round(h*Q),{...o,vo:[W*Q,H*Q,X*Q,Y*Q]},Math.round(4*Q));
   return {cv:g.cv,A:g.A,sx:g.x,sy:g.y,sw:g.w,sh:g.h,w:g.w/Q,h:g.h/Q,birds}};
-@BIRDDEF@/* [share6] a soft cloud of round puffs with a flat base, (x,y) its base's middle, s its size */
-const s6Cloud=(c,x,y,s)=>{const g=c.createLinearGradient(0,y-110*s,0,y);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#e4f0fa');c.fillStyle=g;c.beginPath();
-  [[-95,-26,42],[-40,-58,60],[30,-72,70],[95,-38,48],[-10,-30,50]].forEach(([dx,dy,r])=>{c.moveTo(x+dx*s+r*s,y+dy*s);c.arc(x+dx*s,y+dy*s,r*s,0,Math.PI*2)});c.roundRect(x-130*s,y-34*s,270*s,34*s,17*s);c.fill()};
-/* [share6] short yellow strokes sparkling out from the corner (x,y) of the name, at angles q (degrees, screen) */
-const s6Spark=(c,x,y,q)=>{c.strokeStyle='#f7d548';c.lineCap='round';c.lineWidth=12;q.forEach(a=>{const u=Math.cos(a*Math.PI/180),v=Math.sin(a*Math.PI/180);c.beginPath();c.moveTo(x+u*44,y+v*44);c.lineTo(x+u*92,y+v*92);c.stroke()})};
-/* [share6] a tag: (x,y), height h, its parts [text, weight, size, colour (navy if none)] side by side with gap g; returns its width (dry run with draw false) */
+@BIRDDEF@/* [share6] a soft cloud of round puffs with a flat base, (x,y) its base's middle, s its size, cl its colours (top, base) and opacity */
+const s6Cloud=(c,x,y,s,cl)=>{const g=c.createLinearGradient(0,y-110*s,0,y);g.addColorStop(0,cl[0]);g.addColorStop(1,cl[1]);c.fillStyle=g;c.globalAlpha=cl[2];c.beginPath();
+  [[-95,-26,42],[-40,-58,60],[30,-72,70],[95,-38,48],[-10,-30,50]].forEach(([dx,dy,r])=>{c.moveTo(x+dx*s+r*s,y+dy*s);c.arc(x+dx*s,y+dy*s,r*s,0,Math.PI*2)});c.roundRect(x-130*s,y-34*s,270*s,34*s,17*s);c.fill();c.globalAlpha=1};
+/* [share6] short strokes (colour col) sparkling out from the corner (x,y) of the name, at angles q (degrees, screen); star: on a night sky, small four-pointed stars there instead */
+const s6Spark=(c,x,y,q,star,col)=>{c.strokeStyle=c.fillStyle=col;c.lineCap='round';c.lineWidth=12;q.forEach((a,i)=>{const u=Math.cos(a*Math.PI/180),v=Math.sin(a*Math.PI/180);c.beginPath();
+    if(star){const X=x+u*(60+i*14),Y=y+v*(60+i*14),r=26-i*9;for(let k=0;k<8;k++){const f=k*Math.PI/4,d=k%2?r*.36:r;c.lineTo(X+Math.sin(f)*d,Y-Math.cos(f)*d)}c.fill()}else{c.moveTo(x+u*44,y+v*44);c.lineTo(x+u*92,y+v*92);c.stroke()}})};
+/* [share6] a tag: (x,y), height h, its parts [text, weight, size, colour (the tags' type colour if none)] side by side with gap g; returns its width (dry run with draw false) */
 const s6Pill=(c,x,y,h,bg,parts,g,pad,draw=true)=>{let w=pad*2-g;parts.forEach(([s,wt,px])=>{s6Font(c,wt,px);w+=c.measureText(s).width+g});if(!draw)return w;
   c.fillStyle=bg;c.beginPath();c.roundRect(x,y,w,h,h/2);c.fill();c.textBaseline='middle';c.textAlign='left';let cx=x+pad;
-  parts.forEach(([s,wt,px,col])=>{s6Font(c,wt,px);c.fillStyle=col||S6.navy;c.fillText(s,cx,y+h/2+px*.04);cx+=c.measureText(s).width+g});return w};
+  parts.forEach(([s,wt,px,col])=>{s6Font(c,wt,px);c.fillStyle=col||S6.pt;c.fillText(s,cx,y+h/2+px*.04);cx+=c.measureText(s).width+g});return w};
 /* [share6] the profile's value without its reasons in brackets, nested ones too (two people's シンボル keeps both landmarks) */
 const s6Val=k=>{const dt=[...$('prof').querySelectorAll('dt')].find(x=>x.textContent===k);if(!dt)return '';let v=dt.nextElementSibling.textContent;while(/（[^（）]*）/.test(v))v=v.replace(/（[^（）]*）/g,'');return v.trim()};
 /* [share6] what the share is about: the town; its people in the order they were typed in (the town is the same either way); the tags of the characters: each character
@@ -231,19 +292,19 @@ const s6Tags=(c,S,pw)=>{const T=S.T,pill=(q,sh,k)=>[q.who?S6.blue:S6.pink,[[q.sr
   const add=f=>{const [a,b]=best(sh,[...ex,f]);if(a===n&&b===k){ex.push(f);return}if(S.ks.length+ex.length>=3)return;const [n2,k2]=best(true,[...ex,f]);if(n2===n&&k2>=Math.min(k,.9)){sh=true;k=k2;ex.push(f)}};
   if(!T.two&&T.mon)add(mon);for(const s of s6More(S)){if(S.ks.length+ex.length>=3)break;add(q=>more(s,q))}
   return {k,rows:wrap(mk(sh,ex)(k),k)}};
-const s6Card=(c,W,H,S)=>{const L=S6L,T=S.T,sk=S6SKY[T.time]||S6SKY.昼,bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,sk[0]);bg.addColorStop(.55,sk[1]);bg.addColorStop(1,sk[2]);c.fillStyle=bg;c.fillRect(0,0,W,H);
-  const hg=c.createRadialGradient(W/2,240,30,W/2,240,460);hg.addColorStop(0,'rgba(255,255,255,.75)');hg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=hg;c.fillRect(0,0,W,H);
-  s6Cloud(c,120,L.cloudY,L.cloudS);s6Cloud(c,W-110,L.cloudY+20,.82*L.cloudS);
-  /* the label, its type and padding in step with its height */const lk=L.labelH/82;c.letterSpacing=5*lk+'px';s6Font(c,900,40*lk);const lt='名前からできたまち',lw=c.measureText(lt).width+86*lk;c.fillStyle=S6.coral;c.beginPath();c.roundRect((W-lw)/2,L.labelY,lw,L.labelH,L.labelH/2);c.fill();
-  c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(lt,W/2+2.5*lk,L.labelY+L.labelH/2+2*lk);c.letterSpacing='0px';
-  /* the name, as big as fits */const nt=`「${T.name}」`,nf=s6Fit(c,nt,900,L.nameMax,W-260),nw=c.measureText(nt).width;c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle=S6.navy;c.fillText(nt,W/2,L.nameY+nf*.36);
-  s6Spark(c,Math.max(128,W/2-nw/2+24),L.nameY-42,[-128,-168]);s6Spark(c,Math.min(W-128,W/2+nw/2-24),L.nameY-42,[-52,-12]);
-  /* whose town, between two thin lines */c.letterSpacing='6px';const wt=`${S.who} のまち`;s6Fit(c,wt,900,50,W-380);const ww=c.measureText(wt).width;c.textAlign='center';c.fillStyle=S6.navy;c.fillText(wt,W/2+3,L.whoY);c.letterSpacing='0px';
-  {const ll=Math.min(110,(W-ww)/2-60);if(ll>24){c.fillStyle=S6.navy;c.fillRect(W/2-ww/2-26-ll,L.whoY-17,ll,3);c.fillRect(W/2+ww/2+26,L.whoY-17,ll,3)}}
+const s6Card=(c,W,H,S)=>{const L=S6L,T=S.T,th=S6TH[T.time]||S6TH.昼,sk=th.sky,bg=c.createLinearGradient(0,0,0,H);S6=th.pal;bg.addColorStop(0,sk[0]);bg.addColorStop(.55,sk[1]);bg.addColorStop(1,sk[2]);c.fillStyle=bg;c.fillRect(0,0,W,H);
+  const hg=c.createRadialGradient(W/2,240,30,W/2,240,460);hg.addColorStop(0,`rgba(${th.halo})`);hg.addColorStop(1,`rgba(${th.halo.slice(0,3)},0)`);c.fillStyle=hg;c.fillRect(0,0,W,H);@TODSKY@
+  s6Cloud(c,120,L.cloudY,L.cloudS,th.cl);s6Cloud(c,W-110,L.cloudY+20,.82*L.cloudS,th.cl);
+  /* the label, its type and padding in step with its height */const lk=L.labelH/82;c.letterSpacing=5*lk+'px';s6Font(c,900,40*lk);const lt='名前からできたまち',lw=c.measureText(lt).width+86*lk;c.fillStyle=th.lb[0];c.beginPath();c.roundRect((W-lw)/2,L.labelY,lw,L.labelH,L.labelH/2);c.fill();
+  c.fillStyle=th.lb[1];c.textAlign='center';c.textBaseline='middle';c.fillText(lt,W/2+2.5*lk,L.labelY+L.labelH/2+2*lk);c.letterSpacing='0px';
+  /* the name, as big as fits */const nt=`「${T.name}」`,nf=s6Fit(c,nt,900,L.nameMax,W-260),nw=c.measureText(nt).width;c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle=th.ink;c.fillText(nt,W/2,L.nameY+nf*.36);
+  s6Spark(c,Math.max(128,W/2-nw/2+24),L.nameY-42,[-128,-168],th.stars,th.sp);s6Spark(c,Math.min(W-128,W/2+nw/2-24),L.nameY-42,[-52,-12],th.stars,th.sp);
+  /* whose town, between two thin lines */c.letterSpacing='6px';const wt=`${S.who} のまち`;s6Fit(c,wt,900,50,W-380);const ww=c.measureText(wt).width;c.textAlign='center';c.fillStyle=th.ink;c.fillText(wt,W/2+3,L.whoY);c.letterSpacing='0px';
+  {const ll=Math.min(110,(W-ww)/2-60);if(ll>24){c.fillStyle=th.ink;c.fillRect(W/2-ww/2-26-ll,L.whoY-17,ll,3);c.fillRect(W/2+ww/2+26,L.whoY-17,ll,3)}}
   /* the tags' rows, and the card's place: each row after the first makes it taller */const cx=L.cardSide,cw=W-2*L.cardSide,px=cx+L.cardPad,pw=cw-2*L.cardPad,G=s6Tags(c,S,pw),ph=G.rows.length>1?68:76,pp=ph+12,
     ch=L.cardH+(G.rows.length-1)*pp,cy=H-L.cardBottom-ch;
   /* the town, as large as fits between whose town it is and the card (its foot just over the card's edge: a gap below it under 0), then moved up or down by isleDY, on a soft shadow */
-  const I=s6Isle(1200,1100),y0=L.whoY+L.isleTop,y1=cy-L.isleBottom,s=Math.min((W-2*L.isleSide)/I.w,(y1-y0)/I.h,L.isleMax),iw=I.w*s,ih=I.h*s,ix=(W-iw)/2,iy=y1-ih+L.isleDY;
+  const I=s6Isle(1200,1100,th.lift),y0=L.whoY+L.isleTop,y1=cy-L.isleBottom,s=Math.min((W-2*L.isleSide)/I.w,(y1-y0)/I.h,L.isleMax),iw=I.w*s,ih=I.h*s,ix=(W-iw)/2,iy=y1-ih+L.isleDY;
   const sg=c.createRadialGradient(0,0,0,0,0,1);sg.addColorStop(0,'rgba(60,110,165,.26)');sg.addColorStop(1,'rgba(60,110,165,0)');c.save();c.translate(W/2,iy+ih*.8);c.scale(iw*.5,ih*.16);c.fillStyle=sg;c.beginPath();c.arc(0,0,1,0,Math.PI*2);c.fill();c.restore();
   c.save();c.shadowColor='rgba(40,90,140,.16)';c.shadowBlur=36;c.shadowOffsetY=10;c.fillStyle=S6.cream;c.beginPath();c.roundRect(cx,cy,cw,ch,L.cardR);c.fill();c.restore();
   c.imageSmoothingQuality='high';c.drawImage(I.cv,I.sx,I.sy,I.sw,I.sh,ix,iy,iw,ih);@BIRDS2D@
@@ -291,9 +352,10 @@ def load_layout(path):
     return {**LAYOUT, **got}
 
 
-def edits(lay, birds):
+def edits(lay, birds, tod='0'):
     """[(what, old, new)]: each old must occur exactly once in the app"""
-    b = dict(BIRDS[birds], S6L=json.dumps(lay, separators=(',', ':')))
+    b = dict(BIRDS[birds], S6L=json.dumps(lay, separators=(',', ':')), S6TH=json.dumps(TOD[tod], separators=(',', ':'), ensure_ascii=False),
+             TODSKY=TODSKY if tod != '0' else '', THNOTE=", glow (a low sun's glow), stars (a night sky: so many stars, and a moon)" if tod != '0' else '')
     return [
         ('the end of the style sheet', CSS_OLD, CSS_OLD.replace('</style>', CSS + '</style>')),
         ('the button 「このまちを残す」', BTN_OLD, BTN_NEW),
@@ -315,9 +377,10 @@ def main():
     ap.add_argument('--check', action='store_true')
     ap.add_argument('--layout')
     ap.add_argument('--birds', choices=sorted(BIRDS), default='draw')
+    ap.add_argument('--tod', choices=sorted(TOD), default='0')
     a = ap.parse_args()
     t = open(a.src, encoding='utf-8').read()
-    ed = edits(load_layout(a.layout) if a.layout else LAYOUT, a.birds)
+    ed = edits(load_layout(a.layout) if a.layout else LAYOUT, a.birds, a.tod)
     bad = [(what, t.count(old), old) for what, old, _ in ed if t.count(old) != 1]
     for mark in ('[share6]', 'id="s6', 'S6LINK'):
         if mark in t:
@@ -337,7 +400,7 @@ def main():
     for _, old, new in ed:
         t = t.replace(old, new, 1)
     open(out, 'w', encoding='utf-8').write(t)
-    print('wrote', out, '(birds: %s)' % a.birds)
+    print('wrote', out, '(birds: %s, tod: %s)' % (a.birds, a.tod))
 
 
 if __name__ == '__main__':
