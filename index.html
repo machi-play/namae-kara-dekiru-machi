@@ -3147,7 +3147,7 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
       /* nor next to a crossroads, whose corners carry the signal poles */const XRB=c=>c?.t==='road'&&DIRS.filter(([a,b])=>{const m=C[c.i+a]?.[c.j+b];return m&&(m.t==='road'||m.t==='bridge')}).length>=3;
       L.all.filter(c=>c.t==='road').sort(()=>0).forEach(c=>{const tun=DIRS.some(([a,b])=>tunAt(c,a,b));DIRS.forEach(([a,b])=>{const m=C[c.i+a]?.[c.j+b];if(n>=30||!m||m.o?.k!=='b'||q()<.45)return;
         const x0=WX(c.i)+.5,z0=WX(c.j)+.5,ty=topY(c),s=q()<.5?-1:1,px=x0+a*.36+(b?s*.46:0),pz=z0+b*.36+(a?s*.46:0),[c1,c2]=DY[Math.floor(q()*DY.length)];if(tun||XRB(c)||XRB(C[c.i+(b?s:0)]?.[c.j+(a?s:0)])||LP.some(([lx,lz])=>Math.hypot(lx-px,lz-pz)<.24))return;
-        const g=new THREE.Group();g.position.set(px,ty,pz);const pm=new THREE.Mesh(pole,M('#5a4a3c'));pm.castShadow=true;g.add(pm);
+        const g=new THREE.Group();g.userData.banner=1/* [bannertap] a tap on it is the banners' card */;g.position.set(px,ty,pz);const pm=new THREE.Mesh(pole,M('#5a4a3c'));pm.castShadow=true;g.add(pm);
         const fl=new THREE.Group();fl.position.y=.33;fl.rotation.y=Math.atan2(a,b)+Math.PI/2*(a?1:-1)*0;const cm=new THREE.Mesh(cloth,M(c1));cm.castShadow=true;fl.add(cm);
         [.09,-.08].forEach(y=>{const bm=new THREE.Mesh(bandG,M(c2));bm.position.y=y;fl.add(bm);const bk=bm.clone();bk.position.z=-.002;bk.rotation.y=Math.PI;bk.position.x=.116;fl.add(bk)});
         const tb=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.13,4),M('#5a4a3c'));tb.rotation.z=Math.PI/2;tb.position.set(.058,.14,0);fl.add(tb);
@@ -10143,7 +10143,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       {const pp=up.find(q=>q.userData.person);if(pp){fol(pp);return pp.userData.swim?'person_swim':'person'}}
       if(up.length){const cr=up.find(q=>q.userData.rvCar),k=carKey(cr||o);if(k){if(cr)fol(cr);return k}}
       /* a signal at a crossroads; on a fireworks night the launch barge (台船) and the yakatabune on the water (they bob: the card follows) */
-      if(up.some(q=>q.userData.signal))return 'signal';
+      if(up.some(q=>q.userData.signal))return 'signal';if(up.some(q=>q.userData.banner))return 'banners';
       {const b=up.find(q=>q.userData.barge||q.userData.yakata);if(b){fol(b);return b.userData.barge?'barge':'yakata'}}
       const lm=lmCellAt(T,p);
       if(lm){const k=lm.o.ref.lm,x=lmThing(T,k,up[up.length-1],up[up.length-2],i);if(x){if(x[1])fol(x[1]);return x[0]}return k==='zoo'&&T.fx.has('small')?'farm':k}

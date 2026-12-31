@@ -66,3 +66,4 @@ bridgeroad bridgeroad/fix_bridgeroad.py
 bridgewalk bridgewalk/fix_bridgewalk.py
 hokora hokora/fix_hokora.py
 hokwhite hokora/fix_hokwhite.py
+bannertap bannertap/fix_bannertap.py
