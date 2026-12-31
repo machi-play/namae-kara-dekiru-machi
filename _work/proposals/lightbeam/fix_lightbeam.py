@@ -9,7 +9,7 @@ inside it, of the beam's own material and faint each - the user: "it looks like 
   --variant 3  on a tap only (the user: "the two streaks only on a tap", then "a little too fast", "two turns is a bit much", and
                "make the light end pointing out to sea, about 1.3 turns?"): at night the lantern glows as before and no beam shows, and
                nothing turns. A tap brings the two beams out (each layer .3): they sweep --turns times round in --dur seconds, easing in and
-               out, and come to rest with one beam pointing straight out to sea (the mean direction of the sea's cells from the tower);
+               out, and come to rest with one beam pointing straight out to sea, square to the shore (the user: "end at right angles to the island");
                the lens flashes as they arrive, and the light stays there a moment as it fades (1 s).
                Replaces the tap's old single quick sweep; do not apply smallfix2 --part beam or smallfix3 --part beamgap with it.
 usage: fix_lightbeam.py (--check | -o OUT) --src IN [--variant 1|2|3] [--turns N] [--dur SECONDS]"""
@@ -31,7 +31,7 @@ R = [("new THREE.MeshBasicMaterial({color:'#fff3b0',alphaMap:am,transparent:true
      ("m.geometry.translate(0,-3.5,0);m.geometry.scale(.38,1,1);", "m.geometry.translate(0,-3.5,0);m.geometry.scale(.6,1,1);"),
      ("m.geometry.rotateZ(.012);m.rotation.y=a0;pv.add(m);return m});", "m.geometry.rotateZ(.012);m.rotation.y=a0;%s/* [lightbeam] brighter toward its middle, with no line inside it: four narrower copies nested in it, of the beam's own material */[.8,.6,.4,.2].forEach(k=>m.add(new THREE.Mesh(m.geometry.clone().scale(1,k,k),m.material)));pv.add(m);return m});" % ("m.visible=false;/* out of sight until a tap (rxLight) */" if tap else "")),
      ("anim.push(t=>{pv.rotation.y=t*.0009;bms.forEach(m=>{const a=pv.rotation.y+m.rotation.y,f=(((a/(Math.PI*2))%1)+1)%1*NB,b0=Math.floor(f)%NB,v=vis[b0]+(vis[(b0+1)%NB]-vis[b0])*(f-Math.floor(f)),c=Math.cos(a)*sx-Math.sin(a)*sz;m.material.opacity=.32*THREE.MathUtils.smoothstep(v,.3,1)*THREE.MathUtils.smoothstep(c,-.2,.3);m.visible=m.material.opacity>.003})})}}",
-      "/* [lightbeam] the heading at which the first beam points out to sea: where a tap's sweep comes to rest */pv.rotation.y=pv.userData.sea=Math.atan2(-sz,sx)}}" if tap else "anim.push(t=>{pv.rotation.y=t*.0009;})}}"),
+      "/* [lightbeam] the heading at which the first beam points straight out to sea, square to the island's shore (of the four ways along the grid, the one nearest the mean direction of the sea's cells): where a tap's sweep comes to rest */pv.rotation.y=pv.userData.sea=Math.abs(sx)>Math.abs(sz)?(sx>0?0:Math.PI):(sz>0?-Math.PI/2:Math.PI/2)}}" if tap else "anim.push(t=>{pv.rotation.y=t*.0009;})}}"),
      ("each fades out along its length, and shows only while it sweeps out over the sea (over the town the light is out of sight above the roofs), so it reads as a light for ships */", "each fades out along its length ([lightbeam]: %s) */" % ("they show on a tap only" if tap else "they show all the way round as they turn"))]
 if tap:
     R += [("s.renderOrder=4;s.position.copy(pv.position);pv.parent.add(s);return s})()),D=1.7;", "s.renderOrder=4;s.position.copy(pv.position);pv.parent.add(s);return s})()),D=%g;" % a.dur),
