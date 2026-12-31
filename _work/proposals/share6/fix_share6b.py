@@ -206,10 +206,10 @@ const s6Pill=(c,x,y,h,bg,parts,g,pad,draw=true)=>{let w=pad*2-g;parts.forEach(([
 /* [share6] the profile's value without its reasons in brackets, nested ones too (two people's シンボル keeps both landmarks) */
 const s6Val=k=>{const dt=[...$('prof').querySelectorAll('dt')].find(x=>x.textContent===k);if(!dt)return '';let v=dt.nextElementSibling.textContent;while(/（[^（）]*）/.test(v))v=v.replace(/（[^（）]*）/g,'');return v.trim()};
 /* [share6] what the share is about: the town; its people in the order they were typed in (the town is the same either way); the tags of the characters: each character
-   that made something with what it made, characters of one person that made the same thing sharing a tag (who: 0 the first person, 1 the second); the link */
+   that made something with what it made, characters of one person that made the same thing sharing a tag (who: 0 the first person, 1 the second; the first person's tags first); the link */
 const s6About=()=>{const T=town,{hits,lab,n1,b1}=T.s6,[P,Q]=T.two&&T.B.n===n1&&T.B.b===b1&&!(T.A.n===n1&&T.A.b===b1)?[T.B,T.A]:[T.A,T.B],ks=[];
   hits.forEach(h=>{const l=lab(h),who=T.two&&!P.hits.show.includes(h)&&Q.hits.show.includes(h)?1:0;if(!l)return;const q=ks.find(x=>x.lab===l&&x.who===who);
-    if(q){if(!q.src.includes(h.src))q.src+=h.src}else if(!ks.some(x=>x.who===who&&x.src.includes(h.src)))ks.push({src:h.src,lab:l,who})});
+    if(q){if(!q.src.includes(h.src))q.src+=h.src}else if(!ks.some(x=>x.who===who&&x.src.includes(h.src)))ks.push({src:h.src,lab:l,who})});ks.sort((a,b)=>a.who-b.who);
   return {T,ks,P,Q,who:T.two?`${P.n}＆${Q.n}`:P.n,link:location.href.split('#')[0]+'#'+encodeURIComponent((T.two?[P.n,P.b,Q.n,Q.b]:[P.n,P.b]).join('|'))}};
 /* [share6] more tags for a town with fewer than three (green): its landmarks and the sights the app's collection counts in it (「あつめた名所と特殊効果」) that are not on the
    picture yet, then the symbol itself (a green dot and the name), then the town's flower from the profile ([label, value]) */
