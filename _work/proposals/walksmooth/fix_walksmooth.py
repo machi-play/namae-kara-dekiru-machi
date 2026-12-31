@@ -115,18 +115,18 @@ R = {
  'wait': [
   ("/* on a crossing, and waiting at its kerb: in its lane (qo), on its own left half of the zebra;",
    "/* [walksmooth] one waiting at a kerb looked shoved when another came up: it stood until the other had been held up against it for 0.2 s (6-7 cm off), and then the two squeezed past each other, the one standing sliding aside. "
-   "Now the one standing is never drawn into a squeeze. It makes room by itself and early instead: when someone walking (wa) comes within 20 cm, still 8 cm or more off, heading to pass within 9 cm of it, "
+   "Now one that has come to the kerb (2 cm or more on to the crossing's walk) neither starts a squeeze nor is drawn into one. It makes room by itself and early instead: when someone walking (wa) comes within 20 cm, still 8 cm or more off, heading to pass within 9 cm of it, "
    "it steps 5 cm along the kerb away from that one (never nearer the middle of the crossing than the inner lane, 3.5 cm: its own half), and back to its lane when the other is 20 cm away again; "
    "once at rest it does not start to move while anyone is nearer than 8 cm (wn: the nearest) */"
-   "if(w.xw&&w.cv<.1*w.v&&!w.G){let ap=null;w.wn=9;for(const o of P){if(o===w||!o.g.visible)continue;const dx=w.x-o.x,dz=w.z-o.z,d=Math.hypot(dx,dz);if(d<w.wn)w.wn=d;"
+   "if(w.xw&&(w.d>0?w.u:w.s.len-w.u)>.02&&!w.G){let ap=null;w.wn=9;for(const o of P){if(o===w||!o.g.visible)continue;const dx=w.x-o.x,dz=w.z-o.z,d=Math.hypot(dx,dz);if(d<w.wn)w.wn=d;"
    "if(!ap&&o.cv>0&&d<.2&&d>=.08){const ax=Math.sin(o.yaw),az=Math.cos(o.yaw);if(dx*ax+dz*az>0&&Math.abs(dx*az-dz*ax)<.09)ap=o}}"
    "if(w.wa&&(!w.wa.o.g.visible||Math.hypot(w.wa.o.x-w.x,w.wa.o.z-w.z)>.2))w.wa=null;if(!w.wa&&ap)w.wa={o:ap,sd:0}}else w.wa=null;\n            "
    "/* on a crossing, and waiting at its kerb: in its lane (qo), on its own left half of the zebra;"),
   ("s.k==='x'?w.qo:lg*.06;",
    "s.k==='x'?w.qo:lg*.06;/* [walksmooth] (waiting at a kerb: aside from the one coming, see above; and where it is while anyone is within 8 cm of it at rest) */"
-   "if(w.xw&&!o&&w.cv<.1*w.v){if(w.wa){if(!w.wa.sd)w.wa.sd=(w.wa.o.x-w.x)*lx+(w.wa.o.z-w.z)*lz>0?-1:1;L=Math.max(.035,w.qo+.05*w.wa.sd)}if(!w.ovx&&!w.ovz&&w.wn<.08)L=w.ox*lx+w.oz*lz}"),
+   "if(w.xw&&!o&&(w.d>0?w.u:w.s.len-w.u)>.02){if(w.wa){if(!w.wa.sd)w.wa.sd=(w.wa.o.x-w.x)*lx+(w.wa.o.z-w.z)*lz>0?-1:1;L=Math.max(.035,w.qo+.05*w.wa.sd)}if(!w.ovx&&!w.ovz&&w.wn<.08)L=w.ox*lx+w.oz*lz}"),
   ("if(bo&&w.st>200&&(bo.st>200||bo.cv===0||bo.G)){w.sq=bo;if(!bo.sq)bo.sq=w}",
-   "if(bo&&w.st>200&&(bo.st>200||bo.cv===0||bo.G)){w.sq=bo;if(!bo.sq&&/* [walksmooth] (one waiting at a kerb is not drawn into the squeeze: the other goes round it alone, or with no room stands behind it) */!bo.xw)bo.sq=w}"),
+   "if(bo&&w.st>200&&(bo.st>200||bo.cv===0||bo.G)&&/* [walksmooth] (one that has come to a kerb to wait starts no squeeze, and one waiting at a kerb is not drawn into one: the other goes round it alone, or with no room stands behind it) */!(w.xw&&(w.d>0?w.u:w.s.len-w.u)>.02)){w.sq=bo;if(!bo.sq&&!bo.xw)bo.sq=w}"),
   ("{w.sq=o;if(!o.sq)o.sq=w;w.yd=o.G?6000:2500}",
    "{w.sq=o;if(!o.sq&&/* [walksmooth] (not one waiting at a kerb) */!o.xw)o.sq=w;w.yd=o.G?6000:2500}"),
   ("w.amp+=((w.cv>0?.55:0)-w.amp)*Math.min(1,dt/120);",

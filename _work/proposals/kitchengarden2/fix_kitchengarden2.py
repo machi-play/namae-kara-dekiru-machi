@@ -62,7 +62,6 @@ DRAW = r"""  if(u.k==='veg'){/* [kitchengarden2 __TAG__] 家庭菜園 (1 = 10 m;
         else if(k==='imo')row(.04,(a,i)=>[-1,0,1].forEach(e=>S(.022,a+(h(i,e+1)-.5)*.02,e*(R.w*.3+h(i,e+4)*.012),y+.004,e?DG:MG,.5)))
         else if(k==='seed')row(.05,a=>[-1,1].forEach(e=>S(.009,a,e*R.w*.22,y+.003,PG)))
         else if(k==='bush')row(.075,a=>{rp(a,.012,y-.004,a,.012,y+.09,.003,BM);S(.026*G,a,0,y+.03*G,DG,.9);S(.018*G,a,0,y+.064*G,MG)})
-        else if(k==='corn')row(.075,(a,i)=>{const H=.15+h(i,0)*.03;rp(a,0,y-.004,a,0,y+H,.004,MG);[.35,.6,.8].forEach((f,j)=>{const th=h(i,j+1)*6.28;rp(a,0,y+H*f,a+Math.cos(th)*.03,Math.sin(th)*.03,y+H*f+.022,.0045,LG,j)});S(.007,a,0,y+H+.004,'#d9c58c',1.6)})
         else if(k==='mari')row(.06,a=>{S(.013,a,0,y+.005,DG,.6);S(.0095,a,0,y+.014,OR)})
         else if(k==='tunnel'){/* 不織布のトンネル: a white row cover over hoops, its ribs showing */const [s,t]=R.P(0,0),r=R.w/2-.008,ro=T_?0:Math.PI/2;put(at(new THREE.CylinderGeometry(r,r,L-.02,10,1,false,-Math.PI/2,Math.PI).rotateX(-Math.PI/2),s,y-.006,t,ro),WH,{},false);
           row(.085,a=>{const [s1,t1]=R.P(a,0);put(at(new THREE.TorusGeometry(r+.0008,.0018,4,10,Math.PI),s1,y-.006,t1,ro),'#c3c8cf',{},false)})}},
@@ -91,18 +90,18 @@ DRAW = r"""  if(u.k==='veg'){/* [kitchengarden2 __TAG__] 家庭菜園 (1 = 10 m;
       [[-.2,-.06],[.2,-.06],[-.2,.17],[.2,.17]].forEach(([s,t],k)=>two(s,t,...K[k]));
       {const s=-.325,t=-.3;Bx(.13,.15,.11,s,0,t,'#e8e4da');Bx(.15,.012,.13,s,.15,t,'#2b8a6e',false);Bx(.07,.12,.003,s,0,t+.0555,'#c3c8cf',false);Bx(.006,.02,.004,s+.022,.055,t+.057,MU,false);
         rod([s+.085,.012,t+.03],[s+.068,.125,t+.03],.0035,WD);Bx(.004,.03,.022,s+.087,0,t+.03,'#8f989f',false);if(SE==='冬')canes(s+.1,t+.085,false)}
-      can(.3,.33,'#2b8a6e',2.7);Cy(.016,.026,10,.2,0,.31,'#c3c8cf');return true}
+      can(.36,.3,'#2b8a6e',2.7);Cy(.016,.026,10,-.37,0,.3,'#c3c8cf');return true}
     /* 案3: concrete blocks round the soil; ridges along s under black film; at the back a cucumber arch (アーチ支柱: green steel hoops, three bars along them, the vines over it) and a short tomato frame;
        the front ridge under a white tunnel in spring and winter; a green compost bin (コンポスト), the crate, the can and two stepping stones in front */
     Bx(.82,.01,.66,0,0,-.06,SO,false);edge(.416,-.396,.276,.03,.016,'#cfccc4','#bfbbb1',9,.09);
-    {const cs=-.16,ct=-.26,L=.4,Rr=.078,R=ridge(cs,ct,'s',L,.1,false);[-1,-.33,.33,1].forEach(f=>put(at(new THREE.TorusGeometry(Rr,.0032,5,12,Math.PI),cs+f*(L/2-.01),.008,ct,Math.PI/2),PF,{},false));
+    {const cs=-.16,ct=-.26,L=.4,Rr=.1,R=ridge(cs,ct,'s',L,.1,false);[-1,-.33,.33,1].forEach(f=>put(at(new THREE.TorusGeometry(Rr,.0032,5,12,Math.PI),cs+f*(L/2-.01),.008,ct,Math.PI/2),PF,{},false));
       [.5,1.571,2.64].forEach((ph,j)=>rod([cs-L/2+.004,.008+Rr*Math.sin(ph),ct+Rr*Math.cos(ph)],[cs+L/2-.004,.008+Rr*Math.sin(ph),ct+Rr*Math.cos(ph)],.0022,PF,5,j*.4));
       if(SE==='春')[-1,1].forEach(e=>{for(let a=-.16;a<.17;a+=.08)Sb(.012,cs+a,.014,ct+e*(Rr-.012),DG)});
       if(SE==='夏')for(let i=0;i<6;i++)[.35,.85,1.35,1.79,2.29,2.79].forEach((ph,j)=>{const a=cs-L/2+.035+i*.066+(kh(i*9+j)-.5)*.03,c=Math.cos(ph),n=Math.sin(ph);if(kh(i*13+j+50)<.82)Sb(.023,a,.008+(Rr+.004)*n,ct+(Rr+.004)*c,j%2?LG:DG,.75);
         if(n>.7&&kh(i*17+j+90)<.5)rod([a+.02,.008+Rr*n-.008,ct+(Rr-.014)*c],[a+.02,.008+Rr*n-.04,ct+(Rr-.014)*c],.0045,'#2f6b3a')});
       crop(R,{春:'seed',夏:'',秋:'hakusai',冬:'tied'}[SE])}
     if(SE!=='冬')crop(ridge(.24,-.26,'s',.28,.1,false),'tomato');else{ridge(.24,-.26,'s',.28,.1,false);canes(.24,-.345,false)}
-    [[-.1,{春:'seed',夏:'corn',秋:'imo',冬:''}],[.05,{春:'leaf',夏:'leaf',秋:'daikon',冬:'negi'}],[.195,{春:'tunnel',夏:'imo',秋:'spin',冬:'tunnel'}]].forEach(([t,K])=>{const k=K[SE];crop(ridge(0,t,'s',.72,.1,k!=='tunnel'&&k!=='spin'),k)});
+    [[-.1,{春:'seed',夏:'bush',秋:'imo',冬:''}],[.05,{春:'leaf',夏:'leaf',秋:'daikon',冬:'negi'}],[.195,{春:'tunnel',夏:'imo',秋:'spin',冬:'tunnel'}]].forEach(([t,K])=>{const k=K[SE];crop(ridge(0,t,'s',.72,.1,k!=='tunnel'&&k!=='spin'),k)});
     [.31,.39].forEach(t=>Bx(.09,.007,.055,0,0,t,'#cfccc4',false));
     {const s=.31,t=.37;put(at(new THREE.CylinderGeometry(.03,.045,.08,10).translate(0,.04,0),s,0,t),PF);put(at(new THREE.CylinderGeometry(.033,.033,.008,10).translate(0,.004,0),s,.08,t),'#335a3e',{},false)}
     can(-.22,.33,'#c3c8cf',.6);if(SE!=='春')crate(-.32,.36);return true}"""

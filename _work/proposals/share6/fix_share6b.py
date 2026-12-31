@@ -39,6 +39,13 @@ What it adds
     #name|2000-MM-01|name|2000-MM-01 for two (percent-encoded). Opened, the link builds that town at once (the opening steps aside); it is read once
     and taken off the address. Only the month of the date counts (as in the app's form), so any date is read as 2000-MM-01. A hash that is not such a
     link (wrong number of parts, no name, no valid date) is left alone and the normal start screen shows.
+  * the town's own sky (--sky on): what the town's sky has is drawn into the picture's sky, each thing only when the app's own conditions say the town
+    has it: fireworks, the starry sky with the Milky Way and a shooting star, the Big Dipper, the moon in the app's shape (none on a new-moon or
+    starry night), the first star at dusk, snowflakes, and no clouds / a few small clouds for a cloudless / broken-cloud town (the rainbow is already
+    in the island's render). Places come from fixed formulas and the town's seed (no random number is drawn). The app's 3D fireworks are put away
+    while the island is drawn and shown again afterwards.
+  * a night or dusk town lit up for the picture (sets 3) has its street lamps' glow, pools, beams and the bloom turned down for the render, so they do
+    not blow out; all put back afterwards.
 
 Every piece of code put into the app is marked /* [share6] ... */. Every anchor must occur exactly once in IN, else the script stops and names it.
 It refuses to write under /home/user/name-town.
@@ -219,8 +226,8 @@ const s6Sky=(c,W,H,T,th,I,ix,iy,iw,ih,cy)=>{const L=S6L,fx=T.fx,cv=T.cv,n=T.time
     dip=n&&cv.has('dipper');
   if(n&&fx.has('stars')){/* 満天の星 */const g=(cv.has('nomoon')?1:.75)*({夏:1,秋:.75,冬:.45,春:.45}[T.season]||.45);
     /* the Milky Way: a soft band down to the right at 50° through the upper middle (with the Dipper: up the left side, away from it), its glow in patches, fine stars thick along it */
-    c.save();c.translate(dip?W*.2:W*.56,dip?330:470);c.rotate((dip?-50:50)*Math.PI/180);const lg=c.createLinearGradient(0,-190,0,190);[[0,0],[.3,.07],[.5,.2],[.7,.07],[1,0]].forEach(([s,a])=>lg.addColorStop(s,`rgba(196,208,255,${a*g})`));c.fillStyle=lg;c.fillRect(-1100,-190,2200,380);
-    for(let i=0;i<16;i++)dot(-1000+i*130+h(i,1)*80,(h(i,2)-.5)*90,70+h(i,3)*90,'226,230,255',.13*g);
+    c.save();c.translate(dip?W*.2:W*.56,dip?330:470);c.rotate((dip?-50:50)*Math.PI/180);const lg=c.createLinearGradient(0,-190,0,190);[[0,0],[.3,.1],[.5,.27],[.7,.1],[1,0]].forEach(([s,a])=>lg.addColorStop(s,`rgba(196,208,255,${a*g})`));c.fillStyle=lg;c.fillRect(-1100,-190,2200,380);
+    for(let i=0;i<16;i++)dot(-1000+i*130+h(i,1)*80,(h(i,2)-.5)*90,70+h(i,3)*90,'226,230,255',.17*g);
     c.fillStyle='#fff6dc';for(let i=0;i<520;i++){c.globalAlpha=(.3+.6*h(i,9))*(.5+g*.5);c.beginPath();c.arc((h(i,4)-.5)*2200,(h(i,5)+h(i,6)+h(i,7)-1.5)*150,.7+h(i,8)*1.5,0,7);c.fill()}c.globalAlpha=1;c.restore();
     c.fillStyle='#fff6dc';for(let i=0;i<170;i++){const x=h(i,10)*W,y=h(i,11)*cy;if(inb(x,y,6))continue;c.globalAlpha=.4+.55*h(i,12);c.beginPath();c.arc(x,y,1+h(i,13)*2.1,0,7);c.fill()}c.globalAlpha=1;
     /* 流れ星: a thin white streak down the top left corner, its tail fading behind its head */const mg=c.createLinearGradient(236,40,112,128);mg.addColorStop(0,'rgba(255,255,255,0)');mg.addColorStop(1,'rgba(255,255,255,.95)');
@@ -229,10 +236,10 @@ const s6Sky=(c,W,H,T,th,I,ix,iy,iw,ih,cy)=>{const L=S6L,fx=T.fx,cv=T.cv,n=T.time
     const mx=dip?104:W-104,my=306,k=.9,m=s6Cv(256,256),g=m.getContext('2d'),thin=cv.has('crescent');{const g=c.createRadialGradient(mx,my,10,mx,my,200);[[0,1],[.2,.55],[.45,.22],[.75,.06],[1,0]].forEach(([s,a])=>g.addColorStop(s,`rgba(255,240,196,${a*(thin?.24:.36)})`));c.fillStyle=g;c.fillRect(mx-200,my-200,400,400)}
     g.fillStyle='#fff6d6';g.beginPath();g.arc(128,128,40,0,7);g.fill();g.globalCompositeOperation='destination-out';g.beginPath();thin?g.arc(112,120,38,0,7):g.arc(106,114,36,0,7);g.fill();
     c.save();c.shadowColor='rgba(255,240,200,.85)';c.shadowBlur=18;c.drawImage(m,mx-128*k,my-128*k,256*k,256*k);c.restore()}
-  if(dip){/* 北斗七星: the app's figure (its eight points turned as there, the Pole Star last), as large as fits in open sky: clear of the words, the island and the clouds; the highest such place, then the rightmost */
+  if(dip){/* 北斗七星: the app's figure (its eight points turned as there, the Pole Star last), as large as fits in open sky: clear of the words, the marks beside the name, the island and the clouds; the highest such place (beside a short name, else beside the island), then the rightmost */
     const R=[[0,0],[.075,.02],[.14,.055],[.2,.08],[.215,.15],[.3,.165],[.31,.09],[.36,-.285]].map(([x,y])=>[y+.285,.36-x]),
-      ok=(x,y)=>x>24&&x<W-24&&y>24&&y<cy-20&&!inb(x,y,16)&&![[0,0],[14,0],[-14,0],[0,14],[0,-14]].some(([a,b])=>isle(x+a,y+b))&&!cls.some(([a,b,s])=>Math.abs(x-a)<150*s&&y>b-160*s&&y<b+12);
-    let P=null;for(const u of [430,380,330,280,240]){for(let y=L.whoY+34;y<iy+ih*.45&&!P;y+=10)for(let x=W-30-.45*u;x>=30&&!P;x-=10)if(R.every(([a,b])=>ok(x+a*u,y+b*u)))P=[x,y,u];if(P)break}
+      mk=[Math.max(128,W/2-nw/2+24),Math.min(W-128,W/2+nw/2-24)],ok=(x,y)=>x>24&&x<W-24&&y>24&&y<cy-20&&!inb(x,y,16)&&Math.hypot(x-104,y-306)>80&&!mk.some(m=>Math.abs(x-m)<70&&Math.abs(y-L.nameY+50)<70)&&![[0,0],[14,0],[-14,0],[0,14],[0,-14]].some(([a,b])=>isle(x+a,y+b))&&!cls.some(([a,b,s])=>Math.abs(x-a)<150*s&&y>b-160*s&&y<b+12);
+    let P=null;for(const u of [430,380,330,280,240]){for(let y=L.labelY+L.labelH+24;y<iy+ih*.45&&!P;y+=10)for(let x=W-30-.45*u;x>=30&&!P;x-=10)if(R.every(([a,b])=>ok(x+a*u,y+b*u)))P=[x,y,u];if(P)break}
     if(!P)P=[W-150,36,240];const Q=R.map(([a,b])=>[P[0]+a*P[2],P[1]+b*P[2]]);c.strokeStyle='rgba(150,170,230,.55)';c.lineWidth=2;c.beginPath();Q.slice(0,7).forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();
     Q.forEach(([x,y])=>{dot(x,y,13,'255,248,230',.5);c.fillStyle='#fff8e6';c.beginPath();c.arc(x,y,4.2,0,7);c.fill()})}
   cls.forEach(([x,y,s])=>s6Cloud(c,x,y,s,th.cl));
