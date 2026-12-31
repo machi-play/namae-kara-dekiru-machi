@@ -89,20 +89,20 @@ KIDS = r'''
         const RG=KP.rungs,LV=v=>v<=0?[g,TS]:v>=7?[PT,DB]:[RG[v-1][0]+.003,RG[v-1][1]-.004],LVc=v=>{const a=Math.floor(v),A=LV(a),B=LV(Math.min(7,a+1));return [lerp(A[0],B[0],v-a),lerp(A[1],B[1],v-a)]},
           /* the handrails: up from the ground to the bend hb, then up to where they run into the back posts ht */
           [hb,ht]=KP.hand,RL=y=>y<=hb[1]?hb[2]:lerp(hb[2],ht[2],(y-hb[1])/(ht[1]-hb[1])),
-          /* the run back, as a line on the ground: from the landing ahead and round (a half circle) to the middle of the open ground between the slide's posts and the swings' rail,
-             along it, and round behind the ladder (a half circle that keeps 30 cm from the back fence) to the standing spot; in 4 mm pieces, with the length so far */
-          RP=(()=>{const r1=(SS-e4-KP.railS)/4+e4/2,tc=TS-.012,r2=cl(tc-KP.fenceB-.034,.03,r1),C=[],P=[];
-            for(let i=0;i<=24;i++){const a=Math.PI*i/24;C.push([SS-r1+r1*Math.cos(a),TE+r1*Math.sin(a)])}for(let i=0;i<=24;i++){const a=Math.PI*(1+i/24);C.push([SS-r2+r2*Math.cos(a),tc+r2*Math.sin(a)])}C.push([SS,TS]);
-            let L=0;const cd=C.map((p,i)=>i?L+=Math.hypot(p[0]-C[i-1][0],p[1]-C[i-1][1]):0),n=Math.ceil(L/.004);
-            for(let i=0,j=1;i<=n;i++){const d=L*i/n;while(j<C.length-1&&cd[j]<d)j++;const f=(d-cd[j-1])/(cd[j]-cd[j-1]);P.push([lerp(C[j-1][0],C[j][0],f),lerp(C[j-1][1],C[j][1],f)])}return {P,L,ds:L/n}})(),
-          rpAt=d=>{const x=cl(d,0,RP.L)/RP.ds,i=Math.min(RP.P.length-2,Math.floor(x)),A=RP.P[i],B=RP.P[i+1];return [lerp(A[0],B[0],x-i),lerp(A[1],B[1],x-i)]},
-          rpYaw=d=>{const a=rpAt(d-.012),b=rpAt(d+.012);return Math.atan2(b[0]-a[0],b[1]-a[1])},
-          /* its pace: from a stand up to 1.7 m/s and down to a stand again (3 m/s2), slower round the curves (2.5 m/s2 sideways at most); the speed at each piece's end and the time to it */
-          RV2=.17,RS=(()=>{const n=RP.P.length-1,ds=RP.ds,v=[0],t=[0];for(let i=1;i<n;i++){const d=i*ds,k=Math.abs(Math.atan2(Math.sin(rpYaw(d+ds)-rpYaw(d-ds)),Math.cos(rpYaw(d+ds)-rpYaw(d-ds))))/(2*ds);
-              v.push(Math.min(RV2,Math.sqrt(.25/Math.max(k,1e-6)),Math.sqrt(v[i-1]**2+.6*ds)))}v.push(0);for(let i=n-1;i>0;i--)v[i]=Math.min(v[i],Math.sqrt(v[i+1]**2+.6*ds));
-            for(let i=0;i<n;i++)t.push(t[i]+2*ds/(v[i]+v[i+1]));return {v,t,T:t[n]}})(),
+          /* the run back, as a line on the ground: from the landing 15 cm straight on, round to the left (a half circle) into the open ground between the slide and the swings' rail,
+             back along the slide, and round behind the ladder (a half circle that keeps 34 cm from the back fence's line) to come up straight to the standing spot. Its radius is
+             the room behind the ladder, at most what puts the way back midway between the slide's posts and the rail. at(d): the spot d along it; tan(d): the way it heads there
+             (turning left, so it falls from 0 to -2 pi); k(d): how sharply it bends */
+          RP=(()=>{const tc=TS-.014,ta=TE+.015,r=Math.min((SS-e4-KP.railS)/4+e4/2,tc-KP.fenceB-.034),d1=.015,d2=d1+Math.PI*r,d3=d2+ta-tc,d4=d3+Math.PI*r,arc=(c,a)=>[SS-r+r*Math.cos(a),c+r*Math.sin(a)];
+            return {L:d4+.014,at:d=>d<=d1?[SS,TE+d]:d<d2?arc(ta,(d-d1)/r):d<=d3?[SS-2*r,ta-(d-d2)]:d<d4?arc(tc,Math.PI+(d-d3)/r):[SS,tc+d-d4],
+              tan:d=>d<=d1?0:d<d2?-(d-d1)/r:d<=d3?-Math.PI:d<d4?-Math.PI-(d-d3)/r:-2*Math.PI,k:d=>d>d1&&d<d2||d>d3&&d<d4?1/r:0}})(),
+          /* the body turns a little ahead of and behind the line's own turning (over 12 cm each way), so it never starts or stops turning at once */
+          rpAt=RP.at,rpYaw=d=>(RP.tan(d-.012)+2*RP.tan(d)+RP.tan(d+.012))/4,
+          /* its pace: from a stand up to 1.7 m/s and down to a stand again (3 m/s2), slower round the curves (2.5 m/s2 sideways at most); in 4 mm pieces, the speed at each piece's end and the time to it */
+          RV2=.17,RS=(()=>{const n=Math.ceil(RP.L/.004),ds=RP.L/n,v=[0],t=[0];for(let i=1;i<n;i++)v.push(Math.min(RV2,Math.sqrt(.25/Math.max(RP.k(i*ds),1e-6)),Math.sqrt(v[i-1]**2+.6*ds)));v.push(0);
+            for(let i=n-1;i>0;i--)v[i]=Math.min(v[i],Math.sqrt(v[i+1]**2+.6*ds));for(let i=0;i<n;i++)t.push(t[i]+2*ds/(v[i]+v[i+1]));return {v,t,ds,T:t[n]}})(),
           /* how far along it is at time tt, and how fast */
-          runAt=tt=>{const {v,t}=RS;let i=0;while(i<t.length-2&&t[i+1]<tt)i++;const x=cl(tt-t[i],0,t[i+1]-t[i]),a=(v[i+1]-v[i])/(t[i+1]-t[i]);return [i*RP.ds+v[i]*x+a*x*x/2,v[i]+a*x]},
+          runAt=tt=>{const {v,t}=RS;let i=0;while(i<t.length-2&&t[i+1]<tt)i++;const x=cl(tt-t[i],0,t[i+1]-t[i]),a=(v[i+1]-v[i])/(t[i+1]-t[i]);return [i*RS.ds+v[i]*x+a*x*x/2,v[i]+a*x]},
           /* its steps: each lands (the hips at D[k], the foot at F[k], a little ahead of them) as the other foot is about to leave; 36 cm long, the first two and the last two shorter;
              the right foot goes first, and the last two land side by side at the standing spot */
           ST2=(()=>{const m=Math.max(1,Math.round(RP.L/.036-2.2)),w=[.4,.7,...Array(m).fill(1),.7,.4],u=RP.L/(m+2.2),D=[0],F=[0];w.forEach((x,i)=>{D.push(i===w.length-1?RP.L:D[i]+x*u);F.push(i>w.length-3?RP.L:D[i+1]+.45*x*u)});return {D,F,n:w.length}})(),
@@ -111,9 +111,9 @@ KIDS = r'''
           /* the slide down: a push off the level start, the slope at 2.2 m/s2 from 0.5 m/s, the exit slowing to a stop with the hips 4 mm short of its end */
           sv0=.05,sa=.218,sL=(C2-C1)/Math.cos(AS),sT=(-sv0+Math.sqrt(sv0*sv0+2*sa*sL))/sa,sD=C3-.004-C2,sX=2*sD/(sv0+sa*sT),
           PH=[['climb',3.04],['deck',.6],['sit',.5],['duck',1],['wait',.3],['push',.35],['down',sT],['out',sX],['stand',.8],['run',RS.T],['grab',.45]],LP=PH.reduce((a,b)=>a+b[1],0),
-          /* a leg lying along the platform or the chute from the hips at (t,y): straight on from the hips' own slope, raised (about the hip) where the bed rises under it,
-             in the air past the exit's end; its ankle (the knee bent up a little) */
-          lay=(t,y)=>{let A=t<C1-.001||t>C2+.001?0:-AS;const lo=a=>[.0165,.033].some(l=>{const x=t+l*Math.cos(a),fl=x>C3+.002?g:bedY(x);return y+l*Math.sin(a)<fl+.006});
+          /* a leg lying along the platform or the chute from the hips at (t,y): lowered (about the hip, at most to the run's slope) until it rests 6 mm over the bed under it,
+             so it tips over the start's edge as the hips come to it; level along the exit and in the air past its end; its ankle (the knee bent up a little) */
+          lay=(t,y)=>{let A=-AS*(1-sm(t,C2-.02,C2+.001));const lo=a=>[.0165,.033].some(l=>{const x=t+l*Math.cos(a),fl=x>C3+.002?g:bedY(x);return y+l*Math.sin(a)<fl+.006});
             if(lo(A)){let a=A,b=Math.PI/2;for(let n=0;n<20;n++){const m=(a+b)/2;if(lo(m))a=m;else b=m}A=b}return [t+.031*Math.cos(A),y+.031*Math.sin(A),A]},
           /* the hands: on the side rails' lower bars beside the shoulders, or on the tops of the chute's edges beside the hips */
           rail=(th,pt)=>[0,1].map(e=>[SS+(e?-1:1)*HX,PT+GH/2,Math.min(th+.012+.03*Math.sin(pt),ST+.029)]),

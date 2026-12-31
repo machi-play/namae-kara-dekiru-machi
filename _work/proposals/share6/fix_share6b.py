@@ -8,7 +8,8 @@
   python3 fix_share6b.py ... --birds draw|big|off          how the town's birds show in the picture (see BIRDS; default draw)
 
 What it adds
-  * a button 「まちを送る」 beside 「このまちを残す」 (a generic share icon; it is dimmed until a town is there) and a sheet in the cards' cream with the
+  * a button 「まちを送る」 beside 「このまちを残す」 (a generic share icon; it is dimmed until the town stands: while a town is built and comes down it
+    waits, so the arrival and the tour after it are never cut short) and a sheet in the cards' cream with the
     picture and the buttons 送る (where the system's share sheet takes a file: phones) or 保存 (elsewhere), 文とリンクをコピー and 閉じる.
   * the picture, 4:5 (1080×1350): a soft sky, a coral label 「名前からできたまち」, the town's name big in navy in 「」, whose town it is between two thin
     lines, the town cut out of its sky as a floating island, and a cream card with the tags and six of the profile's rows
@@ -25,7 +26,8 @@ What it adds
   * fewer than three tags (next_week.md item 13: a town with one landmark had only two): the row is filled up to three, in this order, with the month
     tag, the town's places (green dot: its landmarks and collected sights that are not on the picture yet, then the symbol itself), then the town's
     flower from the profile (green, 「町の花 すずらん」). For such a third tag the long wordings may be shortened and the row may shrink to 90%.
-  * the post text 「わたしの名前からできたまちは「…」。「翔」は空をわたる鳥、… #名前からできるまち」 and the link: #name|2000-MM-01, or
+  * the post text 「わたしの名前からできたまちは「…」。「翔」は空をわたる鳥、… #名前からできるまち」 (two people: 「AのまちとBのまちがつながりました。
+    ふたりの名前からできたまちは…」; the first two meanings) and the link: #name|2000-MM-01, or
     #name|2000-MM-01|name|2000-MM-01 for two (percent-encoded). Opened, the link builds that town at once (the opening steps aside); it is read once
     and taken off the address. Only the month of the date counts (as in the app's form), so any date is read as 2000-MM-01. A hash that is not such a
     link (wrong number of parts, no name, no valid date) is left alone and the normal start screen shows.
@@ -57,12 +59,12 @@ LAYOUT = dict(
 # ---------------------------------------------------------------- CSS, the button, the sheet
 CSS_OLD = ".cocard .coin{max-height:none!important;overflow:visible}\n</style>"
 CSS = r"""/* [share6] 「まちを送る」: its button beside 「このまちを残す」 (dimmed until there is a town); the sheet in the cards' cream: the picture as it will be sent, always whole
-   (its box takes the height the buttons leave, at most 520px, the picture fitted into it), and what to do with it; in a low, wide window (a phone on its side) the buttons go beside it */
-#s6b svg{vertical-align:-3px}#keep:disabled~#s6b{opacity:.45;pointer-events:none}
+   (its box is as high as the 4:5 picture needs at the sheet's width, at most 520px and at most what the buttons leave; the picture is fitted into it), and what to do with it; in a low, wide window (a phone on its side) the buttons go beside it */
+#s6b svg{vertical-align:-3px}#keep:disabled~#s6b{opacity:.45;pointer-events:none}/* (the town put away again) */
 .s6d{border:0;border-radius:20px;padding:0;background:#fffaf2;color:#26231e;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 12px 40px rgba(60,40,20,.3)}
 .s6d::backdrop{background:rgba(38,35,30,.78)}
 .s6in{display:flex;flex-direction:column;gap:12px;padding:16px;box-sizing:border-box;max-height:calc(100dvh - 24px)}
-.s6p{position:relative;flex:0 1 520px;min-height:120px;background:#f3e6d3;border-radius:14px}
+.s6p{position:relative;flex:0 1 min(520px,calc((min(520px,100vw - 24px) - 52px)*1.25 + 20px));min-height:120px;background:#f3e6d3;border-radius:14px}
 .s6p>*{position:absolute;inset:10px;margin:auto;max-width:calc(100% - 20px);max-height:calc(100% - 20px);border-radius:8px;box-shadow:0 4px 14px rgba(80,50,20,.2)}
 @media (orientation:landscape) and (max-height:500px){.s6d{width:min(720px,calc(100vw - 24px))}.s6in{display:grid;grid-template:1fr/minmax(0,1fr) 15em;height:calc(100dvh - 24px)}.s6d .btns{align-self:start}}
 .s6d .btns{margin:0}.s6d .btn{background:#fff;color:#26231e;border-color:#26231e}.s6d .btn.main{background:#d65f1c;border-color:#d65f1c;color:#fff;font-size:17px}
@@ -70,7 +72,7 @@ CSS = r"""/* [share6] 「まちを送る」: its button beside 「このまち�
 """
 
 BTN_OLD = '<button class="btn" type="submit" id="keep" disabled>このまちを残す</button>'
-BTN_NEW = BTN_OLD + '\n      <!-- [share6] --><button class="btn" type="button" id="s6b">%s まちを送る</button>' % ICON
+BTN_NEW = BTN_OLD + '\n      <!-- [share6] --><button class="btn" type="button" id="s6b" disabled>%s まちを送る</button>' % ICON
 
 FOOT_OLD = '<p class="foot">漢字データ：'
 DIALOG = ('<!-- [share6] the sheet of 「まちを送る」 --><dialog class="s6d" id="s6d" aria-label="まちを送る"><form method="dialog" class="s6in">\n'
@@ -88,8 +90,10 @@ LENS = r"""
      lights (backdrop, dome, sun, moon, stars), the clouds and the haze@BIRDNOTE@; the fog too.
      L.draw(c,bg,empty,glow) draws it on the plain colour bg into the 2D context c (empty: the backdrop alone; glow: with the lights' bloom, where the town has it: L.glow;
      without, an edge stays crisp whatever the backdrop). L.done() puts everything back exactly as it was (the eye, the
-     sizes, the fog, the shadows' fit, what was hidden) and draws the stage once; the turn's clock restarts, so nothing jumps. No animation is stepped meanwhile */
-  R3.s6lens=(W,H,o={})=>{R3.rvStop();const V=THREE.Vector3,pr=renderer.getPixelRatio(),sz=renderer.getSize(new THREE.Vector2()),vw=camera.view&&camera.view.enabled?{...camera.view}:null,
+     sizes, the fog, the shadows' fit, what was hidden) and draws the stage once; the turn's clock restarts, so nothing jumps. No animation is stepped meanwhile.
+     R3.s6ok(): the town stands (not being built, not coming down), so a picture can be made without cutting its arrival short */
+  R3.s6ok=()=>!!world&&!RV&&!PRE&&!R3.busy;
+  R3.s6lens=(W,H,o={})=>{const V=THREE.Vector3,pr=renderer.getPixelRatio(),sz=renderer.getSize(new THREE.Vector2()),vw=camera.view&&camera.view.enabled?{...camera.view}:null,
       was={p:camera.position.clone(),q:camera.quaternion.clone(),a:camera.aspect,n:camera.near,f:camera.far,k:sun.userData.k,bg:scene.background,fn:scene.fog&&scene.fog.near,ff:scene.fog&&scene.fog.far,
         cc:renderer.getClearColor(new THREE.Color()),ca:renderer.getClearAlpha()},hid=[],off=x=>{if(x.visible){x.visible=false;hid.push(x)}},
       t=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),[FW,FH]=o.vo||[W,H],need=Math.max(N*1.08/(2*t),N*1.5/(2*t*FW/FH))*(world.userData.peak?1.15:1),
@@ -136,7 +140,7 @@ BIRDS = dict(
 
 # ---------------------------------------------------------------- what the making-of show found, kept for the picture
 SHOWN_OLD = ".slice(0,8);\n  /* one character at a time"
-SHOWN_NEW = ".slice(0,8);/* [share6] for the share picture: the characters the show names, their wording, and who was typed in first */T.s6={hits,lab,n1:v.n1,b1:v.b1};\n  /* one character at a time"
+SHOWN_NEW = ".slice(0,8);/* [share6] for the share picture: the characters the show names, their wording, and who was typed in first; 「まちを送る」 waits until the town stands */T.s6={hits,lab,n1:v.n1,b1:v.b1};$('s6b').disabled=true;\n  /* one character at a time"
 
 # ---------------------------------------------------------------- the link: read once at the start, taken off the address, the town built when the page is ready
 LINK_OLD = "let mode='two';\n"
@@ -147,6 +151,8 @@ const S6LINK=(()=>{if(location.hash.length<2)return null;let p;try{p=decodeURICo
   if(p.length!==2&&p.length!==4)return null;const q=p.map((s,i)=>{if(i%2===0)return [...norm(s)].slice(0,24).join('');const m=/^\\d{4}-(\\d\\d)-\\d\\d$/.exec(s);return m&&+m[1]>=1&&+m[1]<=12?`2000-${m[1]}-01`:''});
   if(q.some(s=>!s))return null;try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){}return q})();
 """
+STAND_OLD = "dn.hidden=false;R3.co&&R3.co.go(T,hits,lab,()=>tok===mkTok);"
+STAND_NEW = STAND_OLD + "/* [share6] the town stands: it can be sent */$('s6b').disabled=false;"
 OPEN_OLD = "  cta.addEventListener('click',()=>close(true));\n"
 OPEN_NEW = "  cta.addEventListener('click',()=>close(true));\n  /* [share6] a town sent as a link: the opening steps aside at once */if(S6LINK)close(false);\n"
 END_OLD = "renderSaved();setMode('one');\n}\n</script>"
@@ -222,7 +228,7 @@ const s6Tags=(c,S,pw)=>{const T=S.T,pill=(q,sh,k)=>[q.who?S6.blue:S6.pink,[[q.sr
     best=(sh,ex)=>{const m=mk(sh,ex);for(let n=1;n<=3;n++)for(const k of [1,.95,.9,.85,.8])if(wrap(m(k),k).length<=n)return [n,k];let k=.75;while(k>.4&&wrap(m(k),k).length>3)k-=.05;return [3,k]};
   let sh=false,ex=[],[n,k]=best(sh,ex);if(n>1||k<1){sh=true;[n,k]=best(sh,ex)}
   /* one more tag: only if the rows and the size stay; with fewer than three tags the long wordings may be shortened for it, and the row may go down to 90% */
-  const add=f=>{const [a,b]=best(sh,[...ex,f]);if(a===n&&b===k){ex.push(f);return}if(S.ks.length+ex.length>=3)return;const [c,d]=best(true,[...ex,f]);if(c===n&&d>=Math.min(k,.9)){sh=true;k=d;ex.push(f)}};
+  const add=f=>{const [a,b]=best(sh,[...ex,f]);if(a===n&&b===k){ex.push(f);return}if(S.ks.length+ex.length>=3)return;const [n2,k2]=best(true,[...ex,f]);if(n2===n&&k2>=Math.min(k,.9)){sh=true;k=k2;ex.push(f)}};
   if(!T.two&&T.mon)add(mon);for(const s of s6More(S)){if(S.ks.length+ex.length>=3)break;add(q=>more(s,q))}
   return {k,rows:wrap(mk(sh,ex)(k),k)}};
 const s6Card=(c,W,H,S)=>{const L=S6L,T=S.T,sk=S6SKY[T.time]||S6SKY.昼,bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,sk[0]);bg.addColorStop(.55,sk[1]);bg.addColorStop(1,sk[2]);c.fillStyle=bg;c.fillRect(0,0,W,H);
@@ -255,9 +261,9 @@ const s6Text=S=>{const T=S.T,why=S.ks.reduce((a,q)=>{const p=a.find(x=>x.lab===q
 let s6S=null,s6B=null,s6U='';
 const s6File=()=>new File([s6B],`${s6S.T.name}.png`,{type:'image/png'});
 const s6Show=async()=>{const S=s6S;if(document.fonts)await Promise.all(['700','900'].map(w=>document.fonts.load(`${w} 40px "Zen Maru Gothic"`,S6T+S.who+S.T.name+S.ks.map(q=>q.src+q.lab).join('')+s6More(S).join('')+'町の花'))).catch(()=>{});
-  await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));if(S!==s6S||!$('s6d').open||R3.busy)return;const cv=s6Cv(1080,1350);s6Card(cv.getContext('2d'),1080,1350,S);
+  await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));if(S!==s6S||!$('s6d').open||!R3.s6ok())return;const cv=s6Cv(1080,1350);s6Card(cv.getContext('2d'),1080,1350,S);
   cv.toBlob(b=>{if(!b||S!==s6S)return;s6B=b;URL.revokeObjectURL(s6U);s6U=URL.createObjectURL(b);const im=new Image();im.alt=`「${S.T.name}」 ${S.who} のまち`;im.src=s6U;$('s6p').replaceChildren(im)},'image/png')};
-$('s6b').addEventListener('click',()=>{if(!town||!town.s6||R3.busy||!R3.s6lens)return;s6S=s6About();s6B=null;
+$('s6b').addEventListener('click',()=>{if(!town||!town.s6||$('keep').disabled||!R3.s6ok||!R3.s6ok())return;s6S=s6About();s6B=null;
   let can=false;try{can=!!navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.png',{type:'image/png'})]})}catch(e){}$('s6go').hidden=!can;$('s6sv').hidden=can;
   $('s6p').replaceChildren();$('s6d').showModal();s6Show()});
 $('s6go').addEventListener('click',()=>{if(!s6B)return;navigator.share({files:[s6File()],text:s6Text(s6S)+'\n'+s6S.link}).catch(()=>{})});
@@ -294,6 +300,7 @@ def edits(lay, birds):
         ('the KANJIDIC2 footer (the sheet goes before it)', FOOT_OLD, DIALOG + FOOT_OLD),
         ('R3.spin / R3.resetView at the end of the 3D part', LENS_OLD, LENS_OLD + fill(LENS, b)),
         ("the making-of show's characters in build()", SHOWN_OLD, SHOWN_NEW),
+        ('「できました」 (the town stands) in build()', STAND_OLD, STAND_NEW),
         ("let mode='two' at the start of the UI part", LINK_OLD, LINK_NEW),
         ("the opening's cta click", OPEN_OLD, OPEN_NEW),
         ('the last lines of the script', END_OLD, END_NEW),
