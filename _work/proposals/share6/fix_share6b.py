@@ -100,7 +100,7 @@ TOD = {
               夕方=_th(['#f8c198', '#fbd3bd', '#f7cfda'], ink=BROWN, halo=(255, 244, 226, .6), cl=('#fff6ec', '#fbd9c8', 1), lb=DUSKLB, sp='#fff3c4', pal=P_YU),
               夜=_th(['#3c5193', '#6178b6', '#a3b3dd'], ink=CREAM, halo=(150, 170, 235, .35), cl=('#c5d0ee', '#94a6d6', .8), lb=GOLDLB, pal=P_YORU_LIGHT, stars=22)),
     '2': _full(None, None, None),
-    '3': _full([1.1, 1.05, .1], [1.35, 1.1, .2], [2.0, 1.35, .3]),
+    '3': _full([1.1, 1.05, .1, 1, 1], [1.35, 1.1, .2, .8, .85], [2.0, 1.35, .3, .4, .45]),
 }
 # the time's own sky (--tod 1..3): a low sun's glow behind the town (th.glow [x,y,r,'r,g,b',a]); at night stars (th.stars of them; their places follow from a fixed
 # formula: no random number) and a moon with its glow, clear of the name and the clouds
@@ -141,22 +141,23 @@ LENS_OLD = "R3.spin=v=>{controls.autoRotate=v};R3.resetView=()=>{firstFit=true};
 LENS = r"""
   /* [share6] the town alone for the share picture, to be cut out of its sky: W×H pixels, from the starting view's distance and height for that shape (a little further back
      for a mountain's summit), turned to the side the view faces now. o.vo [FW,FH,x,y]: the picture is the part at x,y of a view FW×FH (a close crop of the town drawn
-     large); o.low: the eye lowered by that angle (radians); o.lift [a,b,c]: the town lit up for the picture
-     (the sky's light times a, the exposure times b, the light from below whitened by c; lit windows and lamps glow as they do). While it is open the stage is not drawn, and the sky is put away: everything on the scene but the town and the
+     large); o.low: the eye lowered by that angle (radians); o.lift [a,b,c,d,e]: the town lit up for the picture
+     (the sky's light times a, the exposure times b, the light from below whitened by c; the street lamps' glows, pools and beams times d and the bloom times e,
+     so that the lamps do not blow out into pale blobs under the raised exposure; lit windows and the lighthouse glow as they do). While it is open the stage is not drawn, and the sky is put away: everything on the scene but the town and the
      lights (backdrop, dome, sun, moon, stars), the clouds and the haze@BIRDNOTE@; the fog too.
      L.draw(c,bg,empty,glow) draws it on the plain colour bg into the 2D context c (empty: the backdrop alone; glow: with the lights' bloom, where the town has it: L.glow;
      without, an edge stays crisp whatever the backdrop). L.done() puts everything back exactly as it was (the eye, the
-     sizes, the fog, the lights, the exposure, the shadows' fit, what was hidden) and draws the stage once; the turn's clock restarts, so nothing jumps. No animation is stepped meanwhile.
+     sizes, the fog, the lights, the lamps' glow, the bloom, the exposure, the shadows' fit, what was hidden) and draws the stage once; the turn's clock restarts, so nothing jumps. No animation is stepped meanwhile.
      R3.s6ok(): the town stands (not being built, not coming down), so a picture can be made without cutting its arrival short */
   R3.s6ok=()=>!!world&&!RV&&!PRE&&!R3.busy;
   R3.s6lens=(W,H,o={})=>{const V=THREE.Vector3,pr=renderer.getPixelRatio(),sz=renderer.getSize(new THREE.Vector2()),vw=camera.view&&camera.view.enabled?{...camera.view}:null,
       was={p:camera.position.clone(),q:camera.quaternion.clone(),a:camera.aspect,n:camera.near,f:camera.far,k:sun.userData.k,bg:scene.background,fn:scene.fog&&scene.fog.near,ff:scene.fog&&scene.fog.far,
-        cc:renderer.getClearColor(new THREE.Color()),ca:renderer.getClearAlpha(),hi:hemi.intensity,hg:hemi.groundColor.clone(),ex:renderer.toneMappingExposure},hid=[],off=x=>{if(x.visible){x.visible=false;hid.push(x)}},
+        cc:renderer.getClearColor(new THREE.Color()),ca:renderer.getClearAlpha(),hi:hemi.intensity,hg:hemi.groundColor.clone(),ex:renderer.toneMappingExposure,go:glowMat.opacity,po:poolM.opacity,ld:LDIM.value,bs:bloom.strength},hid=[],off=x=>{if(x.visible){x.visible=false;hid.push(x)}},
       t=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),[FW,FH]=o.vo||[W,H],need=Math.max(N*1.08/(2*t),N*1.5/(2*t*FW/FH))*(world.userData.peak?1.15:1),
       tg=new V(0,-N*.22+mtDY,0),az=Math.atan2(was.p.x-controls.target.x,was.p.z-controls.target.z)-Math.PI/4,L={birds:0,glow:bloom.enabled};R3.busy=L;
     scene.children.forEach(x=>{if(x!==world&&!x.isLight)off(x)});world.children.forEach(x=>{if(x.renderOrder===6)off(x)});@BIRD3D@
     scene.background=null;if(scene.fog){scene.fog.near=1e6;scene.fog.far=2e6}
-    if(o.lift){hemi.intensity*=o.lift[0];renderer.toneMappingExposure*=o.lift[1];hemi.groundColor.lerp(new THREE.Color('#ffffff'),o.lift[2])}
+    if(o.lift){hemi.intensity*=o.lift[0];renderer.toneMappingExposure*=o.lift[1];hemi.groundColor.lerp(new THREE.Color('#ffffff'),o.lift[2]);glowMat.opacity*=o.lift[3];poolM.opacity*=o.lift[3];LDIM.value*=o.lift[3];bloom.strength*=o.lift[4]}
     renderer.setPixelRatio(1);renderer.setSize(W,H,false);composer.setPixelRatio(1);composer.setSize(W,H);camera.aspect=FW/FH;if(o.vo)camera.setViewOffset(FW,FH,o.vo[2],o.vo[3],W,H);else camera.clearViewOffset();
     resetPose(camera,need);camera.position.y+=mtDY;if(o.low){const s=new THREE.Spherical().setFromVector3(camera.position.sub(tg));s.phi+=o.low;camera.position.setFromSpherical(s).add(tg)}
     camera.position.sub(tg).applyAxisAngle(new V(0,1,0),az).add(tg);camera.lookAt(tg);{const d=camera.position.distanceTo(tg);camera.near=Math.max(.02,d*.02);camera.far=d*4+N*3}
@@ -165,7 +166,7 @@ LENS = r"""
     L.done=()=>{hid.forEach(x=>x.visible=true);@BIRDBACK@scene.background=was.bg;if(scene.fog){scene.fog.near=was.fn;scene.fog.far=was.ff}renderer.setClearColor(was.cc,was.ca);
       renderer.setPixelRatio(pr);renderer.setSize(sz.x,sz.y,false);composer.setPixelRatio(pr);composer.setSize(sz.x,sz.y);camera.aspect=was.a;
       if(vw)camera.setViewOffset(vw.fullWidth,vw.fullHeight,vw.offsetX,vw.offsetY,vw.width,vw.height);else camera.clearViewOffset();
-      camera.position.copy(was.p);camera.quaternion.copy(was.q);camera.near=was.n;camera.far=was.f;camera.updateProjectionMatrix();sun.userData.k=was.k;hemi.intensity=was.hi;hemi.groundColor.copy(was.hg);renderer.toneMappingExposure=was.ex;
+      camera.position.copy(was.p);camera.quaternion.copy(was.q);camera.near=was.n;camera.far=was.f;camera.updateProjectionMatrix();sun.userData.k=was.k;hemi.intensity=was.hi;hemi.groundColor.copy(was.hg);renderer.toneMappingExposure=was.ex;glowMat.opacity=was.go;poolM.opacity=was.po;LDIM.value=was.ld;bloom.strength=was.bs;
       if(R3.busy===L)R3.busy=null;lastT=0;if(!document.hidden&&onScreen)draw(performance.now())};
     return L};"""
 
