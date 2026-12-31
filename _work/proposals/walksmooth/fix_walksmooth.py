@@ -21,12 +21,16 @@ at 60 fps, 30 fps and an uneven 16/33/16/50 ms and logging every walker every fr
          pace of a crossing comes and goes over 0.15-0.3 s instead of in one frame.
   pose   a kerb, a doorstep or a stair moved the figure up or down 2.5 cm in one frame: it now takes a tenth of a second; and the look up at
          a cherry tilts over 0.2 s, not in one frame.
+  wait   one waiting at a crossing's kerb looked shoved when another walked up: it stood still until the other had been held up against it
+         (6-7 cm off) for 0.2 s, then slid aside with its legs still. It now makes room by itself and early: when someone walking is within
+         20 cm and heading for where it stands, it steps aside along the kerb, away from the one coming, at the gentle pace of any step aside,
+         as far as there is room. And anyone standing who is moved a little takes small steps instead of sliding.
   shadow the walkers' shadow update built two strings per walker per frame only to compare five whole numbers (16% of all the garbage the
          animation makes, which the collector then stops a frame for): compared as numbers now. Nothing else changes.
 No random draw is added, removed or moved; the rules that keep walkers apart (the step that brings one too near another is not taken) are untouched.
-usage: fix_walksmooth.py (--check | -o OUT) --src IN [--part node,turn,held,kerb,pose,shadow]"""
+usage: fix_walksmooth.py (--check | -o OUT) --src IN [--part node,turn,held,kerb,pose,shadow,wait]"""
 import argparse, os, sys
-ALL = ['node', 'turn', 'held', 'kerb', 'pose', 'shadow']
+ALL = ['node', 'turn', 'held', 'kerb', 'pose', 'shadow', 'wait']
 ap = argparse.ArgumentParser(); ap.add_argument('--src', required=True); ap.add_argument('-o'); ap.add_argument('--check', action='store_true')
 ap.add_argument('--part', default=','.join(ALL))
 a = ap.parse_args()
@@ -104,6 +108,20 @@ R = {
    "and the look up at a cherry tilts over 0.2 s */"
    "{const d=w.y-(w.py??w.y),far=Math.hypot(w.x-(w.px??w.x),w.z-(w.pq??w.z))>.02;w.py=w.y;w.px=w.x;w.pq=w.z;/* (not when it has come back in somewhere else) */w.yo=far||Math.abs(d)>.06?0:(w.yo||0)-(Math.abs(d)>.004?d:0);w.yo-=Math.sign(w.yo)*Math.min(Math.abs(w.yo),.00025*dt)}"
    "w.g.position.set(w.x,w.y+w.yo-L*(1-Math.cos(a)),w.z);w.g.rotation.y=w.yaw+(w.gl||0);w.g.rotation.x+=Math.max(-.0006*dt,Math.min(.0006*dt,(w.pz>0&&w.lk!==undefined?-.12:0)-w.g.rotation.x));"),
+ ],
+ 'wait': [
+  ("/* on a crossing, and waiting at its kerb: in its lane (qo), on its own left half of the zebra;",
+   "/* [walksmooth] one waiting at a kerb looked shoved when another came up: it stood until the other had been held up against it for 0.2 s (6-7 cm off), and then slid aside. "
+   "It now makes room of its own accord, early: as soon as someone walking comes within 20 cm and is heading for where it stands (to pass within 9 cm), it steps aside along the kerb, away from the one coming, "
+   "at the gentle pace of any step aside and as far as there is room; the one coming goes round it or stands beside it as before */"
+   "if(w.xw&&!w.sq&&w.cv===0&&!w.G)for(const o of P){if(o===w||!o.g.visible||!(o.cv>0)||o.G||o.xw)continue;const dx=w.x-o.x,dz=w.z-o.z,ax=Math.sin(o.yaw),az=Math.cos(o.yaw),ah=dx*ax+dz*az;if(ah>0&&ah<.2&&Math.abs(dx*az-dz*ax)<.09){w.sq=o;break}}\n            "
+   "/* on a crossing, and waiting at its kerb: in its lane (qo), on its own left half of the zebra;"),
+  ("let L=o?(pl?(pl>0?-1:1)*(w.yd>0?.08:.07):lg<0?-.07:.07):",
+   "let L=o?(pl?(pl>0?-1:1)*(w.yd>0?.08:.07):/* [walksmooth] (waiting at a kerb: to the side away from the other) */w.xw?((o.x-w.x)*lx+(o.z-w.z)*lz>0?-.07:.07):lg<0?-.07:.07):"),
+  ("w.amp+=((w.cv>0?.55:0)-w.amp)*Math.min(1,dt/120);",
+   "/* [walksmooth] one standing that is moved (a step aside while it waits) takes steps too, smaller ones: it used to slide with its legs still */"
+   "{const st=Math.hypot(w.x-(w.sx??w.x),w.z-(w.sz??w.z));w.sx=w.x;w.sz=w.z;w.sv=!(w.cv>0)&&st>1e-5&&st<.01;if(w.sv)w.ph+=st/(.03*w.sc)}"
+   "w.amp+=((w.cv>0?.55:w.sv?.35:0)-w.amp)*Math.min(1,dt/120);"),
  ],
  'shadow': [
   ("if(h.bx&&h.bx.join()===[i0,i1,j0,j1,yq].join())return;h.bx=[i0,i1,j0,j1,yq];",
