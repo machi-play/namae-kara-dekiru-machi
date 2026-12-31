@@ -148,7 +148,7 @@ DIALOG = ('<!-- [share6] the sheet of 「まちを送る」 --><dialog class="s6
           '</form></dialog>\n')
 
 # ---------------------------------------------------------------- the town drawn alone, inside the 3D closure
-LENS_OLD = "R3.spin=v=>{controls.autoRotate=v};R3.resetView=()=>{firstFit=true};"
+LENS_OLD = "R3.resetView=()=>{firstFit=true};"
 LENS = r"""
   /* [share6] the town alone for the share picture, to be cut out of its sky: W×H pixels, from the starting view's distance and height for that shape (a little further back
      for a mountain's summit), turned to the side the view faces now. o.vo [FW,FH,x,y]: the picture is the part at x,y of a view FW×FH (a close crop of the town drawn
