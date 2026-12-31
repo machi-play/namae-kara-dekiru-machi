@@ -12,7 +12,7 @@ A = "function kindAt(cx,cy){"
 if t.count(A) != 1:
     sys.exit('anchor x%d' % t.count(A))
 J = ("/* TEST ONLY: red marks over the flicker spots */setInterval(()=>{const nm=decodeURIComponent(location.hash.slice(1)).split('|')[0],P=" + json.dumps(P, ensure_ascii=False) + "[nm];if(!P||!TT||world.children.length<50||world.getObjectByName('__mk'))return;"
-     "const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:'#ff1a1a'});g.name='__mk';P.forEach(([x,y,z])=>{const b=new THREE.Mesh(new THREE.SphereGeometry(.035,12,8),m);b.position.set(x,y+.3,z);const s=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.24,6),m);s.position.set(x,y+.15,z);b.raycast=s.raycast=()=>{};g.add(b,s)});world.add(g)},1500);\n    ")
+     "const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:'#ff1a1a'});g.name='__mk';P.forEach(([x,y,z])=>{const b=new THREE.Mesh(new THREE.SphereGeometry(.07,16,10),m);b.position.set(x,y+.55,z);const s=new THREE.Mesh(new THREE.CylinderGeometry(.005,.005,.46,6),m);s.position.set(x,y+.26,z);b.raycast=s.raycast=()=>{};g.add(b,s)});world.add(g)},1500);\n    ")
 t = t.replace(A, J + A)
 if a.check:
     print('ok'); sys.exit()
