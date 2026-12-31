@@ -1234,7 +1234,7 @@ function render3D(T,on,done){if(R3.ready)R3.make(T,on,done);else R3.pending=[T,o
           +(/* the carriageway: large granite pavers (about 40 x 80 cm against the figures) in straight courses across the street, each course half a stone along from the last
                (running bond), a light to mid grey with a gentle tone of its own, thin darker joints; along each kerb one darker course laid lengthwise. The joints keep at least a pixel's
                width and fade out before they come closer than about three pixels apart; a stone's own tone fades into the mean once the stones are only a few pixels across */
-            'bool J=abs(cm.g-.5)<.25;float s=J?vCbP.z:vCbP.x,u=J?f.x:f.y,k=floor(s/.045),t=(u+.37)/.09+.5*mod(k,2.),eg=step(.33,abs(u)),'
+            'bool J=abs(cm.g-.5)<.25;float s=J?vCbP.z:vCbP.x,u=J?f.x:f.y,k=floor(s/.045),t=(u+.37)/.09+.5*mod(k,2.),eg=step(.33,abs(u))*step(cm.g,.75),'/* [cobblex] no kerb course in a crossroads cell (g 1): it has no kerb along its edges */
             +'d1=eg>.5?min(min(fract(s/.09),1.-fract(s/.09))*.09,abs(abs(u)-.33)):min(fract(s/.045),1.-fract(s/.045))*.045,d2=eg>.5?1.:min(fract(t),1.-fract(t))*.09;'
             +'vec2 id=eg>.5?vec2(floor(s/.09),sign(u)*7.):vec2(k,floor(t));float jt=max(cbLn(d1,.045,w),cbLn(d2,.09,w)),fs=1.-smoothstep(.009,.02,w),h1=cbH(id),h2=cbH(id+17.3);'
             +'vec3 st=mix(vec3(.40,.37,.33),vec3(.35,.34,.32),mix(.5,h1,fs))*mix(1.,.86+.28*h2,fs)*(.94+.12*mo)*(1.-.22*eg);'
