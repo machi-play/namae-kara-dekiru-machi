@@ -89,3 +89,5 @@ swingmax swingmax/fix_swingmax.py
 laneslab seams/fix_seams.py --part laneslab --part lanecolour
 bandjoin bandjoin/fix_bandjoin.py
 camspeed camspeed/fix_camspeed.py
+introhold introhold/fix_introhold.py
+azumayalamp azumayalamp/fix_azumayalamp.py --variant 3

@@ -9,11 +9,14 @@ bends and edges; the swing's seats with their boards and chains; the swings' rai
 By day (none at night, none while it snows; in winter in coats, knit caps, scarves and mittens) each 児童公園 has
   - a child on the swing seat by the slide, sitting on its board, a hand on each chain, pumping it high (a 2.85 s pendulum up to 29 degrees); now and then
     it lets the swing die down, rests, and pumps it up again; a tap's push takes over for a while;
-  - a child going round the slide: climbs the ladder rung by rung with a hand on each handrail, crosses the platform, sits behind the sit-down bar,
+  - a child going round the slide: climbs the ladder rung by rung, leaning in, the hands going up the handrails one after the other (first the one across
+    from the stepping foot), the hips rising all the time; crosses the platform, sits behind the sit-down bar,
     leans forward under it and shuffles to the chute's start, slides down (2.2 m/s2 on the run, slowing on the exit), gets off the exit onto its feet,
     and runs back to the ladder: ahead and round in a curve to the middle of the open ground between the slide and the swings' rail, along it, and
     round behind the ladder to its foot, where it puts its hands on the handrails. The run starts from a stand and ends in one (3 m/s2), is slower
     round the curves, the body is turned the way it runs, and each foot stays planted where it landed until it leaves the ground again
+    (42 cm steps with a short moment in the air; the foot rolls onto its toes, kicks up behind and swings through; bent arms swing against the legs;
+    the body leans with the speed, more while speeding up, back while braking, and into the curves)
     (this replaces the old turn on the spot, run to the fence, turn, side-steps);
   - a parent on the bench, turning a little toward the child on the slide.
 No sound, no speech. The colours come from the lot's own generator (q=rng(u.sd), made for this lot and read by nothing after the park), so no draw
@@ -121,7 +124,7 @@ KIDS = r'''
           /* the hands: on the side rails' lower bars beside the shoulders, or on the tops of the chute's edges beside the hips */
           rail=(th,pt)=>[0,1].map(e=>[SS+(e?-1:1)*HX,PT+GH/2,Math.min(th+.012+.03*Math.sin(pt),ST+.029)]),
           edge=th=>{const tt=cl(th+.006,C0+.001,C3-.003);return [0,1].map(e=>[SS+(e?-1:1)*KP.edge[1],bedY(tt)+KP.edge[0]/(tt>C1&&tt<C2?Math.cos(AS):1),tt])},
-          SH=.0355,HH=+(globalThis.__HH||.05),HZ=+(globalThis.__HZ||.013),PTC=+(globalThis.__PT||.3),climbH=y=>{const hy=Math.min(y+.048,PT+GH-.018);return [0,1].map(e=>[SS+(e?-1:1)*HX,hy,RL(hy)])};
+          SH=.0355,HH=.04,HZ=.008,PTC=.36,climbH=y=>{const hy=Math.min(y+.048,PT+GH-.018);return [0,1].map(e=>[SS+(e?-1:1)*HX,hy,RL(hy)])};
         const go=tau=>{let T0=((tau%LP)+LP)%LP,ph=0;while(T0>PH[ph][1]&&ph<PH.length-1){T0-=PH[ph][1];ph++}const nm=PH[ph][0],u=cl(T0/PH[ph][1],0,1),sd=e=>e?-1:1;
           let P,yaw=0,pt=0,bank=0,an,fp=[0,0],hd,kp=[0,.4,1],ep=[0,-.6,-1],kw=0;
           if(nm==='climb'){/* eight steps, the right foot first: right 1, left 2, right 3, left 4, right 5, left 6, right onto the platform, left beside it. With each foot the other side's hand

@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""[landing2] 玄関の前の踊り場は家の角まで、その先は土手のまま (next_week 32: the old test page's 案6, rebuilt on the current body).
+Replaces landing/fix_landing.py --variant 1 --fill A --tail earth and landing/fix_wallcap.py, whose anchors are gone; what the body has since
+taken over (the notch's floor at the pavement's height, the flight as deep as its landing, the coping over a stone return, no turf lip on a
+bank) is not repeated here.
+
+Body: the landing under a house door runs on along the wall to the end of the stair notch, well past the door and past the house's side,
+and its railing turns back there.
+After (a 玄関 porch):
+  - the landing ends at the house's corner, 1 cm past its plinth; the railing turns back to the wall there, its posts on the landing's top
+    (4 mm up, clear of the plinth top's plane). Not where the flight climbs back from beyond the door (a tunnel mouth): unchanged.
+  - beyond the porch the stair notch is filled out again to the strip's end, and the notch wall's coping stops 2 mm inside the landing's end:
+      beside a lower plot: the plot's own ground carried on (土手のまま): an earth body on the notch's floor and the plot's top slab (its colour,
+        snow and season) level with the garden, from 3 mm inside the landing's end to the plot's edge, its end in the plane of the plot's
+        side bank, its face toward the street 3 mm behind the landing's; the notch's back wall ends 5 mm inside the plot's edge there, so
+        its end stays inside the earth;
+      beside a plot whose own notch carries on (a flight along the same street): a stone block set back into the porch's plane (3 mm behind
+        the landing's face), one coping over it;
+      elsewhere (a stone return, or level ground beyond): a stone block in the retaining wall's line, standing down in the paving as the
+        walls do, one coping over its whole top; at a stone return level with the plot the coping runs on over the notch wall's line to
+        the return's own coping.
+An alternative to sidestep2/fix_sidestep2.py for the same end of the landing: whichever goes second stops at an anchor.
+usage: fix_landing2.py --src IN (--check | -o OUT)   (never writes under /home/user/name-town)"""
+import argparse, os, sys
+
+EDITS = [
+    # the landing's far end under a door: the house's corner; dr, pf
+    ("uF=far?dsg*(dm-DW-.04):.467*sg;return {sg,uTop,Lr,uF,far,skip:",
+     "/* [landing2] under a door (dr) the landing ends at the house's corner, 1 cm past its plinth (dm/.48: the house's half-width; its plinth runs .025 beyond), a 玄関 porch;"
+     " pf: beyond it the notch is filled out again (not where the flight climbs back past the door) */"
+     "uF=dS?dsg*(far?dm-DW-.04:dm/.48+.035):.467*sg;return {sg,uTop,Lr,uF,far,dr:!!dS,pf:!!dS&&!far,skip:"),
+    ("{sg,uTop,Lr,uF,far,skip}=flight(c,a,b,SR)", "{sg,uTop,Lr,uF,dr,pf,skip}=flight(c,a,b,SR)"),
+    ("ue=!far&&endFace(", "ue=!dr/* [landing2] under a door it ends at uF, the railed end at the house's corner */&&endFace("),
+    # the rail's posts stand on the landing's top
+    ("pts.slice(1).concat([P((uA+uB)/2,wR)]).forEach(q=>cyl(.006,.006,.14,5,q.x,ty+LU,q.z,'#6b6f78'))",
+     "pts.slice(1).concat([P((uA+uB)/2,wR)]).forEach(q=>cyl(.006,.006,.14,5,q.x,ty+LU+.004/* [landing2] on the landing's top, a hair above the house's plinth */,q.z,'#6b6f78'))"),
+    # the notch's back wall: its end inside the earth fill; its coping stops at the landing's end
+    (",wl=1+e0+e1,ws=(e1-e0)/2,",
+     ",eZ=stairAt(c,a,b),eS=eZ&&flight(c,a,b,eZ),/* [landing2] eT: the end (its sign) where the notch beyond a house porch is filled with the plot's own ground, beside a lower plot:"
+     " the wall ends 5 mm inside the plot's edge there, inside the earth */eT=eS&&eS.pf&&lo(eS.sg)&&!on(eS.sg,NB)&&!endFace(C[c.i+(a?0:eS.sg)]?.[c.j+(a?eS.sg:0)],a,b,tn+pvAt(n,a,b))?eS.sg:0,"
+     "g0=eT<0?-.005:e0,g1=eT>0?-.005:e1,wl=1+g0+g1,ws=(g1-g0)/2,"),
+    ("(cut?[[-.5-f0,cut[0]],[cut[1],.5+f1]]:[[-.5-f0,.5+f1]])",
+     "(cut?[[-.5-f0,cut[0]],[cut[1],.5+f1]]:eS&&eS.pf?/* [landing2] beyond a house porch the notch is filled out again: the coping stops 2 mm inside the landing's end */"
+     "(eS.sg>0?[[-.5-f0,eS.uF-.002]]:[[eS.uF+.002,.5+f1]]):[[-.5-f0,.5+f1]])"),
+    # the fill beyond the porch
+    ("if(SR.zp)SR.ul=[Math.min(uTop,ue),Math.max(uTop,ue)]",
+     "/* [landing2] beyond the porch the notch is filled out again (pf), from the landing's end to the strip's end. ef: a stone return there (the next plot at full height); on: the next plot's notch"
+     " carries on. Bx: a box by its ends along the wall (u), across it (v) and in height; cp: a coping over a stone fill's whole top */"
+     "if(pf){const m=C[c.i+tx*sg]?.[c.j+tz*sg],ef=endFace(m,a,b,tn),on=!ef&&wallAt(m,a,b)&&nbOf(m,a,b)===NB,fe=sg*(ef?.47:on?.495:.503),ce=sg*(ef?(wallAt(m,a,b)?.465:.4675):on?.4975:.506),w0=.5-NB,wf=.493,kc=b?.005:0,"
+     "Bx=(u0,u1,v0,v1,y0,y1,col,o)=>box(tx?Math.abs(u1-u0):v1-v0,y1-y0,tz?Math.abs(u1-u0):v1-v0,x0+a*(v0+v1)/2+tx*(u0+u1)/2,y0,z0+b*(v0+v1)/2+tz*(u0+u1)/2,col,o),cp=(u0,u1,v0,v1)=>Bx(u0,u1,v0,v1,ty-.03-kc,ty+.01+kc,'#9d958a');"
+     "if(on){/* set back into the porch's plane, so it lines up with the next flight and landing */Bx(uF,fe,w0,wf-.003,tn-.035,ty,'#bdb5a8');cp(uF-.002*sg,ce,w0-.032,wf+.002)}"
+     "else if(!ef&&!!m&&topY(m)<ty-.05){/* beside a lower plot: the plot's own ground carried on (土手のまま), its end in the plane of the plot's side bank */"
+     "const yb=Math.max(tn,ty-.08);if(yb>tn)Bx(uF-.003*sg,sg*.5,w0,wf-.003,tn,yb,c.e>=3&&T.ter==='山あい'?mtnSide(c):'#8d603f');Bx(uF-.003*sg,sg*.5,w0,wf-.003,yb,ty,capTone(c,capC(c)),GO(c))}"
+     "else{/* a stone block in the retaining wall's line, standing down in the paving as the walls do */Bx(uF,fe,w0,.54,tn-.035,ty,'#bdb5a8');cp(uF-.002*sg,ce,w0-.032,.545);if(ef&&topY(m)>=ty-.001)cp(ce,sg*.506,w0-.032,w0+.045)}}"
+     "if(SR.zp)SR.ul=[Math.min(uTop,ue),Math.max(uTop,ue)]"),
+]
+
+
+def apply(t):
+    for a, b in EDITS:
+        n = t.count(a)
+        if n != 1:
+            sys.exit('anchor x%d: %s' % (n, a[:70]))
+        t = t.replace(a, b)
+    return t
+
+
+if __name__ == '__main__':
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument('--src', required=True)
+    p.add_argument('-o')
+    p.add_argument('--check', action='store_true')
+    a = p.parse_args()
+    t = apply(open(a.src, encoding='utf8').read())
+    if a.check:
+        print('ok')
+        sys.exit()
+    if not a.o:
+        sys.exit('give -o OUT')
+    o = os.path.realpath(a.o)
+    if o == '/home/user/name-town' or o.startswith('/home/user/name-town/'):
+        sys.exit('refusing: never write under /home/user/name-town')
+    open(o, 'w', encoding='utf8').write(t)
+    print('wrote', o)

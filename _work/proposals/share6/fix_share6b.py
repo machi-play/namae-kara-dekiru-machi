@@ -226,7 +226,7 @@ const s6Sky=(c,W,H,T,th,I,ix,iy,iw,ih,cy)=>{const L=S6L,fx=T.fx,cv=T.cv,n=T.time
     /* 流れ星: a thin white streak down the top left corner, its tail fading behind its head */const mg=c.createLinearGradient(236,40,112,128);mg.addColorStop(0,'rgba(255,255,255,0)');mg.addColorStop(1,'rgba(255,255,255,.95)');
     c.strokeStyle=mg;c.lineWidth=3.2;c.lineCap='round';c.beginPath();c.moveTo(236,40);c.lineTo(112,128);c.stroke();dot(112,128,8,'255,255,255',.95)}
   if(n&&!cv.has('nomoon')&&(!fx.has('stars')||cv.has('crescent')||T.hits.some(q=>/^月の夜/.test(q.e[3])))){/* the moon, cut as the app cuts it (三: the thin crescent, lit from the right); beside the Dipper it stands on the left */
-    const mx=dip?104:W-104,my=306,k=.9,m=s6Cv(256,256),g=m.getContext('2d'),thin=cv.has('crescent');dot(mx,my,190,'255,240,196',thin?.26:.42);
+    const mx=dip?104:W-104,my=306,k=.9,m=s6Cv(256,256),g=m.getContext('2d'),thin=cv.has('crescent');{const g=c.createRadialGradient(mx,my,10,mx,my,200);[[0,1],[.2,.55],[.45,.22],[.75,.06],[1,0]].forEach(([s,a])=>g.addColorStop(s,`rgba(255,240,196,${a*(thin?.24:.36)})`));c.fillStyle=g;c.fillRect(mx-200,my-200,400,400)}
     g.fillStyle='#fff6d6';g.beginPath();g.arc(128,128,40,0,7);g.fill();g.globalCompositeOperation='destination-out';g.beginPath();thin?g.arc(112,120,38,0,7):g.arc(106,114,36,0,7);g.fill();
     c.save();c.shadowColor='rgba(255,240,200,.85)';c.shadowBlur=18;c.drawImage(m,mx-128*k,my-128*k,256*k,256*k);c.restore()}
   if(dip){/* 北斗七星: the app's figure (its eight points turned as there, the Pole Star last), as large as fits in open sky: clear of the words, the island and the clouds; the highest such place, then the rightmost */
@@ -256,7 +256,7 @@ const s6Sky=(c,W,H,T,th,I,ix,iy,iw,ih,cy)=>{const L=S6L,fx=T.fx,cv=T.cv,n=T.time
     for(let i=0;i<190;i++){const x=h(i,30)*W,y=h(i,31)*(cy-10),r=4+h(i,32)*6;if(inb(x,y,r+4))continue;if(T.time!=='夜')dot(x,y,r+2,'96,140,196',.2);dot(x,y,r,col,.6+.4*h(i,33))}}};
 '''
 CLOUDS0 = "s6Cloud(c,120,L.cloudY,L.cloudS,th.cl);s6Cloud(c,W-110,L.cloudY+20,.82*L.cloudS,th.cl);"
-FW3D = "/* the fireworks' stars (the picture draws its own in the sky) */world.traverse(x=>{const m=x.isPoints&&x.material;if(m&&m.vertexColors&&m.blending===THREE.AdditiveBlending&&m.uniforms&&m.uniforms.uS)off(x)});"
+FW3D = "/* the fireworks' stars, trails and smoke (each a Points with its own sizes; the picture draws its own shells in the sky) */world.traverse(x=>{if(x.isPoints&&x.geometry.attributes.size&&x.material.vertexColors)off(x)});"
 
 # ---------------------------------------------------------------- what the making-of show found, kept for the picture
 SHOWN_OLD = ".slice(0,8);\n  /* one character at a time"
