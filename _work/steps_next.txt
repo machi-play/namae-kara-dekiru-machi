@@ -84,3 +84,4 @@ hokshide hokora/fix_hokshide.py
 parkcolour seams/fix_parkcolour.py
 seams seams/fix_seams.py --part roadline --part pavejoint --part drivejoint --part jog
 bridgelampcol bridgelampcol/fix_bridgelampcol.py --variant 1 --dusk a
+swingmax swingmax/fix_swingmax.py

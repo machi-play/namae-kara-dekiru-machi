@@ -86,20 +86,21 @@ LENS = r"""
      for a mountain's summit), turned to the side the view faces now. o.vo [FW,FH,x,y]: the picture is the part at x,y of a view FW×FH (a close crop of the town drawn
      large); o.low: the eye lowered by that angle (radians). While it is open the stage is not drawn, and the sky is put away: everything on the scene but the town and the
      lights (backdrop, dome, sun, moon, stars), the clouds and the haze@BIRDNOTE@; the fog too.
-     L.draw(c,bg,empty) draws it on the plain colour bg into the 2D context c (empty: the backdrop alone). L.done() puts everything back exactly as it was (the eye, the
+     L.draw(c,bg,empty,glow) draws it on the plain colour bg into the 2D context c (empty: the backdrop alone; glow: with the lights' bloom, where the town has it: L.glow;
+     without, an edge stays crisp whatever the backdrop). L.done() puts everything back exactly as it was (the eye, the
      sizes, the fog, the shadows' fit, what was hidden) and draws the stage once; the turn's clock restarts, so nothing jumps. No animation is stepped meanwhile */
   R3.s6lens=(W,H,o={})=>{R3.rvStop();const V=THREE.Vector3,pr=renderer.getPixelRatio(),sz=renderer.getSize(new THREE.Vector2()),vw=camera.view&&camera.view.enabled?{...camera.view}:null,
       was={p:camera.position.clone(),q:camera.quaternion.clone(),a:camera.aspect,n:camera.near,f:camera.far,k:sun.userData.k,bg:scene.background,fn:scene.fog&&scene.fog.near,ff:scene.fog&&scene.fog.far,
         cc:renderer.getClearColor(new THREE.Color()),ca:renderer.getClearAlpha()},hid=[],off=x=>{if(x.visible){x.visible=false;hid.push(x)}},
       t=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),[FW,FH]=o.vo||[W,H],need=Math.max(N*1.08/(2*t),N*1.5/(2*t*FW/FH))*(world.userData.peak?1.15:1),
-      tg=new V(0,-N*.22+mtDY,0),az=Math.atan2(was.p.x-controls.target.x,was.p.z-controls.target.z)-Math.PI/4,L={birds:0};R3.busy=L;
+      tg=new V(0,-N*.22+mtDY,0),az=Math.atan2(was.p.x-controls.target.x,was.p.z-controls.target.z)-Math.PI/4,L={birds:0,glow:bloom.enabled};R3.busy=L;
     scene.children.forEach(x=>{if(x!==world&&!x.isLight)off(x)});world.children.forEach(x=>{if(x.renderOrder===6)off(x)});@BIRD3D@
     scene.background=null;if(scene.fog){scene.fog.near=1e6;scene.fog.far=2e6}
     renderer.setPixelRatio(1);renderer.setSize(W,H,false);composer.setPixelRatio(1);composer.setSize(W,H);camera.aspect=FW/FH;if(o.vo)camera.setViewOffset(FW,FH,o.vo[2],o.vo[3],W,H);else camera.clearViewOffset();
     resetPose(camera,need);camera.position.y+=mtDY;if(o.low){const s=new THREE.Spherical().setFromVector3(camera.position.sub(tg));s.phi+=o.low;camera.position.setFromSpherical(s).add(tg)}
     camera.position.sub(tg).applyAxisAngle(new V(0,1,0),az).add(tg);camera.lookAt(tg);{const d=camera.position.distanceTo(tg);camera.near=Math.max(.02,d*.02);camera.far=d*4+N*3}
     camera.updateProjectionMatrix();camera.updateMatrixWorld();shFit();
-    L.draw=(c,bg,empty)=>{world.visible=!empty;renderer.setClearColor(bg,1);bloom.enabled?composer.render():renderer.render(scene,camera);world.visible=true;c.drawImage(cvs,0,0)};
+    L.draw=(c,bg,empty,glow)=>{world.visible=!empty;renderer.setClearColor(bg,1);glow?composer.render():renderer.render(scene,camera);world.visible=true;c.drawImage(cvs,0,0)};
     L.done=()=>{hid.forEach(x=>x.visible=true);@BIRDBACK@scene.background=was.bg;if(scene.fog){scene.fog.near=was.fn;scene.fog.far=was.ff}renderer.setClearColor(was.cc,was.ca);
       renderer.setPixelRatio(pr);renderer.setSize(sz.x,sz.y,false);composer.setPixelRatio(pr);composer.setSize(sz.x,sz.y);camera.aspect=was.a;
       if(vw)camera.setViewOffset(vw.fullWidth,vw.fullHeight,vw.offsetX,vw.offsetY,vw.width,vw.height);else camera.clearViewOffset();
@@ -170,16 +171,17 @@ const s6Font=(c,wt,px)=>{c.font=`${wt} ${px}px ${S6F}`;return px};
 /* [share6] the largest size up to px at which s fits in w */
 const s6Fit=(c,s,wt,px,w)=>{s6Font(c,wt,px);const m=c.measureText(s).width;return m>w?s6Font(c,wt,Math.floor(px*w/m)):px};
 const s6Line=(c,s,x,y,wt,px,col,w)=>{c.textBaseline='alphabetic';c.textAlign='left';c.fillStyle=col;s6Fit(c,s,wt,px,w);c.fillText(s,x,y)};
-/* [share6] the town cut out of its sky, in units of a W×H view: drawn on black and on white with the sky put away, and the empty backdrop; a pixel's cover is how little
-   it changed between black and white. Trimmed to the island (rows and columns with a few covered pixels: a stray snowflake does not count). A small first look finds the
+/* [share6] the town cut out of its sky, in units of a W×H view: drawn on black and on white with the sky put away (without the lights' bloom, which would smear the backdrop over the edge),
+   and the empty backdrop; a pixel's cover is how little it changed between black and white. Trimmed to the island (rows and columns with a few covered pixels: a stray snowflake does not count). A small first look finds the
    island; a flat town (more than 1.35 times as wide as high: no mountain; seen from high up it is a thin, wide slab) is seen from a lower eye, by up to 8°, so that its
    houses' sides and its soil show (a town with a mountain, about 1.25, stays as it was). Then only the island is drawn, large (about 2160 px across, at most about
    3 million pixels), to be scaled down into the picture, never up: it is at I.sx,I.sy, I.sw×I.sh in I.cv (its pixels I.A); I.w×I.h is its size in the view's units */
 const s6Isle=(W,H)=>{let birds=0;const cut=(w,h,o,th)=>{const L=R3.s6lens(w,h,o),cx=(x,y)=>s6Cv(x,y).getContext('2d',{willReadFrequently:true}),a=cx(w,h),b=cx(w,h),e=cx(1,1);
-    L.draw(a,'#000000');L.draw(b,'#ffffff');L.draw(e,'#ffffff',true);L.done();birds=L.birds;
-    const A=a.getImageData(0,0,w,h),d=A.data,B=b.getImageData(0,0,w,h).data,E=e.getImageData(0,0,1,1).data,k=[0,1,2].map(j=>Math.max(1,E[j])),rw=new Uint16Array(h),cl=new Uint16Array(w);
-    for(let i=0,p=0;i<d.length;i+=4,p++){let s=0;for(let j=0;j<3;j++)s+=(B[i+j]-d[i+j])/k[j];const al=Math.min(1,Math.max(0,1-s/3));
-      if(al<.01){d[i]=d[i+1]=d[i+2]=d[i+3]=0;continue}for(let j=0;j<3;j++)d[i+j]=Math.min(255,d[i+j]/al);d[i+3]=Math.round(al*255);if(al>.5){rw[(p/w)|0]++;cl[p%w]++}}
+    L.draw(a,'#000000');L.draw(b,'#ffffff');L.draw(e,'#ffffff',true);const A=a.getImageData(0,0,w,h),d=A.data;if(L.glow)L.draw(a,'#000000',false,true);L.done();birds=L.birds;
+    /* G: the town's colours on black, with its lights' glow where it has one (the glow reaches past the town's edge: there the pixel is as covered as it is bright) */
+    const G=L.glow?a.getImageData(0,0,w,h).data:d,B=b.getImageData(0,0,w,h).data,E=e.getImageData(0,0,1,1).data,k=[0,1,2].map(j=>Math.max(1,E[j])),rw=new Uint16Array(h),cl=new Uint16Array(w);
+    for(let i=0,p=0;i<d.length;i+=4,p++){let s=0;for(let j=0;j<3;j++)s+=(B[i+j]-d[i+j])/k[j];const al=Math.min(1,Math.max(0,1-s/3)),al2=Math.max(al,G[i]/255,G[i+1]/255,G[i+2]/255);
+      if(al2<.01){d[i]=d[i+1]=d[i+2]=d[i+3]=0;continue}for(let j=0;j<3;j++)d[i+j]=Math.min(255,G[i+j]/al2);d[i+3]=Math.round(al2*255);if(al>.5){rw[(p/w)|0]++;cl[p%w]++}}
     const lo=(v,n)=>{let i=0;while(i<n-1&&v[i]<th)i++;return i},hi=(v,n)=>{let i=n-1;while(i>0&&v[i]<th)i--;return i},x0=lo(cl,w),x1=hi(cl,w),y0=lo(rw,h),y1=hi(rw,h);
     a.putImageData(A,0,0);return {cv:a.canvas,A,x:x0,y:y0,w:Math.max(1,x1-x0+1),h:Math.max(1,y1-y0+1)}};
   const q=.3,o={},look=()=>cut(Math.round(W*q),Math.round(H*q),o,2);let f=look();if(f.w/f.h>1.35){o.low=Math.min(8,(f.w/f.h-1.35)*40)*Math.PI/180;f=look()}
