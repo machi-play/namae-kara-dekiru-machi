@@ -68,3 +68,7 @@ hokora hokora/fix_hokora.py
 hokwhite hokora/fix_hokwhite.py
 bannertap bannertap/fix_bannertap.py
 bannerband bannerband/fix_bannerband.py
+stationmat stationmat/fix_stationmat.py
+tulipleaf tulipleaf/fix_tulipleaf.py
+lookoutstep lookoutstep/fix_lookoutstep.py
+clouds smallfix3/fix_smallfix3.py --part clouds
