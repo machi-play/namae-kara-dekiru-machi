@@ -9,6 +9,8 @@
   python3 fix_share6b.py ... --tod 0|1|2|3                 how morning, dusk and night towns look in the picture (see TOD; default 0: as before;
                                                            1 the sky follows the time in gentle colours, 2 in fuller colours, 3 = 2 with the town lit up
                                                            a little; day towns: the same in all)
+  python3 fix_share6b.py ... --tod-asa N --tod-yu N --tod-yoru N   the same for morning, dusk or night alone (--tod N: all three)
+  python3 fix_share6b.py ... --mark 0|a|b|c                with a dusk set 1..3: the marks beside the name on a dusk sky (see MARK; default 0)
 
 What it adds
   * a button 「まちを送る」 beside 「このまちを残す」 (a generic share icon; it is dimmed until the town stands: while a town is built and comes down it
@@ -72,8 +74,8 @@ LAYOUT = dict(
 NAVY, CORAL, CREAM = '#1d3766', '#f2857a', '#fff3d6'
 def _pal(navy=NAVY, pt=None, pink='#fcd7d3', blue='#d5e8fb', green='#dcefd8', pin='#4e9a5f', lab='#4a86c8', cream='#fffaf1', rule='#dfe5ec'):
     return dict(navy=navy, pt=pt or navy, pink=pink, blue=blue, green=green, pin=pin, lab=lab, cream=cream, rule=rule)
-def _th(sky, lift=None, ink=NAVY, halo=(255, 255, 255, .75), cl=('#ffffff', '#e4f0fa', 1), lb=(CORAL, '#fff'), sp='#f7d548', pal=None, stars=0, glow=None):
-    d = dict(sky=sky, ink=ink, halo=list(halo), cl=list(cl), lb=list(lb), sp=sp, lift=lift, pal=pal or _pal())
+def _th(sky, lift=None, ink=NAVY, halo=(255, 255, 255, .75), cl=('#ffffff', '#e4f0fa', 1), lb=(CORAL, '#fff'), sp='#f7d548', pal=None, stars=0, glow=None, mk='ray', sw=12):
+    d = dict(sky=sky, ink=ink, halo=list(halo), cl=list(cl), lb=list(lb), mk='star' if stars else mk, sp=sp, sw=sw, lift=lift, pal=pal or _pal())
     if stars:
         d['stars'] = stars
     if glow:
@@ -221,7 +223,7 @@ JS = r"""
    the name's characters and what each made, and six of the profile's rows), and a link that builds the same town ---- */
 const S6F='"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif',
   /* [share6] the picture's look by the town's time of day (fix_share6b.py --tod): sky (top, middle, bottom), ink (the name, whose town, the birds), halo behind the name [r,g,b,a],
-     cl (the clouds: top, base, opacity), lb (the label: ground, type), sp (the rays beside the name), lift (the town lit up for the picture, see R3.s6lens; null: as on the stage),
+     cl (the clouds: top, base, opacity), lb (the label: ground, type), mk, sp, sw (the marks beside the name: 'ray' or 'star' or null for none, their colour, the rays' width), lift (the town lit up for the picture, see R3.s6lens; null: as on the stage),
      pal (the card: navy its type, pt the tags' type, pink / blue the first / second person's tags (blue the month's too), green and pin the place tags, lab the rows' labels, cream its ground, rule its lines)@THNOTE@ */
   S6TH=@S6TH@,
   S6T='名前からできたまち季節時間地形人口シンボル名物月のまち「」＆・0123456789,人●—',
@@ -257,8 +259,8 @@ const s6Isle=(W,H,lift)=>{let birds=0;const cut=(w,h,o,th)=>{const L=R3.s6lens(w
 @BIRDDEF@/* [share6] a soft cloud of round puffs with a flat base, (x,y) its base's middle, s its size, cl its colours (top, base) and opacity */
 const s6Cloud=(c,x,y,s,cl)=>{const g=c.createLinearGradient(0,y-110*s,0,y);g.addColorStop(0,cl[0]);g.addColorStop(1,cl[1]);c.fillStyle=g;c.globalAlpha=cl[2];c.beginPath();
   [[-95,-26,42],[-40,-58,60],[30,-72,70],[95,-38,48],[-10,-30,50]].forEach(([dx,dy,r])=>{c.moveTo(x+dx*s+r*s,y+dy*s);c.arc(x+dx*s,y+dy*s,r*s,0,Math.PI*2)});c.roundRect(x-130*s,y-34*s,270*s,34*s,17*s);c.fill();c.globalAlpha=1};
-/* [share6] short strokes (colour col) sparkling out from the corner (x,y) of the name, at angles q (degrees, screen); star: on a night sky, small four-pointed stars there instead */
-const s6Spark=(c,x,y,q,star,col)=>{c.strokeStyle=c.fillStyle=col;c.lineCap='round';c.lineWidth=12;q.forEach((a,i)=>{const u=Math.cos(a*Math.PI/180),v=Math.sin(a*Math.PI/180);c.beginPath();
+/* [share6] short strokes (colour col) sparkling out from the corner (x,y) of the name, at angles q (degrees, screen), lw wide; mk 'star': small four-pointed stars there instead (a night sky); mk null: nothing */
+const s6Spark=(c,x,y,q,mk,col,lw)=>{if(!mk)return;const star=mk==='star';c.strokeStyle=c.fillStyle=col;c.lineCap='round';c.lineWidth=lw;q.forEach((a,i)=>{const u=Math.cos(a*Math.PI/180),v=Math.sin(a*Math.PI/180);c.beginPath();
     if(star){const X=x+u*(60+i*14),Y=y+v*(60+i*14),r=26-i*9;for(let k=0;k<8;k++){const f=k*Math.PI/4,d=k%2?r*.36:r;c.lineTo(X+Math.sin(f)*d,Y-Math.cos(f)*d)}c.fill()}else{c.moveTo(x+u*44,y+v*44);c.lineTo(x+u*92,y+v*92);c.stroke()}})};
 /* [share6] a tag: (x,y), height h, its parts [text, weight, size, colour (the tags' type colour if none)] side by side with gap g; returns its width (dry run with draw false) */
 const s6Pill=(c,x,y,h,bg,parts,g,pad,draw=true)=>{let w=pad*2-g;parts.forEach(([s,wt,px])=>{s6Font(c,wt,px);w+=c.measureText(s).width+g});if(!draw)return w;
@@ -298,7 +300,7 @@ const s6Card=(c,W,H,S)=>{const L=S6L,T=S.T,th=S6TH[T.time]||S6TH.昼,sk=th.sky,b
   /* the label, its type and padding in step with its height */const lk=L.labelH/82;c.letterSpacing=5*lk+'px';s6Font(c,900,40*lk);const lt='名前からできたまち',lw=c.measureText(lt).width+86*lk;c.fillStyle=th.lb[0];c.beginPath();c.roundRect((W-lw)/2,L.labelY,lw,L.labelH,L.labelH/2);c.fill();
   c.fillStyle=th.lb[1];c.textAlign='center';c.textBaseline='middle';c.fillText(lt,W/2+2.5*lk,L.labelY+L.labelH/2+2*lk);c.letterSpacing='0px';
   /* the name, as big as fits */const nt=`「${T.name}」`,nf=s6Fit(c,nt,900,L.nameMax,W-260),nw=c.measureText(nt).width;c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle=th.ink;c.fillText(nt,W/2,L.nameY+nf*.36);
-  s6Spark(c,Math.max(128,W/2-nw/2+24),L.nameY-42,[-128,-168],th.stars,th.sp);s6Spark(c,Math.min(W-128,W/2+nw/2-24),L.nameY-42,[-52,-12],th.stars,th.sp);
+  s6Spark(c,Math.max(128,W/2-nw/2+24),L.nameY-42,[-128,-168],th.mk,th.sp,th.sw);s6Spark(c,Math.min(W-128,W/2+nw/2-24),L.nameY-42,[-52,-12],th.mk,th.sp,th.sw);
   /* whose town, between two thin lines */c.letterSpacing='6px';const wt=`${S.who} のまち`;s6Fit(c,wt,900,50,W-380);const ww=c.measureText(wt).width;c.textAlign='center';c.fillStyle=th.ink;c.fillText(wt,W/2+3,L.whoY);c.letterSpacing='0px';
   {const ll=Math.min(110,(W-ww)/2-60);if(ll>24){c.fillStyle=th.ink;c.fillRect(W/2-ww/2-26-ll,L.whoY-17,ll,3);c.fillRect(W/2+ww/2+26,L.whoY-17,ll,3)}}
   /* the tags' rows, and the card's place: each row after the first makes it taller */const cx=L.cardSide,cw=W-2*L.cardSide,px=cx+L.cardPad,pw=cw-2*L.cardPad,G=s6Tags(c,S,pw),ph=G.rows.length>1?68:76,pp=ph+12,
@@ -352,10 +354,20 @@ def load_layout(path):
     return {**LAYOUT, **got}
 
 
-def edits(lay, birds, tod='0'):
+# the marks beside the name on a dusk sky (dusk set 1..3; --mark): 0 as first made (pale cream rays), a none, b bolder rays in the label's coral red,
+# c small four-pointed sparkles in warm white (as the night's stars)
+MARK = {'0': {}, 'a': dict(mk=None), 'b': dict(sp='#cf4a3a', sw=15), 'c': dict(mk='star', sp='#fff6dc')}
+
+
+def edits(lay, birds, tod=('0', '0', '0'), mark='0'):
+    """tod: the set (TOD's key) for morning, dusk and night"""
+    th = json.loads(json.dumps(dict(昼=DAY, 朝=TOD[tod[0]]['朝'], 夕方=TOD[tod[1]]['夕方'], 夜=TOD[tod[2]]['夜'])))
+    if tod[1] != '0':
+        th['夕方'].update(MARK[mark])
+    own = any(k != '0' for k in tod)
     """[(what, old, new)]: each old must occur exactly once in the app"""
-    b = dict(BIRDS[birds], S6L=json.dumps(lay, separators=(',', ':')), S6TH=json.dumps(TOD[tod], separators=(',', ':'), ensure_ascii=False),
-             TODSKY=TODSKY if tod != '0' else '', THNOTE=", glow (a low sun's glow), stars (a night sky: so many stars, and a moon)" if tod != '0' else '')
+    b = dict(BIRDS[birds], S6L=json.dumps(lay, separators=(',', ':')), S6TH=json.dumps(th, separators=(',', ':'), ensure_ascii=False),
+             TODSKY=TODSKY if own else '', THNOTE=", glow (a low sun's glow), stars (a night sky: so many stars, and a moon)" if own else '')
     return [
         ('the end of the style sheet', CSS_OLD, CSS_OLD.replace('</style>', CSS + '</style>')),
         ('the button 「このまちを残す」', BTN_OLD, BTN_NEW),
@@ -378,9 +390,13 @@ def main():
     ap.add_argument('--layout')
     ap.add_argument('--birds', choices=sorted(BIRDS), default='draw')
     ap.add_argument('--tod', choices=sorted(TOD), default='0')
+    for k in ('asa', 'yu', 'yoru'):
+        ap.add_argument('--tod-' + k, choices=sorted(TOD))
+    ap.add_argument('--mark', choices=sorted(MARK), default='0')
     a = ap.parse_args()
     t = open(a.src, encoding='utf-8').read()
-    ed = edits(load_layout(a.layout) if a.layout else LAYOUT, a.birds, a.tod)
+    tod = (a.tod_asa or a.tod, a.tod_yu or a.tod, a.tod_yoru or a.tod)
+    ed = edits(load_layout(a.layout) if a.layout else LAYOUT, a.birds, tod, a.mark)
     bad = [(what, t.count(old), old) for what, old, _ in ed if t.count(old) != 1]
     for mark in ('[share6]', 'id="s6', 'S6LINK'):
         if mark in t:
@@ -400,7 +416,7 @@ def main():
     for _, old, new in ed:
         t = t.replace(old, new, 1)
     open(out, 'w', encoding='utf-8').write(t)
-    print('wrote', out, '(birds: %s, tod: %s)' % (a.birds, a.tod))
+    print('wrote', out, '(birds: %s, tod morning/dusk/night: %s, mark: %s)' % (a.birds, '/'.join(tod), a.mark))
 
 
 if __name__ == '__main__':
