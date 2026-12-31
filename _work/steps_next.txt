@@ -86,3 +86,4 @@ parkcolour seams/fix_parkcolour.py
 seams seams/fix_seams.py --part roadline --part pavejoint --part drivejoint --part jog
 bridgelampcol bridgelampcol/fix_bridgelampcol.py --variant 1 --dusk a
 swingmax swingmax/fix_swingmax.py
+share6 share6/fix_share6b.py --tod-asa 1 --tod-yu 3 --tod-yoru 3 --mark c
