@@ -3,8 +3,8 @@
 "pedestrian signals are on both sides of a zebra crossing, aren't they?").
 Before: every signal pole carried exactly one pedestrian head, facing back along its own street, whether or not a crossing ended
 there; most crossings had a head at one end only, and at the top of a T a head showed its lamps to a pavement that just runs on.
-Now every zebra crossing of a signalled junction has a head at each end, each seen from the opposite kerb and facing straight along
-the crossing, showing the phase the walkers use for that crossing (the axis they walk along: people cross a street while its cars wait):
+Now every zebra crossing of a signalled junction has a head at each end, each seen from the opposite kerb and aimed at the middle of
+the crossing's other end, showing the phase the walkers use for that crossing (the axis they walk along: people cross a street while its cars wait):
  - a signal pole stands on the pavement at the left end of the crossing of the street it stands on: it carries a head facing across
    that street (toward its mast arm's side), and, if there is a side street on its left, a second head at right angles, facing back
    along its own street for the people crossing the side street toward it (as before); a head that would face no crossing is gone
@@ -34,8 +34,8 @@ E = [("const hoodG=new THREE.CylinderGeometry(.023,.023,.03,10,1,true,Math.PI/2,
       "          [['r',.021],['g',-.021]].forEach(([k,yy])=>M3(new THREE.BoxGeometry(.03,.034,.004),LMAT['p'+a+k],0,yy,.015,ph));\n"
       "          M3(new THREE.BoxGeometry(.03,.045,.022),btnM,0,-.13,0,ph)})})}",
       "M3(hoodG,hoodM,x,0,.032,hd)})}else M3(postG,poleM,0,0,0,g);\n"
-      "          /* [pedheads] the heads: one facing across this street (the zebra at the pole's foot, walked on the other axis's phase), one facing back along it for the zebra of the side street on the left (walked on this axis's phase); each only where that zebra is */\n"
-      "          const hx2=!st&&zb(d),hz2=zb(DIR.findIndex(([u,v])=>u===lx&&v===lz));if(hx2)pedHead(g,Math.PI/2,a==='i'?'j':'i',true);if(hz2)pedHead(g,0,a,!hx2)})})}")]
+      "          /* [pedheads] the heads: one facing across this street (the zebra at the pole's foot, walked on the other axis's phase), one facing back along it for the zebra of the side street on the left (walked on this axis's phase); each only where that zebra is, and each turned about the pole to look at the middle of its zebra's other end (.64 out from the junction's middle, .41 across) */\n"
+      "          const hx2=!st&&zb(d),hz2=zb(DIR.findIndex(([u,v])=>u===lx&&v===lz));if(hx2)pedHead(g,Math.atan2(la+.41,fa-.64),a==='i'?'j':'i',true);if(hz2)pedHead(g,Math.atan2(la-.64,fa+.41),a,!hx2)})})}")]
 for old, new in E:
     if t.count(old) != 1:
         sys.exit('anchor x%d: %s' % (t.count(old), old[:60]))
