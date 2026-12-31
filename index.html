@@ -7815,7 +7815,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
             /* each way in eases down over the street's dropped kerb to the carriageway's surface at its edge (.13 on): a wedge from the asphalt's top, its back edge the asphalt's own
                front edge (the same corners, so no seam shows), its point on the carriageway (drawn a hair forward in depth, so where it meets the carriageway it never fights it) */
             if(FD!==null)LMG.hospital.rs.forEach(([a,b])=>{const z0=PE,z1=PE+.13,ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.Float32BufferAttribute([a,.003,z0,b,.003,z0,b,0,z1,a,0,z1,a,0,z0,b,0,z0],3));
-              ge.setIndex([0,3,2,0,2,1,4,5,2,4,2,3,4,3,0,5,1,2])/* [seams] no back face: the wedge's top runs on from the asphalt's */;ge.computeVertexNormals();add(ge,asph,0,.02,0,{roughness:.9,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1},false)});
+              ge.setIndex([0,3,2,0,2,1,4,5,2,4,2,3,4,3,0,5,1,2])/* [seams] no back face: the wedge's top runs on from the asphalt's */;const gf=ge.toNonIndexed()/* [hospfix] each face its own corners: the top is lit flat, as the asphalt it runs on from (no dark line at the plot's edge) */;gf.computeVertexNormals();add(gf,asph,0,.02,0,{roughness:.9,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1},false)});
             /* marked bays in two rows (the lines 2.5 mm proud of the asphalt), the aisle between them, open asphalt in front to turn in */
             {const n=5,w=.66/n,x0=.02;[[-.19,.03,Math.PI,['#f2f2f2','#d9433b','','#2b2f36','#c9ced4']],[.24,.46,0,['','#9aa3ad','#f2f2f2','#3f6fb5','']]].forEach(([z0,z1,ry,cols])=>{
               for(let u=0;u<=n;u++)B(.008,.0025,z1-z0,'#f4f4f4',x0+u*w,.023,(z0+z1)/2,{},false);cols.forEach((c2,u)=>{if(c2)cr(x0+w*(u+.5),(z0+z1)/2,ry,c2)})})}
@@ -7857,7 +7857,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
           const ptree=(px,pz,col,nb)=>{if(!nb){B(.2,.035,.2,'#dedad2',px,.02,pz);B(.16,.037,.16,winter?'#eef2f6':'#8cc463',px,.02,pz,{},false)}const tm=treeM(col||(T.season==='秋'?'#d9883a':'#5fae5a'),hash(k+px+pz)%997,.36);if(tm){tm.position.set(px,.05,pz);g.add(tm)}};
           const bench=(px,pz,ry)=>{const b=benchG(g,px,0,pz,ry);const M=(w,h,d,c,x2,y2,z2)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x2,y2+h/2,z2);m.castShadow=true;b.add(m)};
             M(.2,.014,.055,'#b5824e',0,.055,0);M(.2,.04,.012,'#b5824e',0,.07,-.026);[-1,1].forEach(e=>M(.012,.05,.05,'#5b6066',e*.08,.02,0))};
-          const lampP=(px,pz,b=.02)=>{CYL(.008,.01,.38-b,'#4a4f57',px,b,pz);B(.06,.012,.025,'#4a4f57',px+.025,.37,pz,{},false);B(.04,.01,.02,lit?winLit:'#eef1f5',px+.04,.362,pz,lit?lampE:{},false);if(lit){gl2(px+.04,.35,pz,.35);pl2(px+.04,pz,1)}};
+          const lampP=(px,pz,b=.02)=>{CYL(.008,.01,.38-b,'#4a4f57',px,b,pz);B(.06,.012,.025,'#4a4f57',px+.025,.37,pz,{},false);B(.04,.01,.02,lit?winLit:'#eef1f5',px+.03,.362,pz,lit?lampE:{},false)/* [hospfix] the lens under the head, 5 mm inside its end (it stuck out past it) */;if(lit){gl2(px+.03,.35,pz,.35);pl2(px+.03,pz,1)}};
           {/* the garden on the left; the plaza in front of the tower behind the full front hedge: a tree, lamps and a bench beside the walk */
             plant(-.938,-.688,.3,.52,1);plant(-.938,-.708,-.08,.2,1)/* [flickerfix] the beds 12 mm right: their rim (2 mm wider than the bed) is 1 cm clear of the low wall (it lay over the wall's top, as high) */;box(-.95,-.25,.97)/* the front hedge at its full length (later_list 31) */;ptree(-.52,.86,T.season==='春'?'#f38db3':null,1);
             bench(-.85,.755,Math.PI/2)/* one bench, where the round-shrub bed was (later_list 25) */;bench(-.3,.36,Math.PI/2);lampP(-.455,.55);lampP(-.92,.25);lampP(.72,.5,.04)}
@@ -10325,9 +10325,9 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
     const rxSm=(a,b,x)=>THREE.MathUtils.smoothstep(x,a,b),rxBump=(a,u0,u1,d0,d1)=>rxSm(u0,u1,a)*(1-rxSm(d0,d1,a));
     const rxWL=v=>world.worldToLocal(v.clone()),rxWP=o=>world.worldToLocal(o.getWorldPosition(new THREE.Vector3()));
     const rxGone=m=>{m.parent&&m.parent.remove(m);m.dispose();m.material.dispose()};/* an instanced mesh of ours (its geometry is shared, kept) */
-    /* ブランコ: the park's swing set (two seats on one bar) or a 児童公園's: a tap pushes the seat nearest it: each push adds .3 rad to its swing, up to .9 rad, the way it is going; left alone it dies down slowly and stops. The other seat goes on as it was (later_list 377; [swingpush]) */
+    /* ブランコ: the park's swing set (two seats on one bar) or a 児童公園's: a tap pushes the seat nearest it: each push adds .3 rad to its swing, up to 1.2 rad, the way it is going; [swingmax] left alone it dies down slowly and stops. The other seat goes on as it was (later_list 377; [swingpush]) */
     function rxSwing(lp){let S=[],bd=1e9;world.traverse(o=>{if(o.userData.swing&&o.visible){const p=rxWP(o),d=Math.hypot(p.x-lp.x,p.z-lp.z);if(d<(o.userData.swing===1?.42:.2)&&lp.y>p.y-.6&&d<bd){bd=d;S=[o]}}});
-      S.forEach(o=>{const w=o.userData.swing===1?2.2:3;rxGo(o,()=>{const s=rxSpring(w,3.5);return {f:dt=>{const on=s.step(dt);rx(o,'rotation','x',on?s.x:0);return on},s,end:()=>rx(o,'rotation','x',0)}},e=>e.s.kick(Math.min(.9,Math.hypot(e.s.x,e.s.v/w)+.3)))});return S}
+      S.forEach(o=>{const w=o.userData.swing===1?2.2:3;rxGo(o,()=>{const s=rxSpring(w,3.5);return {f:dt=>{const on=s.step(dt);rx(o,'rotation','x',on?s.x:0);return on},s,end:()=>rx(o,'rotation','x',0)}},e=>e.s.kick(Math.min(1.2,Math.hypot(e.s.x,e.s.v/w)+.3)))});return S}
     /* 船: the boat rolls and pitches and settles; three rings of ripples spread on the water round it */
     const RXRG=new THREE.RingGeometry(.9,1,40).rotateX(-Math.PI/2);
     function rxBoat(b){const big=!!(b.userData.yakata||b.userData.barge);
