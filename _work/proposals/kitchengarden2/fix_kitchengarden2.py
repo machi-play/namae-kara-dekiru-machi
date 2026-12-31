@@ -99,7 +99,7 @@ DRAW = r"""  if(u.k==='veg'){/* [kitchengarden2 __TAG__] 家庭菜園 (1 = 10 m;
       [.5,1.571,2.64].forEach((ph,j)=>rod([cs-L/2+.004,.008+Rr*Math.sin(ph),ct+Rr*Math.cos(ph)],[cs+L/2-.004,.008+Rr*Math.sin(ph),ct+Rr*Math.cos(ph)],.0022,PF,5,j*.4));
       if(SE==='春')[-1,1].forEach(e=>{for(let a=-.16;a<.17;a+=.08)Sb(.012,cs+a,.014,ct+e*(Rr-.012),DG)});
       if(SE==='夏')for(let i=0;i<6;i++)[.35,.85,1.35,1.79,2.29,2.79].forEach((ph,j)=>{const a=cs-L/2+.035+i*.066+(kh(i*9+j)-.5)*.03,c=Math.cos(ph),n=Math.sin(ph);if(kh(i*13+j+50)<.82)Sb(.023,a,.008+(Rr+.004)*n,ct+(Rr+.004)*c,j%2?LG:DG,.75);
-        if(kh(i*17+j+90)<.3)rod([a+.02,.008+Rr*n-.008,ct+(Rr-.014)*c],[a+.02,.008+Rr*n-.04,ct+(Rr-.014)*c],.0045,'#2f6b3a')});
+        if(n>.7&&kh(i*17+j+90)<.5)rod([a+.02,.008+Rr*n-.008,ct+(Rr-.014)*c],[a+.02,.008+Rr*n-.04,ct+(Rr-.014)*c],.0045,'#2f6b3a')});
       crop(R,{春:'seed',夏:'',秋:'hakusai',冬:'tied'}[SE])}
     if(SE!=='冬')crop(ridge(.24,-.26,'s',.28,.1,false),'tomato');else{ridge(.24,-.26,'s',.28,.1,false);canes(.24,-.345,false)}
     [[-.1,{春:'seed',夏:'corn',秋:'imo',冬:''}],[.05,{春:'leaf',夏:'leaf',秋:'daikon',冬:'negi'}],[.195,{春:'tunnel',夏:'imo',秋:'spin',冬:'tunnel'}]].forEach(([t,K])=>{const k=K[SE];crop(ridge(0,t,'s',.72,.1,k!=='tunnel'&&k!=='spin'),k)});
