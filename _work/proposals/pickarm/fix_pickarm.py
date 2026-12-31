@@ -8,7 +8,10 @@ and it rose past the brim of the straw hat (.033 from the head's axis at the bri
 held by nothing.
 
 Here every orchard visitor has arms of two rigid parts, an upper arm (.033) and a forearm (.031) with a hand, turned only at the shoulder
-and the elbow (vik: two-bone reach, the elbow out, down and back); no part is ever scaled. The body above the hips is a joint of its own (tq),
+and the elbow (vik: two-bone reach, the elbow out, down and back); no part is ever scaled. Each shoulder is a ball (r .008) round the joint,
+set .022 from the body's axis so that it is half inside the body: the upper arm's root never leaves it, so the arm stays joined to the body at
+every angle (next_week 27, picture 518: with the joint .025 out and no ball the raised arm's root stood clear of the body, a gap and a step).
+The body above the hips is a joint of its own (tq),
 so a picker can lean in a little from the hips, and from the ankles with its feet kept where they stand. A basket hangs by its handle from
 the hand that holds it (the walker's too). A picker reaches only for apples of its tree it can touch with that lean (at most .15 from the
 hips, .014 from the ankles) and whose hat then keeps clear of every apple of the tree; the hand goes up to the apple's near side, twists it
@@ -70,7 +73,9 @@ TORSO = ("M(new THREE.CylinderGeometry(.019,.024,.066,6),col,0,.081,0);const hd=
 
 ARMS = ("const sh=[-1,1].map(e=>J(e*.021,.105,0)),am=sh.map((j,i)=>{const m=M(new THREE.CylinderGeometry(.005,.0065,1.04,5).translate(0,.5,0),col,0,0,0,j),e=i*2-1;vaim(m,opt.reach?[e*.009,.08,.035]:[e*.009,-.043,.012]);return m});",
         js("""
-const sh=[-1,1].map(e=>J(e*.025,.053,0,tq)),am=sh.map((j,i)=>{const A={L:[.033,.031],u:J(0,0,0,j)};A.el=J(0,A.L[0],0,A.u);
+/* the shoulder: a ball round the joint, half inside the body; the upper arm's root (r .0065) stays inside it (r .008) at every angle, so no gap or step
+ opens between the arm and the body however the arm is raised */
+const sh=[-1,1].map(e=>{const j=J(e*.022,.0535,0,tq);M(ico(.008,1),col,0,0,0,j);return j}),am=sh.map((j,i)=>{const A={L:[.033,.031],u:J(0,0,0,j)};A.el=J(0,A.L[0],0,A.u);
 M(new THREE.CylinderGeometry(.0055,.0065,A.L[0],5).translate(0,A.L[0]/2,0),col,0,0,0,A.u);M(new THREE.CylinderGeometry(.0048,.0055,A.L[1],5).translate(0,A.L[1]/2,0),col,0,0,0,A.el);
 M(ico(.0062,1),'#f1c9a5',0,A.L[1],0,A.el);return A}),
 /* the arms hang a little bent by the sides; the basket's hand (+x) holds it by the handle */

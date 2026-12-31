@@ -103,9 +103,9 @@ KIDS = r'''
             for(let i=n-1;i>0;i--)v[i]=Math.min(v[i],Math.sqrt(v[i+1]**2+.6*ds));for(let i=0;i<n;i++)t.push(t[i]+2*ds/(v[i]+v[i+1]));return {v,t,ds,T:t[n]}})(),
           /* how far along it is at time tt, and how fast */
           runAt=tt=>{const {v,t}=RS;let i=0;while(i<t.length-2&&t[i+1]<tt)i++;const x=cl(tt-t[i],0,t[i+1]-t[i]),a=(v[i+1]-v[i])/(t[i+1]-t[i]);return [i*RS.ds+v[i]*x+a*x*x/2,v[i]+a*x]},
-          /* its steps: 45 cm long (the first two and the last two shorter), the right foot first. Step k lands with the hips at D[k], the foot at F[k] a third of a step ahead of them,
+          /* its steps: 42 cm long (the first two and the last two shorter), the right foot first. Step k lands with the hips at D[k], the foot at F[k] a third of a step ahead of them,
              stands until the hips are as far past it, and then both feet are in the air for the last third of the step; the last two land side by side at the standing spot */
-          ST2=(()=>{const m=Math.max(1,Math.round(RP.L/.045-2.1)),w=[.35,.7,...Array(m).fill(1),.7,.35],uu=RP.L/(m+2.1),D=[0],F=[0];w.forEach((x,i)=>{D.push(i===w.length-1?RP.L:D[i]+x*uu);F.push(i>w.length-3?RP.L:D[i+1]+.32*x*uu)});return {D,F,n:w.length}})(),
+          ST2=(()=>{const m=Math.max(1,Math.round(RP.L/.042-2.1)),w=[.35,.7,...Array(m).fill(1),.7,.35],uu=RP.L/(m+2.1),D=[0],F=[0];w.forEach((x,i)=>{D.push(i===w.length-1?RP.L:D[i]+x*uu);F.push(i>w.length-3?RP.L:D[i+1]+.32*x*uu)});return {D,F,n:w.length}})(),
           /* foot e with the hips at d: [how far along the line it is, how far through its swing (0 while it stands), how far through its stand (1 while it swings)] */
           footAt=(e,d)=>{const {D,F,n}=ST2;let k=e?1:2;while(k<=n&&d>=D[k])k+=2;if(k>n)return [RP.L,0,0];const a=k>2?F[k-2]:0,l0=k>2?D[k-2]:0,d0=k>1?l0+.64*(D[k-1]-l0):0;
             if(d<=d0)return [a,0,d0>l0?(d-l0)/(d0-l0):0];const w=(d-d0)/(D[k]-d0);return [lerp(a,F[k],sm(w,0,1)),w,1]},
@@ -121,18 +121,18 @@ KIDS = r'''
           /* the hands: on the side rails' lower bars beside the shoulders, or on the tops of the chute's edges beside the hips */
           rail=(th,pt)=>[0,1].map(e=>[SS+(e?-1:1)*HX,PT+GH/2,Math.min(th+.012+.03*Math.sin(pt),ST+.029)]),
           edge=th=>{const tt=cl(th+.006,C0+.001,C3-.003);return [0,1].map(e=>[SS+(e?-1:1)*KP.edge[1],bedY(tt)+KP.edge[0]/(tt>C1&&tt<C2?Math.cos(AS):1),tt])},
-          SH=.0355,HH=.042,HZ=.011,climbH=y=>{const hy=Math.min(y+.048,PT+GH-.018);return [0,1].map(e=>[SS+(e?-1:1)*HX,hy,RL(hy)])};
+          SH=.0355,HH=+(globalThis.__HH||.05),HZ=+(globalThis.__HZ||.013),PTC=+(globalThis.__PT||.3),climbH=y=>{const hy=Math.min(y+.048,PT+GH-.018);return [0,1].map(e=>[SS+(e?-1:1)*HX,hy,RL(hy)])};
         const go=tau=>{let T0=((tau%LP)+LP)%LP,ph=0;while(T0>PH[ph][1]&&ph<PH.length-1){T0-=PH[ph][1];ph++}const nm=PH[ph][0],u=cl(T0/PH[ph][1],0,1),sd=e=>e?-1:1;
           let P,yaw=0,pt=0,bank=0,an,fp=[0,0],hd,kp=[0,.4,1],ep=[0,-.6,-1],kw=0;
           if(nm==='climb'){/* eight steps, the right foot first: right 1, left 2, right 3, left 4, right 5, left 6, right onto the platform, left beside it. With each foot the other side's hand
-              goes up its handrail (off it, up, and on again), the other hand holding; the hips rise all the time, faster in the middle of each step, close to the ladder, the body leaning in */
+              goes up its handrail (off it, up, and on again), then the hand of its own side, one holding while the other moves; the hips rise all the time, faster in the middle of each step, close to the ladder, the body leaning in */
             const n=u*8,i=Math.min(7,Math.floor(n)),f=n-i,w=sm(f,.1,.9),Q=[[0,0],[0,1],[2,1],[2,3],[4,3],[4,5],[6,5],[6,7],[7,7]],a=Q[i],b=Q[i+1],mv=a[0]!==b[0]?0:1,arc=Math.sin(Math.PI*w),
               so=[0,1].map(e=>{if(e!==mv){const v=LV(a[e]);return [SS+sd(e)*.0075,v[0],v[1]]}const A=LV(a[e]),B=LV(b[e]),top=b[e]===7;return [SS+sd(e)*.0075,lerp(A[0],B[0],sm(w,0,.65))+(top?.006:.004)*arc,lerp(A[1],B[1],sm(w,.35,1))-(top?.01:.014)*arc]}),
               lv=j=>(Q[j][0]+Q[j][1])/2,pv=lerp(lv(i),lv(i+1),.5*f+.5*sm(f,0,1)),c=LVc(pv),
-              /* where a hand that went up with step j holds: a little over the shoulders as they will be after it (at most the handrail's top) */
-              hold=j=>j<0?g+SH+.048:Math.min(LVc(lv(j+1))[0]+SH+HH,PT+GH-.018),hw=sm(f,.15,.85);
-            pt=.3*sm(pv,0,1)*(1-sm(pv,6.2,7));P=[SS,Math.min(c[0]+SH-.005*sm(pv,0,1)*(1-sm(pv,6,7)),Math.min(so[0][1],so[1][1])+SH),c[1]-HZ*sm(pv,0,1.2)*(1-sm(pv,6.6,7))];
-            an=so.map(s=>[s[0],s[1]+.005,s[2]]);hd=[0,1].map(e=>{const y=e===mv?hold(i-1):lerp(hold(i-2),hold(i),hw);return [SS+sd(e)*HX,y,RL(y)-(e===mv?0:.005*Math.sin(Math.PI*hw))]});kp=[0,.6,1];kw=.8;ep=[0,-.4,-1]}
+              /* where the hands hold after step j: a little over the shoulders as they are then (at most the handrail's top) */
+              hold=j=>j<0?g+SH+.048:Math.min(LVc(lv(j+1))[0]+SH+HH,PT+GH-.018);
+            pt=PTC*sm(pv,0,1)*(1-sm(pv,6.2,7));P=[SS,Math.min(c[0]+SH-.005*sm(pv,0,1)*(1-sm(pv,6,7)),Math.min(so[0][1],so[1][1])+SH),c[1]-HZ*sm(pv,0,1.2)*(1-sm(pv,6.6,7))];
+            an=so.map(s=>[s[0],s[1]+.005,s[2]]);hd=[0,1].map(e=>{const hw=e===mv?sm(f,.5,1):sm(f,.05,.55),y=lerp(hold(i-1),hold(i),hw);return [SS+sd(e)*HX,y,RL(y)-.005*Math.sin(Math.PI*hw)]});kp=[0,.6,1];kw=.8;ep=[0,-.4,-1]}
           else if(nm==='deck'){/* two short steps onto the platform, the hands sliding along its top side rails */
             const ts=lerp(DB,DF,sm(u,0,1));P=[SS,PT+SH,ts];an=[0,1].map(e=>[SS+sd(e)*.0075,PT+.005+.006*Math.sin(Math.PI*cl(u*2-e,0,1)),lerp(DB,DF,sm(u,e*.5,.5+e*.5))]);
             const R=climbH(PT+SH);hd=[0,1].map(e=>L3(R[e],[SS+sd(e)*HX,PT+GH-.004,ts+.012],sm(u,0,.4)))}
@@ -147,7 +147,7 @@ KIDS = r'''
             yaw=rpYaw(d);P=[c[0],g+SH-.005*en-.003*en*Math.cos(2*Math.PI*(us-.3)),c[1]];pt=en*(.1+.1*v/RV2+.4*ac);bank=.5*v*v*(rpYaw(d-.01)-rpYaw(d+.01))/.02/.98;
             an=[0,1].map(e=>{const [fd,w,st]=footAt(e,d),c2=rpAt(fd),y=rpYaw(fd);fp[e]=-en*(.5*sm(st,.6,1)*(1-sm(w,.5,1))+.6*Math.sin(Math.PI*w)*(1-w));
               /* on its toes the ankle rises just so much that the toe stays on the ground */
-              return [c2[0]+Math.cos(y)*sd(e)*.0075,g+.005+.016*en*Math.sin(Math.PI*w)+Math.max(0,.012*Math.sin(-fp[e])-.005*(1-Math.cos(fp[e]))),c2[1]-Math.sin(y)*sd(e)*.0075]});
+              return [c2[0]+Math.cos(y)*sd(e)*.0075,g+.005+.022*en*Math.sin(Math.PI*Math.pow(w,.75))+Math.max(0,.012*Math.sin(-fp[e])-.005*(1-Math.cos(fp[e]))),c2[1]-Math.sin(y)*sd(e)*.0075]});
             hd=arms(P,yaw,pt,-.75*en*Math.cos(Math.PI*(j-1+us)),.15+1.3*en);kp=[Math.sin(yaw),.3,Math.cos(yaw)];ep=[-Math.sin(yaw),-.4,-Math.cos(yaw)]}
           else if(nm==='grab'){/* at the foot of the ladder: a hand up onto each handrail */
             P=[SS,g+SH,TS];an=[0,1].map(e=>[SS+sd(e)*.0075,g+.005,TS]);const H=hang(P,0,0),R=climbH(P[1]);hd=[0,1].map(e=>L3(H[e],R[e],sm(u,0,1)))}
