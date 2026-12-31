@@ -2,7 +2,8 @@
 """[bridgewalk] 「橋は歩道を通れるようにしてほしい。ここ（親柱と欄干）を少し左側に寄せたら、場所が取れるはず」: on the road bridge the newel posts (親柱, .42 to .499 from the road's
 axis) and the kerb with its railing (.44 to .499) stood on the line of the streets' pavements (.37 to .5), so the bridge's footway was 7 cm wide (5 cm at a newel) against the
 pavements' 13 cm and the pavement ran into the newel. The carriageway stays as it is; the bridge's edge moves out by 6 cm (8 cm at the newels), past the cell's edge:
-  footway   .37 to .44 (two strips, the outer one stopping at the newels)  ->  .37 to .5, one strip the cell's length: the pavements' own line, width and height (.035)
+  footway   .37 to .44 (two strips, the outer one stopping at the newels)  ->  .37 to .5, one strip: the pavements' own line, width and height (.035); between two
+            cells of a longer bridge the footways meet (they stood 2 mm apart)
   kerb      .44 to .499  ->  .5 to .559 (its 3 mm pieces between a newel and the bank: .5 to .58, the newel's width)      railing's axis  .47  ->  .53
   newels    .42 to .499  ->  .501 to .58 (their lamps, name plates and the kerb block under them move with them)
   arch body .9 wide, its ring .92  ->  1.02 and 1.04 (the kerb overhangs them as before)
@@ -37,8 +38,8 @@ E = [  # the arch body and its ring
                親柱 (the newel posts at the bridge's ends) stand .415 to .495 from the cell's middle along the road and .501 to .58 across it (1 mm clear of the footway, on a footing of the abutment; the bank's river wall and coping start 1 mm past them);
                the kerb (.5 to .559) and the rails run between the newels and stop 1 mm short of them (n0, n1), and short pieces of kerb as wide as the newel (BK) fill between a newel and the bank, 1 mm clear of both */
             const gw=CV.gw,ow=.5,kO=ow+gw-.001,nI=.501,nO=.58,nC=s*(nI+nO)/2,n0=ends.includes(-1)?-.414:-.499,n1=ends.includes(1)?.414:.499,BK=ends.map(e=>e<0?[-.499,-.496]:[.496,.499]);
-            /* the footway, running into the kerb at the deck's edge, the cell's length (1 mm clear of the banks' pavements) */
-            arc(-.499,.499,0,.035,ow-.37,s*(.37+ow)/2,WK);
+            /* the footway, running into the kerb at the deck's edge: it stops 1 mm short of the banks' pavements, and between two cells of the run the two footways just meet */
+            arc(ends.includes(-1)?-.499:-.5,ends.includes(1)?.499:.5,0,.035,ow-.37,s*(.37+ow)/2,WK);
             /* 地覆: the kerb band at the very edge, from the top of the body to a little above the footway; under a newel it is as wide as the newel and rises to 1 mm under the newel's foot */
             arc(n0,n1,-.014,CV.gh,kO-ow,s*(ow+kO)/2,CV.kerb);BK.forEach(([u0,u1])=>arc(u0,u1,-.014,CV.gh,nO-ow,s*(ow+nO)/2,CV.kerb));"""),
      ("const y0=CV.gh-.012,ro=s*(.5-gw/2),R=CV.rail;", "const y0=CV.gh-.012,ro=s*(ow+gw/2),R=CV.rail;"),

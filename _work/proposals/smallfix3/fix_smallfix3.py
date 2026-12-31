@@ -6,10 +6,13 @@
            each with a line of its own by day; at night (the shutter is down) one line for all four. Wording as the user gave it.
   beamgap  「灯台の夜の光の間隔を縮めて」: the lantern turns once in 4.2 s (was 7 s), so one of its two beams passes every 2.1 s (was 3.5 s)
   school   the school's card: the line 「階段の塔の時計は、町が生まれた時刻をさしています。」 is taken out, and its second line reads 「校庭にはサッカーゴールと鉄棒があって、休み時間は大にぎわいです。」 (the user's wording)
+  jet2     (not in the default parts) the same jet, to twice its height (user, 12/31: 「元の高さの2倍ぐらいで」); use instead of jet
   jet      (not in the default parts) 市役所の噴水 on a tap rose to 5 times its height (「高くまで届き過ぎて不自然」): a lower version, 3.2 times
 usage: fix_smallfix3.py (--check | -o OUT) --src IN [--part clouds]   (never writes inside /home/user/name-town/)"""
 import argparse, os, sys
 P = {
+ 'jet2': [("c:rxEase(a=>a<.5?4*Math.sin(Math.min(1,a/.4)*Math.PI/2):Math.max(0,4-6*(a-.5)**2),1.4,22),f(dt,n){const on=this.c.step(dt,n),u=on?this.c.c:0;rx(jt,'scale','y',u);",
+          "c:rxEase(a=>a<.5?Math.sin(Math.min(1,a/.4)*Math.PI/2):Math.max(0,1-1.5*(a-.5)**2),1.4,22)/* [smallfix3] the jet rises to twice its height (was 5 times) */,f(dt,n){const on=this.c.step(dt,n),u=on?this.c.c:0;rx(jt,'scale','y',u);")],
  'jet': [("c:rxEase(a=>a<.5?4*Math.sin(Math.min(1,a/.4)*Math.PI/2):Math.max(0,4-6*(a-.5)**2),1.4,22),f(dt,n){const on=this.c.step(dt,n),u=on?this.c.c:0;rx(jt,'scale','y',u);",
           "c:rxEase(a=>a<.5?2.2*Math.sin(Math.min(1,a/.4)*Math.PI/2):Math.max(0,2.2-3.3*(a-.5)**2),1.4,22)/* [smallfix3] the jet rises to 3.2 times its height (was 5 times) */,f(dt,n){const on=this.c.step(dt,n),u=on?this.c.c:0;rx(jt,'scale','y',u);")],
  'shop': [("return sh&&p.y<c.e*.3+.45?'b_shop':'b_apt'}",

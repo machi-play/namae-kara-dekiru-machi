@@ -61,3 +61,4 @@ wheelpick wheelpick/fix_wheelpick.py --always
 shadowzoom shadowzoom/fix_shadowzoom.py --variant 1
 cobblebridge cobblebridge/fix_cobblebridge.py
 cobblex cobblex/fix_cobblex.py --zebra 0
+flickerfix flickerfix/fix_flickerfix.py --part 1,2,3,4,6,7,8
