@@ -2,9 +2,11 @@
 """[walksmooth] the walking people still jerked (user, 12/31: "the people are still choppy"). Measured by stepping the town's own animation
 at 60 fps, 30 fps and an uneven 16/33/16/50 ms and logging every walker every frame, the jerks were, in order:
   node   at every walk's end (each pavement piece, each corner, each kerb) the walker stood still for one frame: the frame's step was thrown away.
-         The rest of the step is now taken along the new walk. And a step aside was counted twice when the new walk turned (once in how far along
-         the new walk it stands, once more as the step aside itself): a jump of up to 6 cm coming off a crossing, then a slide back. It is now
-         counted once; what is left of it along the way fades at no more than .3 of the walker's pace (it used to add up to its whole pace).
+         The rest of the step is now taken along the new walk. And it jumped there, up to 6 cm: its step aside was counted twice when the new
+         walk turned (once in how far along the new walk it stands, once more as the step aside itself), and two walks' ends do not always meet
+         (pavements of different widths end up to 3.5 cm apart). It now starts the new walk exactly where it is drawn, and what that leaves beside
+         the way eases out as any step aside does; along the way it fades at no more than .3 of the walker's pace (it used to add up to its whole
+         pace). The same going out over the island's edge: it used to stand a frame, jump to the middle of the way and face the way out at once.
   turn   at a corner it froze until it had turned to within 69 degrees, then went at full pace in one frame. It now walks on round the corner,
          slowing to no less than .3 of its pace while it turns and picking up again; only a turn right round (over 109 degrees) is made standing,
          and from any stand (a turn round, a pause, being held up) it sets off over 0.3 s instead of at full pace at once. The turn itself
@@ -37,7 +39,23 @@ R = {
    "a=Math.max(0,Math.min(.06,e));w.u=w.d>0?a:s.len-a;"
    "/* [walksmooth] (what of its step aside lies along the new walk is now in how far along it stands, so it is taken out of the step aside: counted twice it was a jump of up to 6 cm round a corner; "
    "and the rest of this frame's step is taken along the new walk rather than lost, so it no longer stands still for a frame at every walk's end; onto a crossing it first looks, as before) */"
-   "{const fl=Math.hypot(s.q[0]-s.p[0],s.q[1]-s.p[1])||1,ux=(s.q[0]-s.p[0])*w.d/fl*a,uz=(s.q[1]-s.p[1])*w.d/fl*a;w.ox-=ux;w.oz-=uz;ox0-=ux;oz0-=uz;if(!w.xw){u=w.u+w.d*Math.min(rem,s.len-a);go=true}}}}"),
+   "{const h=w.hs[w.hs.length-1].s,j=jnGap(h,h.B===n?h.len:0,s,w.u);w.ox+=j[0];w.oz+=j[1];ox0+=j[0];oz0+=j[1];if(!w.xw){u=w.u+w.d*Math.min(rem,s.len-a);go=true}}}}"),
+  ("let last=0;anim.push(t=>{const dt=last?Math.max(0,Math.min(60,t-last)):0;last=t;const m=t%SC;\n",
+   "/* [walksmooth] from the end of one walk to where it starts on the next: the two do not always meet (pavements of different widths end up to 3.5 cm apart, side by side), and it used to jump across */"
+   "const jnGap=(s0,u0,s1,u1)=>{const a=pos(s0,u0,[0,0,0]),b=pos(s1,u1,[0,0,0]);return [a[0]-b[0],a[2]-b[2]]};"
+   "let last=0;anim.push(t=>{const dt=last?Math.max(0,Math.min(60,t-last)):0;last=t;const m=t%SC;\n"),
+  ("const h=w.gb.shift();w.hs.pop();w.s=h.s;w.d=-h.d;u=w.u=h.d>0?h.s.len:0;",
+   "const h=w.gb.shift(),/* [walksmooth] (backing off on to the walk before: no jump either) */j=jnGap(w.s,u<0?0:w.s.len,h.s,h.d>0?h.s.len:0);w.ox+=j[0];w.oz+=j[1];ox0+=j[0];oz0+=j[1];w.hs.pop();w.s=h.s;w.d=-h.d;u=w.u=h.d>0?h.s.len:0;"),
+  ("if(n?.out&&!w.home){w.m='exit';w.en=n;w.eu=0;w.xw=false;w.yaw=Math.atan2(n.out[0],n.out[1]);continue}",
+   "if(n?.out&&!w.home){w.m='exit';w.en=n;w.xw=false;/* [walksmooth] it goes out from where it stands (beside the way too: it used to jump on to the middle of the way, up to 6 cm), "
+   "and takes the rest of this frame's step unless anyone is within 9 cm (then it stands this one frame, as it always did) */"
+   "{const dx=w.x-n.x,dz=w.z-n.z,al=dx*n.out[0]+dz*n.out[1],fr=P.some(o=>o!==w&&o.g.visible&&!(w.G&&o.G===w.G)&&Math.hypot(o.x-w.x,o.z-w.z)<.09)?0:rem;"
+   "w.eo=[dx-n.out[0]*al,dz-n.out[1]*al];w.eu=al+fr;w.x+=n.out[0]*fr;w.z+=n.out[1]*fr;w.ph+=fr/(.03*w.sc);w.cv=fr/dt;if(fr&&w.G)tp(w.G,w)}pose(w,dt);continue}"),
+  ("if(w.m==='exit'||w.m==='enter'){const e=w.en,eu=w.eu+(w.m==='exit'?1:-1)*w.v*dt,nx=e.x+e.out[0]*eu,nz=e.z+e.out[1]*eu,",
+   "if(w.m==='exit'||w.m==='enter'){const e=w.en,/* [walksmooth] (going out: beside the way as it was, and it turns to the way out as it turns anywhere, not in one frame) */ex=w.m==='exit',"
+   "eu=w.eu+(ex?1:-1)*w.v*dt,nx=e.x+e.out[0]*eu+(ex?w.eo[0]:0),nz=e.z+e.out[1]*eu+(ex?w.eo[1]:0),"),
+  ("w.est=bk?(w.est||0)+dt:0;if(st){w.eu=eu;w.x=nx;w.z=nz;if(w.G)tp(w.G,w)}",
+   "w.est=bk?(w.est||0)+dt:0;if(st){w.eu=eu;w.x=nx;w.z=nz;if(w.G)tp(w.G,w)}if(ex){let dy=Math.atan2(e.out[0],e.out[1])-w.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));w.yaw+=Math.sign(dy)*Math.min(Math.abs(dy),.006*dt)}"),
   ("az=oz-nz*l,f=1-Math.min(1,dt/300);",
    "az=oz-nz*l,/* [walksmooth] (it fades at no more than .3 of its pace: it used to add as much as its whole pace for a moment) */al=Math.hypot(ax,az),f=al>0?1-Math.min(1,dt/300,.3*w.v*dt/al):1;"),
  ],
