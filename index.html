@@ -2881,7 +2881,7 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
           /* a part with the deck's run, extruded w wide centred o off the axis: top(u) above, below it the polyline bot (pairs [u,y] from u1 back to u0) */
           const slab=(u0,u1,top,bot,w,o,col,opt={},cast=true,M=16)=>{const sh=new THREE.Shape();for(let m=0;m<=M;m++){const u=u0+(u1-u0)*m/M;m?sh.lineTo(u,top(u)):sh.moveTo(u,top(u))}
               bot.forEach(([u,y])=>sh.lineTo(u,y));
-              const g=new THREE.ExtrudeGeometry(sh,{depth:w,bevelEnabled:false,curveSegments:1}).translate(0,0,o-w/2);if(!al)g.rotateY(-Math.PI/2);g.translate(x0,0,z0);g.deleteAttribute('uv');put(g,col,opt,cast,true)},
+              let g=new THREE.ExtrudeGeometry(sh,{depth:w,bevelEnabled:false,curveSegments:1}).translate(0,0,o-w/2);/* [bridgewalk] where the part ends at the edge it shares with the run's next cell (J) it has no end face: the next cell's part goes on from there, and two end faces inside the bridge, edge on to its surface, would show as a hairline across it */{const J=[u0,u1].filter(u=>Math.abs(u)===.5&&!ends.includes(Math.sign(u)));if(J.length){const p=g.attributes.position,K=[];for(let t=0;t<p.count;t+=3)if(!J.some(u=>p.getX(t)===u&&p.getX(t+1)===u&&p.getX(t+2)===u))for(let k=t;k<t+3;k++)K.push(p.getX(k),p.getY(k),p.getZ(k));g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(K,3))}}if(!al)g.rotateY(-Math.PI/2);g.translate(x0,0,z0);g.deleteAttribute('uv');put(g,col,opt,cast,true)},
             arc=(u0,u1,dy0,dy1,w,o,col,cast=true,opt={})=>{const bt=[];for(let m=16;m>=0;m--){const u=u0+(u1-u0)*m/16;bt.push([u,f(u)+dy0])}slab(u0,u1,u=>f(u)+dy1,bt,w,o,col,opt,cast)},
             /* an upright block standing on the deck line at u: lu along the road, lo across, from dy0 to dy1 over the deck there */
             blk=(lu,lo,u,o,dy0,dy1,col,opt,cast=true)=>{const [x,z]=P(u,o),y=f(u);box(al?lu:lo,dy1-dy0,al?lo:lu,x,y+dy0,z,col,opt,0,cast)};
@@ -2892,10 +2892,10 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
                and the barrel's opening (op) runs 1.2 mm outside it, so ring and barrel never touch */
             const a=.4,sp=WY-.03,bed=-.18,R=f(0)-.05-sp,K=24,d=.0012,ex=[],op=[];for(let m=0;m<=K;m++){const t=Math.PI*m/K,u=a*1.12*Math.cos(t);ex.push([u,Math.min(sp+(R+.045)*Math.sin(t),f(u)-.0165)])}
             for(let m=1;m<K;m++){const [u0,y0]=ex[m-1],[u1,y1]=ex[m+1],l=Math.hypot(u1-u0,y1-y0);op.push([ex[m][0]+d*(y1-y0)/l,ex[m][1]-d*(u1-u0)/l])}
-            slab(ua,ub,u=>f(u)-.014,[[ub,bed],[a,bed],[a,sp-d],[a*1.12+d,sp-d],...op,[-a*1.12-d,sp-d],[-a,sp-d],[-a,bed],[ua,bed]],.9,0,CV.body1,{},true,24);
+            slab(ua,ub,u=>f(u)-.014,[[ub,bed],[a,bed],[a,sp-d],[a*1.12+d,sp-d],...op,[-a*1.12-d,sp-d],[-a,sp-d],[-a,bed],[ua,bed]],1.02/* [bridgewalk] .9: under the footway's full width */,0,CV.body1,{},true,24);
             {const sh=new THREE.Shape();ex.forEach(([u,y],m)=>m?sh.lineTo(u,y):sh.moveTo(u,y));
               for(let m=K;m>=0;m--){const t=Math.PI*m/K;sh.lineTo(a*.985*Math.cos(t),sp+(R-.008)*Math.sin(t))}
-              const g=new THREE.ExtrudeGeometry(sh,{depth:.92,bevelEnabled:false,curveSegments:1}).translate(0,0,-.46);if(!al)g.rotateY(-Math.PI/2);g.translate(x0,0,z0);g.deleteAttribute('uv');put(g,CV.body2)}}
+              const g=new THREE.ExtrudeGeometry(sh,{depth:1.04,bevelEnabled:false,curveSegments:1}).translate(0,0,-.52);if(!al)g.rotateY(-Math.PI/2);g.translate(x0,0,z0);g.deleteAttribute('uv');put(g,CV.body2)}}
           else{const d=CV.dep;arc(ua,ub,CV.body==='steel'?-d+.008:-d,-.014,.9,0,CV.body1);
             if(CV.body==='steel'){/* 鋼鈑桁: the web stands on the bottom flange, a hair wider than it, and stiffeners stand on the web */arc(ua,ub,-d-.006,-d+.008,.92,0,CV.body2);
               [-1,1].forEach(s=>[-.375,-.125,.125,.375].forEach(u=>blk(.012,.01,u,s*.452,-d+.004,-.018,CV.body2)))}
@@ -2904,9 +2904,7 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
             else{const [x,z]=P(0,0);box(al?.14:.36,f(0)-d-.005+.19,al?.36:.14,x,-.19,z,CV.pierC);if(CV.pier==='cap')box(al?.18:.8,.035,al?.8:.18,x,f(0)-d-.025,z,CV.pierC)}}
           /* the abutment: the bank's stone revetment runs on across the bridge's end up to just under the deck and the kerb (its foot just clear of the river bed's top, under the water), so neither the bank's soil nor the road's edge shows below the deck */
           /* [bridgefit] the abutments and wing walls belong to the banks: they stay while the span fits into them */RVT=1;ends.forEach(e=>{const [x,z]=P(e*.48,0),top=f(e*.5)-.02;box(al?.04:1,top+.174,al?1:.04,x,-.174,z,'#a8a196');
-            /* outside the body it rises to just under the kerb */[-1,1].forEach(s=>{const [x,z]=P(e*.48,s*.475);box(al?.04:.05,.0055,al?.05:.04,x,top,z,'#a8a196')})});
-          /* where the river also runs beside the approach, that cell's own revetment ends at the bridge: the abutment widens there into a short wing (翼壁) up past the coping; it stops 1 mm short of the cell's edge, just in front of the ends of that cell's wall and coping (never on their plane) */
-          ends.forEach(e=>[-1,1].forEach(s=>{const n=al?C[c.i+e]?.[c.j+s]:C[c.i-s]?.[c.j+e];if(n&&n.t==='river'){const [x,z]=P(e*.4795,s*.5275);box(al?.039:.055,RY+.188,al?.055:.039,x,-.174,z,'#a8a196')}}));RVT=T.two?RVBR:1;
+            /* [bridgewalk] beside the cell it goes on as the newel's footing (.5 to .58 across), from the river bed to just under the kerb; the footing stops 1 mm short of the cell's end, just in front of the end of the approach's own river wall and coping where the river turns beside it (never on their plane), and the bank's river wall beside the bridge starts 1 mm past it */[-1,1].forEach(s=>{const [x,z]=P(e*.4795,s*.54);box(al?.039:.08,top+.1795,al?.08:.039,x,-.174,z,'#a8a196')})});RVT=T.two?RVBR:1;
           /* where the crest begins on the approach road (profile 3): its ramp over the street's carriageway and pavements, meeting the deck at the bridge's end */
           ends.forEach(e=>{const A=e<0?run.A0:run.A1;if(!A)return;const u0=e<0?-.5-A:.5,u1=e<0?-.5:.5+A,tp=u=>RY+Math.max(f(u)-RY,.0025);
             slab(u0,u1,tp,[[u1,RY],[u0,RY]],.738,0,capC({t:'road'}),{},false);[-1,1].forEach(s=>slab(u0,u1,u=>tp(u)+.035,[[u1,RY+.035],[u0,RY+.035]],.13,s*.435,'#dcdcd8',{},false))});
@@ -2917,16 +2915,17 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
           /* expansion joints (伸縮装置) across the carriageway at the bridge's ends */
           if(CV.joint)ends.forEach(e=>arc(e>0?.5-.03:-.5+.006,e>0?.5-.006:-.5+.03,-.003,.0035,.8,0,'#8b9096',false));
           [-1,1].forEach(s=>{RVT=T.two?RVBR:1;
-            /* 親柱 (the newel posts at the bridge's ends) stand .415 to .495 from the cell's middle along the road and .42 to .499 across it (1 mm inside the cell's edge, clear of the bank's coping and wing walls beside the bridge);
-               the footway's outer strip, the kerb and the rails run between the newels and stop 1 mm short of them (n0, n1), and short pieces (BK) fill between a newel and the bank road, 1 mm clear of both */
-            const gw=CV.gw,ow=.5-gw,nI=.42,nO=.499,nC=s*(nI+nO)/2,n0=ends.includes(-1)?-.414:-.499,n1=ends.includes(1)?.414:.499,BK=ends.map(e=>e<0?[-.499,-.496]:[.496,.499]);
-            /* the footway (as the streets' pavements: .13 wide, .035 high), running into the kerb at the deck's edge: its inner strip runs the cell's length 1 mm clear of the newels, its outer strip (under the newels' inner half) stops at them */
-            arc(-.499,.499,0,.035,nI-.001-.37,s*(.37+nI-.001)/2,WK);[[n0,n1],...BK].forEach(([u0,u1])=>arc(u0,u1,0,.035,ow-nI+.001,s*(nI-.001+ow)/2,WK));
-            /* 地覆: the kerb band at the very edge, from the top of the body to a little above the footway; under a newel it rises to 1 mm under the newel's foot */
-            [[n0,n1],...BK].forEach(([u0,u1])=>arc(u0,u1,-.014,CV.gh,nO-ow,s*(ow+nO)/2,CV.kerb));
+            /* [bridgewalk] the footway is the streets' pavement carried over the bridge: on its line (.37 to .5 from the road's axis: out to the cell's edge), .13 wide and .035 high, so the kerb, the railing and the newels stand outside the cell, over the river.
+               親柱 (the newel posts at the bridge's ends) stand .415 to .495 from the cell's middle along the road and .501 to .58 across it (1 mm clear of the footway, on a footing of the abutment; the bank's river wall and coping start 1 mm past them);
+               the kerb (.5 to .559) and the rails run between the newels and stop 1 mm short of them (n0, n1; at the shared edge of two cells of the run they run to it and meet the next cell's), and short pieces of kerb as wide as the newel (BK) fill between a newel and the bank, 1 mm clear of both */
+            const gw=CV.gw,ow=.5,kO=ow+gw-.001,nI=.501,nO=.58,nC=s*(nI+nO)/2,n0=ends.includes(-1)?-.414:-.5,n1=ends.includes(1)?.414:.5,BK=ends.map(e=>e<0?[-.499,-.496]:[.496,.499]);
+            /* the footway, running into the kerb at the deck's edge, the cell's whole length: it butts the banks' pavements (the same section, top and colour: one strip from street to street, no joint to see) and the next cell's footway */
+            arc(-.5,.5,0,.035,ow-.37,s*(.37+ow)/2,WK);
+            /* 地覆: the kerb band at the very edge, from the top of the body to a little above the footway; under a newel it is as wide as the newel and rises to 1 mm under the newel's foot */
+            arc(n0,n1,-.014,CV.gh,kO-ow,s*(ow+kO)/2,CV.kerb);BK.forEach(([u0,u1])=>arc(u0,u1,-.014,CV.gh,nO-ow,s*(ow+nO)/2,CV.kerb));
             ends.forEach(e=>{const u0=e<0?-.496:.414,u1=e<0?-.414:.496,nb=f(e*.455)-.011,bt=[];for(let m=16;m>=0;m--){const u=u0+(u1-u0)*m/16;bt.push([u,f(u)-.014])}slab(u0,u1,()=>nb,bt,nO-ow,s*(ow+nO)/2,CV.kerb)});
             RVT=T.two?RVBK:1;/* the railing stands on the kerb: its posts start just inside it, below the kerb's top over the post's whole foot on the slope (never sunk into the deck), and stand in pieces between the rails, which run between the newels */
-            const y0=CV.gh-.012,ro=s*(.5-gw/2),R=CV.rail;
+            const y0=CV.gh-.012,ro=s*(ow+gw/2),R=CV.rail;
             R.posts.forEach(u=>{const u0=Math.max(u-R.pw/2,n0),u1=Math.min(u+R.pw/2,n1),seg=(ya,yb,flat)=>slab(u0,u1,flat?()=>f(u)+yb:x=>f(x)+yb,[[u1,f(u1)+ya],[u0,f(u0)+ya]],R.pw,ro,R.pc,{},true,2);
               let lo=y0;R.rails.map(r=>r.slice(0,2)).sort((p,q)=>p[0]-q[0]).forEach(([a,b])=>{seg(lo,a);lo=b});seg(lo,R.top+.008,true)});
             R.rails.forEach(([a,b,w])=>arc(n0,n1,a,b,w,ro,R.rc));
@@ -3955,10 +3954,10 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
            the x-side wall runs on .04 and its coping .05 round the corner (no notch) and the z-side coping stops .02 short, at the x-side coping's
            inner face; at an inner corner (land on both sides of the river) the z-side coping runs on .02 over the corner of the plot beside it
            and the x-side wall and coping stop at the z-side wall's face and the z-side coping's outer face */
-        const p=a?[0,1]:[1,0],K=e=>{const s=C[c.i+e*p[0]]?.[c.j+e*p[1]],d=C[c.i+a+e*p[0]]?.[c.j+b+e*p[1]];return !s?-1:s.t==='river'&&d&&isW(d)?1:!isW(s)&&d&&!isW(d)?2:0},
-          kp=K(1),km=K(-1),wE=k=>.5+(k<0?-.006:a?(k===1?.04:k===2?-.04:0):0),cE=k=>.5+(k<0?-.006:a?(k===1?.05:k===2?-.05:0):(k===1?-.02:k===2?.02:0)),
+        const p=a?[0,1]:[1,0],K=e=>{const s=C[c.i+e*p[0]]?.[c.j+e*p[1]],d=C[c.i+a+e*p[0]]?.[c.j+b+e*p[1]];return !s?-1:d&&d.t==='bridge'&&d.dir===(a?'i':'j')?3/* [bridgewalk] a bridge's end beside this bank: its newel stands at the corner, outside the bridge's cell (to .58); the wall and the coping start 1 mm past it, and the coping's 2 cm on the land run on to the street's pavement */:s.t==='river'&&d&&isW(d)?1:!isW(s)&&d&&!isW(d)?2:0},
+          kp=K(1),km=K(-1),wE=k=>.5+(k<0?-.006:k===3?-.081:a?(k===1?.04:k===2?-.04:0):0),cE=k=>.5+(k<0?-.006:k===3?-.081:a?(k===1?.05:k===2?-.05:0):(k===1?-.02:k===2?.02:0)),
           seg=(lo,hi,h,y,w,o,col)=>box(a?w:hi-lo,h,a?hi-lo:w,x0+a*o+p[0]*(lo+hi)/2,y,z0+b*o+p[1]*(lo+hi)/2,col);
-        seg(-wE(km),wE(kp),ty+.18,-.18,.04,.52,'#a8a196');seg(-cE(km),cE(kp),.04,ty-.03,.07,.515,'#8e877c')})});
+        seg(-wE(km),wE(kp),ty+.18,-.18,.04,.52,'#a8a196');seg(-cE(km),cE(kp),.04,ty-.03,.07,.515,'#8e877c');[km,kp].forEach((k,m)=>{if(k===3)seg(m?.419:-.5,m?.5:-.419,.04,ty-.03,.019,.4895,'#8e877c')})})});
 
     /* sea boats (animated): small family cruising sloops, after the 20–25 ft boats seen off any Japanese marina (Yamaha 21/25, the Seabird). A lofted hull with a raked, pointed bow, a sheer that lifts to the bow
        and a raked flat transom with a hung rudder and a tiller; a sheer stripe, a dark boot stripe at the waterline and antifouling below it; a deck, a trunk cabin with windows and a companionway,
@@ -9534,14 +9533,14 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
        (u from the run's start; u0..u1 the stretch a triangle covers), across it (a from the road's axis) and their height (y the middle, y1 the top); the lamps' light
        pool on the deck (rvBr) goes with them (w). They are then gathered under pivots of their own (BR); a pivot holding only part of the span is drawn with copies of
        its materials whose clipping planes cut it exactly at its ends, and they move with it. Everything made here is thrown away at the end (temps, FX) */
-    const BR=[],BRR=[],FX=[];{const v=new THREE.Vector3(),P=new THREE.Vector3(),cellAt=(x,z)=>rvL.C[Math.floor(x+N/2)]?.[Math.floor(z+N/2)],runs=new Map(),
+    const BR=[],BRR=[],FX=[];{const v=new THREE.Vector3(),P=new THREE.Vector3(),cellAt=(x,z)=>rvL.C[Math.floor(x+N/2)]?.[Math.floor(z+N/2)],brAt=(x,z)=>[[0,0],[0,.1],[0,-.1],[.1,0],[-.1,0]].map(([a,b])=>cellAt(x+a,z+b)).find(q=>q?._br)/* [bridgewalk] the bridge's cell at a point, or just beside one: its kerb, railing and newels stand up to 8 cm outside its cells */,runs=new Map(),
         run=q=>{const r=q._br;let e=runs.get(r);if(!e){runs.set(r,e={al:r.al,s0:r.s0,L:r.L,c:(r.al?q.j:q.i)-N/2+.5,T:[],w:[],P:[]});BRR.push(e)}return e};
-      items.forEach(it=>{const tg=it.c?.tg;if(!(tg>=RVBA&&tg<=RVBR))return;const b=it.bb,q=cellAt((b.min.x+b.max.x)/2,(b.min.z+b.max.z)/2);if(!q?._br)return;it.c.moved=1;
+      items.forEach(it=>{const tg=it.c?.tg;if(!(tg>=RVBA&&tg<=RVBR))return;const b=it.bb,q=brAt((b.min.x+b.max.x)/2,(b.min.z+b.max.z)/2);if(!q)return;it.c.moved=1;
         const e=run(q),o=it.o,ps=o.geometry.attributes.position,ix=o.geometry.index?.array,id=o.matrix.equals(new THREE.Matrix4());
         for(const t of it.c.tris){v.set(0,0,0);let u0=1e9,u1=-1e9,y1=-1e9;for(let k=0;k<3;k++){P.fromBufferAttribute(ps,ix?ix[t*3+k]:t*3+k);if(!id)P.applyMatrix4(o.matrix);v.add(P);
             const u=(e.al?P.x:P.z)-e.s0;u0=Math.min(u0,u);u1=Math.max(u1,u);y1=Math.max(y1,P.y)}
           v.divideScalar(3);e.T.push({o,t,tg,u:(e.al?v.x:v.z)-e.s0,u0,u1,y:v.y,y1,a:e.al?v.z-e.c:e.c-v.x})}});
-      brW.forEach(o=>{const q=cellAt(o.position.x,o.position.z);if(!q?._br)return;wholes.add(o);const e=run(q);e.w.push({o,u:(e.al?o.position.x:o.position.z)-e.s0})});
+      brW.forEach(o=>{const q=brAt(o.position.x,o.position.z);if(!q)return;wholes.add(o);const e=run(q);e.w.push({o,u:(e.al?o.position.x:o.position.z)-e.s0})});
       /* a point (or with d a direction) of a run's own frame, u along the road, y up, a across it, in the town */
       const at=(e,u,y,a,d)=>e.al?new THREE.Vector3((d?0:e.s0)+u,y,(d?0:e.c)+a):new THREE.Vector3((d?0:e.c)-a,y,(d?0:e.s0)+u),
         /* the carriageway's top at u, and the lowest middle of the listed triangles (a piece's foot) */
@@ -9569,7 +9568,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
          wave rings on the open river beside each of its cells */
       const shT=tex(x=>{x.filter='blur(5px)';x.fillStyle='#1e2830';x.fillRect(9,9,46,46)}),ringG=new THREE.RingGeometry(.86,1,40).rotateX(-Math.PI/2);FX.push(ringG);
       BRR.forEach(e=>{const L=e.L,F=runFrame(e),T=e.T;e.G=piv(e,T,e.w.map(x=>x.o));e.G.F=at(e,L/2,foot(T),0);
-        const sm=new THREE.MeshBasicMaterial({map:shT,transparent:true,depthWrite:false,opacity:0});FX.push(sm);e.sh=new THREE.Mesh(new THREE.PlaneGeometry(L+.3,1.15).rotateX(-Math.PI/2),sm);FX.push(e.sh.geometry);
+        const sm=new THREE.MeshBasicMaterial({map:shT,transparent:true,depthWrite:false,opacity:0});FX.push(sm);e.sh=new THREE.Mesh(new THREE.PlaneGeometry(L+.3,1.27/* [bridgewalk] 1.15: the bridge is 12 cm wider */).rotateX(-Math.PI/2),sm);FX.push(e.sh.geometry);
         e.sh.position.set(L/2,.206,0);e.sh.visible=false;F.add(e.sh);e.R=[];
         [-1,1].forEach(s=>{for(let k=0;k<L;k++)if(wet(e,k+.5,s*.66))[.77,.95].forEach(t0=>{const m=new THREE.Mesh(ringG,new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,depthWrite:false,opacity:0}));
           FX.push(m.material);m.position.set(k+.5,.208,s*.66);m.visible=false;F.add(m);e.R.push({m,t0})})});

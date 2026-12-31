@@ -5,8 +5,11 @@ pavements' 13 cm and the pavement ran into the newel. The carriageway stays as i
   footway   .37 to .44 (two strips, the outer one stopping at the newels)  ->  .37 to .5, one strip: the pavements' own line, width and height (.035). It ran from
             1 mm inside the cell's end to 1 mm inside the other, so a dark line 1 mm wide lay across it where it met the bank's pavement (「ここの段差をなくす」);
             it runs the cell's whole length now and butts the banks' pavements: one strip from street to street
-  between two cells of a longer bridge (「ここの繋ぎもきれいに」) the footway, the kerb and the rails each stopped 1 mm short of the cells' shared edge, so a line 2 mm wide
-            ran down the bridge's side there; they run to the edge now and meet (same heights and lines: the deck's profile is one curve over the run)
+  between two cells of a longer bridge (「ここの繋ぎもきれいに」) a line ran across the whole bridge at the cells' shared edge, for two reasons: the footway, the kerb and
+            the rails each stopped 1 mm short of the edge (a gap 2 mm wide); and every part of a cell (deck, footway, kerb, rails, body) is a closed piece, so where
+            two met, their end faces lay inside the bridge on one plane, edge on to the surface, and showed as a line one pixel wide in the faces' own shade.
+            Now every part runs to the shared edge and is left open there (no end face), so the two cells' parts are one surface: same heights and lines (the
+            deck's profile is one curve over the run), flat shading on both sides
   kerb      .44 to .499  ->  .5 to .559 (its 3 mm pieces between a newel and the bank: .5 to .58, the newel's width)      railing's axis  .47  ->  .53
   newels    .42 to .499  ->  .501 to .58 (their lamps, name plates and the kerb block under them move with them)
   arch body .9 wide, its ring .92  ->  1.02 and 1.04 (the kerb overhangs them as before)
@@ -24,6 +27,9 @@ E = [  # the arch body and its ring
      ("[-a,bed],[ua,bed]],.9,0,CV.body1,{},true,24);", "[-a,bed],[ua,bed]],1.02/* [bridgewalk] .9: under the footway's full width */,0,CV.body1,{},true,24);"),
      ("{depth:.92,bevelEnabled:false,curveSegments:1}).translate(0,0,-.46);if(!al)g.rotateY(-Math.PI/2);g.translate(x0,0,z0);g.deleteAttribute('uv');put(g,CV.body2)}}",
       "{depth:1.04,bevelEnabled:false,curveSegments:1}).translate(0,0,-.52);if(!al)g.rotateY(-Math.PI/2);g.translate(x0,0,z0);g.deleteAttribute('uv');put(g,CV.body2)}}"),
+     # a part's end at the shared edge of two cells of the run: no end face
+     ("const g=new THREE.ExtrudeGeometry(sh,{depth:w,bevelEnabled:false,curveSegments:1}).translate(0,0,o-w/2);if(!al)g.rotateY(-Math.PI/2);g.translate(x0,0,z0);g.deleteAttribute('uv');put(g,col,opt,cast,true)},",
+      "let g=new THREE.ExtrudeGeometry(sh,{depth:w,bevelEnabled:false,curveSegments:1}).translate(0,0,o-w/2);/* [bridgewalk] where the part ends at the edge it shares with the run's next cell (J) it has no end face: the next cell's part goes on from there, and two end faces inside the bridge, edge on to its surface, would show as a hairline across it */{const J=[u0,u1].filter(u=>Math.abs(u)===.5&&!ends.includes(Math.sign(u)));if(J.length){const p=g.attributes.position,K=[];for(let t=0;t<p.count;t+=3)if(!J.some(u=>p.getX(t)===u&&p.getX(t+1)===u&&p.getX(t+2)===u))for(let k=t;k<t+3;k++)K.push(p.getX(k),p.getY(k),p.getZ(k));g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(K,3))}}if(!al)g.rotateY(-Math.PI/2);g.translate(x0,0,z0);g.deleteAttribute('uv');put(g,col,opt,cast,true)},"),
      # the abutment: a footing under every newel instead of the piece under the old kerb and the wing wall
      ("""            /* outside the body it rises to just under the kerb */[-1,1].forEach(s=>{const [x,z]=P(e*.48,s*.475);box(al?.04:.05,.0055,al?.05:.04,x,top,z,'#a8a196')})});
           /* where the river also runs beside the approach, that cell's own revetment ends at the bridge: the abutment widens there into a short wing (翼壁) up past the coping; it stops 1 mm short of the cell's edge, just in front of the ends of that cell's wall and coping (never on their plane) */
