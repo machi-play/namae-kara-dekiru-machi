@@ -2758,45 +2758,44 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
       [-L/2,L/2].forEach(x=>{for(let k=1;k<n-1;k++)tri(Q(P[0],x),Q(P[k],x),Q(P[k+1],x))});for(let k=0;k<n;k++){const a=P[k],b=P[(k+1)%n];tri(Q(a,-L/2),Q(b,-L/2),Q(b,L/2));tri(Q(a,-L/2),Q(b,L/2),Q(a,L/2))}
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g};
     const g=.008,ST='#a29c90',SC='#bcb6aa',WD='#a5764c',WP='#7d5536',WF='#8a6240',RF='#4c4037',RD='#352b24';
-    Bx(.5,g,.5,0,0,-.02,'#d2cdc2',false);
+    Bx(.5,g,.58,0,0,.02,'#d2cdc2',false);/* [hokora2] the gravel 8 cm further forward: room between the shrine and the torii */
     /* the stone base: three dressed tiers, each a face and a lighter cap band 2 mm proud of it (the next tier stands on the cap) */
     [[.2,.2,-.14,g,.022],[.16,.16,-.15,.03,.02],[.12,.1,-.165,.05,.028]].forEach(([w,d,t,y,h])=>{Bx(w,h-.005,d,0,y,t,ST);Bx(w+.004,.005,d+.004,0,y+h-.005,t,SC)});
     /* the 縁: a plank floor on six square legs on the top tier (.078), a little step at its front */
     [-1,1].forEach(a=>[-.2,-.165,-.13].forEach(t=>Bx(.008,.012,.008,a*.044,.078,t,WP,false)));Bx(.1,.008,.088,0,.09,-.165,WF);Bx(.036,.009,.01,0,.078,-.119,WF,false);
     /* the body (切妻, the gable toward the torii): 64 x 50 cm plain board walls (light tan) from the floor (FT) into the 頭貫, a 土台 at their foot, corner posts proud of them;
        the roof: k its pitch, th its thickness, yU(s) its underside, RW its eaves' half width (30 cm past the walls), the ridge over the gables' tops (.158 at the walls' sides) */
-    const FT=.098,TN='#ddb07a',tf=-.15,k=.6,th=.008,Ry=.158+th+k*.037,yU=s=>Ry-th-k*Math.abs(s),RW=.062,yr=.142,XS=(P,L,tc,col)=>put(at(ext(P,L).rotateY(Math.PI/2).translate(0,0,tc),0,0,0),col);
+    const FT=.098,TN='#ddb07a',tf=-.15,k=.6,th=.008,Ry=.158+th+k*.037,yU=s=>Ry-th-k*Math.abs(s),RW=.062,XS=(P,L,tc,col)=>put(at(ext(P,L).rotateY(Math.PI/2).translate(0,0,tc),0,0,0),col);
     Bx(.064,.054,.05,0,FT,-.175,TN);Bx(.074,.007,.06,0,FT,-.175,WD);Bx(.074,.008,.06,0,.15,-.175,WD);[-1,1].forEach(a=>[-.2,tf].forEach(t=>Bx(.009,.056,.009,a*.034,FT,t,WD)));
     /* the two gables (one solid through the body, its sloped faces 3 mm up inside the roof), a 束 on each, three beam ends under each eave */
     XS([[-.037,.154],[.037,.154],[.037,yU(.037)+.003],[0,yU(0)+.003],[-.037,yU(.037)+.003]],.05,-.175,WD);[tf+.001,-.201].forEach(t=>Bx(.006,.018,.004,0,.158,t,WP));
     [-1,1].forEach(a=>[-.2,-.175,tf].forEach(t=>Bx(.007,.006,.006,a*.0405,.15,t,WP)));
-    /* the lattice doors (格子戸): a dark ground (a faint warm light behind them at dusk and night), the frame and middle stile, the lattice (uprights and rails at two depths), a white paper slip on the 頭貫 */
+    /* the lattice doors (格子戸): a dark ground (a faint warm light behind them at dusk and night), the frame and middle stile, the lattice (uprights and rails at two depths) */
     put(at(new THREE.BoxGeometry(.052,.044,.002).translate(0,.022,0),0,.105,-.1495),lit?'#3a2414':'#2e2219',lit?Object.assign({},lampE,{emissiveIntensity:lampE.emissiveIntensity*.3}):{},false);
     [.105,.145].forEach(y=>Bx(.056,.004,.004,0,y,-.1478,WP,false));[-1,0,1].forEach(a=>Bx(.004,.044,.004,a*.026,.105,-.1478,WP,false));
-    [-1,1].forEach(a=>[.0065,.013,.0195].forEach(s=>Bx(.0018,.036,.003,a*s,.109,-.1478,'#c08f5c',false)));[.118,.127,.136].forEach(y=>Bx(.05,.0018,.002,0,y,-.148,'#c08f5c',false));Bx(.006,.007,.001,-.013,.1505,-.1445,'#f7f5ef',false);
+    [-1,1].forEach(a=>[.0065,.013,.0195].forEach(s=>Bx(.0018,.036,.003,a*s,.109,-.1478,'#c08f5c',false)));[.118,.127,.136].forEach(y=>Bx(.05,.0018,.002,0,y,-.148,'#c08f5c',false));
     /* the porch: two free posts at the 縁's front (their tops into the roof), a beam between them (its ends 3 mm past them), a tie from each back to the body */
     [-1,1].forEach(a=>{Bx(.007,.067,.007,a*.034,FT,-.125,WD);Bx(.006,.006,.022,a*.034,.146,-.137,WD)});Bx(.081,.006,.007,0,.146,-.125,WD);
     /* the roof: two slopes 8 cm thick, from 16 cm behind the back wall to 13 cm before the porch posts, 30 cm past the side walls, and the ridge cap */
     XS([[0,Ry],[RW,Ry-k*RW],[RW,Ry-k*RW-th],[0,Ry-th]],.104,-.164,RF);XS([[0,Ry],[0,Ry-th],[-RW,Ry-k*RW-th],[-RW,Ry-k*RW]],.104,-.164,RF);Bx(.012,.008,.108,0,Ry-.0045,-.164,RD);
     /* the 賽銭箱 on the second tier's front ledge, slats on top */Bx(.044,.026,.024,0,.05,-.093,'#7a5232');[-.0985,-.093,-.0875].forEach(t=>Bx(.04,.003,.003,0,.076,t,'#4a3322',false));
     /* the torii (lotscale's walk-through size), black 根巻 at the pillars' feet */
-    [-1,1].forEach(e=>{Cy(.009,.222,8,e*.08,g,.08,'#d9442f');Cy(.0115,.016,8,e*.08,g,.08,'#2b2e36')});Bx(.23,.016,.026,0,.23,.08,'#d9442f');Bx(.25,.01,.03,0,.246,.08,'#2b2e36');Bx(.19,.01,.018,0,.19,.08,'#d9442f');
-    /* the 敷石: five dressed stones from the base to past the torii, then the stepping stones to the street */
-    for(let k=0;k<5;k++)Bx(.06,.006,.04,0,g,-.016+k*.048,k%2?'#c4beb2':'#b8b2a6',false);[.3,.4].forEach(t=>Bx(.06,.008,.05,0,0,t,'#b8b2a6',false));
+    [-1,1].forEach(e=>{Cy(.009,.222,8,e*.08,g,.2,'#d9442f');Cy(.0115,.016,8,e*.08,g,.2,'#2b2e36')});Bx(.23,.016,.026,0,.23,.2,'#d9442f');Bx(.25,.01,.03,0,.246,.2,'#2b2e36');Bx(.19,.01,.018,0,.19,.2,'#d9442f');/* [hokora2] at the gravel's front, the way in */
+    /* the 敷石: seven dressed stones from the base to the gravel's front, under the torii, then the stepping stones to the street */
+    for(let k=0;k<7;k++)Bx(.06,.006,.04,0,g,-.016+k*.048,k%2?'#c4beb2':'#b8b2a6',false);[.345,.4].forEach(t=>Bx(.06,.008,.04,0,0,t,'#b8b2a6',false));/* [hokora2] seven, on under the torii to the gravel's front; the two outside close by, in the same rhythm */
     /* a pair of 石灯籠 either side of the path: foot, shaft, 中台, the 火袋 (four stone corner posts and a lintel round the light), a four-sided cap and its 宝珠.
        At dusk and night the light is inside the 火袋: its core glows a warm orange through the four openings (the town's lamp light, dimmer at dusk), the stone round it stays grey,
        a small soft glow (the town's glow, 45 cm across) sits on the 火袋, moved each frame 20 cm toward the eye so that its own stone posts never cut it into a flat disc
        while anything really in front (the shrine, the torii) still hides it, and a faint warm pool lies on the ground round its foot.
        pool() lays its light .022 over the y it is given (a street's top): given ty-.008 it lies on the 敷石' tops */
-    [-1,1].forEach(e=>{const s=e*.112,t=-.012;Bx(.034,.01,.034,s,g,t,'#a39d91');Cy(.0075,.046,8,s,g+.01,t,'#aaa498');Bx(.03,.008,.03,s,.064,t,'#a39d91');
+    [-1,1].forEach(e=>{const s=e*.112,t=.06/* [hokora2] half way between the shrine and the torii */;Bx(.034,.01,.034,s,g,t,'#a39d91');Cy(.0075,.046,8,s,g+.01,t,'#aaa498');Bx(.03,.008,.03,s,.064,t,'#a39d91');
       [-1,1].forEach(a=>[-1,1].forEach(b=>Bx(.006,.024,.006,s+a*.0095,.072,t+b*.0095,'#aaa498')));Bx(.025,.003,.025,s,.093,t,'#aaa498');
       put(at(new THREE.BoxGeometry(.016,.02,.016).translate(0,.01,0),s,.073,t),lit?'#ffb866':'#5b554c',lit?Object.assign({},lampE,{emissive:'#ff9a3c'}):{},false);
       put(at(new THREE.ConeGeometry(.03,.02,4).rotateY(Math.PI/4).translate(0,.01,0),s,.096,t),'#a39d91');Sp(.0055,s,.1185,t,'#a39d91');const [x,z]=W(s,t);pool(x,ty-.008,z,.13);
       const sp=glow(x,ty+.083,z,.045);if(sp){const G0=sp.position.clone(),E=new THREE.Vector3();sp.onBeforeRender=(r,sc,cam)=>{world.worldToLocal(E.setFromMatrixPosition(cam.matrixWorld)).sub(G0).normalize();sp.position.copy(G0).addScaledVector(E,.02);sp.updateMatrixWorld()}}});
-    /* 紙垂 under the torii's 貫 and under the porch beam, each row hung on a thin straight rope (no しめ縄): three under the torii, two at the shrine */
+    /* 紙垂 under the torii's 貫, hung on a thin straight rope (no しめ縄): three ([hokwhite] none at the shrine's porch) */
     const SH='#d9c58c',KS='#f7f5ef',shide=(s,y,t)=>[[0,0,.0012],[.002,-.008,.0015],[-.001,-.016,.0018]].forEach(([d,h,w])=>Bx(.006,.0095,w,s+d,y+h-.0095,t,KS,false));
-    rod([-.0745,.184,.08],[.0745,.184,.08],.0015,SH,6);[-.04,0,.04].forEach(s=>shide(s,.184,.08));
-    rod([-.033,yr,-.125],[.033,yr,-.125],.0012,SH,6);[-.017,.017].forEach(s=>shide(s,yr,-.125));
+    rod([-.0745,.184,.2],[.0745,.184,.2],.0015,SH,6);[-.04,0,.04].forEach(s=>shide(s,.184,.2));
     return true}
   if(u.k==='veg'){/* [emptyblock] 家庭菜園 (a household vegetable plot, about 6 × 5 m): worked soil in four ridges (畝) along t, two stepping boards from the path;
        spring to autumn leafy greens on two ridges, tomatoes on bamboo canes (支柱, A-frames under a ridge bar) on the third, the fourth just sown; in winter only the ridges */
