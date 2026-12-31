@@ -79,3 +79,4 @@ parklamp parklamp/fix_parklamp.py --variant 1
 hallflag hallfix/fix_hallfix.py --part flag
 bridgecross bridgewalk/fix_bridgecross.py
 bridgeseam2 bridgewalk/fix_bridgeseam2.py
+lightbeam lightbeam/fix_lightbeam.py --variant 3 --end view --turns 1.25 --dur 4

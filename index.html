@@ -2908,7 +2908,7 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
           ends.forEach(e=>{const A=e<0?run.A0:run.A1;if(!A)return;const u0=e<0?-.5-A:.5,u1=e<0?-.5:.5+A,tp=u=>RY+Math.max(f(u)-RY,.0025);
             slab(u0,u1,tp,[[u1,RY],[u0,RY]],.738,0,capC({t:'road'}),{},false);[-1,1].forEach(s=>slab(u0,u1,u=>tp(u)+.035,[[u1,RY+.035],[u0,RY+.035]],.13,s*.435,'#dcdcd8',{},false))});
           /* the carriageway meets the road on the banks at the same height; in winter it is the same packed snow as the streets */
-          arc(-.5,.5,-.014,0,.738,0,wd,false,COB?COBR:{}/* [cobblebridge] */);[-1,1].forEach(s=>arc(ends.includes(-1)?-.499:-.5,ends.includes(1)?.499:.5,-.014,0,.041,s*.3895,wd,false));/* the carriageway (1 mm inside the bank's pavements) meets the bank road; its edge strips under the footway stop 1 mm short of the pavement */
+          arc(-.5,.5,-.014,0,.738,0,wd,false,COB?COBR:{}/* [cobblebridge] */);[-1,1].forEach(s=>arc(-.5,.5,-.014,0,.041,s*.3895,wd,false));/* the carriageway (1 mm inside the bank's pavements) meets the bank road; [bridgeseam2] its edge strips under the footway run to the cell's end like it (they stopped 1 mm short, which left a 1 mm hole between the carriageway and the footway at each corner) */
           if(!COB)arc(-.15,.15,-.003,.004,.05,0,'#fbfaf5',false);/* [bridgeroad] the street's centre dash (none on cobbles) */
           if(CV.plank&&!winter)for(let k=0;k<12;k++){const u=-.5+(k+.5)/12;arc(u-.003,u+.003,-.003,.0035,.8,0,CV.plank,false)}
           /* expansion joints (伸縮装置) across the carriageway at the bridge's ends */
@@ -8826,7 +8826,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
          the room either side is measured too: people meeting step aside to their left (keep left, as in Japan) and pass, shoulder to shoulder where it is just wide enough, overtake a slower one
          on its right; where a stretch between them is too narrow for two, one sees the other coming (80 cm ahead) and the one that gives way waits at a wide spot short of it, stood aside,
          while the other walks by (one already in it backs off to a wider spot, back along the pavements it came by, up to 3 m). They turn round
-         only at a dead end (a tunnel's mouth, a bridge -- no pavement on it --, the island's edge), or rarely where it is narrow for longer than that or after waiting long.
+         only at a dead end (a tunnel's mouth, the island's edge; [bridgecross] over a bridge they walk on along its footway), or rarely where it is narrow for longer than that or after waiting long.
          They pop up after the town has come down, like the cars (lift); with reduced motion, or on the opening's demo town, they stand still */
       /* [walkershadow] a walker's shadow is drawn on the ground, not cast into the sun's shadow map: a figure is about one texel of that map across (a leg 1 cm, a texel 1.2 cm),
          so the map's shadow of a figure on the move shimmers and pops at its edges. Drawn as the sun's own shade multiplied onto the ground (veil, as the cars' shadows; so on a lawn as on a road), it moves smoothly at any pace,
@@ -8865,6 +8865,9 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
           if(c.dir!=='x'){const al=c.dir==='i',us=[-.5,...(cut.get(c)||[]).sort((p,q)=>p-q),.5];[-1,1].forEach(s=>{for(let k=0;k+1<us.length;k++)SG.push({p:al?P(us[k],s*PL):P(s*PL,us[k]),q:al?P(us[k+1],s*PL):P(s*PL,us[k+1]),k:'p',o:al?[0,s]:[s,0],c})});return}
           [[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const arm=rd(C[c.i+a]?.[c.j+b]);if(a)[-1,1].forEach(s=>{if(arm)SG.push({p:P(a*PL,s*PL),q:P(a*.5,s*PL),k:'p',o:[0,s],c})});else[-1,1].forEach(s=>{if(arm)SG.push({p:P(s*PL,b*PL),q:P(s*PL,b*.5),k:'p',o:[s,0],c})});
             if(!arm)SG.push({p:a?P(a*PL,-PL):P(-PL,b*PL),q:a?P(a*PL,PL):P(PL,b*PL),k:'p',o:[a,b],c})})});
+        /* [bridgecross] a bridge's footways carry the pavements on, on their line: four pieces to a cell each side (br), each with its own level (yp: the footway's top at the piece's lower end; the top follows the deck over the crest, at most 2 cm up along a piece). They come after every street's, so a town's other walks are listed as they were */
+        L.all.forEach(c=>{if(c.t!=='bridge'||c.dir==='x')return;const x0=WX(c.i)+.5,z0=WX(c.j)+.5,al=c.dir==='i',P=(u,o)=>al?[x0+u,z0+o]:[x0+o,z0+u],h=u=>brH(c,al?x0+u:x0,al?z0:z0+u);
+          [-1,1].forEach(s=>{for(let k=0;k<4;k++){const u0=-.5+k/4,u1=u0+.25;SG.push({p:P(u0,s*PL),q:P(u1,s*PL),k:'p',o:al?[0,s]:[s,0],c,br:1,yp:STEP+.035+Math.min(h(u0),h(u1))})}})});
         /* no walk reaches the island's edge: it ends 6 cm short of it */
         const E=N/2-.06;SG.forEach(s=>[s.p,s.q].forEach(v=>{v[0]=Math.max(-E,Math.min(E,v[0]));v[1]=Math.max(-E,Math.min(E,v[1]))}));
         /* [walkershadow] the sunlight in the town's own frame (toward the sun) */
@@ -8944,7 +8947,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
               if((Math.abs(y-f[k*3+1])<.004||rg!==2&&(Math.abs(y-y0)<.006||k>0&&Math.abs(y-f[k*3-2])<.004||k+1<K&&Math.abs(y-f[k*3+4])<.004))&&(yp===undefined||e>0||y>yp-.03)&&free(x,z,y,rw,hd))m=o;else break}if(e<0)lo[k]=m;else hi[k]=m}}
             return {f,K,len:L0*(K-1)/(K0-1),nn,lo,hi,end:K<K0?at(K-1,0):null}}return null};
         const nodes=[],nodeAt=(x,z,y)=>{let m=nodes.find(m=>Math.abs(m.x-x)<1e-4&&Math.abs(m.z-z)<1e-4&&Math.abs(m.y-y)<.03);if(!m)nodes.push(m={x,z,y,e:[]});return m},WS=[];
-        for(const s of SG){yield;const yp=topY(s.c)+.035;let w=walk(s.p,s.q,s.y0??yp,s.o,s.k==='p'?yp:undefined,RW,HD,s.k==='p',s.k==='x'?2:true);
+        for(const s of SG){yield;const yp=s.yp??topY(s.c)+.035;let w=walk(s.p,s.q,s.y0??yp,s.o,s.k==='p'?yp:undefined,s.br?.032/* [bridgecross] on a bridge's footway 3 mm closer to the railing, so there is the room to step aside that a street's pavement has */:RW,HD,s.k==='p',s.k==='x'?2:true);
           /* a pavement blocked at its start (a tunnel's far mouth) is walked from its other end up to the block */if(!w&&s.k==='p'&&(w=walk(s.q,s.p,yp,s.o,yp,RW,HD,true,true))){if(!w.end)continue;s.p=s.q}if(!w)continue;Object.assign(s,w);if(s.end)s.q=s.end;const f=s.f,K=s.K;s.wd=true;for(let k=0;k<K&&s.wd;k+=2)s.wd=free(f[k*3],f[k*3+2],f[k*3+1],.05,.25);
           s.A=nodeAt(s.p[0],s.p[1],f[1]);s.B=nodeAt(s.q[0],s.q[1],f[K*3-2]);s.A.e.push(s);s.B.e.push(s);WS.push(s)}
         /* the ways out and in: where a pavement runs square off the island's edge (cut 6 cm short of it), out: the way out */
@@ -8961,7 +8964,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
           if(!c||c.t!=='sea'&&c.t!=='river')return;for(let e=s,n=m,x=0;e&&x<.5;){e.se={d:e.B===n?1:-1,x};x+=e.len;n=e.A===n?e.B:e.A;if(n.kd!=='mid')break;e=n.e.find(q=>q!==e&&q.k==='p')}});
         /* a pavement's run from corner to corner (through its middles) is wide enough for a hat or a parasol (wr) only if it is all along: one with one chooses only those at a corner, so it does not meet a narrow stretch in a middle and turn back there */
         for(const s of WS)if(s.k==='p'&&s.wr===undefined){const r=[s];for(let k=0;k<r.length;k++)for(const m of [r[k].A,r[k].B])if(m.kd==='mid')for(const e of m.e)if(e.k==='p'&&!r.includes(e))r.push(e);const ok=r.every(e=>e.wd);r.forEach(e=>e.wr=ok)}
-        const pv=WS.filter(s=>s.k==='p'),tot=pv.reduce((a,s)=>a+s.len,0),R=rng(T.seed^0x5a17),
+        const pv=WS.filter(s=>s.k==='p'&&!s.br)/* [bridgecross] the streets' pavements only: how many walk and where they start is as it was */,tot=pv.reduce((a,s)=>a+s.len,0),R=rng(T.seed^0x5a17),
           nW=tot<2?0:Math.round(Math.max(4,Math.min(8,Math.round(tot/4)))*(T.time==='夜'?.5:T.time==='夕方'?.75:1));
         /* the figures: the app's person (two legs, a capsule body, a round head, in the landmarks' scale) with the legs and two short arms hung from the hips and shoulders, so they swing */
         const CM=new Map(),clipM=m=>{let c=CM.get(m);if(!c){c=m.clone();c.clippingPlanes=CLIP;CM.set(m,c)}return c},
@@ -9074,7 +9077,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
           de=(e,n)=>{for(let k=0;k<64&&e;k++){const t=e.A===n?e.B:e.A;if(!t||t.kd!=='mid')return !!t&&t.kd==='end';n=t;e=t.e.find(x=>x!==e&&x.k==='p')}return false},
           next=(w,n)=>{
             /* (the way home is never back the way it came, unless it came up a dead end: else it walks on and looks again at the next corner) */if(w.home&&w.out<=0&&!w.rt)w.rt=route(n,w.home,w.s)||(n.e.some(e=>e!==w.s&&e.k!=='d'&&e!==w.home)?null:route(n,w.home));if(w.rt){const s=w.rt[0];if(n.e.includes(s)){w.rt.shift();if(!w.rt.length)w.rt=null;return s}w.rt=null}
-            const ok=(s,n)=>s.k!=='d'&&!(w.G&&s.k==='l')&&(!w.wide||(s.k==='p'?s.wr||n.kd==='mid':s.wd)),o0=n.e.filter(s=>s!==w.s&&ok(s,n));
+            const ok=(s,n)=>s.k!=='d'&&!(s.br&&R3.brShut)/* [bridgecross] nobody onto a bridge that is not yet in place (the two-person town's comes down after the town) */&&!(w.G&&s.k==='l')&&(!w.wide||(s.k==='p'?s.wr||n.kd==='mid':s.wd)),o0=n.e.filter(s=>s!==w.s&&ok(s,n));
             /* never back over the crossing it came over (in the last 20 s), nor over a crossing to a kerb with no way on for it but a pavement that only ends (de): unless there is no other way; one with a hat or a parasol with no wide way on takes a narrow pavement rather than turn back */
             let o=o0.filter(s=>!(s===w.lxs&&w.lxc>0)&&(s.k!=='x'||(f=>f.e.some(e=>e!==s&&e.k!=='x'&&ok(e,f)&&!de(e,f)))(s.A===n?s.B:s.A)));if(!o.length)o=o0;if(!o.length&&w.wide)o=n.e.filter(s=>s!==w.s&&s.k==='p');if(!o.length)return null;
             const x=o.filter(s=>s.k==='x');
