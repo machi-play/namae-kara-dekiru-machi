@@ -10,7 +10,7 @@
              nothing lies under the lawn's top any more.
            - the car park's front planter (x .32-.59, z .895-.965) stood 1 mm above the paving inside the asphalt sheet, its left side in the same plane as
              the asphalt's side (x .32, y .021-.024). Behind and in front of it the asphalt led nowhere (the way in from the street is x .62-.94).
-             That pocket (x .32-.596, z .5-.965) is now a raised lawn bed - a kerb with the grass on top, built as the strip beside the drive is, in the
+             Its place (x .32-.596, z .86-.965: the user's line, 12/31, 4 cm behind the hedge; a first version ran back to z .5) is now a raised lawn bed - a kerb with the grass on top, built as the strip beside the drive is, in the
              plot's own lawn colour, snowed over in winter as that strip is - with the hedge along its front; the asphalt is trimmed to an L (the bays'
              aisle and the way in), and the 24 mm of asphalt that ran in front of the planter is the plot's paving again.
   flag     「国旗をタップで揺らしたい」: the flag was a flat box that only yawed with the wind. Its cloth is now a plane of its own (14 x 2 squares) with the red
@@ -33,9 +33,9 @@ E = {'pillar': [
     ("else{B(sq,.04,sq,kerb,px,.02,pz);B(sq-.04,.042,sq-.04,lawn(px,pz),px,.02,pz,{},false)}",
      "else{/* [hallfix] the kerb is four walls round the lawn: no face of it lies under the lawn's top (2 mm under it, it flickered through) */[[0,1],[0,-1],[1,0],[-1,0]].forEach(([e,f])=>B(e?.02:sq,.04,e?sq-.04:.02,kerb,px+e*(sq/2-.01),.02,pz+f*(sq/2-.01)));B(sq-.04,.042,sq-.04,lawn(px,pz),px,.02,pz,{},false)}"),
     ("asph(PX0,PX1,PZ0,.9888);",
-     "asph(PX0,PX1,PZ0,.5);asph(.596,PX1,.5,.9888)/* [hallfix] an L: the bays and their aisle, then the way in from the street */;"),
+     "asph(PX0,PX1,PZ0,.86);asph(.596,PX1,.86,.9888)/* [hallfix] an L: the bays and their aisle, then the way in from the street */;"),
     ("/* the car park's front: a hedged planter on the asphalt, left of its way in from the street (x .62-.94) */{const p0=PX0,p1=.59,L=p1-p0;B(L,.049,.07,kerb,(p0+p1)/2,.021,.93);const m=hedgeM(L-.012,.065,.056);m.position.set((p0+p1)/2,.07,.93);g.add(m)}",
-     "/* [hallfix] the car park's front, left of its way in from the street (x .62-.94): where the asphalt led nowhere, a raised lawn bed (kerb, then the grass on top, as the strip beside the drive), the hedge along its front */{const p0=PX0,p1=.596,cx=(p0+p1)/2,z0=.5,z1=.965,cz=(z0+z1)/2;B(p1-p0,.03,z1-z0,kerb,cx,.02,cz);B(p1-p0-.03,.004,z1-z0-.03,lawn(cx,cz),cx,.05,cz,{},false);const m=hedgeM(.225,.065,.056)/* within the lawn */;m.position.set(cx,.054,.93);g.add(m)}")],
+     "/* [hallfix] the car park's front, left of its way in from the street (x .62-.94): a raised lawn bed 1 m deep (kerb, then the grass on top, as the strip beside the drive: the user's line, 4 cm behind the hedge), the hedge along it */{const p0=PX0,p1=.596,cx=(p0+p1)/2,z0=.86,z1=.965,cz=(z0+z1)/2;B(p1-p0,.03,z1-z0,kerb,cx,.02,cz);B(p1-p0-.03,.004,z1-z0-.03,lawn(cx,cz),cx,.05,cz,{},false);const m=hedgeM(.225,.065,.056)/* within the lawn */;m.position.set(cx,.054,.93);g.add(m)}")],
   'flag': [
     ("const flag=(fx,fz,fy,L=.5)=>{add(new THREE.CylinderGeometry(.006,.009,L,6),'#c8ccd1',fx,fy+L/2,fz);add(new THREE.SphereGeometry(.011,8,6),'#d6b24a',fx,fy+L+.005,fz);\n"
      "            /* flags are taken down at sunset: at night only the bare pole stands (in the evening it still flies) */if(night)return;\n"
