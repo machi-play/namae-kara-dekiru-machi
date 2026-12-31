@@ -8,11 +8,11 @@ height; additive, so they brighten what lies behind them and hide nothing. The s
   --variant 1  clear (opacity .4)      --variant 2  bold, as the picture (.62)
   --variant 3  on a tap only (the user: "think of a version where the two streaks come out only on a tap"): at night the lantern glows as before and no beam shows;
                a tap on the lighthouse brings the two bold beams out (.62), they sweep twice round in 4 s, fading in and out, and the lens flashes as they come back
-               --dur 4|6|8 seconds for the sweep, --turns 1|2 times round (the user: "a little too fast - think of a few versions")
+               --dur 4|4.5|5|6|8 seconds for the sweep, --turns 1|1.5|2 times round (after 1.5 the two beams stand where they began, being opposite) (the user: "a little too fast - think of a few versions")
                (replaces the tap's old single quick sweep at .3; do not apply smallfix2 --part beam with it)
 usage: fix_lightbeam.py (--check | -o OUT) --src IN [--variant 1|2]"""
 import argparse, os, sys
-ap = argparse.ArgumentParser(); ap.add_argument('--src', required=True); ap.add_argument('-o'); ap.add_argument('--check', action='store_true'); ap.add_argument('--variant', default='1', choices=['1', '2', '3']); ap.add_argument('--dur', default='4', choices=['4', '6', '8']); ap.add_argument('--turns', default='2', choices=['1', '2'])
+ap = argparse.ArgumentParser(); ap.add_argument('--src', required=True); ap.add_argument('-o'); ap.add_argument('--check', action='store_true'); ap.add_argument('--variant', default='1', choices=['1', '2', '3']); ap.add_argument('--dur', default='4', choices=['4', '4.5', '5', '6', '8']); ap.add_argument('--turns', default='2', choices=['1', '1.5', '2'])
 a = ap.parse_args()
 t = open(a.src, encoding='utf-8').read()
 op = {'1': '.4', '2': '.62', '3': '0'}[a.variant]
@@ -32,7 +32,7 @@ if a.variant == '3':
     R += [("m.rotation.y=a0;/* [lightbeam] a narrower bright core inside, of the beam's own material */", "m.rotation.y=a0;m.visible=false;/* [lightbeam] out of sight until a tap (rxLight); a narrower bright core inside, of the beam's own material */"),
           ("s.renderOrder=4;s.position.copy(pv.position);pv.parent.add(s);return s})()),D=1.7;", "s.renderOrder=4;s.position.copy(pv.position);pv.parent.add(s);return s})()),D=%s;" % a.dur),
           ("rx(pv,'rotation','y',a<D?Math.PI*2*u*u*(3-2*u):0);const fl=Math.exp(-(((a-D)/.2)**2));sp.visible=fl>.01;sp.material.opacity=fl;sp.scale.setScalar(.45+1.2*fl);",
-           "rx(pv,'rotation','y',a<D?Math.PI*%d*u*u*(3-2*u):0);const fl=Math.exp(-(((a-D)/.25)**2));sp.visible=fl>.01;sp.material.opacity=fl;sp.scale.setScalar(.6+2.2*fl);" % (2 * int(a.turns))),
+           "rx(pv,'rotation','y',a<D?Math.PI*%d*u*u*(3-2*u):0);const fl=Math.exp(-(((a-D)/.25)**2));sp.visible=fl>.01;sp.material.opacity=fl;sp.scale.setScalar(.6+2.2*fl);" % round(2 * float(a.turns))),
           ("(pv.userData.lbeam||[]).forEach(m=>rx(m,'material','opacity',.3*Math.sin(Math.PI*Math.min(1,a/(D+.5)))));return a<D+.6},",
            "(pv.userData.lbeam||[]).forEach(m=>{const o=.62*Math.sin(Math.PI*Math.min(1,a/(D+.5)));rx(m,'material','opacity',o);m.visible=o>.003});return a<D+.6},"),
           ("end(){rx(pv,'rotation','y',0);sp.visible=false;(pv.userData.lbeam||[]).forEach(m=>rx(m,'material','opacity',0))}})", "end(){rx(pv,'rotation','y',0);sp.visible=false;(pv.userData.lbeam||[]).forEach(m=>{rx(m,'material','opacity',0);m.visible=false})}})"),
