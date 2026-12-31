@@ -5341,7 +5341,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
         /* the plaza: a stone-edged slab, pale rose tiles, two steps down at the front */
         B(1.9,.06,1.9,stone,0,0,0);B(1.8,.004,1.8,tile,0,.06,0,{},false);
         for(let q=-8;q<=8;q++){B(.004,.002,1.78,'#e3d3c9',q*.1,.064,0,{},false);B(1.78,.002,.004,'#e3d3c9',0,.064,q*.1,{},false)}
-        B(.5,.04,.05,stone,0,0,.975);B(.5,.02,.05,'#e6e1d8',0,0,1.0);
+        B(.5,.04,.05,stone,0,0,.975);B(.5,.02,.025,'#e6e1d8',0,0,1.0125)/* [flickerfix] the lower step starts at the upper step's face (it ran 25 mm into it, their ends in one plane) */;
         /* corner beds: soil edged in stone, filled with flowering hedges; a cherry tree in each */
         /* [winterbloom] in winter each bed is a kerb of four walls round soil (wbRim, bare); its hedge stands in the soil (.091: 2.5 mm below its lowest clod) and flowers (wBlossom) */
         const bed=(cx,cz,w,d,ry)=>{if(winter)g.add(bedT.wb(B,'#d0c9bd',cx,.06,cz,w,d,.05,.015,.015,'soil'));else{B(w,.05,d,'#d0c9bd',cx,.06,cz);B(w-.03,.052,d-.03,'#7a5a40',cx,.06,cz,{},false)}const hm=hedgeM(w-.08,.08,Math.min(.09,d-.05),true,'round');/* round bushes bulge ~12% past their nominal size: the soil is only a little wider than the hedge */hm.position.set(cx,winter?.091:.11,cz+(d>.15?d/2-.065:0));if(winter)bedT.wbl(hm);g.add(hm)};
@@ -5625,7 +5625,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
                 :c==='ece6dc'?stone('#bcb3a6')/* planter */:c==='f6f2ec'?stone('#c7bfb3')/* planter cap */:null;if(M){o.material=M;o.userData.nosnow=1}})}
           /* the carpet bed, standing on the flagstones (Y0), its outer edge the heart at KB; shape coords (x, y up), local z = OZ - y */
           const Y0=.104,KB=.7,hp=d=>HL.poly(d,KB),V2=p=>new THREE.Vector2(p[0],p[1]);
-          const shp=(P,hole)=>{const s=new THREE.Shape(P.map(V2));if(hole)s.holes.push(new THREE.Path(hole.map(V2)));return s};
+          const shp=(P,hole)=>{const s=new THREE.Shape(P.map(V2));if(hole)s.holes.push(new THREE.Path(hole.map(V2).reverse()/* [flickerfix] wound against the outline (three does not turn it): the hole's wall faces the hole and its bevel makes the hole smaller by s */));return s};
           /* extrude a plan shape from y0 up to y0+h; with a bevel (t: height, s: width) the outline is given pre-shrunk by s, so the footprint is exact. Kept out of the app's snow cover (it would whiten them flat) */
           const exS=(sh,y0,h,m,bv)=>{const o=add(new THREE.ExtrudeGeometry(sh,{depth:h-2*bv.t,bevelEnabled:true,bevelThickness:bv.t,bevelSize:bv.s,bevelSegments:3,curveSegments:1}).rotateX(-Math.PI/2),m,0,y0+bv.t,OZ,{},false);o.userData.nosnow=1;return o};
           const exF=(sh,y0,h,m)=>{const o=add(new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false,curveSegments:1}).rotateX(-Math.PI/2),m,0,y0,OZ,{},false);o.userData.nosnow=1;return o};
@@ -5652,7 +5652,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
             for(let j=0;j<8;j++)for(let i=0;i<8;i++){kale(i*32+(q()-.5)*4,j*32+(q()-.5)*4,15.4);viola((i+.5)*32+(q()-.5)*3,(j+.5)*32+(q()-.5)*3,8.6,vc)}
             const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(6,6);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return new THREE.MeshStandardMaterial({map:t,color:'#ffffff',roughness:.9})};
           /* a low clipped box rim, green (in winter with a snow cap along its top: a narrower band set .005 into it) */
-          exS(shp(hp(.004),hp(.04)),Y0,.06,ptex(winter?'#4a7444':'#3f7a33',[],0,7,0xb0c5),{t:.01,s:.004});if(winter)exS(shp(hp(.011),hp(.033)),Y0+.052,.014,mat('#'+HSW.getHexString(),{flatShading:false,roughness:.95}),{t:.005,s:.005});
+          exS(shp(hp(.004),hp(.034)/* [flickerfix] its inner wall at .038, 2 mm inside the first flat heart's edge (.036) */),Y0,.06,ptex(winter?'#4a7444':'#3f7a33',[],0,7,0xb0c5),{t:.01,s:.004});if(winter)exS(shp(hp(.011),hp(.028)),Y0+.052,.014,mat('#'+HSW.getHexString(),{flatShading:false,roughness:.95}),{t:.005,s:.005});
           /* inside it nested flat hearts, each a step higher toward the middle, in the season's real bedding: a pale band, a pink band, a red heart and a small pale heart at the centre
              (after Victorian carpet bedding and the formal flower beds of Japanese parks);
              in winter kale: deep red-purple, pink, red, white at the centre. The inner hearts are the bed's heart scaled about a point a little below its middle, so each band is about as wide at the cleft and the point as at the sides */
@@ -5763,7 +5763,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
           [-1,1].forEach(e=>{add(bg,mat(Pv.ban,{roughness:.8}),e*bx,by,bz+.0003,{},false);rod(e*bx-bw/2-.008,by+.004,bz+.004,e*bx+bw/2+.008,by+.004,bz+.004,.0035,Pv.gold)});
           {const c=new THREE.Shape(),u=bw*.36;c.moveTo(-u,0);c.lineTo(0,-u*.9);c.lineTo(u,0);c.lineTo(u,-u*.5);c.lineTo(0,-u*1.4);c.lineTo(-u,-u*.5);c.lineTo(-u,0);
             add(new THREE.ExtrudeGeometry(c,{depth:.002,bevelEnabled:false}),Pv.crest,-bx,by-bh*.32,bz+.0042,{},false);
-            add(new THREE.CircleGeometry(bw*.24,14),Pv.crest,bx,by-bh*.4,bz+.0044,{},false)}
+            add(new THREE.CylinderGeometry(bw*.24,bw*.24,.002,14,1,false,Math.PI/2).rotateX(Math.PI/2),Pv.crest,bx,by-bh*.4,bz+.0052,{},false)/* [flickerfix] a 2 mm disc set as the chevron is (it was a flat one .1 mm off the cloth) */}
           if(Pv.winK!=='round')win(0,GY+gh+.07,PZ0,0,Pv.ww*.9,Pv.wh*.8);
           const dR=G0.dR;CY(dR,dR,Pv.drumH,16,stoneP,0,top,gz);const tip=roof(0,top+Pv.drumH,gz,G0.cR,G0.cH,18);pennant(0,tip,gz,.9)}
         flushBat();
@@ -5931,7 +5931,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
             /* a ventilating monitor (越屋根) astride the ridge, its foot 6 mm under the roof: louvred sides under a little roof of its own */
             {const a=.055,Lz=.3,T2=off(pf,rt),ye=hp(T2,0)+.03,mp=[[-a,ye],[0,ye+a],[a,ye]];
               WL.push(X([[-a,hp(T2,-a)-.006],...mp,[a,hp(T2,a)-.006],[0,hp(T2,0)-.006]],-Lz/2,Lz/2));RF.push(X(band(ext(mp,.022),-.001,.009),-Lz/2-.018,Lz/2+.018));seams(ext(mp,.022),.009,-Lz/2-.018,Lz/2+.018);
-              [-1,1].forEach(e=>{TR.push(X(band(mp,-.008,.002),e<0?-Lz/2-.007:Lz/2-.002,e<0?-Lz/2+.002:Lz/2+.007));const y0=hp(T2,a)+.006,y1=ye-.006;DK.push(Bx(.002,y1-y0,Lz-.03,e*(a+.0005),(y0+y1)/2,0));
+              [-1,1].forEach(e=>{TR.push(X(band(mp,-.008,.002),e<0?-Lz/2-.007:Lz/2-.002,e<0?-Lz/2+.002:Lz/2+.007));const y0=hp(T2,a)+.006,y1=ye-.006;DK.push(Bx(.002,y1-y0,Lz-.026/* [flickerfix] 2 mm longer than the slats at each end */,e*(a+.0005),(y0+y1)/2,0));
                 for(let y=y0+.006;y<y1-.003;y+=.011)TR.push(new THREE.BoxGeometry(.008,.003,Lz-.03).rotateZ(-e*.5).translate(e*(a+.003),y,0))})}
             /* the lean-to (下屋) on the east side, open to the pasture: a roof from under the eaves on a beam and three posts on stone pads, with knee braces;
                under it straw on the ground, a door into the barn and a manger of hay */
@@ -6190,7 +6190,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
           [-1,1].forEach(e=>{const h=new THREE.Group();h.position.set(e*.253,.03,E);h.rotation.y=e*1.48/* open about 85 degrees, hung 7 mm off the pillar so the leaf clears its face */;g.add(h);const fr=new THREE.Mesh(new THREE.BoxGeometry(.012,.26,.012),mat('#8d949c'));for(const [w,hh,x,y] of [[.25,.014,-e*.125,.27],[.25,.014,-e*.125,.02],[.012,.26,-e*.25,.14]]){const m=new THREE.Mesh(new THREE.BoxGeometry(w,hh,.012),mat('#8d949c'));m.position.set(x,y,0);m.castShadow=true;h.add(m)}
             for(let q=1;q<6;q++){const m=new THREE.Mesh(new THREE.BoxGeometry(.008,.25,.008),mat('#a3aab2'));m.position.set(-e*q*.042,.14,0);h.add(m)}})}
         {/* the ticket booth: a cream kiosk in the wall line, a framed window under an orange awning and a チケット board */const tx=.56,tz=E-.07,W=.3,D=.2;B(W,.3,D,'#f4ead6',tx,.03,tz);B(W+.02,.02,D+.02,'#e9dcc2',tx,.33,tz);B(.16,.1,.008,'#ffffff',tx,.15,tz+D/2+.002,{},false);add(new THREE.BoxGeometry(.14,.085,.006),lit?winLit:'#8ec3e6',tx,.2,tz+D/2+.006,lit?emis:{},false);B(.005,.085,.008,'#ffffff',tx,.158,tz+D/2+.008,{},false);
-          const aw=B(W,.01,.07,'#ee7a3a',tx,.27,tz+D/2+.03);aw.rotation.x=.42;B(W,.02,.006,'#ee7a3a',tx,.245,tz+D/2+.06);sign('チケット','#ee7a3a','#ffffff',.22,.06,tx,.385,tz+D/2+.006)}
+          const aw=B(W-.012,.01,.07,'#ee7a3a',tx,.27,tz+D/2+.03);aw.rotation.x=.42;B(W-.012,.02,.006,'#ee7a3a',tx,.245,tz+D/2+.06);/* [flickerfix] the awning's ends 6 mm inside the booth's sides */sign('チケット','#ee7a3a','#ffffff',.22,.06,tx,.385,tz+D/2+.006)}
         {/* the guide map by the way in */const mx=-.5,mz=1.2,mt=tex(192,128,(x,w,h)=>{x.fillStyle='#fdf8ea';x.fillRect(0,0,w,h);x.fillStyle='#bfe0a0';x.fillRect(10,10,w-20,h-20);x.fillStyle='#8fd0e8';x.beginPath();x.ellipse(60,48,22,14,0,0,7);x.fill();x.beginPath();x.ellipse(140,86,26,16,0,0,7);x.fill();x.fillStyle='#e9dcc2';x.fillRect(w/2-8,10,16,h-20);x.fillRect(10,h/2-8,w-20,16);x.fillStyle='#e0533c';x.beginPath();x.arc(w/2,h-22,6,0,7);x.fill()});
           const h=new THREE.Group();h.position.set(mx,0,mz);h.rotation.y=Math.PI/2;g.add(h);[-1,1].forEach(e=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,.22,6),mat('#8a6a4a'));p.position.set(e*.1,.14,0);h.add(p)});const fb=new THREE.Mesh(new THREE.BoxGeometry(.24,.15,.016),mat('#8a6a4a'));fb.position.set(0,.2,0);h.add(fb);const mm=new THREE.Mesh(new THREE.PlaneGeometry(.21,.125),new THREE.MeshStandardMaterial({map:mt,roughness:.8}));mm.position.set(0,.2,.009);h.add(mm)}
         /* ---- the middle: a round lawn with a clipped topiary elephant on it, facing the gate, begonias round its foot (after zoo entrance topiary), a stone kerb, benches facing it, lamps on the corners ---- */
@@ -7854,7 +7854,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
             M(.2,.014,.055,'#b5824e',0,.055,0);M(.2,.04,.012,'#b5824e',0,.07,-.026);[-1,1].forEach(e=>M(.012,.05,.05,'#5b6066',e*.08,.02,0))};
           const lampP=(px,pz,b=.02)=>{CYL(.008,.01,.38-b,'#4a4f57',px,b,pz);B(.06,.012,.025,'#4a4f57',px+.025,.37,pz,{},false);B(.04,.01,.02,lit?winLit:'#eef1f5',px+.04,.362,pz,lit?lampE:{},false);if(lit){gl2(px+.04,.35,pz,.35);pl2(px+.04,pz,1)}};
           {/* the garden on the left; the plaza in front of the tower behind the full front hedge: a tree, lamps and a bench beside the walk */
-            plant(-.95,-.7,.3,.52,1);plant(-.95,-.72,-.08,.2,1);box(-.95,-.25,.97)/* the front hedge at its full length (later_list 31) */;ptree(-.52,.86,T.season==='春'?'#f38db3':null,1);
+            plant(-.938,-.688,.3,.52,1);plant(-.938,-.708,-.08,.2,1)/* [flickerfix] the beds 12 mm right: their rim (2 mm wider than the bed) is 1 cm clear of the low wall (it lay over the wall's top, as high) */;box(-.95,-.25,.97)/* the front hedge at its full length (later_list 31) */;ptree(-.52,.86,T.season==='春'?'#f38db3':null,1);
             bench(-.85,.755,Math.PI/2)/* one bench, where the round-shrub bed was (later_list 25) */;bench(-.3,.36,Math.PI/2);lampP(-.455,.55);lampP(-.92,.25);lampP(.72,.5,.04)}
           /* low white wall round the back and sides, with hedges */
           B(1.94,.06,.03,'#f1efea',0,.02,-.965);[-.965,.965].forEach(px=>B(.03,.06,1.94,'#f1efea',px,.02,0));
@@ -7903,7 +7903,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
         [-1,1].forEach(sx=>{for(let f=0;f<3;f++)glz(new THREE.BoxGeometry(.012,.12,.16),1,1,sx*(BW/2+.004),.19+f*FH,BZ)});
         /* stair tower with clock */
         const TH=3*FH+.32,tz=BZ+BD/2+.02;add(new THREE.BoxGeometry(.34,TH,.18),'#f8f4ec',0,TH/2,tz-.05);add(new THREE.BoxGeometry(.38,.05,.22),'#c4beb3',0,TH+.025,tz-.05);
-        glz(new THREE.BoxGeometry(.08,3*FH-.25,.012),1,4,0,.3+(3*FH-.25)/2,tz+.046);/* [schoolglass] three transoms: four panes */[1,2,3].forEach(q=>add(new THREE.BoxGeometry(.08,.012,.018),mul,0,.3+(3*FH-.25)*q/4,tz+.049,{},false));
+        glz(new THREE.BoxGeometry(.08,3*FH-.25,.012),1,4,0,.3+(3*FH-.25)/2,tz+.046);/* [schoolglass] three transoms: four panes */[1,2,3].forEach(q=>add(new THREE.BoxGeometry(.074/* [flickerfix] 3 mm short of the glass's sides at each end */,.012,.018),mul,0,.3+(3*FH-.25)*q/4,tz+.049,{},false));
         add(new THREE.CylinderGeometry(.13,.13,.02,32).rotateX(Math.PI/2),'#c9a24f',0,TH-.15,tz+.046,{metalness:.4,roughness:.4},false);
         const cf=new THREE.Mesh(new THREE.CircleGeometry(.115,32),new THREE.MeshStandardMaterial({map:clockTex(...clockNow(tkey(T))),roughness:.55}));cf.position.set(0,TH-.15,tz+.057);g.add(cf);
         /* entrance canopy and doors */
