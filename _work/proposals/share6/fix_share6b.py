@@ -207,11 +207,11 @@ const s6About=()=>{const T=town,{hits,lab,n1,b1}=T.s6,[P,Q]=T.two&&T.B.n===n1&&T
    picture yet, then the symbol itself (a green dot and the name), then the town's flower from the profile ([label, value]) */
 const s6More=S=>{const s=seenIn(S.T),sym=s6Val('シンボル'),n=[...s.lm.map(k=>(CLM.find(l=>l.k===k)||{}).n),...s.fx.map(k=>(CFX.find(([q])=>q===k)||[])[1])].filter(x=>x&&!S.ks.some(q=>q.lab===x));
   return [...new Set([...n.filter(x=>!sym.includes(x)),...n.filter(x=>sym.includes(x)),...['町の花'].map(k=>[k,s6Val(k)]).filter(q=>q[1])])]};
-/* [share6] the card's tags in rows: the characters' tags (two people: the first person's pink, the second's light blue); one person: the month and its season while it
+/* [share6] the card's tags in rows: the characters' tags (two people: the first person's pink, the second's light blue); one person: the birth month and its season (when the month gave the season) while it
    fits; fewer than three: filled up with s6More's. One row if it fits at 80% size or more, else two or three (smaller only if three rows are not enough). Long wordings
    are shortened (S6SHORT) when the full ones do not fit one row at full size. Returns {k, rows:[[tag, width]]}, a tag [colour, parts, gap] */
 const s6Tags=(c,S,pw)=>{const T=S.T,pill=(q,sh,k)=>[q.who?S6.blue:S6.pink,[[q.src,900,Math.round(48*k)],[sh&&S6SHORT[q.lab]||q.lab,700,Math.round(30*k)]],Math.round(24*k)],
-    mon=k=>[S6.blue,T.mon?[[T.mon+'月',900,Math.round(42*k)],[T.season,900,Math.round(42*k)]]:[[T.season,900,Math.round(42*k)]],Math.round(34*k)],
+    mon=k=>[S6.blue,[[T.mon+'月',900,Math.round(42*k)],[T.season,900,Math.round(42*k)]],Math.round(34*k)],
     more=(s,k)=>[S6.green,[Array.isArray(s)?[s[0],700,Math.round(26*k),S6.pin]:['●',900,Math.round(22*k),S6.pin],[Array.isArray(s)?s[1]:s,900,Math.round(34*k)]],Math.round(12*k)],
     wd=(t,k)=>s6Pill(c,0,0,0,t[0],t[1],t[2],30*k,false),
     wrap=(ts,k)=>{const rows=[[]];let x=0;ts.forEach(t=>{const w=wd(t,k);if(x&&x+w>pw){rows.push([]);x=0}rows[rows.length-1].push([t,w]);x+=w+20*k});return rows},
@@ -221,7 +221,7 @@ const s6Tags=(c,S,pw)=>{const T=S.T,pill=(q,sh,k)=>[q.who?S6.blue:S6.pink,[[q.sr
   let sh=false,ex=[],[n,k]=best(sh,ex);if(n>1||k<1){sh=true;[n,k]=best(sh,ex)}
   /* one more tag: only if the rows and the size stay; with fewer than three tags the long wordings may be shortened for it, and the row may go down to 90% */
   const add=f=>{const [a,b]=best(sh,[...ex,f]);if(a===n&&b===k){ex.push(f);return}if(S.ks.length+ex.length>=3)return;const [c,d]=best(true,[...ex,f]);if(c===n&&d>=Math.min(k,.9)){sh=true;k=d;ex.push(f)}};
-  if(!T.two)add(mon);for(const s of s6More(S)){if(S.ks.length+ex.length>=3)break;add(q=>more(s,q))}
+  if(!T.two&&T.mon)add(mon);for(const s of s6More(S)){if(S.ks.length+ex.length>=3)break;add(q=>more(s,q))}
   return {k,rows:wrap(mk(sh,ex)(k),k)}};
 const s6Card=(c,W,H,S)=>{const L=S6L,T=S.T,sk=S6SKY[T.time]||S6SKY.昼,bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,sk[0]);bg.addColorStop(.55,sk[1]);bg.addColorStop(1,sk[2]);c.fillStyle=bg;c.fillRect(0,0,W,H);
   const hg=c.createRadialGradient(W/2,240,30,W/2,240,460);hg.addColorStop(0,'rgba(255,255,255,.75)');hg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=hg;c.fillRect(0,0,W,H);

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """[swingmax] ブランコ: a pushed swing may go higher (the user: 「振れはもう少し大きくまで行ってもいい」), and optionally a push counts by where the seat is.
   --cap R     the highest swing in radians (was .9; default 1.2)
-  --timing    a push is a shove one way (forward) of the same strength wherever the seat is: given as the seat goes forward it adds to the
+  --timing    a push is a shove away from the eye (as if one pushed from where one looks on) of the same strength wherever the seat is: given as the seat goes away it adds to the
               swing (most as the seat passes the bottom, little near the top); given as the seat comes back it takes from the swing
               (before: every push added .3 rad whatever the seat's place and way)
 usage: fix_swingmax.py (--check | -o OUT) --src IN [--cap R] [--timing]   (never writes inside /home/user/name-town/)"""
@@ -12,9 +12,9 @@ a = ap.parse_args()
 cap = ('%g' % a.cap).lstrip('0')
 EDITS = [
  ("each push adds .3 rad to its swing, up to .9 rad, the way it is going;",
-  ("each push is a shove forward: as the seat goes forward it adds to the swing (.3 rad at the bottom, less toward the top, up to %s rad), as the seat comes back it takes from it;" if a.timing else "each push adds .3 rad to its swing, up to %s rad, the way it is going;") % cap + " [swingmax]"),
+  ("each push is a shove away from the eye: as the seat goes away it adds to the swing (.3 rad at the bottom, less toward the top, up to %s rad), as the seat comes back it takes from it;" if a.timing else "each push adds .3 rad to its swing, up to %s rad, the way it is going;") % cap + " [swingmax]"),
  ("e=>e.s.kick(Math.min(.9,Math.hypot(e.s.x,e.s.v/w)+.3))",
-  ("e=>{const s=e.s,v=s.v/w+.3,m=Math.sqrt(Math.max(0,%s-s.x*s.x));s.v=w*Math.max(-m,Math.min(m,v))}" % ('%g' % (a.cap * a.cap)) if a.timing else "e=>e.s.kick(Math.min(%s,Math.hypot(e.s.x,e.s.v/w)+.3))" % cap)),
+  ("e=>{/* the shove goes away from the eye, as if pushed from where one looks on */const s=e.s,c=o.parent.worldToLocal(rxV().copy(camera.position)).sub(o.position),d=c.x*Math.sin(o.rotation.y)+c.z*Math.cos(o.rotation.y)<0?-1:1,v=s.v/w+d*.3,m=Math.sqrt(Math.max(0,%s-s.x*s.x));s.v=w*Math.max(-m,Math.min(m,v))}" % ('%g' % (a.cap * a.cap)) if a.timing else "e=>e.s.kick(Math.min(%s,Math.hypot(e.s.x,e.s.v/w)+.3))" % cap)),
 ]
 t = open(a.src, encoding='utf-8').read()
 for old, new in EDITS:

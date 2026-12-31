@@ -34,7 +34,7 @@ COMMON = [
   "\n              p=r.p.map(s=>[...at(s[0],s[4]??r.y,s[1]),...at(s[2],r.y,s[3])]);f.g.traverse(m=>{if(m.isMesh)m.castShadow=true});"
   "\n            LM.push({...f,p,i:0,x:p[0][0],y:p[0][1],z:p[0][2],w:1000+q()*12000,v:(.1275+q()*.0375)/1000,s:0,ph:0,amp:0,yaw:Math.atan2(p[0][3]-p[0][0],p[0][5]-p[0][2]),lk:q()*6})}));"
   "\n          let lt=0;if(LM.length)anim.push(t=>{const dt=lt?Math.max(0,Math.min(60,t-lt)):0;lt=t;for(const m of LM){const a=m.p[m.i],b=m.p[(m.i+1)%m.p.length],dx=b[0]-m.x,dz=b[2]-m.z,d=Math.hypot(dx,dz);let ty,ts=0;"
-  "\n            if(m.w>0){m.w-=dt;ty=Math.atan2(a[3]-m.x,a[5]-m.z)+.2*Math.sin(t*.0005+m.lk)}"
+  "\n            if(m.w>0){m.w-=dt;if(m.w<=0)m.ph=1/* its first step shows at once */;ty=Math.atan2(a[3]-m.x,a[5]-m.z)+.2*Math.sin(t*.0005+m.lk)}"
   "\n            else if(d<.002){m.i=(m.i+1)%m.p.length;m.x=b[0];m.y=b[1];m.z=b[2];m.w=6000+q()*14000;ty=m.yaw}"
   "\n            else{ty=Math.atan2(dx,dz);const hx=m.x+dx/d*.07,hz=m.z+dz/d*.07;if(Math.abs(dif(ty,m.yaw))<.35&&!P.some(o=>o.g.visible&&Math.abs(o.y-m.y)<.1&&Math.hypot(o.x-hx,o.z-hz)<.11))ts=m.v*Math.min(1,d/.03+.08)}"
   "\n            m.yaw+=dif(ty,m.yaw)*Math.min(1,dt/350);m.s+=(ts-m.s)*Math.min(1,dt/200);"

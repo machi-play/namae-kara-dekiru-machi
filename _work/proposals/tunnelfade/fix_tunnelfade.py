@@ -15,7 +15,11 @@ Both variants:
  - --curve picks how fast and how deep it gets dark (user: the gentle one is too gentle, the old one too sudden):
      a gentle: depth^1.5; full dark only at 1.5 deep, 80 % at .95 (a short bore ends at about 30 % of the daylit lining), 60 % through a hill;
      b quicker: an S-curve (flat at the mouth, steep in the middle); 97 % dark at .95 (the end about 15 %), 70 % through a hill;
-     c quicker still: a steeper S-curve to a darker grey-brown ('#201e1c', about 9 %), full dark in every dead end, 80 % through a hill.
+     c quicker still: a steeper S-curve to a darker grey-brown ('#201e1c', about 9 %), full dark in every dead end, 80 % through a hill;
+       its film is darker too, so the road at the back is no lighter than the walls;
+     d steeper again: flat for the first .05, then a quick fall to '#1a1817' (about 5 %), 85 % through a hill.
+ - --depth 2: where the deep bore fits (the same test as for 1.5) it runs 1.9 deep, nearly to the far side of the second cell. The ramp
+   still ends at 1.3 deep, so the mouth darkens at the pace of the 1.5 bore and the rest is plain dark.
    Railway bores and unbored portals always get the full dark.
  - by day the darkest lining is a deep grey-brown ('#2b2724'; c: '#201e1c'), and the end wall's middle is a shade under its rim. Night colours
    are unchanged.
@@ -28,30 +32,34 @@ Both variants:
    One draw call more per mouth.
 --variant 1: without that floor; the sun's shadow line (b) stays.
 No random draw of the town's generation is touched.
-usage: fix_tunnelfade.py (--check | -o OUT) --src IN [--variant 1|2] [--curve a|b|c]"""
+usage: fix_tunnelfade.py (--check | -o OUT) --src IN [--variant 1|2] [--curve a|b|c|d] [--depth 1.5|2]"""
 import argparse, os, sys
 ap = argparse.ArgumentParser(); ap.add_argument('--src', required=True); ap.add_argument('-o'); ap.add_argument('--check', action='store_true')
 ap.add_argument('--variant', type=int, default=2, choices=[1, 2])
-ap.add_argument('--curve', default='a', choices=['a', 'b', 'c'])
+ap.add_argument('--curve', default='a', choices=['a', 'b', 'c', 'd'])
+ap.add_argument('--depth', default='1.5', choices=['1.5', '2'])
 a = ap.parse_args()
 t = open(a.src, encoding='utf-8').read()
 V2 = a.variant == 2
-# per curve: the ramp's shape 1-(1-s^P)^Q, its full dark kM (by the bore's length; oB is minus the length) and through a hill, the day's darkest lining, the cars' depth of dark
-P, Q, KM, KT, BACK, CD = {'a': ('1.5', '1.', 'Math.min(1,.45-.37*oB)', '.6', '#2b2724', '.82'),
-                          'b': ('1.5', '1.3', 'Math.min(1,.875-.1*oB)', '.7', '#2b2724', '.82'),
-                          'c': ('1.8', '2.2', '1', '.8', '#201e1c', '.9')}[a.curve]
+# per curve: the ramp's shape 1-(1-s^P)^Q, its full dark kM (by the bore's length; oB is minus the length) and through a hill, the day's darkest lining, the cars' depth of dark, the film's full alpha and its day colour
+P, Q, KM, KT, BACK, CD, FA, FC = {'a': ('1.5', '1.', 'Math.min(1,.45-.37*oB)', '.6', '#2b2724', '.82', '.92', '[.02,.02,.025]'),
+                          'b': ('1.5', '1.3', 'Math.min(1,.875-.1*oB)', '.7', '#2b2724', '.82', '.92', '[.02,.02,.025]'),
+                          'c': ('1.8', '2.2', '1', '.8', '#201e1c', '.9', '.95', '[.01,.01,.012]'),
+                                  'd': ('2.6', '6.5', '1', '.85', '#1a1817', '.93', '.95', '[.006,.006,.007]')}[a.curve]
+# the deep dead end's length: 1.5, or with --depth 2 nearly the whole second cell (1.9: .1 of the hill is left behind the end wall)
+DEEP = '1.9' if a.depth == '2' else '1.5'
 R = [("const front=tCol('#a9a398'),back=tCol('#121115'),",
       "const front=tCol('#a9a398'),back=tCol(night?'#121115':'" + BACK + "')/* [tunnelfade] by day the dark end is a deep grey-brown, not black */,"),
      ("const colF=(o,u,y)=>{const t=(oF-o)/(oF-oB),base=tLerp(night?nf:front,back,THREE.MathUtils.smoothstep(t,night?0:.12,1.02)**(night?.9:1.15));",
-      "/* [tunnelfade] one ramp for the lining, the road's film and the cars (tDark has the same curve): 0 at the headwall's front, rising without a step (1-(1-s^P)^Q over its length s) to its full dark kM at .2 before a dead end's wall"
+      "/* [tunnelfade] one ramp for the lining, the road's film and the cars (tDark has the same curve): 0 at the headwall's front, rising without a step (1-(1-s^P)^Q over its length s) to its full dark kM at .2 before a dead end's wall, at 1.3 deep at the latest (a longer bore is plain dark from there)"
       " (where the cars vanish); through a hill to the middle; a railway bore to its end. kM: a bored road tunnel's full dark, by its length, and less through a hill."
       " By day the lining's colour is mixed in display space, so it dims at the film's rate */\n"
-      "      const oK=rail||thru?oB:Math.min(D-.08,oB+.2),kM=!bore||rail?1:thru?" + KT + ":" + KM + ",ramp=o=>kM*(1-(1-Math.min(1,Math.max(0,(D-o)/(D-oK)))**" + P + ")**" + Q + "),"
+      "      const oK=rail||thru?oB:Math.min(D-.08,Math.max(oB+.2,-1.3)),kM=!bore||rail?1:thru?" + KT + ":" + KM + ",ramp=o=>kM*(1-(1-Math.min(1,Math.max(0,(D-o)/(D-oK)))**" + P + ")**" + Q + "),"
       "sL=(p,q,k)=>{const A=p.getRGB({},THREE.SRGBColorSpace),B=q.getRGB({},THREE.SRGBColorSpace);return new THREE.Color().setRGB(A.r+(B.r-A.r)*k,A.g+(B.g-A.g)*k,A.b+(B.b-A.b)*k,THREE.SRGBColorSpace)};\n"
       "      const colF=(o,u,y)=>{const t=(oF-o)/(oF-oB),base=night?tLerp(nf,back,ramp(o)**.9):sL(front,back,ramp(o));"),
      ("colF(oB,0,hs),tCol(night?'#050407':'#070609')));", "colF(oB,0,hs),night?tCol('#050407'):colF(oB,0,hs).multiplyScalar(.6)/* [tunnelfade] by day the end wall's middle is a shade under its rim, not black */));"),
      ("emit('film',film(r-.01,oB,D,rail?.066:.0065,o=>Math.min(.92,Math.max(0,(D-o)/(D-oB))**.7*.95),night?[.12,.06,.02]:[.02,.02,.025]));",
-      "emit('film',film(r-.01,oB,D,rail?.066:.0065,o=>.92*ramp(o),night?[.12,.06,.02]:[.02,.02,.025],24));"),
+      "emit('film',film(r-.01,oB,D,rail?.066:.0065,o=>" + FA + "*ramp(o),night?[.12,.06,.02]:" + FC + ",24));"),
      ("`{float dd=dot(vTW-uTO,uTD),k=uTn*smoothstep(-uTa,-uTb,dd);outgoingLight*=mix(vec3(1.),vec3(1.,.78,.5),min(1.,k*1.4)*.55)*(1.-.94*k);}\\n#include <opaque_fragment>`",
       "/* [tunnelfade] the bore's own ramp (tunBuild's) and as deep a dark as the lining's and the road's; over the last stretch of a dead-end bore the car takes on the end wall's colour (uTc), so it is swallowed by the end, not switched off in front of it */"
       "`{float dd=dot(vTW-uTO,uTD),k=uTn*(1.-pow(1.-pow(clamp((dd+uTa)/(uTa-uTb),0.,1.)," + P + ")," + Q + "));outgoingLight*=mix(vec3(1.),vec3(1.,.78,.5),min(1.,k*1.4)*.55)*pow(1.-" + CD + "*k,2.2);outgoingLight=mix(outgoingLight,uTc.rgb,uTc.a*smoothstep(-uTb-.45,-uTb-.1,dd));}\\n#include <opaque_fragment>`"),
@@ -76,7 +84,7 @@ R = [("const front=tCol('#a9a398'),back=tCol('#121115'),",
       "    const tunDeep=(n,q)=>{const m=C[n.i+q.a]?.[n.j+q.b];return T.pal.n!=='石畳の旧市街'&&T.ter!=='山あい'&&!!m&&!isW(m)&&m.t!=='road'&&m.t!=='bridge'&&!m.rail&&!m.wet&&!m.o?.ref&&m.o?.k!=='lm'&&!notchOf(m)&&!notchOf(n)&&!TUN.has(m)&&topY(m)>=topY(n)-.001"
       "&&!tunSides(m).length&&[[1,0],[-1,0],[0,1],[0,-1]].every(([a,b])=>{const k=C[m.i-a]?.[m.j-b];return !k||k===n||!tunSides(k).some(s=>C[k.i+s.a]?.[k.j+s.b]===m)})};\n"
       "    const tunBore=n=>{if(n._tb!==undefined)return n._tb;"),
-     ("if(ok&&(S.length===1||thru))R={S,thru,L:thru?.5:.62}}", "if(ok&&(S.length===1||thru))R={S,thru,L:thru?.5:S[0].rail?.62:tunDeep(n,S[0])?1.5:.95}}"),
+     ("if(ok&&(S.length===1||thru))R={S,thru,L:thru?.5:.62}}", "if(ok&&(S.length===1||thru))R={S,thru,L:thru?.5:S[0].rail?.62:tunDeep(n,S[0])?" + DEEP + ":.95}}"),
      ("const tunCarve=(n,yT,col)=>{const R=tunBore(n);if(!R)return false;const x0=WX(n.i)+.5,z0=WX(n.j)+.5;",
       "const tunCarve=(n,yT,col)=>{let R=tunBore(n),H=n;if(!R){/* [tunnelfade] the cell behind a deep dead end (H: the bore's own cell) holds its far half */"
       "H=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>C[n.i-a]?.[n.j-b]).find(k=>{const Q=k&&tunBore(k);return Q&&Q.L>1&&C[k.i+Q.S[0].a]?.[k.j+Q.S[0].b]===n});if(!H)return false;R=tunBore(H)}const x0=WX(H.i)+.5,z0=WX(H.j)+.5;"),
