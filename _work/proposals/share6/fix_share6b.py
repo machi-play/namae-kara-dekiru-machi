@@ -20,11 +20,11 @@ What it adds
     made the same thing share a tag, as in the app's story). They are laid out in rows (one row when they fit at 80% size or more, else two or three:
     the card grows and the island gets a little less room). When the full wording does not fit one row, known long wordings are shortened first
     (S6SHORT: 雲ひとつない青空 -> 青空). In a two-person town the first person's tags are pink and the second person's light blue (the people in the
-    order they were typed in), and there is no month tag. In a one-person town the month tag (「5月 春」) is kept only while it fits on the same row at
-    full size; the season is in the table below anyway.
-  * never fewer than three tags when the town has anything more to show (item 13): the row is filled up, in this order, with the month tag, the town's
-    places (green: its landmarks and collected sights that are not on the picture yet, then the symbol itself), then the flower of the month and the
-    town's bird from the profile (green too).
+    order they were typed in), and there is no month tag. In a one-person town the month tag (「5月 春」) is kept only while it fits without another row
+    or smaller tags; the season is in the table below anyway.
+  * fewer than three tags (next_week.md item 13: a town with one landmark had only two): the row is filled up to three, in this order, with the month
+    tag, the town's places (green dot: its landmarks and collected sights that are not on the picture yet, then the symbol itself), then the town's
+    flower from the profile (green, 「町の花 すずらん」). For such a third tag the long wordings may be shortened and the row may shrink to 90%.
   * the post text 「わたしの名前からできたまちは「…」。「翔」は空をわたる鳥、… #名前からできるまち」 and the link: #name|2000-MM-01, or
     #name|2000-MM-01|name|2000-MM-01 for two (percent-encoded). Opened, the link builds that town at once (the opening steps aside); it is read once
     and taken off the address. Only the month of the date counts (as in the app's form), so any date is read as 2000-MM-01. A hash that is not such a
@@ -204,25 +204,25 @@ const s6About=()=>{const T=town,{hits,lab,n1,b1}=T.s6,[P,Q]=T.two&&T.B.n===n1&&T
     if(q){if(!q.src.includes(h.src))q.src+=h.src}else if(!ks.some(x=>x.who===who&&x.src.includes(h.src)))ks.push({src:h.src,lab:l,who})});
   return {T,ks,P,Q,who:T.two?`${P.n}＆${Q.n}`:P.n,link:location.href.split('#')[0]+'#'+encodeURIComponent((T.two?[P.n,P.b,Q.n,Q.b]:[P.n,P.b]).join('|'))}};
 /* [share6] more tags for a town with fewer than three (green): its landmarks and the sights the app's collection counts in it (「あつめた名所と特殊効果」) that are not on the
-   picture yet, then the symbol itself, then the month's flower and the town's bird from the profile */
+   picture yet, then the symbol itself (a green dot and the name), then the town's flower from the profile ([label, value]) */
 const s6More=S=>{const s=seenIn(S.T),sym=s6Val('シンボル'),n=[...s.lm.map(k=>(CLM.find(l=>l.k===k)||{}).n),...s.fx.map(k=>(CFX.find(([q])=>q===k)||[])[1])].filter(x=>x&&!S.ks.some(q=>q.lab===x));
-  return [...new Set([...n.filter(x=>!sym.includes(x)),...n.filter(x=>sym.includes(x)),...['花','町の鳥'].map(s6Val).filter(Boolean)])]};
+  return [...new Set([...n.filter(x=>!sym.includes(x)),...n.filter(x=>sym.includes(x)),...['町の花'].map(k=>[k,s6Val(k)]).filter(q=>q[1])])]};
 /* [share6] the card's tags in rows: the characters' tags (two people: the first person's pink, the second's light blue); one person: the month and its season while it
-   still fits the same row at full size; fewer than three: filled up with the month and s6More's, while they fit that row. One row if it fits at 80% size or more, else
-   two or three (smaller only if three rows are not enough). Long wordings are shortened (S6SHORT) before a row is given up. Returns {k, rows:[[tag, width]]}, a tag [colour, parts, gap] */
+   fits; fewer than three: filled up with s6More's. One row if it fits at 80% size or more, else two or three (smaller only if three rows are not enough). Long wordings
+   are shortened (S6SHORT) when the full ones do not fit one row at full size. Returns {k, rows:[[tag, width]]}, a tag [colour, parts, gap] */
 const s6Tags=(c,S,pw)=>{const T=S.T,pill=(q,sh,k)=>[q.who?S6.blue:S6.pink,[[q.src,900,Math.round(48*k)],[sh&&S6SHORT[q.lab]||q.lab,700,Math.round(30*k)]],Math.round(24*k)],
-    mon=k=>[T.two?S6.green:S6.blue,T.mon?[[T.mon+'月',900,Math.round(42*k)],[T.season,900,Math.round(42*k)]]:[[T.season,900,Math.round(42*k)]],Math.round(34*k)],
-    more=(s,k)=>[S6.green,[['●',900,Math.round(22*k),S6.pin],[s,900,Math.round(34*k)]],Math.round(12*k)],
+    mon=k=>[S6.blue,T.mon?[[T.mon+'月',900,Math.round(42*k)],[T.season,900,Math.round(42*k)]]:[[T.season,900,Math.round(42*k)]],Math.round(34*k)],
+    more=(s,k)=>[S6.green,[Array.isArray(s)?[s[0],700,Math.round(26*k),S6.pin]:['●',900,Math.round(22*k),S6.pin],[Array.isArray(s)?s[1]:s,900,Math.round(34*k)]],Math.round(12*k)],
     wd=(t,k)=>s6Pill(c,0,0,0,t[0],t[1],t[2],30*k,false),
     wrap=(ts,k)=>{const rows=[[]];let x=0;ts.forEach(t=>{const w=wd(t,k);if(x&&x+w>pw){rows.push([]);x=0}rows[rows.length-1].push([t,w]);x+=w+20*k});return rows},
-    fits=(mk,n)=>{for(const k of [1,.95,.9,.85,.8])if(wrap(mk(k),k).length<=n)return k;return 0};
-  let sh=false,ex=[],k=0,n=1;const mk=k=>[...S.ks.map(q=>pill(q,sh,k)),...ex.map(f=>f(k))];
-  if(fits(mk,1)<1)sh=true;while(n<=3&&!(k=fits(mk,n)))n++;
-  if(!k){n=3;k=.8;while(k>.4&&wrap(mk(k),k).length>3)k-=.05}
-  /* the month, then the fillers, only while the row count and the full size stay */
-  const add=f=>{if(k<1)return;ex.push(f);if(wrap(mk(1),1).length>n)ex.pop()};
-  if(!T.two)add(mon);if(S.ks.length+ex.length<3){if(!T.two&&!ex.length)add(mon);for(const s of s6More(S)){if(S.ks.length+ex.length>=3)break;add(q=>more(s,q))}}
-  return {k,rows:wrap(mk(k),k)}};
+    mk=(sh,ex)=>k=>[...S.ks.map(q=>pill(q,sh,k)),...ex.map(f=>f(k))],
+    /* the fewest rows (up to 3) and the largest size (down to 80%) for these tags: [rows, size]; more than fits three rows: smaller still */
+    best=(sh,ex)=>{const m=mk(sh,ex);for(let n=1;n<=3;n++)for(const k of [1,.95,.9,.85,.8])if(wrap(m(k),k).length<=n)return [n,k];let k=.75;while(k>.4&&wrap(m(k),k).length>3)k-=.05;return [3,k]};
+  let sh=false,ex=[],[n,k]=best(sh,ex);if(n>1||k<1){sh=true;[n,k]=best(sh,ex)}
+  /* one more tag: only if the rows and the size stay; with fewer than three tags the long wordings may be shortened for it, and the row may go down to 90% */
+  const add=f=>{const [a,b]=best(sh,[...ex,f]);if(a===n&&b===k){ex.push(f);return}if(S.ks.length+ex.length>=3)return;const [c,d]=best(true,[...ex,f]);if(c===n&&d>=Math.min(k,.9)){sh=true;k=d;ex.push(f)}};
+  if(!T.two)add(mon);for(const s of s6More(S)){if(S.ks.length+ex.length>=3)break;add(q=>more(s,q))}
+  return {k,rows:wrap(mk(sh,ex)(k),k)}};
 const s6Card=(c,W,H,S)=>{const L=S6L,T=S.T,sk=S6SKY[T.time]||S6SKY.昼,bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,sk[0]);bg.addColorStop(.55,sk[1]);bg.addColorStop(1,sk[2]);c.fillStyle=bg;c.fillRect(0,0,W,H);
   const hg=c.createRadialGradient(W/2,240,30,W/2,240,460);hg.addColorStop(0,'rgba(255,255,255,.75)');hg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=hg;c.fillRect(0,0,W,H);
   s6Cloud(c,120,L.cloudY,L.cloudS);s6Cloud(c,W-110,L.cloudY+20,.82*L.cloudS);
@@ -252,7 +252,7 @@ const s6Text=S=>{const T=S.T,why=S.ks.reduce((a,q)=>{const p=a.find(x=>x.lab===q
 /* [share6] the sheet: the picture is made once the sheet is up (the fonts first); the system's share sheet where it takes a file (phones), elsewhere: save it, and copy the text with the link */
 let s6S=null,s6B=null,s6U='';
 const s6File=()=>new File([s6B],`${s6S.T.name}.png`,{type:'image/png'});
-const s6Show=async()=>{const S=s6S;if(document.fonts)await Promise.all(['700','900'].map(w=>document.fonts.load(`${w} 40px "Zen Maru Gothic"`,S6T+S.who+S.T.name+S.ks.map(q=>q.src+q.lab).join('')+s6More(S).join('')))).catch(()=>{});
+const s6Show=async()=>{const S=s6S;if(document.fonts)await Promise.all(['700','900'].map(w=>document.fonts.load(`${w} 40px "Zen Maru Gothic"`,S6T+S.who+S.T.name+S.ks.map(q=>q.src+q.lab).join('')+s6More(S).join('')+'町の花'))).catch(()=>{});
   await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));if(S!==s6S||!$('s6d').open||R3.busy)return;const cv=s6Cv(1080,1350);s6Card(cv.getContext('2d'),1080,1350,S);
   cv.toBlob(b=>{if(!b||S!==s6S)return;s6B=b;URL.revokeObjectURL(s6U);s6U=URL.createObjectURL(b);const im=new Image();im.alt=`「${S.T.name}」 ${S.who} のまち`;im.src=s6U;$('s6p').replaceChildren(im)},'image/png')};
 $('s6b').addEventListener('click',()=>{if(!town||!town.s6||R3.busy||!R3.s6lens)return;s6S=s6About();s6B=null;
