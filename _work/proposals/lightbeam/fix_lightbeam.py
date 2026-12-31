@@ -1,18 +1,29 @@
 #!/usr/bin/env python3
-"""[lightbeam] the lighthouse's two turning night beams were faint (pale, opacity .32) and read as a haze (user, 12/31, with a picture of a bold
-yellow beam: "two streaks going round, at night only"). The two beams stay as they are built (two opposite level fans turning with the lens,
-shown over the sea only), but now read as streaks of light: a warm yellow, stronger, and each with a narrower bright core inside it
-(the same fan at .45 of its spread, sharing the beam's material so it fades and hides with it).
-  --variant 1  strong (opacity .55)      --variant 2  bold, as the picture (.8)
+"""[lightbeam] the lighthouse's two turning night beams could hardly be seen (user, 12/31, with a picture of a bold yellow beam: "two streaks going
+round, at night only" - and, of a first try that only strengthened them: "there is no streak at all, is there?"). They were faint (pale, .32),
+thin level fans (seen from above, edge-on), and shown only while they pointed out over the sea - away from where one looks at the town from.
+Now the two beams show all the way round as they turn with the lens: a warm yellow wedge of light, rounder (.6 of the cone's spread in height,
+was .38), each with a narrower bright core inside it (the same cone at .45, of the beam's own material). They pass over the roofs at the lantern's
+height; additive, so they brighten what lies behind them and hide nothing. The sea-only test (and its per-frame work) is gone.
+  --variant 1  clear (opacity .4)      --variant 2  bold, as the picture (.62)
 usage: fix_lightbeam.py (--check | -o OUT) --src IN [--variant 1|2]"""
 import argparse, os, sys
 ap = argparse.ArgumentParser(); ap.add_argument('--src', required=True); ap.add_argument('-o'); ap.add_argument('--check', action='store_true'); ap.add_argument('--variant', default='1', choices=['1', '2'])
 a = ap.parse_args()
 t = open(a.src, encoding='utf-8').read()
-op = {'1': '.55', '2': '.8'}[a.variant]
-R = [("new THREE.MeshBasicMaterial({color:'#fff3b0',alphaMap:am,transparent:true,opacity:.3,blending:THREE.AdditiveBlending,", "new THREE.MeshBasicMaterial({color:'#ffd95e'/* [lightbeam] a warm yellow streak */,alphaMap:am,transparent:true,opacity:.3,blending:THREE.AdditiveBlending,"),
-     ("m.geometry.rotateZ(.012);m.rotation.y=a0;pv.add(m);return m});", "m.geometry.rotateZ(.012);m.rotation.y=a0;/* [lightbeam] a narrower bright core inside the fan, of the beam's own material */m.add(new THREE.Mesh(m.geometry.clone().scale(1,.45,.45),m.material));pv.add(m);return m});"),
-     ("m.material.opacity=.32*THREE.MathUtils.smoothstep(v,.3,1)*THREE.MathUtils.smoothstep(c,-.2,.3);", "m.material.opacity=%s*THREE.MathUtils.smoothstep(v,.3,1)*THREE.MathUtils.smoothstep(c,-.2,.3);" % op)]
+op = {'1': '.4', '2': '.62'}[a.variant]
+def cut(t, s, e):
+    if t.count(s) != 1 or t.count(e) != 1 or t.index(e) < t.index(s):
+        sys.exit('anchor: %s' % s[:50])
+    return t[:t.index(s)] + t[t.index(e) + len(e):]
+t = cut(t, "const sea=L.all.filter(c=>c.t==='sea');let sx=0,sz=0;", "sx/=sl;sz/=sl;\n          ")
+t = cut(t, "          /* for each heading, is the beam's path clear of land?", "vis[b]=v}\n")
+R = [("new THREE.MeshBasicMaterial({color:'#fff3b0',alphaMap:am,transparent:true,opacity:.3,blending:THREE.AdditiveBlending,", "new THREE.MeshBasicMaterial({color:'#ffd95e'/* [lightbeam] a warm yellow streak, seen all the way round */,alphaMap:am,transparent:true,opacity:%s,blending:THREE.AdditiveBlending," % op),
+     ("m.geometry.translate(0,-3.5,0);m.geometry.scale(.38,1,1);", "m.geometry.translate(0,-3.5,0);m.geometry.scale(.6,1,1);"),
+     ("m.geometry.rotateZ(.012);m.rotation.y=a0;pv.add(m);return m});", "m.geometry.rotateZ(.012);m.rotation.y=a0;/* [lightbeam] a narrower bright core inside, of the beam's own material */m.add(new THREE.Mesh(m.geometry.clone().scale(1,.45,.45),m.material));pv.add(m);return m});"),
+     ("anim.push(t=>{pv.rotation.y=t*.0009;bms.forEach(m=>{const a=pv.rotation.y+m.rotation.y,f=(((a/(Math.PI*2))%1)+1)%1*NB,b0=Math.floor(f)%NB,v=vis[b0]+(vis[(b0+1)%NB]-vis[b0])*(f-Math.floor(f)),c=Math.cos(a)*sx-Math.sin(a)*sz;m.material.opacity=.32*THREE.MathUtils.smoothstep(v,.3,1)*THREE.MathUtils.smoothstep(c,-.2,.3);m.visible=m.material.opacity>.003})})}}",
+      "anim.push(t=>{pv.rotation.y=t*.0009;})}}"),
+     ("each fades out along its length, and shows only while it sweeps out over the sea (over the town the light is out of sight above the roofs), so it reads as a light for ships */", "each fades out along its length, and shows all the way round as it turns ([lightbeam]) */")]
 for o, n in R:
     if t.count(o) != 1:
         sys.exit('anchor x%d: %s' % (t.count(o), o[:50]))

@@ -29,8 +29,8 @@ R = [("const colF=(o,u,y)=>{const t=(oF-o)/(oF-oB),base=tLerp(night?nf:front,bac
 if a.variant == 2:
     R += [("/* the darkening every vehicle's materials get near a portal: per fragment, by its depth into the bore (uniforms per vehicle) */",
            "/* [tunnelfade] the material of the road on a bore's floor: the street's own (cobbled where the street is), but its sun and shade are looked up on the line just outside the mouth"
-           " (aTM: from each vertex out to that line), so the hill's and the headwall's shadow draws no line across the mouth or inside it; the film alone darkens the floor */\n"
-           "    const tunFM=cob=>({name:cob?'tunFc':'tunF',onBeforeCompile:sh=>{if(cob)cobSh(sh);sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\\nattribute vec3 aTM;')"
+           " (aTM: from each vertex out to that line), so the hill's and the headwall's shadow draws no line across the mouth or inside it; the film alone darkens the floor. Its normals are its geometry's own (not the screen's flat ones), so the skin's slope can carry the street's */\n"
+           "    const tunFM=cob=>({name:cob?'tunFc':'tunF',flatShading:false,onBeforeCompile:sh=>{if(cob)cobSh(sh);sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\\nattribute vec3 aTM;')"
            ".replace('#include <shadowmap_vertex>','#ifdef USE_SHADOWMAP\\nworldPosition.xyz+=mat3(modelMatrix)*aTM;\\n#endif\\n#include <shadowmap_vertex>')},customProgramCacheKey:()=>cob?'tunFc':'tunF'});\n"
            "    /* the darkening every vehicle's materials get near a portal: per fragment, by its depth into the bore (uniforms per vehicle) */"),
           ("const TRR=.35;", "const TRR=.35;/* [tunnelfade] the headwall's front, out from the hill's face */const TUD=.14;"),
@@ -38,8 +38,9 @@ if a.variant == 2:
           ("      const holed=(q,o0,o1)=>{const r=(q.rail?.215:TRR)+.004,",
            "      /* [tunnelfade] the road on the floor, one mesh per mouth: the floor in the hill from o0 to the face, and a skin 1 mm proud of the street from the face to just past the headwall's front"
            " (inside the arch trim; under the lamps' pool of light at 2 mm, the cars' blob shadow at 3 mm and the film at 6.5 mm), which then slopes down into the street (meeting its top 3 mm in front of the headwall), so it ends in no step */\n"
-           "      const floor=(s,o0)=>{const g=BGU.mergeGeometries([bx(-TRR-.004,TRR+.004,-.013,0,o0,0).toNonIndexed(),extU([[0,-.002],[TUD+.02,-.002],[TUD-.005,.001],[0,.001]],.002-TRR,TRR-.002)],false),P=g.attributes.position,A=new Float32Array(P.count*3);\n"
-           "        for(let i=0;i<P.count;i++){const k=TUD+.04-P.getZ(i);A[i*3]=-s.a*k;A[i*3+2]=-s.b*k}g.setAttribute('aTM',new THREE.BufferAttribute(A,3));g.deleteAttribute('uv');\n"
+           "      const floor=(s,o0)=>{const g=BGU.mergeGeometries([bx(-TRR-.004,TRR+.004,-.013,0,o0,0).toNonIndexed(),extU([[0,-.002],[TUD+.02,-.002],[TUD-.005,.001],[0,.001]],.002-TRR,TRR-.002)],false),P=g.attributes.position,Nn=g.attributes.normal,A=new Float32Array(P.count*3);\n"
+           "        /* the slope keeps the street's own normal, and the shift runs out to nothing along it (0 where it meets the street's top), so the two are lit alike there: no line */\n"
+           "        for(let i=0;i<P.count;i++){const k=P.getZ(i)>TUD?-.09:TUD+.04-P.getZ(i);A[i*3]=-s.a*k;A[i*3+2]=-s.b*k;if(Nn.getY(i)>.5)Nn.setXYZ(i,0,1,0)}g.setAttribute('aTM',new THREE.BufferAttribute(A,3));g.deleteAttribute('uv');\n"
            "        const m=new THREE.Mesh(fr(s)(g),mat(capC(s.c),tunFM(cobAt(s.c))));m.receiveShadow=true;m.userData.rvStill=1;world.add(m)};\n"
            "      const holed=(q,o0,o1)=>{const r=(q.rail?.215:TRR)+.004,"),
           ("if(!q.rail)put(fr(q)(bx(-r,r,-.013,0,o0,o1)),capC(q.c),cobAt(q.c)?COBR:{}/* [cobbletunnel] a cobbled street stays cobbled inside the bore */);else{",
