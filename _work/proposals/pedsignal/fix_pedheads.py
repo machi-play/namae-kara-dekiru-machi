@@ -13,9 +13,10 @@ along the crossing, and showing the phase the walkers use for that crossing (peo
  - one yellow push-button box on each pole or post that carries a head, on its side, where it was (2.3 m; fix_pedsignal_v2.py lowers it)
 The head itself is built in one place (pedHead). No random draw is involved; cars, walkers and the zebras are untouched.
 Replaces pedsignal/fix_pedturn.py (do not apply both).
+  --noposts  no stand-alone posts: a head only where a signal pole stands at the crossing's end, turned to face along the crossing
 usage: fix_pedheads.py (--check | -o OUT) --src IN   (never writes inside /home/user/name-town/)"""
 import argparse, os, sys
-ap = argparse.ArgumentParser(); ap.add_argument('--src', required=True); ap.add_argument('-o'); ap.add_argument('--check', action='store_true')
+ap = argparse.ArgumentParser(); ap.add_argument('--src', required=True); ap.add_argument('-o'); ap.add_argument('--check', action='store_true'); ap.add_argument('--noposts', action='store_true')
 a = ap.parse_args()
 t = open(a.src, encoding='utf-8').read()
 E = [("const hoodG=new THREE.CylinderGeometry(.023,.023,.03,10,1,true,Math.PI/2,Math.PI).rotateX(Math.PI/2),",
@@ -37,6 +38,13 @@ E = [("const hoodG=new THREE.CylinderGeometry(.023,.023,.03,10,1,true,Math.PI/2,
       "M3(hoodG,hoodM,x,0,.032,hd)});\n"
       "          /* [pedheads] the pole at the zebra's left end: its head faces across the street (the pole's +x, the mast arm's side), held .037 off the pole by the two arms; the push-button box stays on the pole's side */\n"
       "          if(hp){M3(armG,poleM,0,0,0,pedHead(g,.037,.36,0,Math.PI/2,pa));M3(btnG,btnM,0,.23,.024,g)}})})}")]
+if a.noposts:
+    # the user, after seeing a real junction: "a second pedestrian signal clutters it - no need to put them": heads only on the signal poles
+    cutp = lambda x, s0, e0: x[:x.index(s0)] + x[x.index(e0) + len(e0):]
+    E[0] = (E[0][0], E[0][1].replace(",postG=new THREE.CylinderGeometry(.008,.01,.3,6).translate(0,.15,0)", "").replace("(a pole's or a post's group)", "(a pole's group)").replace("; postG: a post for a head where no pole stands", ""))
+    E[1] = (E[1][0], cutp(E[1][1], "          /* [pedheads] the zebra's other ends:", "M3(btnG,btnM,-s*.019,.23,0,q).rotation.y=Math.PI/2});\n"))
+    if 'postG' in E[0][1] + E[1][1]:
+        sys.exit('noposts: postG left')
 for old, new in E:
     if t.count(old) != 1:
         sys.exit('anchor x%d: %s' % (t.count(old), old[:60]))
