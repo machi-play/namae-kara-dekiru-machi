@@ -16,7 +16,9 @@ at 60 fps, 30 fps and an uneven 16/33/16/50 ms and logging every walker every fr
          slows to a quarter of its pace before it turns round (it used to turn round at full or half pace).
   held   held up by someone, the step aside went on changing unseen (the part along the way fading), and showed as a jump of 2-3 cm when
          it could step again. Held up, the step aside now stays as drawn; squeezing past, each legal sideways step is drawn as it is made.
-  kerb   waiting at a crossing it stopped dead from full pace 3 cm on. It now brakes evenly over those 3 cm (as one giving way already did).
+  kerb   waiting at a crossing it stopped dead from full pace 3 cm on, and it took those 3 cm at its crossing pace (1.25 to 1.5 times its own:
+         a lurch forward, then the stop). It now brakes evenly over those 3 cm at its own pace (as one giving way already did), and the quicker
+         pace of a crossing comes and goes over 0.15-0.3 s instead of in one frame.
   pose   a kerb, a doorstep or a stair moved the figure up or down 2.5 cm in one frame: it now takes a tenth of a second; and the look up at
          a cherry tilts over 0.2 s, not in one frame.
   shadow the walkers' shadow update built two strings per walker per frame only to compare five whole numbers (16% of all the garbage the
@@ -39,9 +41,9 @@ R = {
   ("const ox0=w.ox,oz0=w.oz;let vin=1;{const s=w.s,ta=", "let ox0=w.ox,oz0=w.oz,vin=1;{const s=w.s,ta="),
   ("a=Math.max(0,Math.min(.06,e));w.u=w.d>0?a:s.len-a}}",
    "a=Math.max(0,Math.min(.06,e));w.u=w.d>0?a:s.len-a;"
-   "/* [walksmooth] (what of its step aside lies along the new walk is now in how far along it stands, so it is taken out of the step aside: counted twice it was a jump of up to 6 cm round a corner; "
-   "and the rest of this frame's step is taken along the new walk rather than lost, so it no longer stands still for a frame at every walk's end; onto a crossing it first looks, as before) */"
-   "{const h=w.hs[w.hs.length-1].s,j=jnGap(h,h.B===n?h.len:0,s,w.u);w.ox+=j[0];w.oz+=j[1];ox0+=j[0];oz0+=j[1];if(!w.xw){u=w.u+w.d*Math.min(rem,s.len-a);go=true}}}}"),
+   "/* [walksmooth] (it starts the new walk exactly where it is drawn: its step aside becomes what is left between there and its place on the new walk. That part of it along the new walk used to be counted twice, and the two walks' ends do not always meet: a jump of up to 6 cm; "
+   "and the rest of this frame's step is taken along the new walk rather than lost, so it no longer stands still for a frame at every walk's end; toward a crossing no further than its kerb, where it first looks, as before) */"
+   "{const h=w.hs[w.hs.length-1].s,j=jnGap(h,h.B===n?h.len:0,s,w.u);w.ox+=j[0];w.oz+=j[1];ox0+=j[0];oz0+=j[1];u=w.u+w.d*Math.min(rem,w.xw?Math.max(0,.028-a):s.len-a);go=true}}}"),
   ("let last=0;anim.push(t=>{const dt=last?Math.max(0,Math.min(60,t-last)):0;last=t;const m=t%SC;\n",
    "/* [walksmooth] from the end of one walk to where it starts on the next: the two do not always meet (pavements of different widths end up to 3.5 cm apart, side by side), and it used to jump across */"
    "const jnGap=(s0,u0,s1,u1)=>{const a=pos(s0,u0,[0,0,0]),b=pos(s1,u1,[0,0,0]);return [a[0]-b[0],a[2]-b[2]]};"
@@ -50,8 +52,8 @@ R = {
    "const h=w.gb.shift(),/* [walksmooth] (backing off on to the walk before: no jump either) */j=jnGap(w.s,u<0?0:w.s.len,h.s,h.d>0?h.s.len:0);w.ox+=j[0];w.oz+=j[1];ox0+=j[0];oz0+=j[1];w.hs.pop();w.s=h.s;w.d=-h.d;u=w.u=h.d>0?h.s.len:0;"),
   ("if(n?.out&&!w.home){w.m='exit';w.en=n;w.eu=0;w.xw=false;w.yaw=Math.atan2(n.out[0],n.out[1]);continue}",
    "if(n?.out&&!w.home){w.m='exit';w.en=n;w.xw=false;/* [walksmooth] it goes out from where it stands (beside the way too: it used to jump on to the middle of the way, up to 6 cm), "
-   "and takes the rest of this frame's step unless anyone is within 9 cm (then it stands this one frame, as it always did) */"
-   "{const dx=w.x-n.x,dz=w.z-n.z,al=dx*n.out[0]+dz*n.out[1],fr=P.some(o=>o!==w&&o.g.visible&&!(w.G&&o.G===w.G)&&Math.hypot(o.x-w.x,o.z-w.z)<.09)?0:rem;"
+   "and takes this frame's step unless anyone is within 9 cm (then it stands this one frame, as it always did) */"
+   "{const dx=w.x-n.x,dz=w.z-n.z,al=dx*n.out[0]+dz*n.out[1],fr=P.some(o=>o!==w&&o.g.visible&&!(w.G&&o.G===w.G)&&Math.hypot(o.x-w.x,o.z-w.z)<.09)?0:Math.abs(u-w.u);"
    "w.eo=[dx-n.out[0]*al,dz-n.out[1]*al];w.eu=al+fr;w.x+=n.out[0]*fr;w.z+=n.out[1]*fr;w.ph+=fr/(.03*w.sc);w.cv=fr/dt;if(fr&&w.G)tp(w.G,w)}pose(w,dt);continue}"),
   ("if(w.m==='exit'||w.m==='enter'){const e=w.en,eu=w.eu+(w.m==='exit'?1:-1)*w.v*dt,nx=e.x+e.out[0]*eu,nz=e.z+e.out[1]*eu,",
    "if(w.m==='exit'||w.m==='enter'){const e=w.en,/* [walksmooth] (going out: beside the way as it was, and it turns to the way out as it turns anywhere, not in one frame) */ex=w.m==='exit',"
@@ -92,6 +94,9 @@ R = {
   ("let va=1;for(const o of P){if(o===w||!o.g.visible||w.G&&o.G===w.G)continue;const dx=o.x-w.x,dz=o.z-w.z,ah=dx*hx+dz*hz;if(ah<=0||ah>.3",
    "let va=/* [walksmooth] waiting at a crossing it brakes evenly over its 3 cm to the kerb (it stopped dead there) */w.xw?Math.sqrt(Math.max(0,Math.min(1,((w.d>0?.03-w.u:w.u-w.s.len+.03)-.002)/.06))):1;"
    "for(const o of P){if(o===w||!o.g.visible||w.G&&o.G===w.G)continue;const dx=o.x-w.x,dz=o.z-w.z,ah=dx*hx+dz*hz;if(ah<=0||ah>.3"),
+  ("let u=w.u+w.d*w.v*xf*w.vk*(w.yd>0?0:1)*dt;",
+   "/* [walksmooth] its quicker pace on a crossing (1.25 times, up to 1.5 hurrying) comes and goes over 0.15-0.3 s, and not before it sets out: it used to change in one frame, and one coming up to a red light took its last 3 cm to the kerb at 1.5 times its pace */"
+   "w.xk=(w.xk??1)+Math.max(-dt/600,Math.min(dt/600,(w.xw?1:xf)-(w.xk??1)));let u=w.u+w.d*w.v*w.xk*w.vk*(w.yd>0?0:1)*dt;"),
  ],
  'pose': [
   ("w.g.position.set(w.x,w.y-L*(1-Math.cos(a)),w.z);w.g.rotation.y=w.yaw+(w.gl||0);w.g.rotation.x=w.pz>0&&w.lk!==undefined?-.12:0;",
