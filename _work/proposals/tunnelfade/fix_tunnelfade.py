@@ -31,19 +31,23 @@ V2 = a.variant == 2
 R = [("const front=tCol('#a9a398'),back=tCol('#121115'),",
       "const front=tCol('#a9a398'),back=tCol(night?'#121115':'#2b2724')/* [tunnelfade] by day the dark end is a deep grey-brown, not black */,"),
      ("const colF=(o,u,y)=>{const t=(oF-o)/(oF-oB),base=tLerp(night?nf:front,back,THREE.MathUtils.smoothstep(t,night?0:.12,1.02)**(night?.9:1.15));",
-      "/* [tunnelfade] one ramp for the lining, the road's film and the cars (tDark has the same curve): 0 at the headwall's front, rising without a step (depth^1.6) to 1 at .3 before a dead end's wall"
-      " (the plain dark where the cars vanish); through a hill to the middle, where a road bore is only 60 % dark; a railway bore to its end. By day the lining's colour is mixed in display space, so it dims at the film's rate */\n"
-      "      const oK=rail||thru?oB:Math.min(D-.08,oB+.3),ramp=o=>(thru&&!rail?.6:1)*Math.min(1,Math.max(0,(D-o)/(D-oK)))**1.6,"
+      "/* [tunnelfade] one ramp for the lining, the road's film and the cars (tDark has the same curve): 0 at the headwall's front, rising without a step (depth^1.5) to its full dark kM at .2 before a dead end's wall"
+      " (where the cars vanish); through a hill to the middle; a railway bore to its end. kM: a bored road tunnel is the less dark the shorter it is (1 at 1.5 deep, .8 at .95, .6 through a hill), so a short bore ends dim, not black."
+      " By day the lining's colour is mixed in display space, so it dims at the film's rate */\n"
+      "      const oK=rail||thru?oB:Math.min(D-.08,oB+.2),kM=!bore||rail?1:thru?.6:Math.min(1,.45-.37*oB),ramp=o=>kM*Math.min(1,Math.max(0,(D-o)/(D-oK)))**1.5,"
       "sL=(p,q,k)=>{const A=p.getRGB({},THREE.SRGBColorSpace),B=q.getRGB({},THREE.SRGBColorSpace);return new THREE.Color().setRGB(A.r+(B.r-A.r)*k,A.g+(B.g-A.g)*k,A.b+(B.b-A.b)*k,THREE.SRGBColorSpace)};\n"
       "      const colF=(o,u,y)=>{const t=(oF-o)/(oF-oB),base=night?tLerp(nf,back,ramp(o)**.9):sL(front,back,ramp(o));"),
-     ("colF(oB,0,hs),tCol(night?'#050407':'#070609')));", "colF(oB,0,hs),tCol(night?'#050407':'#141210')));"),
+     ("colF(oB,0,hs),tCol(night?'#050407':'#070609')));", "colF(oB,0,hs),night?tCol('#050407'):colF(oB,0,hs).multiplyScalar(.6)/* [tunnelfade] by day the end wall's middle is a shade under its rim, not black */));"),
      ("emit('film',film(r-.01,oB,D,rail?.066:.0065,o=>Math.min(.92,Math.max(0,(D-o)/(D-oB))**.7*.95),night?[.12,.06,.02]:[.02,.02,.025]));",
       "emit('film',film(r-.01,oB,D,rail?.066:.0065,o=>.92*ramp(o),night?[.12,.06,.02]:[.02,.02,.025],24));"),
      ("`{float dd=dot(vTW-uTO,uTD),k=uTn*smoothstep(-uTa,-uTb,dd);outgoingLight*=mix(vec3(1.),vec3(1.,.78,.5),min(1.,k*1.4)*.55)*(1.-.94*k);}\\n#include <opaque_fragment>`",
-      "/* [tunnelfade] the bore's own ramp (tunBuild's), and as deep a dark as the film lays on the road (80 % in display terms) */"
-      "`{float dd=dot(vTW-uTO,uTD),k=uTn*pow(clamp((dd+uTa)/(uTa-uTb),0.,1.),1.6);outgoingLight*=mix(vec3(1.),vec3(1.,.78,.5),min(1.,k*1.4)*.55)*pow(1.-.8*k,2.2);}\\n#include <opaque_fragment>`"),
+      "/* [tunnelfade] the bore's own ramp (tunBuild's) and as deep a dark as the lining's (86 % in display terms); over the last stretch of a dead-end bore the car takes on the end wall's colour (uTc), so it is swallowed by the end, not switched off in front of it */"
+      "`{float dd=dot(vTW-uTO,uTD),k=uTn*pow(clamp((dd+uTa)/(uTa-uTb),0.,1.),1.5);outgoingLight*=mix(vec3(1.),vec3(1.,.78,.5),min(1.,k*1.4)*.55)*pow(1.-.86*k,2.2);outgoingLight=mix(outgoingLight,uTc.rgb,uTc.a*smoothstep(-uTb-.45,-uTb-.1,dd));}\\n#include <opaque_fragment>`"),
+     ("uniform vec3 uTO,uTD;uniform float uTa,uTb,uTn;varying vec3 vTW;", "uniform vec3 uTO,uTD;uniform vec4 uTc;uniform float uTa,uTb,uTn;varying vec3 vTW;"),
+     ("uTn:{value:0}});", "uTn:{value:0},uTc:{value:new THREE.Vector4()}});"),
+     ("return {D,oF,oB,lampO,crown,Hw,r,hs}};", "return {D,oF,oB,lampO,crown,Hw,r,hs,oK,kM,endC:colF(oB,0,hs)}};"),
      ("U.uTa.value=best.oF;U.uTb.value=best.thru?best.oB:Math.min(best.oF-.08,best.oB+.3);U.uTn.value=1;",
-      "U.uTa.value=best.D;U.uTb.value=best.thru?best.oB:Math.min(best.D-.08,best.oB+.3);U.uTn.value=best.thru?.6:1;/* [tunnelfade] the ramp's own ends and depth */"),
+      "U.uTa.value=best.D;U.uTb.value=best.oK;U.uTn.value=best.kM;U.uTc.value.set(best.endC.r,best.endC.g,best.endC.b,best.thru||best.oB>0?0:.85);/* [tunnelfade] the ramp's own ends and depth, and the end wall's colour in a bored dead end */"),
      ("if(!(lat<.45&&dd>-1.2&&dd<1.4))continue;", "if(!(lat<.45&&dd>-1.2&&dd<Math.max(1.4,.6-p.oB)))continue;"),
      ("      const tunPair=(c,d)=>{",
       "      /* [tunnelfade] how far a car runs from the street's end into a dead end (and back out of it): past the place where it vanishes, .19 before the end wall; 1.1 for a bore of .62 or none */\n"

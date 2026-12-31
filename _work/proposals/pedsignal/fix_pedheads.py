@@ -1,18 +1,17 @@
 #!/usr/bin/env python3
 """[pedheads] the pedestrian signal heads follow the Japanese layout (user, 12/31: "the pedestrian signal faces the wrong way";
-"pedestrian signals are on both sides of a zebra crossing, aren't they?").
+"pedestrian signals are at both ends of a zebra crossing, aren't they?").
 Before: every signal pole carried exactly one pedestrian head, facing back along its own street, whether or not a crossing ended
-there; most crossings had a head at one end only, and at the top of a T a head showed its lamps to a pavement that just runs on.
-Now every zebra crossing of a signalled junction has a head at each end, each seen from the opposite kerb and aimed at the middle of
-the crossing's other end, showing the phase the walkers use for that crossing (the axis they walk along: people cross a street while its cars wait):
- - a signal pole stands on the pavement at the left end of the crossing of the street it stands on: it carries a head facing across
-   that street (toward its mast arm's side), and, if there is a side street on its left, a second head at right angles, facing back
-   along its own street for the people crossing the side street toward it (as before); a head that would face no crossing is gone
- - the one corner of a T-junction that has no signal pole (the stem's far side) gets a slim post of its own, as tall as the heads,
-   standing where a crossroads would have its fourth pole, carrying the same two heads at its top
- - each head is held off the pole by two short arms (above and below), so that two heads on one pole do not run into each other;
-   one yellow push-button box per pole or post, under the head of the crossing at its foot
-The head is built in one place (pedHead) from shared shapes. No random draw is involved; cars, walkers and the zebras are untouched.
+there; no head looked along a crossing, and at the top of a T a head showed its lamps to a pavement that just runs on.
+Now every zebra crossing of a signalled junction has a head at each of its two ends, each seen from the opposite kerb, facing square
+along the crossing, and showing the phase the walkers use for that crossing (people cross a street while its cars wait):
+ - where a signal pole stands at the crossing's end (the left end, seen from the junction, of a street that cars also enter from
+   opposite) the head hangs on that pole, 3.2 m up, held off it toward the road by two short arms (one above, one below), under the mast arm
+ - at every other end a slim post of its own stands on the pavement right behind the end of the crossing, 1 m back from the kerb
+   (in line with the signal poles, behind the line people walk), with the head on its top (its bottom 3 m up)
+ - a pole whose street has no crossing at its foot (the stem of a T) carries no pedestrian head any more
+ - one yellow push-button box on each pole or post that carries a head, on its side, where it was (2.3 m; fix_pedsignal_v2.py lowers it)
+The head itself is built in one place (pedHead). No random draw is involved; cars, walkers and the zebras are untouched.
 Replaces pedsignal/fix_pedturn.py (do not apply both).
 usage: fix_pedheads.py (--check | -o OUT) --src IN   (never writes inside /home/user/name-town/)"""
 import argparse, os, sys
@@ -20,22 +19,24 @@ ap = argparse.ArgumentParser(); ap.add_argument('--src', required=True); ap.add_
 a = ap.parse_args()
 t = open(a.src, encoding='utf-8').read()
 E = [("const hoodG=new THREE.CylinderGeometry(.023,.023,.03,10,1,true,Math.PI/2,Math.PI).rotateX(Math.PI/2),",
-      "/* [pedheads] a pedestrian head on parent p (a pole's or post's group), facing rotY about the pole (0: the group's +z, PI/2: its +x), its lamps showing axis pa's walk phase: the housing with the two arms that hold it off the pole (one shape), red over green, and, if btn, the pole's push-button box under it */\n"
-      "        const phG=BGU.mergeGeometries([new THREE.BoxGeometry(.042,.088,.028),...[.03,-.03].map(v=>new THREE.BoxGeometry(.012,.008,.017).translate(0,v,-.0225))]),lampG=new THREE.BoxGeometry(.03,.034,.004),btnG=new THREE.BoxGeometry(.03,.045,.022),postG=new THREE.CylinderGeometry(.008,.01,.41,6).translate(0,.205,0),\n"
-      "          pedHead=(p,rotY,pa,btn)=>{const ph=new THREE.Group();ph.rotation.y=rotY;ph.position.set(Math.sin(rotY)*.037,.36,Math.cos(rotY)*.037);p.add(ph);M3(phG,bodyM,0,0,0,ph);[['r',.021],['g',-.021]].forEach(([k,yy])=>M3(lampG,LMAT['p'+pa+k],0,yy,.015,ph));if(btn)M3(btnG,btnM,0,-.13,-.013,ph)},\n"
+      "/* [pedheads] pedHead: one pedestrian head in parent p (a pole's or a post's group) at x,y,z, turned rotY about the upright (0: it faces p's +z), its lamps (red over green) showing axis pa's walk phase; armG: the two arms that hold a head off a pole, behind it; postG: a post for a head where no pole stands */\n"
+      "        const phG=new THREE.BoxGeometry(.042,.088,.028),lampG=new THREE.BoxGeometry(.03,.034,.004),armG=BGU.mergeGeometries([.03,-.03].map(v=>new THREE.BoxGeometry(.012,.008,.017).translate(0,v,-.0225))),btnG=new THREE.BoxGeometry(.03,.045,.022),postG=new THREE.CylinderGeometry(.008,.01,.3,6).translate(0,.15,0),\n"
+      "          pedHead=(p,x,y,z,rotY,pa)=>{const ph=new THREE.Group();ph.position.set(x,y,z);ph.rotation.y=rotY;p.add(ph);M3(phG,bodyM,0,0,0,ph);[['r',.021],['g',-.021]].forEach(([k,yy])=>M3(lampG,LMAT['p'+pa+k],0,yy,.015,ph));return ph},\n"
       "          hoodG=new THREE.CylinderGeometry(.023,.023,.03,10,1,true,Math.PI/2,Math.PI).rotateX(Math.PI/2),"),
      ("DIR.forEach(([hx,hz],d)=>{if(!link(c,opp(d)))return;const lx=hz,lz=-hx,st=!link(c,d),fa=",
-      "DIR.forEach(([hx,hz],d)=>{/* [pedheads] zb: a zebra lies across that street; where no car comes this way (no pole) but the street ahead has a zebra, a post for its pedestrian heads stands in the pole's place */const zb=e=>nb(c,e)?.t==='road',pole=link(c,opp(d));if(!pole&&!zb(d))return;const lx=hz,lz=-hx,st=pole&&!link(c,d),fa="),
-     ("          M3(new THREE.CylinderGeometry(.013,.017,.66,8).translate(0,.33,0),poleM,0,0,0,g);M3(SPH(.015,8,6),poleM,0,.66,0,g);",
-      "          if(pole){M3(new THREE.CylinderGeometry(.013,.017,.66,8).translate(0,.33,0),poleM,0,0,0,g);M3(SPH(.015,8,6),poleM,0,.66,0,g);"),
+      "DIR.forEach(([hx,hz],d)=>{const lx=hz,lz=-hx,st=!link(c,d),/* [pedheads] zb: a zebra lies across this street (.64 out from the junction's middle, kerbs .37 either side); pa: the phase its walkers use, the other axis's; hp: this street's signal pole stands at the zebra's left end and carries that end's head */zb=nb(c,d)?.t==='road',pa=ax(d)==='i'?'j':'i',hp=link(c,opp(d))&&!st;\n"
+      "          /* [pedheads] the zebra's other ends: a post on the pavement .1 behind the kerb, square behind the zebra's end (.06 behind the line people walk, as the poles are), facing along the zebra, the head on its top and the push-button box on its side toward the junction */\n"
+      "          if(zb)[1,-1].forEach(s=>{if(s>0&&hp)return;const q=new THREE.Group();q.position.set(cx+hx*.64+lx*s*.47,y+.035,cz+hz*.64+lz*s*.47);q.rotation.y=Math.atan2(-lx*s,-lz*s);world.add(q);q.userData.rvStill=1;q.userData.signal=1;\n"
+      "            M3(postG,poleM,0,0,0,q);pedHead(q,0,.344,0,0,pa);M3(btnG,btnM,-s*.019,.23,0,q).rotation.y=Math.PI/2});\n"
+      "          if(!link(c,opp(d)))return;const fa="),
      ("M3(hoodG,hoodM,x,0,.032,hd)});\n"
       "          const ph=new THREE.Group();ph.position.set(0,.36,.024);g.add(ph);\n"
       "          M3(new THREE.BoxGeometry(.042,.088,.028),bodyM,0,0,0,ph);\n"
       "          [['r',.021],['g',-.021]].forEach(([k,yy])=>M3(new THREE.BoxGeometry(.03,.034,.004),LMAT['p'+a+k],0,yy,.015,ph));\n"
       "          M3(new THREE.BoxGeometry(.03,.045,.022),btnM,0,-.13,0,ph)})})}",
-      "M3(hoodG,hoodM,x,0,.032,hd)})}else M3(postG,poleM,0,0,0,g);\n"
-      "          /* [pedheads] the heads: one facing across this street (the zebra at the pole's foot, walked on the other axis's phase), one facing back along it for the zebra of the side street on the left (walked on this axis's phase); each only where that zebra is, and each turned about the pole to look at the middle of its zebra's other end (.64 out from the junction's middle, .41 across) */\n"
-      "          const hx2=!st&&zb(d),hz2=zb(DIR.findIndex(([u,v])=>u===lx&&v===lz));if(hx2)pedHead(g,Math.atan2(la+.41,fa-.64),a==='i'?'j':'i',true);if(hz2)pedHead(g,Math.atan2(la-.64,fa+.41),a,!hx2)})})}")]
+      "M3(hoodG,hoodM,x,0,.032,hd)});\n"
+      "          /* [pedheads] the pole at the zebra's left end: its head faces across the street (the pole's +x, the mast arm's side), held .037 off the pole by the two arms; the push-button box stays on the pole's side */\n"
+      "          if(hp){M3(armG,poleM,0,0,0,pedHead(g,.037,.36,0,Math.PI/2,pa));M3(btnG,btnM,0,.23,.024,g)}})})}")]
 for old, new in E:
     if t.count(old) != 1:
         sys.exit('anchor x%d: %s' % (t.count(old), old[:60]))

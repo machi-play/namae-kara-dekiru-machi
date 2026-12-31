@@ -77,3 +77,5 @@ bannergap bannerband/fix_bannergap.py
 jet2 smallfix3/fix_smallfix3.py --part jet2
 parklamp parklamp/fix_parklamp.py --variant 1
 hallflag hallfix/fix_hallfix.py --part flag
+bridgecross bridgewalk/fix_bridgecross.py
+bridgeseam2 bridgewalk/fix_bridgeseam2.py
