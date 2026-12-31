@@ -215,7 +215,7 @@ const s6Sky=(c,W,H,T,th,I,ix,iy,iw,ih,cy)=>{const L=S6L,fx=T.fx,cv=T.cv,n=T.time
     isle=(x,y)=>{const sx=Math.round(I.sx+(x-ix)*I.sw/iw),sy=Math.round(I.sy+(y-iy)*I.sh/ih);return sx>=0&&sy>=0&&sx<I.A.width&&sy<I.A.height&&I.A.data[(sy*I.A.width+sx)*4+3]>8},
     rgb=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)).join(','),
     dot=(x,y,r,col,a)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(.4,`rgba(${col},${a*.6})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)},
-    cls=fx.has('nocloud')?[]:fx.has('brokencloud')?[[118,L.cloudY-20,.5*L.cloudS],[W-128,L.cloudY+8,.42*L.cloudS],[92,156,.3*L.cloudS],[W-92,200,.3*L.cloudS]]:[[120,L.cloudY,L.cloudS],[W-110,L.cloudY+20,.82*L.cloudS]],
+    cls=fx.has('nocloud')?[]:fx.has('brokencloud')?[[118,L.cloudY-20,.5*L.cloudS],[W-128,L.cloudY+8,.42*L.cloudS],[84,318,.3*L.cloudS],[W-78,296,.28*L.cloudS]]:[[120,L.cloudY,L.cloudS],[W-110,L.cloudY+20,.82*L.cloudS]],
     dip=n&&cv.has('dipper');
   if(n&&fx.has('stars')){/* 満天の星 */const g=(cv.has('nomoon')?1:.75)*({夏:1,秋:.75,冬:.45,春:.45}[T.season]||.45);
     /* the Milky Way: a soft band down to the right at 50° through the upper middle (with the Dipper: up the left side, away from it), its glow in patches, fine stars thick along it */
@@ -256,7 +256,7 @@ const s6Sky=(c,W,H,T,th,I,ix,iy,iw,ih,cy)=>{const L=S6L,fx=T.fx,cv=T.cv,n=T.time
     for(let i=0;i<190;i++){const x=h(i,30)*W,y=h(i,31)*(cy-10),r=4+h(i,32)*6;if(inb(x,y,r+4))continue;if(T.time!=='夜')dot(x,y,r+2,'96,140,196',.2);dot(x,y,r,col,.6+.4*h(i,33))}}};
 '''
 CLOUDS0 = "s6Cloud(c,120,L.cloudY,L.cloudS,th.cl);s6Cloud(c,W-110,L.cloudY+20,.82*L.cloudS,th.cl);"
-FW3D = "/* the fireworks' stars, trails and smoke (each a Points with its own sizes; the picture draws its own shells in the sky) */world.traverse(x=>{if(x.isPoints&&x.geometry.attributes.size&&x.material.vertexColors)off(x)});"
+FW3D = "/* the fireworks' shells (the ribbons of their stars; the Points of their embers and smoke): the picture draws its own in the sky */world.traverse(x=>{const g=x.geometry&&x.geometry.attributes;if(g&&((x.isMesh&&g.aDir)||(x.isPoints&&g.size&&x.material.vertexColors)))off(x)});"
 
 # ---------------------------------------------------------------- what the making-of show found, kept for the picture
 SHOWN_OLD = ".slice(0,8);\n  /* one character at a time"
