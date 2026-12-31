@@ -72,3 +72,4 @@ stationmat stationmat/fix_stationmat.py
 tulipleaf tulipleaf/fix_tulipleaf.py
 lookoutstep lookoutstep/fix_lookoutstep.py
 clouds smallfix3/fix_smallfix3.py --part clouds
+hallfix hallfix/fix_hallfix.py --part pillar,planter

@@ -15,8 +15,8 @@
              aisle and the way in), and the 24 mm of asphalt that ran in front of the planter is the plot's paving again.
   flag     「国旗をタップで揺らしたい」: the flag was a flat box that only yawed with the wind. Its cloth is now a plane of its own (14 x 2 squares) with the red
            disc painted on it (one texture, both faces: the disc stays on the cloth, nothing to z-fight), the same size, place and colours as before.
-           A tap on the cloth, the pole or its ball ripples it for about 3 s (a wave running from the pole to the free edge, growing toward the edge,
-           with a little extra swing) and it settles flat. Other taps on the hall behave as before; at night the flag is still taken down.
+           A tap on the cloth, the pole or its ball ripples it for about 5 s (a slow wave running from the pole to the free edge, growing toward the edge,
+           with a little extra swing; it swells over 1 s and dies away over 2 s - the first version rose in .2 s and waved 2.3x as fast: "too sudden") and it settles flat. Other taps on the hall behave as before; at night the flag is still taken down.
 
 No seeded random draw is added, removed or moved.
 usage: fix_hallfix.py (--check | -o OUT) --src IN [--part pillar,planter,flag]   (never writes inside /home/user/name-town/)"""
@@ -56,8 +56,8 @@ E = {'pillar': [
      "    /* [hallfix] 市役所の国旗: the cloth flutters for about 3 s - a wave runs from the pole to the free edge, growing toward the edge (the pole's side stays put), a smaller\n"
      "       quicker one over it, and the flag swings a little more in the wind - then it settles flat. The cloth's own points are moved and given back as they were;\n"
      "       a tap while it flutters carries it on (the strength is eased, the wave's phase runs on the clock) */\n"
-     "    function rxHFlag(fl){const P=fl.geometry.attributes.position,pv=fl.parent,put=(e,t)=>{for(let i=0;i<P.count;i++){const u=(P.getX(i)-.005)/.15,v=P.getY(i)/.1-.5;P.setZ(i,e?e*u*(.019*Math.sin(u*8.5-t*15+v*1.1)+.006*u*Math.sin(u*17-t*26-v*2)):0)}P.needsUpdate=true;fl.geometry.computeVertexNormals()};\n"
-     "      rxGo(fl,()=>({c:rxEase(a=>rxBump(a,0,.2,1.9,3),3,8),f(dt,n){const on=this.c.step(dt,n),e=on?this.c.c:0;put(e,n/1000);rx(pv,'rotation','y',e*.16*Math.sin(n*.0065));return on},end(){put(0,0);rx(pv,'rotation','y',0)}}),e=>e.c.go(performance.now()))}\n"
+     "    function rxHFlag(fl){const P=fl.geometry.attributes.position,pv=fl.parent,put=(e,t)=>{for(let i=0;i<P.count;i++){const u=(P.getX(i)-.005)/.15,v=P.getY(i)/.1-.5;P.setZ(i,e?e*u*(.016*Math.sin(u*7-t*6.5+v*1.1)+.004*u*Math.sin(u*13-t*10.5-v*2)):0)}P.needsUpdate=true;fl.geometry.computeVertexNormals()};\n"
+     "      rxGo(fl,()=>({c:rxEase(a=>rxBump(a,0,1,2.8,5),5,8),f(dt,n){const on=this.c.step(dt,n),e=on?this.c.c:0;put(e,n/1000);rx(pv,'rotation','y',e*.09*Math.sin(n*.0028));return on},end(){put(0,0);rx(pv,'rotation','y',0)}}),e=>e.c.go(performance.now()))}\n"
      "    function rxJet(jt){")]}
 t = open(a.src, encoding='utf-8').read()
 for p in ('pillar', 'planter', 'flag'):
