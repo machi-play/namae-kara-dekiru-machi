@@ -13,6 +13,9 @@ damping gave at 60 frames a second (time constant 0.2 s), integrated exactly ove
 that moment at any frame rate. OrbitControls gets a time step of 0 (it adds no turn of its own); it still handles the drag, the zoom and
 their damping as before. As before the turn rests while a finger or the mouse holds the town (start..end of the controls), eases in
 over 1.5 s, and the buttons, R3.spin and reduced motion work through controls.autoRotate.
+One more thing follows from it: when the first town is made, the demo's turn used to run on for a moment into the new town's
+first view (1.6-2.4 deg off the starting direction, depending on the frames); R3.spin(false) now ends the turn at once, so that view
+is the plain starting view (45 deg) every time, as for every later town.
 No random draw is added, removed or moved; no text on screen changes.
 """
 import argparse, os, sys
@@ -33,6 +36,8 @@ EDITS = [
      "    {const dt=lastT?Math.min(.25,Math.max(0,t-lastT)/1000):0;lastT=t;spinK=controls.autoRotate?Math.min(1,spinK+dt/1.5):0;\n"
      "      const w=held?0:controls.autoRotateSpeed*Math.PI/30*spinK*spinK*(3-2*spinK),e=Math.exp(-dt/.2),a=w*dt+(spinV-w)*.2*(1-e);spinV=w+(spinV-w)*e;\n"
      "      if(a)camera.position.sub(controls.target).applyAxisAngle(up,-a).add(controls.target);controls.update(0)}panTick();"),
+    ("  R3.spin=v=>{controls.autoRotate=v};",
+     "  R3.spin=v=>{controls.autoRotate=v;/* [camspeed] stopped from outside (the demo town gives way to a town being made) the turn ends at once, so the new town's first view is the same every time */if(!v)spinV=0};"),
 ]
 
 
