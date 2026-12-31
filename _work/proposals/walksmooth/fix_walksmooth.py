@@ -22,9 +22,12 @@ at 60 fps, 30 fps and an uneven 16/33/16/50 ms and logging every walker every fr
   pose   a kerb, a doorstep or a stair moved the figure up or down 2.5 cm in one frame: it now takes a tenth of a second; and the look up at
          a cherry tilts over 0.2 s, not in one frame.
   wait   one waiting at a crossing's kerb looked shoved when another walked up: it stood still until the other had been held up against it
-         (6-7 cm off) for 0.2 s, then slid aside with its legs still. It now makes room by itself and early: when someone walking is within
-         20 cm and heading for where it stands, it steps aside along the kerb, away from the one coming, at the gentle pace of any step aside,
-         as far as there is room. And anyone standing who is moved a little takes small steps instead of sliding.
+         (6-7 cm off) for 0.2 s, then the two squeezed past each other, the one standing sliding aside with its legs still. Now one standing
+         at a kerb (or out on a crossing) is never drawn into a squeeze: the other goes round it alone, and one that comes up to the kerb to
+         wait too and finds no way to its place stands where it is, behind or beside, until the light. The one waiting makes room by itself and
+         early instead: when someone walking is within 20 cm (still 8 cm or more off) and heading for where it stands, it steps 5 cm along the
+         kerb away from that one, at the gentle pace of any step aside, and back to its lane when the other has gone 20 cm away; once at rest
+         it does not start to move while anyone is nearer than 8 cm. And anyone standing who is moved a little takes small steps, not a slide.
   shadow the walkers' shadow update built two strings per walker per frame only to compare five whole numbers (16% of all the garbage the
          animation makes, which the collector then stops a frame for): compared as numbers now. Nothing else changes.
 No random draw is added, removed or moved; the rules that keep walkers apart (the step that brings one too near another is not taken) are untouched.
@@ -111,13 +114,23 @@ R = {
  ],
  'wait': [
   ("/* on a crossing, and waiting at its kerb: in its lane (qo), on its own left half of the zebra;",
-   "/* [walksmooth] one waiting at a kerb looked shoved when another came up: it stood until the other had been held up against it for 0.2 s (6-7 cm off), and then slid aside. "
-   "It now makes room of its own accord, early: as soon as someone walking comes within 20 cm and is heading for where it stands (to pass within 9 cm), it steps aside along the kerb, away from the one coming, "
-   "at the gentle pace of any step aside and as far as there is room; the one coming goes round it or stands beside it as before */"
-   "if(w.xw&&!w.sq&&w.cv===0&&!w.G)for(const o of P){if(o===w||!o.g.visible||!(o.cv>0)||o.G||o.xw)continue;const dx=w.x-o.x,dz=w.z-o.z,ax=Math.sin(o.yaw),az=Math.cos(o.yaw),ah=dx*ax+dz*az;if(ah>0&&ah<.2&&Math.abs(dx*az-dz*ax)<.09){w.sq=o;break}}\n            "
+   "/* [walksmooth] one waiting at a kerb looked shoved when another came up: it stood until the other had been held up against it for 0.2 s (6-7 cm off), and then the two squeezed past each other, the one standing sliding aside. "
+   "Now the one standing is never drawn into a squeeze. It makes room by itself and early instead: when someone walking (wa) comes within 20 cm, still 8 cm or more off, heading to pass within 9 cm of it, "
+   "it steps 5 cm along the kerb away from that one (never off its own half of the crossing's width), and back to its lane when the other is 20 cm away again; "
+   "once at rest it does not start to move while anyone is nearer than 8 cm (wn: the nearest) */"
+   "if(w.xw&&w.cv===0&&!w.G){let ap=null;w.wn=9;for(const o of P){if(o===w||!o.g.visible)continue;const dx=w.x-o.x,dz=w.z-o.z,d=Math.hypot(dx,dz);if(d<w.wn)w.wn=d;"
+   "if(!ap&&o.cv>0&&d<.2&&d>=.08){const ax=Math.sin(o.yaw),az=Math.cos(o.yaw);if(dx*ax+dz*az>0&&Math.abs(dx*az-dz*ax)<.09)ap=o}}"
+   "if(w.wa&&(!w.wa.o.g.visible||Math.hypot(w.wa.o.x-w.x,w.wa.o.z-w.z)>.2))w.wa=null;if(!w.wa&&ap)w.wa={o:ap,sd:0}}else w.wa=null;\n            "
    "/* on a crossing, and waiting at its kerb: in its lane (qo), on its own left half of the zebra;"),
-  ("let L=o?(pl?(pl>0?-1:1)*(w.yd>0?.08:.07):lg<0?-.07:.07):",
-   "let L=o?(pl?(pl>0?-1:1)*(w.yd>0?.08:.07):/* [walksmooth] (waiting at a kerb: to the side away from the other) */w.xw?((o.x-w.x)*lx+(o.z-w.z)*lz>0?-.07:.07):lg<0?-.07:.07):"),
+  ("s.k==='x'?w.qo:lg*.06;",
+   "s.k==='x'?w.qo:lg*.06;/* [walksmooth] (waiting at a kerb: aside from the one coming, see above; and where it is while anyone is within 8 cm of it at rest) */"
+   "if(w.xw&&!o&&w.cv===0){if(w.wa){if(!w.wa.sd)w.wa.sd=(w.wa.o.x-w.x)*lx+(w.wa.o.z-w.z)*lz>0?-1:1;L=Math.max(0,w.qo+.05*w.wa.sd)}if(!w.ovx&&!w.ovz&&w.wn<.08)L=w.ox*lx+w.oz*lz}"),
+  ("if(bo&&w.st>200&&(bo.st>200||bo.cv===0||bo.G)){w.sq=bo;if(!bo.sq)bo.sq=w}",
+   "/* [walksmooth] (one at a kerb, waiting or coming up to wait, starts no squeeze: held up there it stands where it is, behind or beside the one before it, until the light; "
+   "and one standing at a kerb or out on a crossing is not drawn into another's: the other goes round it alone) */"
+   "if(bo&&w.st>200&&(bo.st>200||bo.cv===0||bo.G)&&!w.xw){w.sq=bo;if(!bo.sq&&!(bo.s.k==='x'&&bo.cv===0))bo.sq=w}"),
+  ("{w.sq=o;if(!o.sq)o.sq=w;w.yd=o.G?6000:2500}",
+   "{w.sq=o;if(!o.sq&&/* [walksmooth] (not one waiting at a kerb) */!o.xw)o.sq=w;w.yd=o.G?6000:2500}"),
   ("w.amp+=((w.cv>0?.55:0)-w.amp)*Math.min(1,dt/120);",
    "/* [walksmooth] one standing that is moved (a step aside while it waits) takes steps too, smaller ones: it used to slide with its legs still */"
    "{const st=Math.hypot(w.x-(w.sx??w.x),w.z-(w.sz??w.z));w.sx=w.x;w.sz=w.z;w.sv=!(w.cv>0)&&st>1e-5&&st<.01;if(w.sv)w.ph+=st/(.03*w.sc)}"

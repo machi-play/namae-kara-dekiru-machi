@@ -11,6 +11,9 @@
                                                            a little; day towns: the same in all)
   python3 fix_share6b.py ... --tod-asa N --tod-yu N --tod-yoru N   the same for morning, dusk or night alone (--tod N: all three)
   python3 fix_share6b.py ... --mark 0|a|b|c                with a dusk set 1..3: the marks beside the name on a dusk sky (see MARK; default 0)
+  python3 fix_share6b.py ... --sky on|off                  the picture's sky shows what the town's own sky has: fireworks, the starry sky (Milky Way, shooting
+                                                           star), the Big Dipper, the moon's shape, the first star, snow, no / broken cloud (see SKYDEF;
+                                                           default on)
 
 What it adds
   * a button 「まちを送る」 beside 「このまちを残す」 (a generic share icon; it is dimmed until the town stands: while a town is built and comes down it
@@ -104,12 +107,13 @@ TOD = {
 }
 # the time's own sky (--tod 1..3): a low sun's glow behind the town (th.glow [x,y,r,'r,g,b',a]); at night stars (th.stars of them; their places follow from a fixed
 # formula: no random number) and a moon with its glow, clear of the name and the clouds
+TODMOON = r"""
+    const mx=W-104,my=306,mg=c.createRadialGradient(mx,my,20,mx,my,190);mg.addColorStop(0,'rgba(255,240,196,.5)');mg.addColorStop(1,'rgba(255,240,196,0)');c.fillStyle=mg;c.fillRect(mx-190,my-190,380,380);
+    c.fillStyle='#fff3cf';c.beginPath();c.arc(mx,my,36,0,Math.PI*2);c.fill()"""
 TODSKY = r"""
   /* the time's own sky: a low sun's glow; at night the stars and the moon */if(th.glow){const [x,y,r,col,a]=th.glow,g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(0,0,W,H)}
   if(th.stars){const fr=v=>v-Math.floor(v);c.fillStyle='#fff6dc';for(let i=1;i<=th.stars;i++){const x=fr(Math.sin(i*12.9898)*43758.5453)*W,y=fr(Math.sin(i*78.233)*43758.5453)*640,r=1.4+fr(Math.sin(i*39.425)*43758.5453)*2.4;
-      c.globalAlpha=.45+.5*fr(i*.618);c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}c.globalAlpha=1;
-    const mx=W-104,my=306,mg=c.createRadialGradient(mx,my,20,mx,my,190);mg.addColorStop(0,'rgba(255,240,196,.5)');mg.addColorStop(1,'rgba(255,240,196,0)');c.fillStyle=mg;c.fillRect(mx-190,my-190,380,380);
-    c.fillStyle='#fff3cf';c.beginPath();c.arc(mx,my,36,0,Math.PI*2);c.fill()}"""
+      c.globalAlpha=.45+.5*fr(i*.618);c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}c.globalAlpha=1;@MOON@}"""
 
 # ---------------------------------------------------------------- CSS, the button, the sheet
 CSS_OLD = ".cocard .coin{max-height:none!important;overflow:visible}\n</style>"
@@ -155,7 +159,7 @@ LENS = r"""
         cc:renderer.getClearColor(new THREE.Color()),ca:renderer.getClearAlpha(),hi:hemi.intensity,hg:hemi.groundColor.clone(),ex:renderer.toneMappingExposure,go:glowMat.opacity,po:poolM.opacity,ld:LDIM.value,bs:bloom.strength},hid=[],off=x=>{if(x.visible){x.visible=false;hid.push(x)}},
       t=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),[FW,FH]=o.vo||[W,H],need=Math.max(N*1.08/(2*t),N*1.5/(2*t*FW/FH))*(world.userData.peak?1.15:1),
       tg=new V(0,-N*.22+mtDY,0),az=Math.atan2(was.p.x-controls.target.x,was.p.z-controls.target.z)-Math.PI/4,L={birds:0,glow:bloom.enabled};R3.busy=L;
-    scene.children.forEach(x=>{if(x!==world&&!x.isLight)off(x)});world.children.forEach(x=>{if(x.renderOrder===6)off(x)});@BIRD3D@
+    scene.children.forEach(x=>{if(x!==world&&!x.isLight)off(x)});world.children.forEach(x=>{if(x.renderOrder===6)off(x)});@BIRD3D@@FW3D@
     scene.background=null;if(scene.fog){scene.fog.near=1e6;scene.fog.far=2e6}
     if(o.lift){hemi.intensity*=o.lift[0];renderer.toneMappingExposure*=o.lift[1];hemi.groundColor.lerp(new THREE.Color('#ffffff'),o.lift[2]);glowMat.opacity*=o.lift[3];poolM.opacity*=o.lift[3];LDIM.value*=o.lift[3];bloom.strength*=o.lift[4]}
     renderer.setPixelRatio(1);renderer.setSize(W,H,false);composer.setPixelRatio(1);composer.setSize(W,H);camera.aspect=FW/FH;if(o.vo)camera.setViewOffset(FW,FH,o.vo[2],o.vo[3],W,H);else camera.clearViewOffset();
@@ -195,6 +199,64 @@ BIRDS = dict(
              BIRD3D="const big=[];world.traverse(x=>{if(!x.userData.bird)return;const g=[];x.traverse(q=>{if(q!==x&&q.isGroup){g.push([q,q.rotation.x]);q.rotation.x=0}});big.push([x,x.scale.x,x.position.y,g]);x.scale.multiplyScalar(2.4);x.position.y+=.4});",
              BIRDDEF='', BIRDS2D=''),
     off=dict(BIRDNOTE=', and the birds', BIRD3D=HIDE, BIRDBACK='', BIRDDEF='', BIRDS2D=''))
+
+# the town's own sky in the picture (--sky on, the default): see s6Sky's comment. off: two clouds and, on a night sky, a round moon whatever the town has; the app's
+# fireworks stay in the island's render where they happen to be
+SKYDEF = r'''/* [share6] the town's own sky in the picture (fix_share6b.py --sky on), each thing only when the town has it, decided as the app decides it:
+   満天の星 (night, fx stars): many more stars, the Milky Way (stronger on a new-moon night and in summer, as in the app) and a shooting star; 北斗七星 (night, 斗): its seven stars
+   joined by faint lines and the Pole Star, in the app's own figure; the moon (night; none for 朔, none under 満天の星 unless the name brings 三 or 月の夜; the app's two shapes,
+   三日月 the thin one); 花火 (night, fx fireworks): a 菊, a 芯入り牡丹 and a 冠菊 in the app's colours, behind the island; 一番星 (dusk, 一・壱): the app's sparkle, top right;
+   雪 (winter, fx snow): flakes over the sky, none on the words (over the island the town's own flakes fall); the clouds: none for a cloudless town (fx nocloud: most night
+   towns), a few small ones for broken cloud, else the two as before. (The rainbow is the town's own, in the island's render.) Nothing is random: places follow from a fixed
+   formula and the town's seed. Drawn before the words and the island, so both lie over it; I, ix..ih: the island's cut and its place; cy: the card's top */
+const s6Sky=(c,W,H,T,th,I,ix,iy,iw,ih,cy)=>{const L=S6L,fx=T.fx,cv=T.cv,n=T.time==='夜'&&!!th.stars,sd=T.seed%9973,h=(i,k)=>{const x=Math.sin(i*12.9898+k*78.233+sd*.137)*43758.5453;return x-Math.floor(x)},
+    nt=`「${T.name}」`,nf=s6Fit(c,nt,900,L.nameMax,W-260),nw=c.measureText(nt).width,nb=L.nameY+nf*.36,
+    box=[[W/2-300,L.labelY-8,W/2+300,L.labelY+L.labelH+8],[W/2-nw/2-10,nb-nf,W/2+nw/2+10,nb+nf*.25],[150,L.whoY-52,W-150,L.whoY+18]],inb=(x,y,m)=>box.some(b=>x>b[0]-m&&x<b[2]+m&&y>b[1]-m&&y<b[3]+m),
+    isle=(x,y)=>{const sx=Math.round(I.sx+(x-ix)*I.sw/iw),sy=Math.round(I.sy+(y-iy)*I.sh/ih);return sx>=0&&sy>=0&&sx<I.A.width&&sy<I.A.height&&I.A.data[(sy*I.A.width+sx)*4+3]>8},
+    rgb=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)).join(','),
+    dot=(x,y,r,col,a)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(.4,`rgba(${col},${a*.6})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)},
+    cls=fx.has('nocloud')?[]:fx.has('brokencloud')?[[118,L.cloudY-20,.5*L.cloudS],[W-128,L.cloudY+8,.42*L.cloudS],[92,156,.3*L.cloudS],[W-92,200,.3*L.cloudS]]:[[120,L.cloudY,L.cloudS],[W-110,L.cloudY+20,.82*L.cloudS]],
+    dip=n&&cv.has('dipper');
+  if(n&&fx.has('stars')){/* 満天の星 */const g=(cv.has('nomoon')?1:.75)*({夏:1,秋:.75,冬:.45,春:.45}[T.season]||.45);
+    /* the Milky Way: a soft band down to the right at 50° through the upper middle (with the Dipper: up the left side, away from it), its glow in patches, fine stars thick along it */
+    c.save();c.translate(dip?W*.2:W*.56,dip?330:470);c.rotate((dip?-50:50)*Math.PI/180);const lg=c.createLinearGradient(0,-190,0,190);[[0,0],[.3,.07],[.5,.2],[.7,.07],[1,0]].forEach(([s,a])=>lg.addColorStop(s,`rgba(196,208,255,${a*g})`));c.fillStyle=lg;c.fillRect(-1100,-190,2200,380);
+    for(let i=0;i<16;i++)dot(-1000+i*130+h(i,1)*80,(h(i,2)-.5)*90,70+h(i,3)*90,'226,230,255',.13*g);
+    c.fillStyle='#fff6dc';for(let i=0;i<520;i++){c.globalAlpha=(.3+.6*h(i,9))*(.5+g*.5);c.beginPath();c.arc((h(i,4)-.5)*2200,(h(i,5)+h(i,6)+h(i,7)-1.5)*150,.7+h(i,8)*1.5,0,7);c.fill()}c.globalAlpha=1;c.restore();
+    c.fillStyle='#fff6dc';for(let i=0;i<170;i++){const x=h(i,10)*W,y=h(i,11)*cy;if(inb(x,y,6))continue;c.globalAlpha=.4+.55*h(i,12);c.beginPath();c.arc(x,y,1+h(i,13)*2.1,0,7);c.fill()}c.globalAlpha=1;
+    /* 流れ星: a thin white streak down the top left corner, its tail fading behind its head */const mg=c.createLinearGradient(236,40,112,128);mg.addColorStop(0,'rgba(255,255,255,0)');mg.addColorStop(1,'rgba(255,255,255,.95)');
+    c.strokeStyle=mg;c.lineWidth=3.2;c.lineCap='round';c.beginPath();c.moveTo(236,40);c.lineTo(112,128);c.stroke();dot(112,128,8,'255,255,255',.95)}
+  if(n&&!cv.has('nomoon')&&(!fx.has('stars')||cv.has('crescent')||T.hits.some(q=>/^月の夜/.test(q.e[3])))){/* the moon, cut as the app cuts it (三: the thin crescent, lit from the right); beside the Dipper it stands on the left */
+    const mx=dip?104:W-104,my=306,k=.9,m=s6Cv(256,256),g=m.getContext('2d'),thin=cv.has('crescent');dot(mx,my,190,'255,240,196',thin?.26:.42);
+    g.fillStyle='#fff6d6';g.beginPath();g.arc(128,128,40,0,7);g.fill();g.globalCompositeOperation='destination-out';g.beginPath();thin?g.arc(112,120,38,0,7):g.arc(106,114,36,0,7);g.fill();
+    c.save();c.shadowColor='rgba(255,240,200,.85)';c.shadowBlur=18;c.drawImage(m,mx-128*k,my-128*k,256*k,256*k);c.restore()}
+  if(dip){/* 北斗七星: the app's figure (its eight points turned as there, the Pole Star last), as large as fits in open sky: clear of the words, the island and the clouds; the highest such place, then the rightmost */
+    const R=[[0,0],[.075,.02],[.14,.055],[.2,.08],[.215,.15],[.3,.165],[.31,.09],[.36,-.285]].map(([x,y])=>[y+.285,.36-x]),
+      ok=(x,y)=>x>24&&x<W-24&&y>24&&y<cy-20&&!inb(x,y,16)&&![[0,0],[14,0],[-14,0],[0,14],[0,-14]].some(([a,b])=>isle(x+a,y+b))&&!cls.some(([a,b,s])=>Math.abs(x-a)<150*s&&y>b-160*s&&y<b+12);
+    let P=null;for(const u of [430,380,330,280,240]){for(let y=L.whoY+34;y<iy+ih*.45&&!P;y+=10)for(let x=W-30-.45*u;x>=30&&!P;x-=10)if(R.every(([a,b])=>ok(x+a*u,y+b*u)))P=[x,y,u];if(P)break}
+    if(!P)P=[W-150,36,240];const Q=R.map(([a,b])=>[P[0]+a*P[2],P[1]+b*P[2]]);c.strokeStyle='rgba(150,170,230,.55)';c.lineWidth=2;c.beginPath();Q.slice(0,7).forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();
+    Q.forEach(([x,y])=>{dot(x,y,13,'255,248,230',.5);c.fillStyle='#fff8e6';c.beginPath();c.arc(x,y,4.2,0,7);c.fill()})}
+  cls.forEach(([x,y,s])=>s6Cloud(c,x,y,s,th.cl));
+  if(T.time==='夕方'&&cv.has('estar')){/* 一番星, as the app draws it: a four-pointed sparkle with long tapering rays, a short diagonal cross, a warm halo and two tiny companions */
+    const S=512,m=s6Cv(S,S),g=m.getContext('2d'),o=S/2,hg=g.createRadialGradient(o,o,0,o,o,S*.32);hg.addColorStop(0,'rgba(255,244,200,.45)');hg.addColorStop(.25,'rgba(255,226,160,.14)');hg.addColorStop(1,'rgba(255,214,150,0)');g.fillStyle=hg;g.fillRect(0,0,S,S);
+    const spark=(x,y,l,rot,col)=>{g.save();g.translate(x,y);g.rotate(rot);g.fillStyle=col;g.beginPath();for(let k=0;k<4;k++){const a=k*Math.PI/2;g.lineTo(Math.cos(a)*l,Math.sin(a)*l);g.quadraticCurveTo(0,0,Math.cos(a+Math.PI/2)*l,Math.sin(a+Math.PI/2)*l)}g.closePath();g.fill();g.restore()};
+    g.shadowColor='rgba(255,230,160,.9)';g.shadowBlur=18;spark(o,o,S*.44,0,'#fff6d2');spark(o,o,S*.2,Math.PI/4,'#fffaf0');spark(o,o,S*.15,0,'#ffffff');g.shadowBlur=10;spark(o+S*.27,o+S*.2,S*.06,0,'#fff3c8');spark(o-S*.22,o+S*.3,S*.04,0,'#fff3c8');
+    c.drawImage(m,W-96-80,84-80,160,160)}
+  if(n&&fx.has('fireworks')){/* 花火: three shells open behind the island's shoulders and in the top right corner (smaller beside a long name). Each ray runs out from the centre on a sphere
+      (the app's own spread), drooping as it burns; 菊: tails with a star at the tip that changes colour; 芯入り牡丹: stars without tails round a pale core; 冠菊: long golden tails that hang */
+    const FW=['#ffd27a','#6f9bff','#ff7aa8','#8dff9a','#ffb05c'],o=T.seed%5,K=56,far=W/2+nw/2+10>W-180,
+      rays=[...Array(K)].map((_,k)=>{const y=1-2*(k+.5)/K,r=Math.sqrt(1-y*y),a=k*2.399963+h(k,21);return [r*Math.cos(a),y,.92+.16*h(k,20)]}),
+      tail=(x0,y0,qx,qy,x1,y1,c0,c1,w)=>{const g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,`rgba(${c0},0)`);g.addColorStop(.55,`rgba(${c0},.5)`);g.addColorStop(1,`rgba(${c1},.9)`);c.strokeStyle=g;c.lineWidth=w;c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo(qx,qy,x1,y1);c.stroke()};
+    c.save();c.globalCompositeOperation='lighter';c.lineCap='round';
+    [[150,L.whoY+150,128,2,0],[W-150,L.whoY+190,118,3,1],[W-100,far?78:92,far?54:66,4,2]].forEach(([x,y,R,st,b])=>{const c1=rgb(FW[(b+o)%5]),c2=rgb(FW[(b+o+2)%5]);dot(x,y,R*.6,st===4?'255,195,94':c1,.16);
+      rays.forEach(([dx,dy,ln],k)=>{const r=R*ln;if(st===2){const x1=x+dx*r,y1=y+dy*r+.1*R;tail(x+dx*r*.14,y+dy*r*.14,x+dx*r*.6,y+dy*r*.6,x1,y1,'255,214,150',c1,2);dot(x1,y1,7,c2,.95)}
+        else if(st===3){if(k%3)dot(x+dx*r*.95,y+dy*r*.95+.05*R,8.5,c1,1);else dot(x+dx*r*.43,y+dy*r*.43,7,'255,240,200',.95)}
+        else if(k%2===0){const x1=x+dx*r*.95,y1=y+dy*r*.9+.5*R;tail(x+dx*r*.1,y+dy*r*.1,x+dx*r*.85,y+dy*r*.8,x1,y1,'255,195,94','255,179,71',1.8);dot(x1,y1,4.5,'255,220,150',.9)}})});
+    c.restore()}
+  if(fx.has('snow')&&T.season==='冬'){/* 雪: round soft flakes over the sky (white; at night the app's dimmer blue-white), none on the words */const col=T.time==='夜'?'200,209,234':'255,255,255';
+    for(let i=0;i<190;i++){const x=h(i,30)*W,y=h(i,31)*(cy-10),r=4+h(i,32)*6;if(inb(x,y,r+4))continue;if(T.time!=='夜')dot(x,y,r+2,'96,140,196',.2);dot(x,y,r,col,.6+.4*h(i,33))}}};
+'''
+CLOUDS0 = "s6Cloud(c,120,L.cloudY,L.cloudS,th.cl);s6Cloud(c,W-110,L.cloudY+20,.82*L.cloudS,th.cl);"
+FW3D = "/* the fireworks' stars (the picture draws its own in the sky) */world.traverse(x=>{const m=x.isPoints&&x.material;if(m&&m.vertexColors&&m.blending===THREE.AdditiveBlending&&m.uniforms&&m.uniforms.uS)off(x)});"
 
 # ---------------------------------------------------------------- what the making-of show found, kept for the picture
 SHOWN_OLD = ".slice(0,8);\n  /* one character at a time"
@@ -257,7 +319,7 @@ const s6Isle=(W,H,lift)=>{let birds=0;const cut=(w,h,o,th)=>{const L=R3.s6lens(w
   const X=(f.x-4)/q,Y=(f.y-4)/q,w=(f.w+8)/q,h=(f.h+8)/q,Q=Math.min(2160/w,Math.sqrt(3e6/(w*h)),4096/Math.max(w,h)),
     g=cut(Math.round(w*Q),Math.round(h*Q),{...o,vo:[W*Q,H*Q,X*Q,Y*Q]},Math.round(4*Q));
   return {cv:g.cv,A:g.A,sx:g.x,sy:g.y,sw:g.w,sh:g.h,w:g.w/Q,h:g.h/Q,birds}};
-@BIRDDEF@/* [share6] a soft cloud of round puffs with a flat base, (x,y) its base's middle, s its size, cl its colours (top, base) and opacity */
+@BIRDDEF@@SKYDEF@/* [share6] a soft cloud of round puffs with a flat base, (x,y) its base's middle, s its size, cl its colours (top, base) and opacity */
 const s6Cloud=(c,x,y,s,cl)=>{const g=c.createLinearGradient(0,y-110*s,0,y);g.addColorStop(0,cl[0]);g.addColorStop(1,cl[1]);c.fillStyle=g;c.globalAlpha=cl[2];c.beginPath();
   [[-95,-26,42],[-40,-58,60],[30,-72,70],[95,-38,48],[-10,-30,50]].forEach(([dx,dy,r])=>{c.moveTo(x+dx*s+r*s,y+dy*s);c.arc(x+dx*s,y+dy*s,r*s,0,Math.PI*2)});c.roundRect(x-130*s,y-34*s,270*s,34*s,17*s);c.fill();c.globalAlpha=1};
 /* [share6] short strokes (colour col) sparkling out from the corner (x,y) of the name, at angles q (degrees, screen), lw wide; mk 'star': small four-pointed stars there instead (a night sky); mk null: nothing */
@@ -296,18 +358,18 @@ const s6Tags=(c,S,pw)=>{const T=S.T,pill=(q,sh,k)=>[q.who?S6.blue:S6.pink,[[q.sr
   if(!T.two&&T.mon)add(mon);for(const s of s6More(S)){if(S.ks.length+ex.length>=3)break;add(q=>more(s,q))}
   return {k,rows:wrap(mk(sh,ex)(k),k)}};
 const s6Card=(c,W,H,S)=>{const L=S6L,T=S.T,th=S6TH[T.time]||S6TH.昼,sk=th.sky,bg=c.createLinearGradient(0,0,0,H);S6=th.pal;bg.addColorStop(0,sk[0]);bg.addColorStop(.55,sk[1]);bg.addColorStop(1,sk[2]);c.fillStyle=bg;c.fillRect(0,0,W,H);
+  /* the tags' rows, and the card's place: each row after the first makes it taller */const cx=L.cardSide,cw=W-2*L.cardSide,px=cx+L.cardPad,pw=cw-2*L.cardPad,G=s6Tags(c,S,pw),ph=G.rows.length>1?68:76,pp=ph+12,
+    ch=L.cardH+(G.rows.length-1)*pp,cy=H-L.cardBottom-ch;
+  /* the town, as large as fits between whose town it is and the card (its foot just over the card's edge: a gap below it under 0), then moved up or down by isleDY, on a soft shadow */
+  const I=s6Isle(1200,1100,th.lift),y0=L.whoY+L.isleTop,y1=cy-L.isleBottom,s=Math.min((W-2*L.isleSide)/I.w,(y1-y0)/I.h,L.isleMax),iw=I.w*s,ih=I.h*s,ix=(W-iw)/2,iy=y1-ih+L.isleDY;
   const hg=c.createRadialGradient(W/2,240,30,W/2,240,460);hg.addColorStop(0,`rgba(${th.halo})`);hg.addColorStop(1,`rgba(${th.halo.slice(0,3)},0)`);c.fillStyle=hg;c.fillRect(0,0,W,H);@TODSKY@
-  s6Cloud(c,120,L.cloudY,L.cloudS,th.cl);s6Cloud(c,W-110,L.cloudY+20,.82*L.cloudS,th.cl);
+  @CLOUDS@
   /* the label, its type and padding in step with its height */const lk=L.labelH/82;c.letterSpacing=5*lk+'px';s6Font(c,900,40*lk);const lt='名前からできたまち',lw=c.measureText(lt).width+86*lk;c.fillStyle=th.lb[0];c.beginPath();c.roundRect((W-lw)/2,L.labelY,lw,L.labelH,L.labelH/2);c.fill();
   c.fillStyle=th.lb[1];c.textAlign='center';c.textBaseline='middle';c.fillText(lt,W/2+2.5*lk,L.labelY+L.labelH/2+2*lk);c.letterSpacing='0px';
   /* the name, as big as fits */const nt=`「${T.name}」`,nf=s6Fit(c,nt,900,L.nameMax,W-260),nw=c.measureText(nt).width;c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle=th.ink;c.fillText(nt,W/2,L.nameY+nf*.36);
   s6Spark(c,Math.max(128,W/2-nw/2+24),L.nameY-42,[-128,-168],th.mk,th.sp,th.sw);s6Spark(c,Math.min(W-128,W/2+nw/2-24),L.nameY-42,[-52,-12],th.mk,th.sp,th.sw);
   /* whose town, between two thin lines */c.letterSpacing='6px';const wt=`${S.who} のまち`;s6Fit(c,wt,900,50,W-380);const ww=c.measureText(wt).width;c.textAlign='center';c.fillStyle=th.ink;c.fillText(wt,W/2+3,L.whoY);c.letterSpacing='0px';
   {const ll=Math.min(110,(W-ww)/2-60);if(ll>24){c.fillStyle=th.ink;c.fillRect(W/2-ww/2-26-ll,L.whoY-17,ll,3);c.fillRect(W/2+ww/2+26,L.whoY-17,ll,3)}}
-  /* the tags' rows, and the card's place: each row after the first makes it taller */const cx=L.cardSide,cw=W-2*L.cardSide,px=cx+L.cardPad,pw=cw-2*L.cardPad,G=s6Tags(c,S,pw),ph=G.rows.length>1?68:76,pp=ph+12,
-    ch=L.cardH+(G.rows.length-1)*pp,cy=H-L.cardBottom-ch;
-  /* the town, as large as fits between whose town it is and the card (its foot just over the card's edge: a gap below it under 0), then moved up or down by isleDY, on a soft shadow */
-  const I=s6Isle(1200,1100,th.lift),y0=L.whoY+L.isleTop,y1=cy-L.isleBottom,s=Math.min((W-2*L.isleSide)/I.w,(y1-y0)/I.h,L.isleMax),iw=I.w*s,ih=I.h*s,ix=(W-iw)/2,iy=y1-ih+L.isleDY;
   const sg=c.createRadialGradient(0,0,0,0,0,1);sg.addColorStop(0,'rgba(60,110,165,.26)');sg.addColorStop(1,'rgba(60,110,165,0)');c.save();c.translate(W/2,iy+ih*.8);c.scale(iw*.5,ih*.16);c.fillStyle=sg;c.beginPath();c.arc(0,0,1,0,Math.PI*2);c.fill();c.restore();
   c.save();c.shadowColor='rgba(40,90,140,.16)';c.shadowBlur=36;c.shadowOffsetY=10;c.fillStyle=S6.cream;c.beginPath();c.roundRect(cx,cy,cw,ch,L.cardR);c.fill();c.restore();
   c.imageSmoothingQuality='high';c.drawImage(I.cv,I.sx,I.sy,I.sw,I.sh,ix,iy,iw,ih);@BIRDS2D@
@@ -360,7 +422,7 @@ def load_layout(path):
 MARK = {'0': {}, 'a': dict(mk=None), 'b': dict(sp='#cf4a3a', sw=15), 'c': dict(mk='star', sp='#fff6dc')}
 
 
-def edits(lay, birds, tod=('0', '0', '0'), mark='0'):
+def edits(lay, birds, tod=('0', '0', '0'), mark='0', sky=True):
     """tod: the set (TOD's key) for morning, dusk and night"""
     th = json.loads(json.dumps(dict(昼=DAY, 朝=TOD[tod[0]]['朝'], 夕方=TOD[tod[1]]['夕方'], 夜=TOD[tod[2]]['夜'])))
     if tod[1] != '0':
@@ -368,7 +430,8 @@ def edits(lay, birds, tod=('0', '0', '0'), mark='0'):
     own = any(k != '0' for k in tod)
     """[(what, old, new)]: each old must occur exactly once in the app"""
     b = dict(BIRDS[birds], S6L=json.dumps(lay, separators=(',', ':')), S6TH=json.dumps(th, separators=(',', ':'), ensure_ascii=False),
-             TODSKY=TODSKY if own else '', THNOTE=", glow (a low sun's glow), stars (a night sky: so many stars, and a moon)" if own else '')
+             TODSKY=TODSKY.replace('@MOON@', '' if sky else TODMOON) if own else '', SKYDEF=SKYDEF if sky else '', FW3D=FW3D if sky else '',
+             CLOUDS='s6Sky(c,W,H,T,th,I,ix,iy,iw,ih,cy);' if sky else CLOUDS0, THNOTE=", glow (a low sun's glow), stars (a night sky: so many stars, and a moon)" if own else '')
     return [
         ('the end of the style sheet', CSS_OLD, CSS_OLD.replace('</style>', CSS + '</style>')),
         ('the button 「このまちを残す」', BTN_OLD, BTN_NEW),
@@ -394,10 +457,11 @@ def main():
     for k in ('asa', 'yu', 'yoru'):
         ap.add_argument('--tod-' + k, choices=sorted(TOD))
     ap.add_argument('--mark', choices=sorted(MARK), default='0')
+    ap.add_argument('--sky', choices=['on', 'off'], default='on')
     a = ap.parse_args()
     t = open(a.src, encoding='utf-8').read()
     tod = (a.tod_asa or a.tod, a.tod_yu or a.tod, a.tod_yoru or a.tod)
-    ed = edits(load_layout(a.layout) if a.layout else LAYOUT, a.birds, tod, a.mark)
+    ed = edits(load_layout(a.layout) if a.layout else LAYOUT, a.birds, tod, a.mark, a.sky == 'on')
     bad = [(what, t.count(old), old) for what, old, _ in ed if t.count(old) != 1]
     for mark in ('[share6]', 'id="s6', 'S6LINK'):
         if mark in t:
@@ -417,7 +481,7 @@ def main():
     for _, old, new in ed:
         t = t.replace(old, new, 1)
     open(out, 'w', encoding='utf-8').write(t)
-    print('wrote', out, '(birds: %s, tod morning/dusk/night: %s, mark: %s)' % (a.birds, '/'.join(tod), a.mark))
+    print('wrote', out, '(birds: %s, tod morning/dusk/night: %s, mark: %s, sky: %s)' % (a.birds, '/'.join(tod), a.mark, a.sky))
 
 
 if __name__ == '__main__':
