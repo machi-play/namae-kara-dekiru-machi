@@ -13,7 +13,8 @@ pumping and sat still on it for a while. Now a tap on that swing (its seat, its 
   - above its own 29 degrees the swing takes longer, as a pendulum does (by the angle squared over 16: 2.85 s at 29 degrees, 3.0 s at 60);
   - the higher it is pushed the less the child leans back on the way forward (at 60 degrees the seat itself tips it back), so it never lies flat.
 With no push every angle and pose is exactly what fix_kidsplay2.py gives. A tap on the child still opens the person's card as before; it now also pushes.
-The cap is 60 degrees, not more, for the back fence: the child's tucked feet come within 20 cm of it there (measured; see the report).
+The cap is 60 degrees, not more, for the back fence: measured on the built town at the cap, the child's tucked feet come within 24 cm of it
+(front rail 78 cm, ground 17 cm, top bar 1.08 m, frame leg 58 cm).
 At night no swing moves by itself: the landmark park's swing set (公園: one empty seat swinging 0.35 rad, 20 degrees, the other rocking 0.02 rad, at all
 hours until now) hangs still when the town's time is 夜 (dusk 夕方 and the morning stay as the day: the app's night flag is 夜 only). The 児童公園's swings
 already move only under the child, who is not there at night. A tap's push works at night as by day and dies down as before.
