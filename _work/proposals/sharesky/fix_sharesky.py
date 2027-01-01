@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""「まちを送る」: the town's own sky in the picture that is sent, for the sky things the picture did not show yet.
+
+  python3 fix_sharesky.py --src IN --check [--variant 1|2]     verify that every anchor occurs exactly once (prints ok)
+  python3 fix_sharesky.py --src IN -o OUT [--variant 1|2]      write the patched app
+
+What was missing (the picture already shows fireworks, the starry sky, the Milky Way, the shooting star, the Big Dipper, the moon's
+shape, the first star, snow, the rainbow and cloudless / broken-cloud skies):
+  * ほうき星 (a name with 彗, at night): the app's sky has a comet, the picture had none.
+  * 雲の流れる空 (a name with 雲, which keeps its clouds): the picture had the same two clouds as any town.
+  * (variant 2 only) the setting sun of a dusk town: the app's sky has the sun's disc low in its glow, the picture only the warm colours.
+
+Variant 1 (modest): a small comet (bright head, a thin straight bluish tail and a short curved cream tail, as the app's comet has them:
+  tails up and to the left) in open sky; two more small clouds for a 雲 town.
+Variant 2 (bolder): the comet up to about twice as long and brighter; a 雲 town's two clouds larger with four small ones round them;
+  and a dusk town's sun, a pale orange disc in its glow low on the left, behind the island.
+
+Everything is drawn before the words and the island, and the comet is only put where it is clear of the words, the marks beside the
+name, the island, the moon, the fireworks and (with 斗) the right half where the Dipper stands; if no such place exists it is left out.
+Places follow from fixed formulas: no random number is drawn, the town itself is untouched. Towns without these sky things get the
+same picture as before. Inserted code is marked /* [sharesky] ... */. Every anchor must occur exactly once in IN.
+It refuses to write under /home/user/name-town.
+"""
+import argparse, os, sys
+
+FORBIDDEN = '/home/user/name-town'
+
+# per variant: comet lengths tried (px, longest first), its brightness, its tails' width; the clouds added for a 雲 town
+V = {
+    '1': dict(len='[230,190,150]', a='.8', w='.13',
+              cloud="[84,318,.3*L.cloudS],[W-78,296,.28*L.cloudS]", big='1'),
+    '2': dict(len='[430,360,300,240,180]', a='1', w='.17',
+              cloud="[84,318,.36*L.cloudS],[W-78,296,.32*L.cloudS],[330,L.cloudY-40,.34*L.cloudS],[W-350,L.cloudY-52,.3*L.cloudS]", big='1.18'),
+}
+
+A_CLS = ":[[120,L.cloudY,L.cloudS],[W-110,L.cloudY+20,.82*L.cloudS]],"
+A_DRAW = "  cls.forEach(([x,y,s])=>s6Cloud(c,x,y,s,th.cl));\n"
+
+COMET = r"""  if(n&&cv.has('comet')){/* [sharesky] ほうき星 (彗): a bright head, the thin straight bluish tail and the curved cream tail, both up and to the left as in the app; as long as fits in open sky
+      (clear of the words, the marks beside the name, the island, the moon, the fireworks, and with 斗 the right half, the Dipper's), nearest the upper left (with 斗: the lower right); none if nothing fits */
+    const u=[-.82,-.57],v=[-.57,.82],at=(x,y,l,s,w)=>[x+(u[0]*s+v[0]*w)*l,y+(u[1]*s+v[1]*w)*l],mid=s=>.3*s*s,
+      mk=[Math.max(128,W/2-nw/2+24),Math.min(W-128,W/2+nw/2-24)],fw=fx.has('fireworks')?[[150,L.whoY+150,150],[W-150,L.whoY+190,140],[W-100,92,90]]:[],
+      ok=(x,y)=>x>24&&x<W-24&&y>24&&y<cy-20&&!inb(x,y,14)&&Math.hypot(x-(dip?104:W-104),y-306)>110&&!mk.some(m=>Math.abs(x-m)<90&&Math.abs(y-L.nameY+50)<80)&&!fw.some(([a,b,r])=>Math.hypot(x-a,y-b)<r)
+        &&!(dip&&x>W/2&&y<iy+ih*.45)&&![[0,0],[14,0],[-14,0],[0,14],[0,-14]].some(([a,b])=>isle(x+a,y+b)),tg=dip?[W*.75,470]:[W*.24,400];
+    let P=null;for(const l of @LEN@){for(let y=60;y<iy+ih*.55;y+=10)for(let x=40;x<W-40;x+=10){if(![[0,0],[.5,0],[1,0],[.5,mid(.5)+@W@*.5],[1,mid(1)+@W@],[1,mid(1)]].every(([s,w])=>ok(...at(x,y,l,s,w))))continue;
+        const d=Math.hypot(x+u[0]*l*.5-tg[0],y+u[1]*l*.5-tg[1]);if(!P||d<P[3])P=[x,y,l,d]}if(P)break}
+    if(P){const [x,y,l]=P,e=at(x,y,l,1,0),fade=(col,a)=>{const g=c.createLinearGradient(x,y,e[0],e[1]);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);return g};
+      /* the curved tail: three fans, each narrower, so that it is brightest along its middle */[1,.6,.28].forEach(k=>{c.fillStyle=fade('255,240,204',.3*@A@);c.beginPath();c.moveTo(x,y);
+        for(let i=1;i<=12;i++)c.lineTo(...at(x,y,l,i/12,mid(i/12)+@W@*k*i/12));for(let i=12;i>=1;i--)c.lineTo(...at(x,y,l,i/12,mid(i/12)-@W@*.45*k*i/12));c.fill()});
+      c.strokeStyle=fade('176,204,255',.75*@A@);c.lineWidth=l*.016;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(e[0],e[1]);c.stroke();
+      dot(x,y,l*.13,'255,246,220',.85*@A@);c.fillStyle='#fffdf6';c.beginPath();c.arc(x,y,l*.022,0,7);c.fill()}}
+"""
+
+SUN = r"""  if(T.time==='夕方'){/* [sharesky] 夕日: the setting sun, a pale orange disc in its glow, low on the left (the app's west), behind the island */const x=128,y=cy-112,g=c.createRadialGradient(x,y,0,x,y,230),d=c.createRadialGradient(x,y,0,x,y,46);
+    [[0,.7],[.3,.34],[1,0]].forEach(([s,a])=>g.addColorStop(s,`rgba(255,206,140,${a})`));c.fillStyle=g;c.fillRect(x-230,y-230,460,460);d.addColorStop(0,'#fff0c4');d.addColorStop(.55,'#ffe4a8');d.addColorStop(1,'#fdcc8c');c.fillStyle=d;c.beginPath();c.arc(x,y,46,0,7);c.fill()}
+"""
+
+
+def rep(t, old, new):
+    n = t.count(old)
+    if n != 1:
+        sys.exit('anchor occurs %d times (need exactly 1): %r' % (n, old[:90]))
+    return t.replace(old, new)
+
+
+def patch(t, variant):
+    p = V[variant]
+    # a 雲 town: more clouds (variant 2: its two clouds larger too); other towns: the list as before
+    cls = (":(k=>[[120,L.cloudY,L.cloudS*k],[W-110,L.cloudY+20,.82*L.cloudS*k],.../* [sharesky] 雲の流れる空 (雲): more clouds */(k>0?[%s]:[])])(T.hits.some(q=>q.src==='雲')?%s:0),"
+           % (p['cloud'], p['big'])).replace('L.cloudS*k]', 'L.cloudS*(k||1)]')
+    t = rep(t, A_CLS, cls)
+    comet = COMET.replace('@LEN@', p['len']).replace('@A@', p['a']).replace('@W@', p['w'])
+    return rep(t, A_DRAW, comet + (SUN if variant == '2' else '') + A_DRAW)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--src', required=True)
+    ap.add_argument('-o', '--out')
+    ap.add_argument('--check', action='store_true')
+    ap.add_argument('--variant', choices=sorted(V), default='1')
+    a = ap.parse_args()
+    t = patch(open(a.src, encoding='utf8').read(), a.variant)
+    if a.check:
+        print('ok')
+        return
+    if not a.out:
+        sys.exit('give -o OUT or --check')
+    if os.path.realpath(a.out).startswith(FORBIDDEN):
+        sys.exit('refusing to write under ' + FORBIDDEN)
+    open(a.out, 'w', encoding='utf8').write(t)
+    print('wrote', a.out)
+
+
+if __name__ == '__main__':
+    main()
