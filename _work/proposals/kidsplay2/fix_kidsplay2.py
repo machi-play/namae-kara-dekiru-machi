@@ -36,7 +36,7 @@ KIDS = r'''
        In winter they wear coats, knit caps, scarves and mittens. Nothing moves while the town comes down, in the still demo or with reduced motion.
        The colours are drawn from this lot's own stream (q), which nothing reads after the park */
     if(T.time!=='夜'&&!(winter&&T.fx.has('snow'))){
-      const KR=q,V=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0),sm=THREE.MathUtils.smoothstep,cl=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,k)=>a+(b-a)*k,
+      const KR=q,V=new THREE.Vector3(),VX=new THREE.Vector3(),VZ=new THREE.Vector3(),MB=new THREE.Matrix4(),sm=THREE.MathUtils.smoothstep,cl=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,k)=>a+(b-a)*k,
         L3=(a,b,k)=>[lerp(a[0],b[0],k),lerp(a[1],b[1],k),lerp(a[2],b[2],k)],
         /* the slide as built above: the platform's top PT with its rails GH high on posts e4 out, the ladder's foot at LF, the chute's bends CP (its level start from C0 to C1,
            the run down to C2, the level exit to C3) with their mitres CM */
@@ -54,18 +54,23 @@ KIDS = r'''
           else{const h=M(new THREE.SphereGeometry(.0181,14,8,0,Math.PI*2,0,Math.PI*.56),'#2b2420',B);h.position.y=.0555;h.rotation.x=-.5}
           return {K,B,ua:two(()=>cap(.0039,.014,col)),fa:two(()=>cap(.004,.013,sl?SKIN:col)),hn:two(()=>M(SPH(.0047,8,6),winter?kc:SKIN)),
             th:two(()=>cap(.006,.0165,pa)),sh:two(()=>cap(.0053,.0165,sl?SKIN:pa)),ft:two(()=>M(new THREE.BoxGeometry(.009,.006,.016),winter?'#5a4636':'#f4f4f0'))}},
-        /* a part from joint a to joint b; a two-bone limb from A reaching for B (straight, short of it, if out of reach), its middle joint toward P */
-        seg=(m,a,b)=>{m.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);V.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize();m.quaternion.setFromUnitVectors(UP,V)},
+        /* a part from joint a to joint b, its own x kept on the body's side axis (sx,sz), so it never spins about its length (its flat facets would flash);
+           a two-bone limb from A reaching for B (straight, short of it, if out of reach), its middle joint toward P */
+        seg=(m,a,b,sx,sz)=>{m.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);V.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize();VZ.set(sx,0,sz).cross(V).normalize();VX.crossVectors(V,VZ);m.quaternion.setFromRotationMatrix(MB.makeBasis(VX,V,VZ))},
         ik=(A,B,l1,l2,P)=>{let d=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],n=Math.hypot(...d);const mx=l1+l2-1e-5;if(n>mx){d=d.map(v=>v*mx/n);n=mx}n=Math.max(n,1e-5);
           const u=d.map(v=>v/n),x=(l1*l1-l2*l2+n*n)/(2*n),h=Math.sqrt(Math.max(0,l1*l1-x*x)),pu=P[0]*u[0]+P[1]*u[1]+P[2]*u[2],w=[P[0]-pu*u[0],P[1]-pu*u[1],P[2]-pu*u[2]],wl=Math.hypot(...w)||1;
           return [[A[0]+u[0]*x+w[0]/wl*h,A[1]+u[1]*x+w[1]/wl*h,A[2]+u[2]*x+w[2]/wl*h],[A[0]+d[0],A[1]+d[1],A[2]+d[2]]]},
         /* the pose, every point in one frame (x across, y up, z ahead), o the group's own place in it: hips p, facing yaw (0: +z), leaning forward pt;
-           ankles an[e], each shoe pitched fp[e] (toes up); hands hd[e]; knees toward kp and elbows toward ep, each with kw/ew of its own side added (e 0 the left, 1 the right) */
+           ankles an[e], each shoe pitched fp[e] (toes up); hands hd[e]; elbows toward ep with ew of their own side added (e 0 the left, 1 the right).
+           A knee bends to the front of its own leg (the leg's line turned a quarter round the body's side axis: ahead of a leg that hangs, over one stretched ahead, under one kicked up behind),
+           never out to the side, and whichever way the leg points it has one place only. An ankle that would pass within lc of its hip passes under it instead: a leg folded
+           up to the hip has no such place, and its knee would jump from one frame to the next */
         shd=(p,yaw,pt,e)=>{const sy=Math.sin(yaw),cy=Math.cos(yaw),sd=e?-1:1,sp=Math.sin(pt),cp=Math.cos(pt);return [p[0]+cy*sd*.014+sy*(sp*.036-cp*.002),p[1]+cp*.036+sp*.002,p[2]-sy*sd*.014+cy*(sp*.036-cp*.002)]},
-        pose=(k,o,p,yaw,pt,an,fp,hd,kp,ep,kw=0,ew=.5)=>{const r=a=>[a[0]-o[0],a[1]-o[1],a[2]-o[2]],sy=Math.sin(yaw),cy=Math.cos(yaw);k.B.position.set(...r(p));k.B.rotation.set(pt,yaw,0);
-          for(let e=0;e<2;e++){const sd=e?-1:1,hip=r([p[0]+cy*sd*.0075,p[1],p[2]-sy*sd*.0075]),[kn,a2]=ik(hip,r(an[e]),.0165,.0165,[kp[0]+cy*sd*kw,kp[1],kp[2]-sy*sd*kw]);seg(k.th[e],hip,kn);seg(k.sh[e],kn,a2);
+        pose=(k,o,p,yaw,pt,an,fp,hd,ep,ew=.5,lc=.012)=>{const r=a=>[a[0]-o[0],a[1]-o[1],a[2]-o[2]],sy=Math.sin(yaw),cy=Math.cos(yaw);k.B.position.set(...r(p));k.B.rotation.set(pt,yaw,0);
+          for(let e=0;e<2;e++){const sd=e?-1:1,hip=r([p[0]+cy*sd*.0075,p[1],p[2]-sy*sd*.0075]),A=r(an[e]),dx=A[0]-hip[0],dz=A[2]-hip[2],h2=dx*dx+dz*dz;if(h2<lc*lc)A[1]=Math.min(A[1],hip[1]-Math.sqrt(lc*lc-h2));
+            const dy=A[1]-hip[1],[kn,a2]=ik(hip,A,.0165,.0165,[-sy*dy,cy*dz+sy*dx,-cy*dy]);seg(k.th[e],hip,kn,cy,-sy);seg(k.sh[e],kn,a2,cy,-sy);
             const c=Math.cos(fp[e]),s=Math.sin(fp[e]);k.ft[e].position.set(a2[0]+sy*(c*.004+s*.002),a2[1]+s*.004-c*.002,a2[2]+cy*(c*.004+s*.002));k.ft[e].rotation.set(-fp[e],yaw,0,'YXZ');
-            const sh=r(shd(p,yaw,pt,e)),[el,h2]=ik(sh,r(hd[e]),.014,.013,[ep[0]+cy*sd*ew,ep[1],ep[2]-sy*sd*ew]);seg(k.ua[e],sh,el);seg(k.fa[e],el,h2);k.hn[e].position.set(...h2)}},
+            const sh=r(shd(p,yaw,pt,e)),[el,h2]=ik(sh,r(hd[e]),.014,.013,[ep[0]+cy*sd*ew,ep[1],ep[2]-sy*sd*ew]);seg(k.ua[e],sh,el,cy,-sy);seg(k.fa[e],el,h2,cy,-sy);k.hn[e].position.set(...h2)}},
         /* the hands with the arms hanging, swung forward by a (radians; the right one the other way) */
         hang=(p,yaw,pt,a=0)=>[0,1].map(e=>{const s=shd(p,yaw,pt,e),sd=e?-1:1,b=a*sd,sy=Math.sin(yaw),cy=Math.cos(yaw);return [s[0]+cy*sd*.004+sy*.024*Math.sin(b),s[1]-.024*Math.cos(b),s[2]-sy*sd*.004+cy*.024*Math.sin(b)]}),
         /* lot (s,y,t) to the world's frame */
@@ -80,7 +85,7 @@ KIDS = r'''
         const seat=(th,a)=>{/* a: how hard it pumps (0..1); e: legs out (1) or tucked (0); leaning back with the legs out, in with them tucked */
           const e=a>.02?lerp(.35,.5+.5*Math.sin(ps+.5),a):.35+.1*Math.sin(tk*1.7),pt=lerp(.06,-.3,e),p=[0,Y+.0072,.0025],t1=lerp(-.02,.2,e),t2=t1-lerp(1.58,0,e),
             an=[0,1].map(i=>{const x=i?-.0075:.0075;return [x,p[1]+.0165*(Math.sin(t1)+Math.sin(t2)),p[2]+.0165*(Math.cos(t1)+Math.cos(t2))]}),hy=shd(p,0,pt,0)[1]+.01;
-          pose(k,[0,Y,0],p,0,pt,an,[t2+1.33,t2+1.33],[[CX,hy,0],[-CX,hy,0]],[0,.3,1],[0,-.3,-1],0,0);sw.rotation.x=th};
+          pose(k,[0,Y,0],p,0,pt,an,[t2+1.33,t2+1.33],[[CX,hy,0],[-CX,hy,0]],[0,-.3,-1],0);sw.rotation.x=th};
         seat(0,0);PK.push(clock(dt=>{tk+=dt;
           /* a tap's push (the reaction's own swing, laid over this one) takes over: the child stops pumping and lets it swing, then slowly pumps it up again */
           tf=cl(tf+(sw.userData.rxw&&sw.userData.rxw.rotationx?-3:.12)*dt,0,1);
@@ -126,32 +131,33 @@ KIDS = r'''
           edge=th=>{const tt=cl(th+.006,C0+.001,C3-.003);return [0,1].map(e=>[SS+(e?-1:1)*KP.edge[1],bedY(tt)+KP.edge[0]/(tt>C1&&tt<C2?Math.cos(AS):1),tt])},
           SH=.0355,HH=.04,HZ=.008,PTC=.36,climbH=y=>{const hy=Math.min(y+.048,PT+GH-.018);return [0,1].map(e=>[SS+(e?-1:1)*HX,hy,RL(hy)])};
         const go=tau=>{let T0=((tau%LP)+LP)%LP,ph=0;while(T0>PH[ph][1]&&ph<PH.length-1){T0-=PH[ph][1];ph++}const nm=PH[ph][0],u=cl(T0/PH[ph][1],0,1),sd=e=>e?-1:1;
-          let P,yaw=0,pt=0,bank=0,an,fp=[0,0],hd,kp=[0,.4,1],ep=[0,-.6,-1],kw=0;
+          let P,yaw=0,pt=0,bank=0,an,fp=[0,0],hd,ep=[0,-.6,-1],lc;
           if(nm==='climb'){/* eight steps, the right foot first: right 1, left 2, right 3, left 4, right 5, left 6, right onto the platform, left beside it. With each foot the other side's hand
-              goes up its handrail (off it, up, and on again), then the hand of its own side, one holding while the other moves; the hips rise all the time, faster in the middle of each step, close to the ladder, the body leaning in */
+              goes up its handrail (off it, up, and on again), then the hand of its own side, one holding while the other moves; the hips rise all the time, faster in the middle of each step, close to the ladder, the body leaning in;
+              the knees come up straight ahead, between the stringers */
             const n=u*8,i=Math.min(7,Math.floor(n)),f=n-i,w=sm(f,.1,.9),Q=[[0,0],[0,1],[2,1],[2,3],[4,3],[4,5],[6,5],[6,7],[7,7]],a=Q[i],b=Q[i+1],mv=a[0]!==b[0]?0:1,arc=Math.sin(Math.PI*w),
               so=[0,1].map(e=>{if(e!==mv){const v=LV(a[e]);return [SS+sd(e)*.0075,v[0],v[1]]}const A=LV(a[e]),B=LV(b[e]),top=b[e]===7;return [SS+sd(e)*.0075,lerp(A[0],B[0],sm(w,0,.65))+(top?.006:.004)*arc,lerp(A[1],B[1],sm(w,.35,1))-(top?.01:.014)*arc]}),
               lv=j=>(Q[j][0]+Q[j][1])/2,pv=lerp(lv(i),lv(i+1),.5*f+.5*sm(f,0,1)),c=LVc(pv),
               /* where the hands hold after step j: a little over the shoulders as they are then (at most the handrail's top) */
               hold=j=>j<0?g+SH+.048:Math.min(LVc(lv(j+1))[0]+SH+HH,PT+GH-.018);
             pt=PTC*sm(pv,0,1)*(1-sm(pv,6.2,7));P=[SS,Math.min(c[0]+SH-.005*sm(pv,0,1)*(1-sm(pv,6,7)),Math.min(so[0][1],so[1][1])+SH),c[1]-HZ*sm(pv,0,1.2)*(1-sm(pv,6.6,7))];
-            an=so.map(s=>[s[0],s[1]+.005,s[2]]);hd=[0,1].map(e=>{const hw=e===mv?sm(f,.5,1):sm(f,.05,.55),y=lerp(hold(i-1),hold(i),hw);return [SS+sd(e)*HX,y,RL(y)-.005*Math.sin(Math.PI*hw)]});kp=[0,.6,1];kw=.8;ep=[0,-.4,-1]}
+            an=so.map(s=>[s[0],s[1]+.005,s[2]]);hd=[0,1].map(e=>{const hw=e===mv?sm(f,.5,1):sm(f,.05,.55),y=lerp(hold(i-1),hold(i),hw);return [SS+sd(e)*HX,y,RL(y)-.005*Math.sin(Math.PI*hw)]});ep=[0,-.4,-1]}
           else if(nm==='deck'){/* two short steps onto the platform, the hands sliding along its top side rails */
             const ts=lerp(DB,DF,sm(u,0,1));P=[SS,PT+SH,ts];an=[0,1].map(e=>[SS+sd(e)*.0075,PT+.005+.006*Math.sin(Math.PI*cl(u*2-e,0,1)),lerp(DB,DF,sm(u,e*.5,.5+e*.5))]);
             const R=climbH(PT+SH);hd=[0,1].map(e=>L3(R[e],[SS+sd(e)*HX,PT+GH-.004,ts+.012],sm(u,0,.4)))}
           else if(nm==='stand'){/* off the exit: a push on the edges takes the hips just past its end, then the feet go down onto the ground in front of it and the child stands up over them */
             const h0=hipAt(C3-.004),l=lay(h0[0],h0[1]),w=sm(u,.15,.5),E=edge(h0[0]),a=sm(u,0,.3);P=[SS,lerp(h0[1]+.006*a,g+SH,sm(u,.3,1)),u<.3?lerp(h0[0],C3+.004,a):lerp(C3+.004,TE,sm(u,.3,1))];pt=.35*Math.sin(Math.PI*sm(u,.1,.9));
-            an=[0,1].map(e=>[SS+sd(e)*.0075,lerp(l[1],g+.005,w),lerp(l[0],TE,w)]);fp=[lerp(1.3,0,w),lerp(1.3,0,w)];kp=[0,.3,1];
+            an=[0,1].map(e=>[SS+sd(e)*.0075,lerp(l[1],g+.005,w),lerp(l[0],TE,w)]);fp=[lerp(1.3,0,w),lerp(1.3,0,w)];
             const H=hang(P,0,pt);hd=[0,1].map(e=>L3(E[e],H[e],sm(u,.25,.6)))}
           else if(nm==='run'){/* running back: the hips along the line, turned the way it runs, lowest in the middle of each stand and highest in the air; leaning forward with the speed, more
               while it gathers speed and back while it brakes, and into the curves; each foot stays where it landed, rolls up onto its toes, kicks up behind and swings through with the knee lifted;
-              the arms bent, swinging against the legs */
+              the arms bent, swinging against the legs. The foot swinging through passes at least 19 mm under its hip (lc) */
             const tt=u*RS.T,[d,v]=runAt(tt),ac=(runAt(tt+.15)[1]-runAt(tt-.15)[1])/.3,c=rpAt(d),en=sm(v,0,.6*RV2),{D}=ST2;let j=1;while(j<ST2.n&&d>=D[j])j++;const us=(d-D[j-1])/(D[j]-D[j-1]);
             yaw=rpYaw(d);P=[c[0],g+SH-.005*en-.003*en*Math.cos(2*Math.PI*(us-.3)),c[1]];pt=en*(.1+.1*v/RV2+.4*ac);bank=.5*v*v*(rpYaw(d-.01)-rpYaw(d+.01))/.02/.98;
             an=[0,1].map(e=>{const [fd,w,st]=footAt(e,d),c2=rpAt(fd),y=rpYaw(fd);fp[e]=-en*(.5*sm(st,.6,1)*(1-sm(w,.5,1))+.6*Math.sin(Math.PI*w)*(1-w));
               /* on its toes the ankle rises just so much that the toe stays on the ground */
               return [c2[0]+Math.cos(y)*sd(e)*.0075,g+.005+.022*en*Math.sin(Math.PI*Math.pow(w,.75))+Math.max(0,.012*Math.sin(-fp[e])-.005*(1-Math.cos(fp[e]))),c2[1]-Math.sin(y)*sd(e)*.0075]});
-            hd=arms(P,yaw,pt,-.75*en*Math.cos(Math.PI*(j-1+us)),.15+1.3*en);kp=[Math.sin(yaw),.3,Math.cos(yaw)];ep=[-Math.sin(yaw),-.4,-Math.cos(yaw)]}
+            hd=arms(P,yaw,pt,-.75*en*Math.cos(Math.PI*(j-1+us)),.15+1.3*en);lc=.019;ep=[-Math.sin(yaw),-.4,-Math.cos(yaw)]}
           else if(nm==='grab'){/* at the foot of the ladder: a hand up onto each handrail */
             P=[SS,g+SH,TS];an=[0,1].map(e=>[SS+sd(e)*.0075,g+.005,TS]);const H=hang(P,0,0),R=climbH(P[1]);hd=[0,1].map(e=>L3(H[e],R[e],sm(u,0,1)))}
           else{/* sitting: down on the platform behind the bar; leaning well forward to pass under it and shuffling to the chute's start, then sitting up a little;
@@ -163,12 +169,12 @@ KIDS = r'''
             else if(nm==='push'){th=lerp(SF,C1,u*u);pt=lerp(.26,.05,u);hy=PT+seatY(pt)}
             else if(nm==='down'){const x=sv0*u*sT+.5*sa*(u*sT)**2,h=hipAt(C1+x*Math.cos(AS));th=h[0];hy=h[1];pt=lerp(.05,-.1,sm(u,0,.4))}
             else{const h=hipAt(C2+sD*(1-(1-u)**2));th=h[0];hy=h[1];pt=lerp(-.1,0,u)}
-            P=[SS,hy,th];const l=lay(th,hy),fl=l[2]+1.3;kp=[0,1,.25];
+            P=[SS,hy,th];const l=lay(th,hy),fl=l[2]+1.3;
             if(nm==='sit'){const w=sm(u,0,1);an=[0,1].map(e=>[SS+sd(e)*.0075,lerp(PT+.005,l[1],w),lerp(DF,l[0],w)]);fp=[w*fl,w*fl];
               const R=rail(th,pt);hd=[0,1].map(e=>L3([SS+sd(e)*HX,PT+GH-.004,ST+.01],R[e],w))}
             else{an=[0,1].map(e=>[SS+sd(e)*.0075,l[1],l[0]]);fp=[fl,fl];hd=nm==='duck'?rail(th,pt):nm==='wait'?[0,1].map(e=>L3(rail(th,pt)[e],edge(th)[e],sm(u,0,1))):edge(th)}}
           /* placed: the group on the ground under the hips, in the lot's frame; the parts relative to it */
-          const o=[P[0],0,P[2]];k.K.position.set(...WP(P[0],0,P[2]));k.K.rotation.y=ry;pose(k,o,P,yaw,pt,an,fp,hd,kp,ep,kw);k.B.rotation.z=bank;KD.p=P};
+          const o=[P[0],0,P[2]];k.K.position.set(...WP(P[0],0,P[2]));k.K.rotation.y=ry;pose(k,o,P,yaw,pt,an,fp,hd,ep,.5,lc);k.B.rotation.z=bank;KD.p=P};
         go(0);let clk=0;PK.push(clock(dt=>{clk+=dt;go(clk)}))}
       /* ---- the parent on the bench (the one just built here), sitting as the town's seated people do, turning a little toward the child on the slide ---- */
       {let b=null;for(let i=world.children.length-1;i>=0&&!b;i--)if(world.children[i].userData.bench)b=world.children[i];

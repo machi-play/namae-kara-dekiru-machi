@@ -121,3 +121,6 @@ arcadeslab arcadeslab/fix_arcadeslab.py
 standdetail standdetail/fix_standdetail.py --variant 1
 bellstrike bellstrike/fix_bellstrike.py --variant 1
 monktap monktap/fix_monktap.py
+portaltop2 portaltop/fix_portaltop2.py
+rvshadow rvshadow/fix_rvshadow.py --small --half
+sharemt sharemt/fix_sharemt.py
