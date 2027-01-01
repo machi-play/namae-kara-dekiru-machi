@@ -139,3 +139,4 @@ halldoor halldoor/fix_halldoor.py --glow 1
 swinghigh swinghigh/fix_swinghigh.py
 swingcard swinghigh/fix_swingcard.py
 stagemic stagemic/fix_stagemic.py
+fieldtrim sunflower/fix_fieldtrim.py --variant 2

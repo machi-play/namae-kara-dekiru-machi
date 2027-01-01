@@ -179,14 +179,18 @@ PLACES = ("const WK=[]/* [applewalk 案2] points along the walkers' lanes */,", 
 # the walker: in autumn it carries a basket between two trees. It only looked round at each and walked on; now it picks at each
 WALK_PLAN = ("B=[N2[0]+dx,N2[1]+dz],[nx,nz]=DW(0,k%2?-.06:.06),len=",
              js("""
-B=[N2[0]+dx,N2[1]+dz],/* [pickarm] in autumn the walker picks too: at each of its two trees its free hand (the basket is in the other) takes an apple on its own side of the
- row that no picker takes, and every stop ends with a pick. Where none is in reach from its place, the tree has two more there, hanging under the leaves as those on
- the pickers' side do (their draws from a stream of their own; part of the tree for the town's making). A tree where it still reaches none it does not walk to: it
- stays at the other one; with none at either it carries no basket, a visitor strolling as in the other seasons. WX: its stops (the place, the apples) */
-WX=PK?[[A,ti],[B,ti^1]].map(([S,n])=>{const c=[S[0],S[1],ry,n],[tx,tz,CL,id]=CLs[n],al=DW(S[0]-tx,S[1]-tz)[0],X=()=>{PK.st(...c);return PK.tg(a=>DW(a.p.x-tx,a.p.z-tz)[1]>0)[0]};let x=X();
-if(!x.length){const r0=RVT;RVT=id;fruitOn(CL,[['p',al-.025,.108,-1],['p',al+.025,.108,-1]],FC,.016,tx,tz,rng(o.sd+n*31+8),AP[n]);RVT=r0;x=X()}return x.length&&[c,x.map(PK.hold)]}).filter(Boolean):[],one=WX.length===1;
-if(PK){if(one)[A,B].forEach(S=>S.splice(0,2,WX[0][0][0],WX[0][0][1]));if(WX.length){PK.st(...WX[0][0]);PK.pose(0,0,0,0);PK.rest(0)}else V.bk.visible=false}
+B=[N2[0]+dx,N2[1]+dz],/* [pickarm] in autumn the walker picks too: at each of its two trees one hand (HP: the one that reaches an apple at more of them as they are; the basket is
+ in the other, and the free arm is the one that swings) takes an apple on its own side of the row that no picker takes, and every stop ends with a pick. Where none
+ is in reach from its place, the tree gets one there, hanging under the leaves as those on the pickers' side do (its draws from a stream of its own; part of the tree
+ for the town's making). A tree where it still reaches none it does not walk to: it stays at the other one; with none at either it carries no basket, a visitor
+ strolling as in the other seasons. WX: its stops (the place, the apples) */
+WS=PK?[[A,ti],[B,ti^1]].map(([S,n])=>{const c=[S[0],S[1],ry,n],[tx,tz]=CLs[n],X=()=>{PK.st(...c);return PK.tg(a=>DW(a.p.x-tx,a.p.z-tz)[1]>0)};return {c,n,X,x:X()}}):[],
+HP=WS.filter(w=>w.x[1].length).length>WS.filter(w=>w.x[0].length).length?1:0,
+WX=WS.map(({c,n,X,x})=>{const [tx,tz,CL,id]=CLs[n],al=DW(c[0]-tx,c[1]-tz)[0],Q=rng(o.sd+n*31+8),r0=RVT;RVT=id;
+for(const d of [.025,.04,.01,.055]){if(x[HP].length)break;fruitOn(CL,[['p',al+(HP?-d:d),.108,-1]],FC,.016,tx,tz,Q,AP[n]);x=X()}RVT=r0;return x[HP].length&&[c,x[HP].map(PK.hold)]}).filter(Boolean),one=WX.length===1;
+if(PK){if(one)[A,B].forEach(S=>S.splice(0,2,WX[0][0][0],WX[0][0][1]));if(WX.length){PK.st(...WX[0][0]);PK.pose(0,0,0,0);PK.rest(HP)}else V.bk.visible=false}
 const [nx,nz]=DW(0,k%2?-.06:.06),len="""))
+WALK_SWING = ("V.sh[0].rotation.x=-.6*th;if(!autumn)V.sh[1].rotation.x=.6*th;", "V.sh[HP].rotation.x=(HP?.6:-.6)*th;if(!autumn)V.sh[1].rotation.x=.6*th;")
 # the apples of a tree can be added to later (H), from another stream (Q), and a hanging one can be on the other side of the row (a slot's fourth entry -1)
 FRUIT1 = ("const fruitOn=(CL,SL,cols,r,tx,tz)=>{const U=new THREE.Vector3(),O=new THREE.Vector3(),H=[],V3=", "const fruitOn=(CL,SL,cols,r,tx,tz,Q=q,H=[])=>{const U=new THREE.Vector3(),O=new THREE.Vector3(),V3=")
 FRUIT2 = ("const [kd,A,B]=SL[f]||[],cl=CL[f%CL.length],a0=q()*6.28,e0=q(),yw=q()*6.28;", "const [kd,A,B,sd=1]=SL[f]||[],cl=CL[f%CL.length],a0=Q()*6.28,e0=Q(),yw=Q()*6.28;")
@@ -201,7 +205,7 @@ vgo(V.g,s=>{const u=one?t4+Tt+(s+Sa-W0)%Sa:(s-W0+P)%P;let f=0,y=ry,d=0;"""))
 WALK_PICK = ("V.hd.rotation.x=-(autumn?.08:.28+.06*Math.sin(s*.7))*m;V.hd.rotation.y=sg*(autumn?.4:.34)*w*m})}",
              "V.hd.rotation.x=-(autumn?.08:.28+.06*Math.sin(s*.7))*m;V.hd.rotation.y=sg*(autumn?.4:.34)*w*m;" + js("""
 if(GR){const c=WP.find(c=>u>=c.t&&u<c.t+PK.TP),{x:hx,y:hy}=V.hd.rotation;WP.forEach(c=>c.x.m.visible=false);
-if(c){PK.st(...c.c);const [lk,lw]=PK.pick(c.x,u-c.t),lq=PK.look(lk);V.hd.rotation.x=hx+(lq[0]-hx)*lw;V.hd.rotation.y=hy+(lq[1]-hy)*lw}else PK.rest(0);GR(u,s)}})}"""))
+if(c){PK.st(...c.c);const [lk,lw]=PK.pick(c.x,u-c.t),lq=PK.look(lk);V.hd.rotation.x=hx+(lq[0]-hx)*lw;V.hd.rotation.y=hy+(lq[1]-hy)*lw}else PK.rest(HP);GR(u,s)}})}"""))
 
 # the harvest basket on the ground of the other plots: it was a solid block with the apples lying on its top; four of them lay low enough to count as flat on the
 # ground for the town's making (they were there from the start) while the middle one, higher, came down alone from the sky
@@ -235,7 +239,7 @@ def apply(t, v):
         sys.exit('anchor: the picker of [appletree]')
     j = t.index(OLD_PICK_TAIL) + len(OLD_PICK_TAIL)
     t = t[:i] + js(PICK % VARIANTS[v]) + t[j:]
-    for a, b in (WALK_PLAN, WALK_TIME, WALK_PICK):
+    for a, b in (WALK_PLAN, WALK_SWING, WALK_TIME, WALK_PICK):
         t = rep(t, a, b)
     return t
 

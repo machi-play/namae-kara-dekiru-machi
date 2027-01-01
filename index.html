@@ -2875,16 +2875,21 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
       /* ---- the swing: of this park's two seats the one on the slide's side; the child sits on its board holding the chains ---- */
       {const st=KP.seats.reduce((a,b)=>b.s>a.s?b:a),sw=st.sw,k=kid(['#e8553f','#f2b632','#5bb974','#e86f9a'][Math.floor(KR()*4)]);sw.add(k.K);
         /* in the seat's frame (x across, z ahead, the pivot at 0): the board's top Y, a hand on each chain CX out; a swing of 2.85 s (about 2 m of chain), at most 29 degrees */
-        const Y=st.board.position.y+st.board.geometry.parameters.height/2,CX=Math.abs(st.chain.position.x)-.001,W2=2*Math.PI/2.85,A0=.5;let ps=0,tf=1,tk=0;k.K.position.set(0,Y,0);
-        const seat=(th,a)=>{/* a: how hard it pumps (0..1); e: legs out (1) or tucked (0); leaning back with the legs out, in with them tucked */
-          const e=a>.02?lerp(.35,.5+.5*Math.sin(ps+.5),a):.35+.1*Math.sin(tk*1.7),pt=lerp(.06,-.3,e),p=[0,Y+.0072,.0025],t1=lerp(-.02,.2,e),t2=t1-lerp(1.58,0,e),
+        const Y=st.board.position.y+st.board.geometry.parameters.height/2,CX=Math.abs(st.chain.position.x)-.001,W2=2*Math.PI/2.85,A0=.5,CAP=1.05;let ps=0,tk=0,X=0,XT=0,idle=0;k.K.position.set(0,Y,0);
+        const seat=(th,a,b)=>{/* a: how hard it pumps (0..1); e: legs out (1) or tucked (0); leaning back with the legs out, in with them tucked; [swinghigh] b: how far it is pushed above its own height (0..1): the higher, the less it leans back (the seat itself tips it back) */
+          const e=a>.02?lerp(.35,.5+.5*Math.sin(ps+.5),a):.35+.1*Math.sin(tk*1.7),pt=lerp(.06,-.3+.24*b,e),p=[0,Y+.0072,.0025],t1=lerp(-.02,.2,e),t2=t1-lerp(1.58,0,e),
             an=[0,1].map(i=>{const x=i?-.0075:.0075;return [x,p[1]+.0165*(Math.sin(t1)+Math.sin(t2)),p[2]+.0165*(Math.cos(t1)+Math.cos(t2))]}),hy=shd(p,0,pt,0)[1]+.01;
           pose(k,[0,Y,0],p,0,pt,an,[t2+1.33,t2+1.33],[[CX,hy,0],[-CX,hy,0]],[0,-.3,-1],0);sw.rotation.x=th};
-        seat(0,0);PK.push(clock(dt=>{tk+=dt;
-          /* a tap's push (the reaction's own swing, laid over this one) takes over: the child stops pumping and lets it swing, then slowly pumps it up again */
-          tf=cl(tf+(sw.userData.rxw&&sw.userData.rxw.rotationx?-3:.12)*dt,0,1);
-          /* 24 s swinging high, 6 s letting it die down, 3 s at rest, 7 s pumping it up again */
-          const c=tk%40,a=(c<24?1:c<30?1-sm(c,24,30):c<33?0:sm(c,33,40))*tf;ps+=W2*dt;seat(-A0*a*Math.sin(ps),a)}))}
+        /* 24 s swinging high, 6 s letting it die down, 3 s at rest, 7 s pumping it up again */
+        const rnd=()=>{const c=tk%40;return c<24?1:c<30?1-sm(c,24,30):c<33?0:sm(c,33,40)};
+        /* [swinghigh] a tap on this swing is a push (kick, called by the tap's reaction in place of its own swing): each adds .15 rad to how high it swings, up to CAP (60 degrees) in all */
+        sw.userData.kick=()=>{XT=Math.min(XT+.15,CAP-A0*rnd());idle=0};
+        seat(0,0,0);PK.push(clock(dt=>{
+          /* [swinghigh] the extra height X eases toward its target (in about half a swing: the height grows, the to and fro goes on as it was); 8 s after the last push the target
+             runs down again. The child's own round stands still meanwhile and goes on afterwards */
+          if(XT>0||X>0){idle+=dt;if(idle>8)XT=Math.max(0,XT-.06*dt);X+=(XT-X)*Math.min(1,2*dt);if(!XT&&X<.0005)X=0}else tk+=dt;
+          /* above its own height the swing takes longer, as a pendulum does (by the angle squared over 16) */
+          const A=A0*rnd()+X;ps+=(A>A0?W2*(16+A0*A0)/(16+A*A):W2)*dt;seat(-A*Math.sin(ps),cl(A/A0,0,1),cl((A-A0)/(CAP-A0),0,1))}))}
       /* ---- the slide: one round of it, in seconds from the foot of the ladder ---- */
       {const k=kid(['#3d8fd8','#ff922b','#8a6fd6','#e8553f'][Math.floor(KR()*4)]);world.add(k.K);
         /* a sole on level v: 0 the ground behind the ladder, 1-6 the rungs (the shoe's middle over the rung), 7 the platform; between levels, in line */
@@ -5353,7 +5358,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
         /* the A-frame swing set: one seat swings (the blue one); the empty red one only rocks a little in time with it, a quarter swing behind, through the shared top bar (later_list 377) */
         {/* [swingtree] .06 further along its sand toward the hedge, clear of the trees on either side (a swing keeps a clear area round it) */const wx=.42,wz=-.5,H=.52,hw=.24;[-1,1].forEach(a2=>{rod(wx+a2*hw,GS,wz-.13,wx+a2*hw,H,wz,.013,PC.steel);rod(wx+a2*hw,GS,wz+.13,wx+a2*hw,H,wz,.013,PC.steel)});rod(wx-hw-.02,H,wz,wx+hw+.02,H,wz,.015,PC.steel);
           [[PC.seatR,-.12],[PC.seatB,.12]].forEach(([c,a2],q)=>{const sw=new THREE.Group();sw.position.set(wx+a2,H,wz);g.add(sw);sw.userData.swing=1;[-1,1].forEach(e=>{const r=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.38,4),mat(PC.chain));r.position.set(e*.055,-.19,0);sw.add(r)});
-            const seat=new THREE.Mesh(new THREE.BoxGeometry(.14,.02,.065),mat(c));seat.position.y=-.38;seat.castShadow=true;sw.add(seat);anim.push(q?t=>{sw.rotation.x=Math.sin(t*.0022+1.9)*.35}:t=>{sw.rotation.x=Math.sin(t*.0022+.33)*.02})})}
+            const seat=new THREE.Mesh(new THREE.BoxGeometry(.14,.02,.065),mat(c));seat.position.y=-.38;seat.castShadow=true;sw.add(seat);/* [swinghigh] at night the seats hang still (nobody is in the park then); a tap's push still swings one */if(!night)anim.push(q?t=>{sw.rotation.x=Math.sin(t*.0022+1.9)*.35}:t=>{sw.rotation.x=Math.sin(t*.0022+.33)*.02})})}
         /* flower boxes: a white box, green clipped bushes in rows, a blossom on each */
         const fb=[],fbox=(x,z,nx,nz)=>{const w=nx*.058+.03,d=nz*.058+.03;if(winter){/* [winterbloom] replanted for the winter: a rim of four walls, winter flowers in its soil, no bushes */g.add(bedT.wb(B,PC.box,x,GL-.004,z,w,d,.04,.012,.012,'box'));return}
           B(w,.04,d,PC.box,x,GL-.004,z);B(w-.024,.006,d-.024,'#7a5a3e',x,GL+.036,z,{},false);let q=0;
@@ -5396,7 +5401,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
           const V3=THREE.Vector3,F0=.18/* the deck's top */,[,dr,kp]=g.children.filter(o=>o.userData.person),KM=new Map(),
             FIN={shell:['#c41e3a',{roughness:.35,metalness:.25,flatShading:false}],head:['#f3efe4',{flatShading:false}],chrome:['#d2d6dc',{roughness:.25,metalness:.75,flatShading:false}],
               stand:['#b9bec6',{roughness:.3,metalness:.7,flatShading:false},false],gold:['#d8ad45',{roughness:.3,metalness:.6,flatShading:false}],black:['#1d1e24',{}],
-              red:['#c8202f',{roughness:.4}],piano:['#121216',{roughness:.2,metalness:.15}],wood:['#c99a5b',{}]},
+              red:['#c8202f',{roughness:.4}],piano:['#121216',{roughness:.2,metalness:.15}],wood:['#c99a5b',{}],mic:['#25272d',{roughness:.7,flatShading:false}]/* [stagemic] the microphone's handle, clip and stand foot: matte near-black */},
             put=(k,geo)=>{if(!KM.has(k))KM.set(k,[]);KM.get(k).push(geo.index?geo.toNonIndexed():geo)},
             rodG=(a,b,r,n=6)=>{const A=new V3(...a),Bv=new V3(...b),d=Bv.clone().sub(A);return new THREE.CylinderGeometry(r,r,d.length(),n).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0,1,0),d.normalize())).translate((A.x+Bv.x)/2,(A.y+Bv.y)/2,(A.z+Bv.z)/2)},
             mk=(x,y,z,rx=0,rz=0)=>new THREE.Matrix4().compose(new V3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,0,rz)),new V3(1,1,1)),
@@ -5468,12 +5473,23 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
           put('stand',rodG([.235,F0+.004,-.549],[.365,.2355,-.549],.0035));put('stand',rodG([.365,F0+.004,-.549],[.235,.2355,-.549],.0035));put('black',SPH(.005,10,8).translate(.3,.208,-.549));
           const KL=arm(kp,1),KR=arm(kp,-1),PL=[hand(KL,.33,.2662,-.567),hand(KL,.345,.2662,-.567)],PR=[hand(KR,.255,.2662,-.567),hand(KR,.27,.2662,-.567)];
 
+          /* [stagemic] the singer's microphone: a hand microphone in a clip, its head at the singer's mouth (the singer's head is at height .35, its front at z -.588).
+             Built along its own axis (the clip at the origin, the head up) and tilted back toward the singer: a wire-mesh ball (silver, cross-hatched, a bit shiny) with a chrome ring,
+             a collar, a tapering matte handle, a chrome plug end, a sleeve for the clip */
+          const MX=-.3,MM=mk(MX,.3233,-.5604,-.9),mq=(k,geo)=>put(k,geo.applyMatrix4(MM)),
+            mesh=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.fillStyle='#dfe3e8';x.fillRect(0,0,32,32);x.strokeStyle='#767c85';x.lineWidth=1.5;
+              for(let i=-32;i<64;i+=8){x.beginPath();x.moveTo(i,0);x.lineTo(i+32,32);x.moveTo(i+32,0);x.lineTo(i,32);x.stroke()}
+              const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(5,3);t.anisotropy=4;return new THREE.MeshStandardMaterial({map:t,roughness:.3,metalness:.45})})();
+          add(new THREE.SphereGeometry(.0085,14,10).scale(1,.92,1).translate(0,.0205,0).applyMatrix4(MM),mesh,0,0,0);mq('chrome',new THREE.TorusGeometry(.0084,.0009,4,14).rotateX(Math.PI/2).translate(0,.0205,0));
+          mq('mic',new THREE.CylinderGeometry(.0066,.0052,.003,10).translate(0,.0135,0));mq('mic',new THREE.CylinderGeometry(.0052,.0034,.03,10).translate(0,-.003,0));
+          mq('chrome',new THREE.CylinderGeometry(.0028,.0028,.003,8).translate(0,-.0195,0));mq('mic',new THREE.CylinderGeometry(.0058,.0058,.008,10).translate(0,-.006,0));
+          /* the stand: a straight pole in two tubes with a clutch between them, on a round weighted base lying on the deck; a short neck up to the clip */
+          const ZP=-.553;put('stand',rodG([MX,F0+.005,ZP],[MX,.268,ZP],.0032,8));put('stand',rodG([MX,.268,ZP],[MX,.307,ZP],.0022,8));put('mic',new THREE.CylinderGeometry(.0046,.0046,.009,10).translate(MX,.266,ZP));
+          put('mic',rodG([MX,.305,ZP],[MX,.3196,-.5557],.0026));put('mic',new THREE.CylinderGeometry(.03,.03,.003,18).translate(MX,F0+.0015,ZP));put('mic',new THREE.CylinderGeometry(.006,.02,.005,12).translate(MX,F0+.0055,ZP));
           KM.forEach((gs,k)=>add(BGU.mergeGeometries(gs),FIN[k][0],0,0,0,FIN[k][1],FIN[k][2]!==false));
           /* the band plays on the crowd's beat (they jump once every sin(t*.012) turn): sixteen eighth-note slots, the kick on 1, 4, 9 and 12, the crash swaying after it is struck */
           const E8=Math.PI/.012;anim.push(t=>{const s=(t/E8)%16;hit(RA,RH,s);hit(LA,LH,s);bt.rotation.x=.09-.6*Math.sin(Math.PI*seg(KK,s)[2]);
             const tt=s*E8/1000;cr.rotation.z=.15+.1*Math.exp(-tt*2.5)*Math.sin(tt*15);keys(KL,PL,s,4);keys(KR,PR,s,2)})}
-          rod(-.3,.18,-.5,-.3,.33,-.5,.004,'#2b2e36');rod(-.3,.33,-.5,-.3,.35,-.54,.004,'#2b2e36');add(SPH(.012,10,8),'#9aa0a8',-.3,.355,-.545);CY(.03,.03,.006,10,'#2b2e36',-.3,.18,-.5);
-          [-.5,.5].forEach(ax=>{B(.14,.12,.08,'#26282e',ax,.18,-.8);B(.11,.07,.004,'#3a3d45',ax,.2,-.758,{},false)});
         /* speaker stacks */
         /* standing on the ground slab (top .03), not sunk into it */[-1,1].forEach(e=>{for(let q=0;q<3;q++){B(.18,.16,.16,'#1b1d22',e*.82,.03+q*.16,-.5).userData.nosnow=1;/* [stagestep] nor on the speaker stacks: the crew keep the gear clear */add(new THREE.CircleGeometry(.05,14),'#4a4f5a',e*.82,.03+q*.16+.08,-.418,{},false)}});
         /* light rig: spots that sweep and change colour */
@@ -10226,7 +10242,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       hall:{t:'市役所',l:['町のだいじなことを決める、町の市役所です。','前庭の噴水のまわりでは、待ち合わせの人がひと休みしています。']},
       hospital:{t:'病院',l:['町のみんなの元気を守っている病院です。','救急車はいつでも出られるように待っていて、屋上にはヘリポートもあります。']},
       school:{t:'学校',l:['町の子どもたちが毎日かよう学校です。','校庭にはサッカーゴールと鉄棒があって、休み時間は大にぎわいです。']},
-      park:{t:'公園',l:['ブランコにすべり台、砂場もある、子どもたちのお気に入りの公園です。','だれもいないときでも、ブランコはゆらゆらとゆれています。']},
+      park:{t:'公園',l:['ブランコにすべり台、砂場もある、子どもたちのお気に入りの公園です。','昼のあいだは、だれもいないときでも、ブランコがゆらゆらとゆれています。']},
       stage:{t:'野外ステージ',l:['今日もライブで大もりあがりの野外ステージです。',['!night','色とりどりの大画面と、ゆらめくスポットライトの下で、歓声がやむことはありません。'],['night','日が暮れると、スポットライトがいっそう明るくかがやきます。']]},
       stadium:{t:'スタジアム',l:[['!冬','赤いトラックに芝のピッチ、町じまんのスタジアムです。'],['冬','冬の季節は、大きな白いドームに早変わり。'],['冬&!night','雪にまけず、今日も試合がひらかれます。'],['冬&night','夜になると、ドームのすそにぐるりと明かりがともります。'],['!lit&!冬','スコアボードのボールのマークが、次の試合を待っています。'],['lit&!冬','試合のあとのスタジアム。照明が消えるまで、もう少しだけ明るいままです。']]},
       tower:{t:'展望タワー',l:['赤と白の鉄塔は、町のシンボル。','てっぺんの丸い展望デッキからは、町も海も山も、ぜんぶ見わたせます。',['春','春には足もとの広場で、桜が満開になります。'],['lit','夜はてっぺんの赤いライトが、空の上でまたたいています。']]},
@@ -10684,7 +10700,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
     const rxGone=m=>{m.parent&&m.parent.remove(m);m.dispose();m.material.dispose()};/* an instanced mesh of ours (its geometry is shared, kept) */
     /* ブランコ: the park's swing set (two seats on one bar) or a 児童公園's: a tap pushes the seat nearest it: each push adds .3 rad to its swing, up to 1.2 rad, the way it is going; [swingmax] left alone it dies down slowly and stops. The other seat goes on as it was (later_list 377; [swingpush]) */
     function rxSwing(lp){let S=[],bd=1e9;world.traverse(o=>{if(o.userData.swing&&o.visible){const p=rxWP(o),d=Math.hypot(p.x-lp.x,p.z-lp.z);if(d<(o.userData.swing===1?.42:.2)&&lp.y>p.y-.6&&d<bd){bd=d;S=[o]}}});
-      S.forEach(o=>{const w=o.userData.swing===1?2.2:3;rxGo(o,()=>{const s=rxSpring(w,3.5);return {f:dt=>{const on=s.step(dt);rx(o,'rotation','x',on?s.x:0);return on},s,end:()=>rx(o,'rotation','x',0)}},e=>e.s.kick(Math.min(1.2,Math.hypot(e.s.x,e.s.v/w)+.3)))});return S}
+      S.forEach(o=>{/* [swinghigh] the seat a child rides is pushed higher in the child's own swing */if(o.userData.kick){o.userData.kick();return}const w=o.userData.swing===1?2.2:3;rxGo(o,()=>{const s=rxSpring(w,3.5);return {f:dt=>{const on=s.step(dt);rx(o,'rotation','x',on?s.x:0);return on},s,end:()=>rx(o,'rotation','x',0)}},e=>e.s.kick(Math.min(1.2,Math.hypot(e.s.x,e.s.v/w)+.3)))});return S}
     /* 船: the boat rolls and pitches and settles; three rings of ripples spread on the water round it */
     const RXRG=new THREE.RingGeometry(.9,1,40).rotateX(-Math.PI/2);
     function rxBoat(b){const big=!!(b.userData.yakata||b.userData.barge);
@@ -10992,6 +11008,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       if(k==='birds'&&f.pt){const B=rxBirds(world.worldToLocal(f.pt().clone()));return B?{bb:rxBB(B)}:null}
       if(k==='fireworks'){const b=rxShell();return b?{bb:rxFW(b)}:null}
       const i=f.i;if(!i)return null;const up=[];for(let q=i.object;q&&q!==world;q=q.parent)up.push(q);const top=up[up.length-1],lp=rxWL(i.point);
+      /* [swinghigh] a tap on the swing a child rides, or on the child on it (whose card opens all the same), pushes that swing */{const ws=up.find(q=>q.userData.kick);if(ws){ws.userData.kick();if(k!=='person')return {bb:rxBB([ws])}}}
       const b=up.find(q=>q.userData.boat||q.userData.yakata||q.userData.barge);if(b){rxBoat(b);if(b.userData.yakata)rxLanterns(b);if(b.userData.barge&&night)rxShell();return {bb:b.userData.barge&&night?rxFW(b):rxBB([b])}}
       /* [monktap] a tap on the bell's monk rings the bell */const mo=up.find(q=>q.userData.bellOf);if(mo){const bg=mo.userData.bellOf;rxBell(bg);return {bb:rxBB([bg,bg.userData.sk,mo])}}
       const A=up.find(q=>q.userData.sp);if(A&&rxAnimal(A))return {bb:rxBB([A])};
