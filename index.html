@@ -6645,7 +6645,13 @@ const RFend=(xe,sg)=>{const xm=xe-sg*.055,xi=xm-sg*.03,mz=TZ-.2,gy=x=>Math.abs(x
             const bx=[.5,-.5,.3,-.3,.7,-.7].find(v=>ob.every(o=>o<v-.27||o>v+.08))??.5;stop(bx,zp,yp);bench(bx-.14,zk+.03,yp);wait(bx-.04,zk+.075,yp,'#f08c3a')}
           else if(!zk){/* no street found in front: the stop stays on the forecourt */stop(.4,.78,.042);bench(.26,.8,.042)}
           if(sq&&!false){/* the forecourt cell becomes a small station square (駅前広場): paved flush with the street's pavement, two raised beds with a tree each, benches facing the walk down the middle */
-            B(2,.035,1.04,pave,0,0,1.48,{},false);[-1,1].forEach(s=>{B(.46,.03,.46,'#cfc6b6',s*.62,.035,1.5);B(.42,.029,.42,grass,s*.62,.04,1.5,{},false);tree(s*.62,1.5,.4);benchZ(s*.31,1.5,.035)})}
+            B(2,.035,1.04,pave,0,0,1.48,{},false);
+            /* [stationstair] no bed under a flight of steps: FL, every town flight's plan (lsR, cheeks included) in the station's frame. On a side one lands on, a narrower bed either side of it
+               (3 cm clear of the cheeks, at most .3 deep, none in a strip under .16), its tree toward the walk, and the bench at the front of the first of them instead of the flight's foot */
+            const bed=(px,pz,d)=>{B(.46,.03,d,'#cfc6b6',px,.035,pz);B(.42,.029,d-.04,grass,px,.04,pz,{},false)},FL=LSTAIR.map(f=>{const R=lsR(f),P=[[R[0],R[2]],[R[1],R[3]]].map(([u,w])=>{const dx=u-N/2-x,dz=w-N/2-z;return [dx*Math.cos(face)-dz*Math.sin(face),dx*Math.sin(face)+dz*Math.cos(face)]});
+              return [Math.min(P[0][0],P[1][0]),Math.max(P[0][0],P[1][0]),Math.min(P[0][1],P[1][1]),Math.max(P[0][1],P[1][1])]});
+            [-1,1].forEach(s=>{const F=FL.find(R=>R[0]<s*.62+.26&&R[1]>s*.62-.26&&R[2]<1.76&&R[3]>1.24);if(!F){bed(s*.62,1.5,.46);tree(s*.62,1.5,.4);benchZ(s*.31,1.5,.035);return}
+              let nb=0;[[1.04,F[2]-.03,1],[F[3]+.03,1.96,0]].forEach(([z0,z1,nr])=>{const d=Math.min(z1-z0,.3);if(d<.16)return;const zc=nr?z1-d/2:z0+d/2;bed(s*.62,zc,d);tree(s*.51,zc,.4);if(!nb++)benchZ(s*.31,zc,.035)})})}
           if(sq&&false){/* the forecourt cell becomes a station rotary (駅前ロータリー): a U-shaped drive off the street (driveway crossings over its pavement), a bus bay and a taxi bay along the station's pavement, a zebra crossing to the island in the middle, whose walk leads on to the street's pavement */
             const asp=winter?'#cdd3d8':'#74777d',kb='#dcdcd8',X0=.56,X1=.82,wedge=(x0,x1,z0,z1,ya,yb)=>{const s=new THREE.Shape([[z0,0],[z1,0],[z1,yb],[z0,ya]].filter(([u,v],k)=>k<2||v>0).map(([u,v])=>new THREE.Vector2(u,v))),e=new THREE.ExtrudeGeometry(s,{depth:x1-x0,bevelEnabled:false});e.rotateY(-Math.PI/2);add(e,asp,x1,0,0,{},false)};
             B(2,.035,.2,kb,0,0,1.06,{},false);[-1,1].forEach(s=>B(1-X1,.035,.84,kb,s*(1+X1)/2,0,1.58,{},false));B(2*X0,.035,.58,kb,0,0,1.71,{},false);
