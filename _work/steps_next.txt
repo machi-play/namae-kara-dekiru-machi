@@ -136,3 +136,4 @@ fullmoon fullmoon/fix_fullmoon.py --variant 3
 edgelamp edgelamp/fix_edgelamp.py
 tunnelwalk tunnelwalk/fix_tunnelwalk2.py
 halldoor halldoor/fix_halldoor.py --glow 1
+swinghigh swinghigh/fix_swinghigh.py

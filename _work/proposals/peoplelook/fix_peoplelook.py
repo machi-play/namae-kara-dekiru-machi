@@ -80,6 +80,8 @@ def edits():
               [("mat(c)", "pM(c)"), ("new THREE.CapsuleGeometry(r,l,2,7)", "pG('kd'+r+'|'+l,()=>new THREE.CapsuleGeometry(r,l,2,8))")]))
     E.append(("M(SPH(.0175,12,10),SKIN,B).position.y=.055;", [("SPH(.0175,12,10)", "pG('kdh',()=>new THREE.SphereGeometry(.0175,20,11))")]))
     E.append(("ft:two(()=>M(new THREE.BoxGeometry(.009,.006,.016),winter?'#5a4636':'#f4f4f0'))", [("new THREE.BoxGeometry(.009,.006,.016)", "pG('kdf',()=>pFoot(.0045,.006,.008,0,-.003,0))")]))
+    # their hair: as many sides as the head under it, so the head no longer shows through between the hair's facets
+    E.append(("const h=M(new THREE.SphereGeometry(.0181,14,8,0,Math.PI*2,0,Math.PI*.56),'#2b2420',B);", [("new THREE.SphereGeometry(.0181,14,8,0,Math.PI*2,0,Math.PI*.56)", "pG('kdr',()=>new THREE.SphereGeometry(.0181,20,8,0,Math.PI*2,0,Math.PI*.56))")]))
     # the parent on the park's bench
     E.append(("const yb=b.position.y+.054," + LG + ",L=yb-(ty+g)+.012*sc;", [(LG, LGN)]))
     E.append(("const th=new THREE.Mesh(new THREE.CylinderGeometry(.012*sc,.012*sc,.055*sc,6).rotateX(Math.PI/2),lg);th.position.set(e*.014*sc,.012*sc,.022*sc);const sh=new THREE.Mesh(new THREE.CylinderGeometry(.011*sc,.012*sc,L,6),lg);",

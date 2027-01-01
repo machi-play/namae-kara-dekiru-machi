@@ -7,11 +7,12 @@ first two landmarks when the town was made, and any walker passing a footpath's 
 (児童公園, the small street-lot park, was already empty at night: its children and the parent on its bench are made by day only.)
 
 What the fix does, at night only (morning, day and dusk are as they were):
-  - a park's footpath is marked shut (parks: the landmarks 'park' 子どもが遊ぶ公園 and 'lookout' 見晴らし公園);
+  - the footpath of the landmark 'park' (子どもが遊ぶ公園) is marked shut. (見晴らし公園, 'lookout', has no footpath of the walkers' net: it faces its gate
+    with no forecourt, faceOf gives d 0, so nobody walks into it at any hour and there is nothing to shut);
   - a walker at the foot of a shut footpath does not turn up it: it walks on along the pavement or over a crossing, as it does the other six times in ten;
   - the visitor that would have started on a shut footpath starts out of sight instead and comes into the streets the way anyone who has been away does
     (out of a front door, or fading in a few steps from a corner), so the town has as many people as before.
-Other landmarks' footpaths (temple, castle, fountain square, heart square, zoo, ...) are left open.
+Other landmarks' footpaths (temple, castle, fountain square, zoo, ...) are left open.
 No draw is added, removed or reordered: the visitor is made with the same draws, and the walker's draw for "turn up the footpath?" is still taken before the
 footpath is refused. (After the first refusal the walkers' own stream goes on differently, as it does whenever a walker takes another way; it is read by nothing else.)
 Each anchor must be found exactly once, or the script stops and names it.
@@ -21,7 +22,7 @@ MAIN = '/home/user/name-town'
 REPL = [
     # a park's footpath is shut at night
     ("SG.push({p:al?[x+e,z]:[x,z+e],q:a.W(uc,a.fp),k:'l',c:r,lot:a})});",
-     "SG.push({p:al?[x+e,z]:[x,z+e],q:a.W(uc,a.fp),k:'l',c:r,lot:a,/* [parknight] shut: nobody goes into a park at night */shut:night&&['park','lookout'].includes(a.R.lm)})});"),
+     "SG.push({p:al?[x+e,z]:[x,z+e],q:a.W(uc,a.fp),k:'l',c:r,lot:a,/* [parknight] shut: nobody goes into a park at night */shut:night&&a.R.lm==='park'})});"),
     # the visitor of a shut footpath starts away
     ("WS.filter(s=>s.k==='l').slice(0,2).forEach(l=>{const o=dress();const w=add(l,l.len*.3,1,fig(o.coat?CW[Math.floor(R()*CW.length)]:CC[Math.floor(R()*CC.length)],.76+R()*.08,o),(.1275+R()*.0375)/1000);w.wide=o.hat||o.umb;});",
      "WS.filter(s=>s.k==='l').slice(0,2).forEach(l=>{const o=dress();const w=add(l,l.len*.3,1,fig(o.coat?CW[Math.floor(R()*CW.length)]:CC[Math.floor(R()*CC.length)],.76+R()*.08,o),(.1275+R()*.0375)/1000);w.wide=o.hat||o.umb;"

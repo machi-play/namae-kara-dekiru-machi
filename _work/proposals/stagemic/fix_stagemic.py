@@ -9,16 +9,17 @@ the band's merged meshes (one mesh per finish):
   body   a matte near-black handle .030 long tapering .0052 -> .0034, a wider collar under the head, a chrome
          plug end; tilted up at the singer's mouth (head at height .336, 5 mm clear of the singer's head)
   clip   a dark sleeve round the handle on a short neck
-  stand  --variant 1: a straight silver pole in two tubes with a dark clutch, on a round weighted base (r .03)
-         --variant 2: a tripod (as the drum stands) with a boom arm rising to the clip, a counterweight behind
-  cable  a thin dark lead from the plug end down the pole and across the deck to the amp at the back left
+  stand  a straight silver pole in two tubes with a dark clutch, on a round weighted base (r .03)
+No lead: the microphone ends in its plug end (a wireless one). The guitar-amp-like box behind the singer (back
+left, x -.5) goes too; its twin at the back right, behind the keys player, stays. The two were one plain pair of
+boxes drawn after the band's block; nothing else was attached to them (no lead, no tap text, no catalog entry).
 Everything stands on the deck (top .18); nothing touches the singer (feet end at z -.608, the base at -.583),
-the drum kit (nearest stand foot x -.176) or the amps. No light added, no random draw added, removed or moved.
-Usage: fix_stagemic.py --src IN (--check | -o OUT) [--variant 1|2]"""
+or the drum kit (nearest stand foot x -.176). No light added, no random draw added, removed or moved.
+Usage: fix_stagemic.py --src IN (--check | -o OUT)"""
 import argparse, os, sys
 # 1. a finish for the microphone's dark parts: matte, smooth
 A1 = "wood:['#c99a5b',{}]},"
-B1 = "wood:['#c99a5b',{}],mic:['#25272d',{roughness:.7,flatShading:false}]/* [stagemic] the microphone's handle, clip and lead: matte near-black */},"
+B1 = "wood:['#c99a5b',{}],mic:['#25272d',{roughness:.7,flatShading:false}]/* [stagemic] the microphone's handle, clip and stand foot: matte near-black */},"
 # 2. the microphone, built before the finishes are merged
 A2 = "\n          KM.forEach((gs,k)=>add(BGU.mergeGeometries(gs),FIN[k][0],0,0,0,FIN[k][1],FIN[k][2]!==false));"
 HEAD = """
@@ -32,29 +33,22 @@ HEAD = """
           add(new THREE.SphereGeometry(.0085,14,10).scale(1,.92,1).translate(0,.0205,0).applyMatrix4(MM),mesh,0,0,0);mq('chrome',new THREE.TorusGeometry(.0084,.0009,4,14).rotateX(Math.PI/2).translate(0,.0205,0));
           mq('mic',new THREE.CylinderGeometry(.0066,.0052,.003,10).translate(0,.0135,0));mq('mic',new THREE.CylinderGeometry(.0052,.0034,.03,10).translate(0,-.003,0));
           mq('chrome',new THREE.CylinderGeometry(.0028,.0028,.003,8).translate(0,-.0195,0));mq('mic',new THREE.CylinderGeometry(.0058,.0058,.008,10).translate(0,-.006,0));"""
-STAND = {
- 1: """
+STAND = """
           /* the stand: a straight pole in two tubes with a clutch between them, on a round weighted base lying on the deck; a short neck up to the clip */
           const ZP=-.553;put('stand',rodG([MX,F0+.005,ZP],[MX,.268,ZP],.0032,8));put('stand',rodG([MX,.268,ZP],[MX,.307,ZP],.0022,8));put('mic',new THREE.CylinderGeometry(.0046,.0046,.009,10).translate(MX,.266,ZP));
-          put('mic',rodG([MX,.305,ZP],[MX,.3196,-.5557],.0026));put('mic',new THREE.CylinderGeometry(.03,.03,.003,18).translate(MX,F0+.0015,ZP));put('mic',new THREE.CylinderGeometry(.006,.02,.005,12).translate(MX,F0+.0055,ZP));""",
- 2: """
-          /* the stand: a tripod like the drum stands', a boom arm through a clamp at its top rising to the clip, a counterweight on the arm's back end; a short neck up to the clip */
-          const ZP=-.518;tri(MX,ZP,.294,Math.PI/2,.036);put('mic',new THREE.CylinderGeometry(.0046,.0046,.008,10).translate(MX,.296,ZP));
-          put('stand',rodG([MX,.2881,-.488],[MX,.306,-.556],.002));put('mic',rodG([MX,.2881,-.488],[MX,.2913,-.5],.0042,8));put('mic',rodG([MX,.306,-.556],[MX,.3196,-.5557],.0026));""",
-}
-CABLE = """
-          /* the lead: from the plug end down beside the pole, off the stand's foot and across the deck to the amp at the back left */
-          [[MX+.003,.3102,-.544],[MX+.008,.27,ZP+.006],[MX+.008,F0+.016,ZP+.007],[MX-.032,F0+.0015,ZP+.032],[-.47,F0+.0015,-.56],[-.49,F0+.0015,-.754]].forEach((p,i,a)=>{if(i)put('mic',rodG(a[i-1],p,.0013,5))});"""
+          put('mic',rodG([MX,.305,ZP],[MX,.3196,-.5557],.0026));put('mic',new THREE.CylinderGeometry(.03,.03,.003,18).translate(MX,F0+.0015,ZP));put('mic',new THREE.CylinderGeometry(.006,.02,.005,12).translate(MX,F0+.0055,ZP));"""
 # 3. the old ball on a bent rod goes
+A4 = "          [-.5,.5].forEach(ax=>{B(.14,.12,.08,'#26282e',ax,.18,-.8);B(.11,.07,.004,'#3a3d45',ax,.2,-.758,{},false)});"
+B4 = "          /* [stagemic] one amp, behind the keys player (the one behind the singer is gone) */B(.14,.12,.08,'#26282e',.5,.18,-.8);B(.11,.07,.004,'#3a3d45',.5,.2,-.758,{},false);"
 A3 = "          rod(-.3,.18,-.5,-.3,.33,-.5,.004,'#2b2e36');rod(-.3,.33,-.5,-.3,.35,-.54,.004,'#2b2e36');add(SPH(.012,10,8),'#9aa0a8',-.3,.355,-.545);CY(.03,.03,.006,10,'#2b2e36',-.3,.18,-.5);\n"
 def main():
     p = argparse.ArgumentParser(); p.add_argument('--src', required=True)
-    p.add_argument('--check', action='store_true'); p.add_argument('-o'); p.add_argument('--variant', type=int, choices=[1, 2], default=1)
+    p.add_argument('--check', action='store_true'); p.add_argument('-o')
     a = p.parse_args(); t = open(a.src, encoding='utf-8').read()
-    for x in (A1, A2, A3):
+    for x in (A1, A2, A3, A4):
         if t.count(x) != 1: sys.exit('anchor x%d: %s' % (t.count(x), x[:50]))
     if a.check: print('ok'); return
     if not a.o or os.path.abspath(a.o).startswith('/home/user/name-town'): sys.exit('give -o outside the main folder')
-    t = t.replace(A1, B1).replace(A2, HEAD + STAND[a.variant] + CABLE + A2).replace(A3, '')
+    t = t.replace(A1, B1).replace(A2, HEAD + STAND + A2).replace(A3, '').replace(A4, B4)
     open(a.o, 'w', encoding='utf-8').write(t); print('ok')
 main()
