@@ -79,7 +79,12 @@ def edits():
     E.append(("kid=col=>{const K=new THREE.Group();K.userData.person=1;const M=(geo,c,p=K)=>{const m=new THREE.Mesh(geo,mat(c));m.castShadow=true;p.add(m);return m},\n            cap=(r,l,c,p)=>M(new THREE.CapsuleGeometry(r,l,2,7),c,p),",
               [("mat(c)", "pM(c)"), ("new THREE.CapsuleGeometry(r,l,2,7)", "pG('kd'+r+'|'+l,()=>new THREE.CapsuleGeometry(r,l,2,8))")]))
     E.append(("M(SPH(.0175,12,10),SKIN,B).position.y=.055;", [("SPH(.0175,12,10)", "pG('kdh',()=>new THREE.SphereGeometry(.0175,20,11))")]))
-    E.append(("ft:two(()=>M(new THREE.BoxGeometry(.009,.006,.016),winter?'#5a4636':'#f4f4f0'))", [("new THREE.BoxGeometry(.009,.006,.016)", "pG('kdf',()=>pFoot(.0045,.006,.008,0,-.003,0))")]))
+    # their shins: slimmer at the ankle (3.4 mm, the knee end as before), so the shin's round end stays inside the shoe and never shows through its sole
+    # (as a capsule of 5.3 mm it came out under and beside the 6 mm shoe: a patch of the trousers' colour on the sole, seen from below on the swing)
+    E.append(("sh:two(()=>cap(.0053,.0165,sl?SKIN:pa))", [("cap(.0053,.0165,sl?SKIN:pa)", "M(pG('kds',()=>new THREE.LatheGeometry([...Array(8)].map((_,i)=>{const t=(i<4?i-3:i-4)*Math.PI/6,r=i<4?.0053:.0034;return new THREE.Vector2(r*Math.cos(t),(i<4?-1:1)*.00825+r*Math.sin(t))}),8)),sl?SKIN:pa)")]))
+    # their shoes: rounded, inside the old box's bounds; the trousers' colour as everyone's (winter boots stay brown; under summer's bare shins the white shoes stay)
+    E.append(("ft:two(()=>M(new THREE.BoxGeometry(.009,.006,.016),winter?'#5a4636':'#f4f4f0'))",
+              [("new THREE.BoxGeometry(.009,.006,.016)", "pG('kdf',()=>pFoot(.0045,.006,.008,0,-.003,0))"), ("winter?'#5a4636':'#f4f4f0'", "winter?'#5a4636':sl?'#f4f4f0':pa")]))
     # their hair: as many sides as the head under it, so the head no longer shows through between the hair's facets
     E.append(("const h=M(new THREE.SphereGeometry(.0181,14,8,0,Math.PI*2,0,Math.PI*.56),'#2b2420',B);", [("new THREE.SphereGeometry(.0181,14,8,0,Math.PI*2,0,Math.PI*.56)", "pG('kdr',()=>new THREE.SphereGeometry(.0181,20,8,0,Math.PI*2,0,Math.PI*.56))")]))
     # the parent on the park's bench

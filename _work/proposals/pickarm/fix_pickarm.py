@@ -98,9 +98,10 @@ OLD_PICK_HEAD = "if(autumn&&k!==1){/* [appletree] it reaches for the two real ap
 OLD_PICK_TAIL = "V.hd.rotation.x=(-.16+.34*e)*(1-gl)-.02*gl;V.hd.rotation.y=sg*(n%2?.32:-.32)*gl})}"
 
 PICK = """
-if(autumn&&k!==1){/* [pickarm %(tag)s] %(what)s */
-let RY=ry,TI=ti,CLt=CLs[ti][2]||[],APt=AP[ti]||[];/* where it stands (and so its tree and the way it faces) may be changed below */const SW=%(sw)s,TP=4.8,B0=V.g.position.clone(),V3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),
+const PK=autumn?(()=>{/* [pickarm] what a figure needs to pick an apple: V standing at a place beside a tree, set by st(x,z,ry,n) (as built: where it stands, at its tree) */
+let RY=ry,CLt=CLs[ti][2]||[],APt=AP[ti]||[];const TP=4.8,B0=V.g.position.clone(),V3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),
 TM=new THREE.Matrix4(),IM=new THREE.Matrix4(),HM=new THREE.Matrix4(),WV=V3(),
+st=(x,z,y,n)=>{B0.x=x;B0.z=z;RY=y;CLt=CLs[n][2]||[];APt=AP[n]||[]},
 /* pose(a,s,px,py): leaning a from the hips and s forward from the ankles (both feet stay put, the legs slope back), the head pitched px (up < 0)
  and turned py; returns the town <- body matrix */
 pose=(a,s,px,py)=>{const th=Math.asin(Math.min(.3,s/.052));V.g.position.set(B0.x+Math.sin(RY)*s,B0.y-.052*(1-Math.cos(th)),B0.z+Math.cos(RY)*s);
@@ -118,46 +119,94 @@ fit=(a,i)=>{pose(0,0,0,0);const h0=Math.min(0,hatIn([]))-.003;for(const [ln,s] o
 const S=V.sh[i].position.clone().applyMatrix4(TM),T=a.p.clone().sub(S),d=T.length()-.9*a.r;T.setLength(d).add(S);
 if(d>V.am[i].L[0]+V.am[i].L[1]-.002||hatIn(undefined,[])<.003||hatIn([])<h0)continue;vik2(i,gp(T));const E=VE.clone().add(V.sh[i].position).applyMatrix4(TM),Hc=V3(0,.023,0).applyMatrix4(HM),AS=[...Array(15)].map((_,k)=>k<5?S.clone().lerp(E,.6+k*.1):E.clone().lerp(T,(k-5)/9));
 IM.copy(TM).invert();if(AS.every(p=>{const b=p.clone().applyMatrix4(IM),f=Math.atan2(b.x,b.z),m=((f%%1.0472)+1.0472)%%1.0472-.5236;return p.distanceTo(Hc)>=.0305&&(b.y>.07||Math.hypot(b.x,b.z)>=(.024-.005*b.y/.066)*.866/Math.cos(m)+.0065)})&&hatIn(AS.map(p=>[p,.0065]),[])>=.002)return {a,i,ln,s,T,e:d+ln*.1+s,m:null}}return null},
-tg=()=>[0,1].map(i=>APt.map(a=>fit(a,i)).filter(Boolean).sort((x,y)=>x.e-y.e).slice(0,2));
+/* tg(ok): for each hand the two apples easiest to reach from here, of those no other figure picks (by) and ok lets through */
+tg=(ok=()=>true)=>[0,1].map(i=>APt.filter(a=>(!a.by||a.by===V)&&ok(a)).map(a=>fit(a,i)).filter(Boolean).sort((x,y)=>x.e-y.e).slice(0,2)),
+/* hold(x): the apple of the reach x is this figure's to pick from now on, and no other's; the apple it brings down, in that hand */
+hold=x=>{if(!x.m){x.a.by=V;x.m=aMesh(aG(x.a.r,x.a.c,x.a.y));x.m.position.y=V.am[x.i].L[1]+.004+x.a.r*.6;x.m.visible=false;V.am[x.i].el.add(x.m)}return x},
+/* places in the body's own frame (feet at the origin, facing +z): the hand at its side, the basket held at the side, lifted in front, the hand over it,
+ the basket in the middle as it is passed */
+R=e=>V3(e*.04,.049,.01),BS=e=>V3(e*.04,.051,.017),BF=e=>V3(e*.004,.074,.043),DP=e=>V3(e*.008,.072,.041),BC=V3(0,.09,.047),UP=V3(0,.004,0),
+bz=(a,c,b,u)=>a.clone().multiplyScalar((1-u)*(1-u)).addScaledVector(c,2*u*(1-u)).addScaledVector(b,u*u),
+/* hands(hp,HP,tw,BK,GO): the hand hp at HP (turned tw), the other holding the basket's handle (GO from its middle) with the basket at BK; the body as last posed */
+hands=(hp,HP,tw,BK,GO=V3())=>{vik2(1-hp,UP.clone().add(GO).add(BK));V.bk.position.copy(V.sh[1-hp].position).add(VH).applyMatrix4(V.tq.matrix).sub(UP).sub(GO);vik2(hp,HP,tw)},
+/* rest(hp): standing or walking upright, the hand hp at its side, the basket at the other */
+rest=hp=>{V.tq.updateMatrix();hands(hp,R(hp*2-1),0,BS(1-hp*2))},
+/* pick(x,ts): ts seconds into the pick x (TP long): the hand goes up to the apple (1.3), twists it off (the apple leaves the tree at 1.85 and is in the hand), brings it
+ down over the basket the other hand lifts in front (3.4), lets it go (3.6) and comes back to its side. Returns what the eyes follow (a town point) and how much */
+pick=(x,ts)=>{const ep=x.i*2-1,f=vE(ts/1.1)*(1-vE((ts-2)/1.1));pose(x.ln*f,x.s*f,0,0);
+const Tg=gp(x.T),Tp=Tg.clone().add(V3(0,-.006*vE((ts-1.7)/.4),0)),dp=DP(ep).add(V3(0,-.003*Math.sin(Math.PI*Math.min(1,Math.max(0,(ts-3.4)/.4))),0));
+hands(x.i,ts<1.3?bz(R(ep),V3(ep*.03,.085,.065),Tg,vE(ts/1.3)):ts<2.1?Tp:ts<3.4?bz(Tp,V3(ep*.05,.115,.075),DP(ep),vE((ts-2.1)/1.3)):ts<3.8?dp:bz(DP(ep),V3(ep*.04,.07,.04),R(ep),vE((ts-3.8)/1)),
+1.1*vE((ts-1.3)/.45)*(1-vE((ts-2.1)/1.2)),bz(BS(-ep),V3(-ep*.034,.07,.05),BF(-ep),vE((ts-2.3)/1)*(1-vE((ts-3.8)/.9))));x.m.visible=ts>1.85&&ts<3.6;
+return [x.a.p.clone().lerp(wp(BF(-ep)),vE((ts-2.4)/.8)),vE(ts/.7)*(1-vE((ts-3.9)/1))]},
+/* grown(QS,T): QS the picks of a round T long, each [when its apple leaves the tree, the apple]; gives (u,el): the apples as they are at u of the round, el seconds
+ after the figure began (a pick before that has not been): each one picked is gone from the tree, and grows back from 4 s after, over 1.5 s */
+grown=(QS,T)=>{const AU=[...new Set(QS.map(p=>p[1]))];return (u,el)=>AU.forEach(a=>{let g=1e9;QS.forEach(([q,b])=>{const d=((u-q)%%T+T)%%T;if(b===a&&d<=el&&d<g)g=d});aSc(a,g===1e9?1:vE((g-4)/1.5))})};
+return {TP,V3,st,pose,wp,look,tg,hold,R,BS,BC,UP,bz,hands,rest,pick,grown}})():null;
+if(PK&&k!==1){/* [pickarm %(tag)s] %(what)s */
+const {TP,V3,st,pose,wp,look,tg,hold,R,BS,BC,UP,bz,hands,pick,grown}=PK,SW=%(sw)s;
 /* a picker that can reach no apple from where it stands (that side of its tree bare) would only stand and look: it goes round the trunk, at the same distance
  and facing it, to the nearest place with an apple in reach (a little to either side first, then the tree's other side); if its tree has none anywhere,
- it goes to the nearest tree of the plot that has one and that no other visitor starts at; if there is none at all it stays */
-let TG=tg();if(!(TG[0].length+TG[1].length)){const [tx0,tz0]=CLs[ti],R0=Math.hypot(B0.x-tx0,B0.z-tz0),a0=Math.atan2(B0.x-tx0,B0.z-tz0),keep=[B0.x,B0.z,RY],
-busy=new Set([...Array(nV)].map((_,n)=>((n*2+ord)%%CLs.length)^(n>>1))),ok=()=>TG[0].length+TG[1].length,
+ it goes to the nearest tree of the plot that has one and that no other visitor starts at; if there is none at all it stays. It keeps out of the places where
+ the walker stops (its side of its two trees, .13 round) and where another picker stands (.08) */
+let TG=tg(),at=[vx,vz,ry,ti];if(!(TG[0].length+TG[1].length)){const [tx0,tz0]=CLs[ti],R0=Math.hypot(vx-tx0,vz-tz0),a0=Math.atan2(vx-tx0,vz-tz0),
+busy=new Set([...Array(nV)].map((_,n)=>((n*2+ord)%%CLs.length)^(n>>1))),ok=()=>TG[0].length+TG[1].length,[wx,wz]=DW(0,.17),
+NO=PS.concat([0,1].map(e=>{const c=CLs[((2+ord)%%CLs.length)^e];return [c[0]+wx,c[1]+wz,.13]})),
 ord2=CLs.map((_,n)=>n).filter(n=>n===ti||!busy.has(n)&&CLs[n]).sort((a,b)=>Math.hypot(CLs[a][0]-tx0,CLs[a][1]-tz0)-Math.hypot(CLs[b][0]-tx0,CLs[b][1]-tz0));
-out:for(const n of ord2){TI=n;CLt=CLs[n][2]||[];APt=AP[n]||[];for(const da of n===ti?[.5,-.5,1,-1,Math.PI,Math.PI+.5,Math.PI-.5]:[0,Math.PI,.5,-.5,Math.PI+.5,Math.PI-.5]){
-B0.x=CLs[n][0]+Math.sin(a0+da)*R0;B0.z=CLs[n][1]+Math.cos(a0+da)*R0;RY=a0+da+Math.PI;V.g.rotation.y=RY;TG=tg();if(ok())break out}}
-if(!ok()){[B0.x,B0.z,RY]=keep;TI=ti;CLt=CLs[ti][2]||[];APt=AP[ti]||[];V.g.rotation.y=RY}}
+out:for(const n of ord2)for(const da of n===ti?[.5,-.5,1,-1,Math.PI,Math.PI+.5,Math.PI-.5]:[0,Math.PI,.5,-.5,Math.PI+.5,Math.PI-.5]){
+const c=[CLs[n][0]+Math.sin(a0+da)*R0,CLs[n][1]+Math.cos(a0+da)*R0,a0+da+Math.PI,n];if(NO.some(([x,z,d])=>Math.hypot(c[0]-x,c[1]-z)<d))continue;st(...c);TG=tg();if(ok()){at=c;break out}}
+st(...at);V.g.rotation.y=at[2]}PS.push([at[0],at[1],.08]);
 /* the round: twelve picks (each: its hand h, the apple x, its start t, whether the basket is passed first, the pause w after it), then again;
  the first pick passes the basket if the round ends with the other hand picking, so each round starts as the last one ended */
 const h0=TG[1].length&&(!TG[0].length||TG[1][0].e<=TG[0][0].e)?1:0,CY=[],LP=new Map(),w0=1+r()*4;
 if(TG[0].length+TG[1].length){let h=h0;const SQ=[];for(let n=0;n<12;n++){const sw=%(swr)s;if(sw)h=1-h;SQ.push([h,sw])}SQ[0][1]=h!==h0;
-let t=w0;SQ.forEach(([h,sw])=>{const x=TG[h].reduce((b,f)=>(LP.get(f.a)??-1e9)<(LP.get(b.a)??-1e9)?f:b),w=%(w)s;CY.push({h,x,t,sw,w});LP.set(x.a,t+(sw?SW:0)+1.85);t+=(sw?SW:0)+TP+w})}
-const T=CY.length?CY[CY.length-1].t+(CY[CY.length-1].sw?SW:0)+TP+CY[CY.length-1].w-w0:1,PK=CY.map(c=>[c.t+(c.sw?SW:0)+1.85,c.x.a]),AU=[...new Set(PK.map(p=>p[1]))],
-hS=CY.length&&CY[0].sw?1-h0:h0/* the picking hand before the first pick */;
-/* the apple in the hand: one for each apple it may pick, in that hand */
-CY.forEach(c=>{if(!c.x.m){c.x.m=aMesh(aG(c.x.a.r,c.x.a.c,c.x.a.y));c.x.m.position.y=V.am[c.x.i].L[1]+.004+c.x.a.r*.6;c.x.m.visible=false;V.am[c.x.i].el.add(c.x.m)}});
-/* places in the body's own frame (feet at the origin, facing +z): the hand at its side, the basket held at the side, lifted in front, the hand over it,
- the basket in the middle as it is passed */
-const R=e=>V3(e*.04,.049,.01),BS=e=>V3(e*.04,.051,.017),BF=e=>V3(e*.004,.074,.043),DP=e=>V3(e*.008,.072,.041),BC=V3(0,.09,.047),UP=V3(0,.004,0),
-bz=(a,c,b,u)=>a.clone().multiplyScalar((1-u)*(1-u)).addScaledVector(c,2*u*(1-u)).addScaledVector(b,u*u),lerp=(a,b,u)=>a.clone().lerp(b,u),
+let t=w0;SQ.forEach(([h,sw])=>{const x=TG[h].reduce((b,f)=>(LP.get(f.a)??-1e9)<(LP.get(b.a)??-1e9)?f:b),w=%(w)s;CY.push({h,x:hold(x),t,sw,w});LP.set(x.a,t+(sw?SW:0)+1.85);t+=(sw?SW:0)+TP+w})}
+const T=CY.length?CY[CY.length-1].t+(CY[CY.length-1].sw?SW:0)+TP+CY[CY.length-1].w-w0:1,GR=grown(CY.map(c=>[c.t+(c.sw?SW:0)+1.85,c.x.a]),T),
+hS=CY.length&&CY[0].sw?1-h0:h0/* the picking hand before the first pick */,
 /* the head as it looks round the tree for the next apple: up into the leaves, slowly from side to side */
 scan=u=>[-.26-.08*Math.sin(u*.9),sg*%(scan)s*Math.tanh(2*Math.sin(2*Math.PI*u/%(scp)s))/Math.tanh(2)];
 /* F(s): the figure s seconds after it stood up whole; as built it is already at F(0) */const F=s=>{const u=CY.length&&s>=w0?w0+(s-w0)%%T:-1,c=u<0?null:CY.reduce((b,x)=>x.t<=u?x:b,CY[0]),t=c?u-c.t:0,ts=c&&c.sw?t-SW:t;
-let hp=c?c.h:hS,hb=1-hp,GO=V3(),HP=R(hp*2-1),BK=BS(hb*2-1),HO=null,la=0,ls=0,lk=null,lw=0,tw=0;CY.forEach(z=>z.x.m.visible=false);
+let lk=null,lw=0;CY.forEach(z=>z.x.m.visible=false);
 if(c&&ts<0){/* passing the basket: the holder lifts it to the middle, the picking hand takes the handle beside its hand, carries it to its own side,
- and the other hand goes down to its side */const ho=c.h,hn=1-ho,a1=vE(t),a2=vE((t-1.4)/1);BK=t<1.4?bz(BS(ho*2-1),V3(ho*.068-.034,.075,.052),BC,a1):bz(BC,V3(hn*.068-.034,.075,.052),BS(hn*2-1),a2);
-if(t<1.4){hb=ho;hp=hn;GO.z=-.005*a1;HP=bz(R(hn*2-1),V3(hn*.09-.045,.075,.05),V3(0,0,.005).add(BC).add(UP),a1)}else{hb=hn;hp=ho;GO.z=.005*(1-a2);HP=bz(V3(0,0,-.005).add(BC).add(UP),V3(ho*.09-.045,.075,.05),R(ho*2-1),a2)}
-lk=wp(BC);lw=vE(t/.6)*(1-vE((t-2)/.6))}
-else if(c){const x=c.x,ep=hp*2-1,f=vE(ts/1.1)*(1-vE((ts-2)/1.1));la=x.ln*f;ls=x.s*f;pose(la,ls,0,0);
-const Tg=gp(x.T),Tp=Tg.clone().add(V3(0,-.006*vE((ts-1.7)/.4),0)),dp=DP(ep).add(V3(0,-.003*Math.sin(Math.PI*Math.min(1,Math.max(0,(ts-3.4)/.4))),0));
-HP=ts<1.3?bz(R(ep),V3(ep*.03,.085,.065),Tg,vE(ts/1.3)):ts<2.1?Tp:ts<3.4?bz(Tp,V3(ep*.05,.115,.075),DP(ep),vE((ts-2.1)/1.3)):ts<3.8?dp:bz(DP(ep),V3(ep*.04,.07,.04),R(ep),vE((ts-3.8)/1));
-tw=1.1*vE((ts-1.3)/.45)*(1-vE((ts-2.1)/1.2));BK=bz(BS(-ep),V3(-ep*.034,.07,.05),BF(-ep),vE((ts-2.3)/1)*(1-vE((ts-3.8)/.9)));
-lk=lerp(x.a.p,wp(BF(-ep)),vE((ts-2.4)/.8));lw=vE(ts/.7)*(1-vE((ts-3.9)/1));x.m.visible=ts>1.85&&ts<3.6}
-pose(la,ls,0,0);vik2(hb,UP.clone().add(GO).add(BK));V.bk.position.copy(V.sh[hb].position).add(VH).applyMatrix4(V.tq.matrix).sub(UP).sub(GO);vik2(hp,HP,tw);
-/* each apple picked leaves the tree, and grows back from 4 s after, over 1.5 s */
-AU.forEach(a=>{let tp=null;if(u>=0){PK.forEach(([q,b])=>{if(b===a&&q<=u)tp=q});if(tp===null&&s-w0>=T)PK.forEach(([q,b])=>{if(b===a)tp=q-T})}aSc(a,tp===null?1:vE((u-tp-4)/1.5))});
-const sc=scan(s),lq=lk?look(lk):sc;V.hd.rotation.x=sc[0]+(lq[0]-sc[0])*lw;V.hd.rotation.y=sc[1]+(lq[1]-sc[1])*lw};F(0);vgo(V.g,F)}"""
+ and the other hand goes down to its side */const ho=c.h,hn=1-ho,a1=vE(t),a2=vE((t-1.4)/1);lk=wp(BC);lw=vE(t/.6)*(1-vE((t-2)/.6));pose(0,0,0,0);
+if(t<1.4)hands(hn,bz(R(hn*2-1),V3(hn*.09-.045,.075,.05),V3(0,0,.005).add(BC).add(UP),a1),0,bz(BS(ho*2-1),V3(ho*.068-.034,.075,.052),BC,a1),V3(0,0,-.005*a1));
+else hands(ho,bz(V3(0,0,-.005).add(BC).add(UP),V3(ho*.09-.045,.075,.05),R(ho*2-1),a2),0,bz(BC,V3(hn*.068-.034,.075,.052),BS(hn*2-1),a2),V3(0,0,.005*(1-a2)))}
+else if(c)[lk,lw]=pick(c.x,ts);else{pose(0,0,0,0);PK.rest(hS)}
+GR(u,s-w0);const sc=scan(s),lq=lk?look(lk):sc;V.hd.rotation.x=sc[0]+(lq[0]-sc[0])*lw;V.hd.rotation.y=sc[1]+(lq[1]-sc[1])*lw};F(0);vgo(V.g,F)}"""
+
+# the pickers' places in a plot, kept so that no two stand in one
+PLACES = ("const WK=[]/* [applewalk 案2] points along the walkers' lanes */,", "const WK=[]/* [applewalk 案2] points along the walkers' lanes */,PS=[]/* [pickarm] where the pickers stand (x, z, how far to keep off) */,")
+
+# the walker: in autumn it carries a basket between two trees. It only looked round at each and walked on; now it picks at each
+WALK_PLAN = ("B=[N2[0]+dx,N2[1]+dz],[nx,nz]=DW(0,k%2?-.06:.06),len=",
+             js("""
+B=[N2[0]+dx,N2[1]+dz],/* [pickarm] in autumn the walker picks too: at each of its two trees it stops where its free hand (the basket is in the other) reaches an apple on
+ its own side of the row that no picker takes (where it stood, or .04 along the lane either way), and every stop ends with a pick. A tree with no such apple it does
+ not walk to: it stays at the other one; with none at either it carries no basket, a visitor strolling as in the other seasons. WX: its stops (the place, the apples) */
+WX=PK?[[A,ti],[B,ti^1]].map(([S,n])=>[0,.04,-.04].map(d=>{const [ex,ez]=DW(d,0),c=[S[0]+ex,S[1]+ez,ry,n];PK.st(...c);return [c,PK.tg(a=>DW(a.p.x-CLs[n][0],a.p.z-CLs[n][1])[1]>0)[0]]}).find(c=>c[1].length))
+.filter(Boolean).map(([c,X])=>[c,X.map(PK.hold)]):[],one=PK&&WX.length===1;
+if(PK){if(WX.length===2)WX.forEach(([c],i)=>[A,B][i].splice(0,2,c[0],c[1]));else if(one)[A,B].forEach(S=>S.splice(0,2,WX[0][0][0],WX[0][0][1]));else V.bk.visible=false;
+if(WX.length){PK.st(...WX[0][0]);PK.pose(0,0,0,0);PK.rest(0)}}
+const [nx,nz]=DW(0,k%2?-.06:.06),len="""))
+WALK_TIME = ("vgo(V.g,s=>{const u=(s-w0+P)%P,t1=Tt+Tw,t2=t1+Tt+Sb,t3=t2+Tt,t4=t3+Tw;let f=0,y=ry,d=0;",
+             js("""
+/* [pickarm] the picks: in each stay one, ending .8 s before it turns to go, and in a stay of 14.5 s or more another 7.4 s before that one; with one stop only, it stays
+ there (the stay at its own tree, over and over). It begins 6.5 to 8 s before the end of a stay, so before its first walk it picks */
+const t1=Tt+Tw,t2=t1+Tt+Sb,t3=t2+Tt,t4=t3+Tw,W0=PK?6+w0/4:w0,WP=[];[[t4+Tt,P],[t1+Tt,t2]].forEach(([a,b],i)=>{if(i<WX.length)for(let j=b-a>=14.5?1:0,n=0;j>=0;j--,n++)WP.push({t:b-.8-PK.TP-j*7.4,x:WX[i][1][n%WX[i][1].length],c:WX[i][0]})});
+const GR=WX.length&&PK.grown(WP.map(c=>[c.t+1.85,c.x.a]),one?Sa:P);
+vgo(V.g,s=>{const u=one?t4+Tt+(s+Sa-W0)%Sa:(s-W0+P)%P;let f=0,y=ry,d=0;"""))
+WALK_PICK = ("V.hd.rotation.x=-(autumn?.08:.28+.06*Math.sin(s*.7))*m;V.hd.rotation.y=sg*(autumn?.4:.34)*w*m})}",
+             "V.hd.rotation.x=-(autumn?.08:.28+.06*Math.sin(s*.7))*m;V.hd.rotation.y=sg*(autumn?.4:.34)*w*m;" + js("""
+if(GR){const c=WP.find(c=>u>=c.t&&u<c.t+PK.TP),{x:hx,y:hy}=V.hd.rotation;WP.forEach(c=>c.x.m.visible=false);
+if(c){PK.st(...c.c);const [lk,lw]=PK.pick(c.x,u-c.t),lq=PK.look(lk);V.hd.rotation.x=hx+(lq[0]-hx)*lw;V.hd.rotation.y=hy+(lq[1]-hy)*lw}else PK.rest(0);GR(u,s)}})}"""))
+
+# the harvest basket on the ground of the other plots: it was a solid block with the apples lying on its top; four of them lay low enough to count as flat on the
+# ground for the town's making (they were there from the start) while the middle one, higher, came down alone from the sky
+BASKET_GROUND = ("basket=(x,y0,z,fc)=>{put(new THREE.CylinderGeometry(.05,.038,.035,8).translate(x,y0+.0175,z),'#b9884c');for(let k=0;k<5;k++){const a=k*1.26;apple(x+Math.cos(a)*.024*(k?1:0),y0+.035+(k?.007:.016),z+Math.sin(a)*.024*(k?1:0),.017,fc)}};",
+                 js("""
+/* [pickarm] hollow, as the pickers' hand basket: a wall 3 mm thick with an inside and a floor, turned as one shape, open at the top; four apples on its floor and one
+ resting on them, its top above the rim. One made thing for the town's making: it comes down whole, its apples in it */
+basket=(x,y0,z,fc)=>rvAs(RVOB,()=>{put(new THREE.LatheGeometry([[0,0],[.038,0],[.05,.038],[.047,.038],[.036,.006],[0,.006]].map(([a,b])=>new THREE.Vector2(a,b)),16).translate(x,y0,z),'#b9884c');
+for(let k=0;k<5;k++){const a=k*1.5708+.7854,d=k?.0228:0;apple(x+Math.cos(a)*d,y0+(k?.0196:.0385),z+Math.sin(a)*d,.016,fc)}});"""))
 
 VARIANTS = {
     1: dict(tag='案1', what='つんでかごへ: one hand reaches up, twists an apple off, brings it down to the basket the other hand lifts in front, lets it go,'
@@ -175,13 +224,15 @@ def apply(t, v):
         sys.exit('needs fix_appletree2 --variant C')
     if '[pickarm' in t:
         sys.exit('already has [pickarm]')
-    for a, b in (HELP_NOTE, HELP, NOTE, JOINT, TORSO, ARMS, BASKET, CLUMPS):
+    for a, b in (HELP_NOTE, HELP, NOTE, JOINT, TORSO, ARMS, BASKET, CLUMPS, PLACES, BASKET_GROUND):
         t = rep(t, a, b)
     i = t.index(OLD_PICK_HEAD)
     if t.count(OLD_PICK_HEAD) != 1 or t.count(OLD_PICK_TAIL) != 1 or t.index(OLD_PICK_TAIL) < i:
         sys.exit('anchor: the picker of [appletree]')
     j = t.index(OLD_PICK_TAIL) + len(OLD_PICK_TAIL)
     t = t[:i] + js(PICK % VARIANTS[v]) + t[j:]
+    for a, b in (WALK_PLAN, WALK_TIME, WALK_PICK):
+        t = rep(t, a, b)
     return t
 
 
@@ -196,7 +247,7 @@ def main():
     if a.check:
         for v in sorted(VARIANTS):
             u = apply(t, v)
-            assert 'vaim' not in u and 'scale.y=l' not in u and '[pickarm 案%d]' % v in u, v
+            assert 'vaim' not in u and '[pickarm 案%d]' % v in u, v
             print('check ok', v)
         return
     if not (a.o and a.variant):

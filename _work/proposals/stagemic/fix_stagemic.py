@@ -10,8 +10,8 @@ the band's merged meshes (one mesh per finish):
          plug end; tilted up at the singer's mouth (head at height .336, 5 mm clear of the singer's head)
   clip   a dark sleeve round the handle on a short neck
   stand  a straight silver pole in two tubes with a dark clutch, on a round weighted base (r .03)
-No lead: the microphone ends in its plug end (a wireless one). The guitar-amp-like box behind the singer (back
-left, x -.5) goes too; its twin at the back right, behind the keys player, stays. The two were one plain pair of
+No lead: the microphone ends in its plug end (a wireless one). The two guitar-amp-like boxes at the back of the deck (x -.5 behind
+the singer, x .5 behind the keys player) go too. They were one plain pair of
 boxes drawn after the band's block; nothing else was attached to them (no lead, no tap text, no catalog entry).
 Everything stands on the deck (top .18); nothing touches the singer (feet end at z -.608, the base at -.583),
 or the drum kit (nearest stand foot x -.176). No light added, no random draw added, removed or moved.
@@ -39,7 +39,6 @@ STAND = """
           put('mic',rodG([MX,.305,ZP],[MX,.3196,-.5557],.0026));put('mic',new THREE.CylinderGeometry(.03,.03,.003,18).translate(MX,F0+.0015,ZP));put('mic',new THREE.CylinderGeometry(.006,.02,.005,12).translate(MX,F0+.0055,ZP));"""
 # 3. the old ball on a bent rod goes
 A4 = "          [-.5,.5].forEach(ax=>{B(.14,.12,.08,'#26282e',ax,.18,-.8);B(.11,.07,.004,'#3a3d45',ax,.2,-.758,{},false)});"
-B4 = "          /* [stagemic] one amp, behind the keys player (the one behind the singer is gone) */B(.14,.12,.08,'#26282e',.5,.18,-.8);B(.11,.07,.004,'#3a3d45',.5,.2,-.758,{},false);"
 A3 = "          rod(-.3,.18,-.5,-.3,.33,-.5,.004,'#2b2e36');rod(-.3,.33,-.5,-.3,.35,-.54,.004,'#2b2e36');add(SPH(.012,10,8),'#9aa0a8',-.3,.355,-.545);CY(.03,.03,.006,10,'#2b2e36',-.3,.18,-.5);\n"
 def main():
     p = argparse.ArgumentParser(); p.add_argument('--src', required=True)
@@ -49,6 +48,6 @@ def main():
         if t.count(x) != 1: sys.exit('anchor x%d: %s' % (t.count(x), x[:50]))
     if a.check: print('ok'); return
     if not a.o or os.path.abspath(a.o).startswith('/home/user/name-town'): sys.exit('give -o outside the main folder')
-    t = t.replace(A1, B1).replace(A2, HEAD + STAND + A2).replace(A3, '').replace(A4, B4)
+    t = t.replace(A1, B1).replace(A2, HEAD + STAND + A2).replace(A3, '').replace(A4 + '\n', '')
     open(a.o, 'w', encoding='utf-8').write(t); print('ok')
 main()
