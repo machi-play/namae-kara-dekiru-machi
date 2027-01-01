@@ -96,3 +96,4 @@ tunnelfade tunnelfade/fix_tunnelfade.py --curve c --depth 2
 tunnelline tunnelline/fix_tunnelline.py
 arcadebike arcadebike/fix_arcadebike.py
 hillcard hillcard/fix_hillcard.py
+fountainglow fountainglow/fix_fountainglow.py --variant 1

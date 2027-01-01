@@ -7170,7 +7170,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
           B(.66,.116,.03,'#e0475a',0,.512,gz);[0,Math.PI].forEach(r=>sign(nm0,'#e0475a','#ffffff',.6,.11,0,.57,gz+Math.cos(r)*.023,r));B(.68,.014,.034,'#b8324a',0,.498,gz);B(.68,.014,.034,'#b8324a',0,.628,gz)/* [arcsign] hung high: its top trim (to .642) runs 2 mm into the feet of the arch over the gate (.64), so the arch stands on it; the banner fills only the gap between its two trims (.512-.628) and the trims sit on its bottom and top, so no face of one lies inside the other a hair behind a face of the same way (that flickered seen from below) */});
         [[-.935,.935],[.935,.935]].forEach(([px,pz])=>lamp(px,pz));
         {/* an A-frame board at the arcade's way in, just inside the lane by the end shop: clear of its goods and the walkers; its feet on the lane's paving (.036) */const h=new THREE.Group();h.position.set(-.195,.0372,.9);h.rotation.y=.3;g.add(h);[-1,1].forEach(s=>{const b=new THREE.Mesh(new THREE.BoxGeometry(.07,.1,.006),mat('#c58a4e'));b.position.set(0,.048,s*.014);b.rotation.x=-s*.25;h.add(b);const f=new THREE.Mesh(new THREE.BoxGeometry(.054,.07,.002),mat('#f6f1e4'));f.position.set(0,.05,s*.0175);f.rotation.x=-s*.25;h.add(f)})}
-        {/* a parked bicycle */const bx=.17,bz=.75;[-1,1].forEach(s=>add(new THREE.TorusGeometry(.026,.004,6,16),'#2b2e36',bx,.056,bz+s*.035,{},false).rotation.y=Math.PI/2);rod(bx,.056,bz-.035,bx,.09,bz+.01,.003,'#3d78b0');rod(bx,.09,bz+.01,bx,.056,bz+.035,.003,'#3d78b0');B(.01,.006,.025,'#2b2e36',bx,.095,bz)}}
+      }
       else if(k==='onsen'){/* hot-spring inn: a two-storey Japanese inn with a tiled roof and a curtained door with the hot-spring sign, an open-air rock bath behind a bamboo screen, steam curling up, lanterns, a footbath by the path */
         const rf='#3b3f46',wd='#7a4a2e';
         lawnSlab(x,y,z,face,-1,1,-1,1,.03);/* the stone path from the street right up to the curtained door is the landmark's footpath (lgDraw, LMG.onsen.v0) */
@@ -10223,9 +10223,10 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       if(c.t==='road')return T.fx.has('traffic')?'traffic':'road';
       if(T.season==='冬'&&T.fx.has('snow')&&(ok==='t'||c.t==='grass'))return 'snow';
       if(ok==='t')return 'tree';
-      if(T.ter==='丘の上'&&c.t==='grass'&&c.e>=1)return 'hill';
       /* an open lot's use (when the density proposal is applied) */
       if(c.use&&!c.useOff&&CARD['lot_'+c.use.k])return 'lot_'+c.use.k;
+      /* the hill is its raised terraces (a lot's use there stays its own); its bottom level (1) is ordinary ground */
+      if(T.ter==='丘の上'&&c.t==='grass'&&c.e>1)return 'hill';
       if(c.t==='grass')return 'lawn';
       return null}
     /* the characters a card names: its own, or those of what it is part of (the zoo or the farm of an animal, the building site of the crane, the town of cars of a car,
