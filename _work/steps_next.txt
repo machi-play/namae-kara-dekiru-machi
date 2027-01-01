@@ -102,3 +102,8 @@ pedheads pedsignal/fix_pedheads.py --noposts --out
 tunnelcar tunnelcar/fix_tunnelcar.py
 title title/fix_title.py
 peddetail peddetail/fix_peddetail.py --variant 3 --frame e
+arcadeboard arcadeboard/fix_arcadeboard.py --variant 1
+arcadelamp arcadelamp/fix_arcadelamp.py
+awningflick awningflick/fix_awningflick.py
+doorknob doorknob/fix_doorknob.py
+tunnelname tunnelname/fix_tunnelname.py
