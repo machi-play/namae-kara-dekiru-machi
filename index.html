@@ -4364,7 +4364,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
             [-1,1].forEach(s=>SB(h8-.085,.217,.006,s*(h8+.075)/2,.02,y0+.045,gc,gz));SB(.14,.25,.004,0,.033,y0+.005,gc,gz);SB(.008,.25,.022,0,.028,y0+.005,mt);
             {const q=rng(o.ws^0x5a3e),[fx,fz]=at(0,0);shopRoom((q(),SK.k),q,fx,fz,Math.atan2(n[0],n[1]),y0,SR.RW-.004,SR.RD-.004,SR.RH-.004,lit?1.15:1.3/* [shopday] the shop keeps its light on by day too (a touch more than at dusk, as the bright street and the day glass take the edge off it) */,SK.e)}
             [-1,1].forEach(e=>SB(.008,.09,.012,e*.022,.04,y0+.09,'#c9ccd1',{metalness:.7,roughness:.3}));
-            SB(.24,.008,.1,0,.05,ty+.055,'#5a4a3e')}
+            /* [shopmat] a stone step on the ground under the door; no mat */SB(.26,.03,.08,0,.06,ty,stone)}
           /* striped shop awning: one sloped canopy (stripes share its plane, so no steps), a scalloped valance in front, fabric cheeks at the sides */
           {const W=w*.86,st=7,sw=W/st,D=.17,tl=.26,yT=y0+.31,th=Math.atan2(n[0],n[1]),[wx,wz]=at(0,.02),cy=D*Math.cos(tl),dy=-D*Math.sin(tl),
             place=g=>g.rotateY(th).translate(wx,yT,wz),cols=[o.aw,'#fbf7ef'];

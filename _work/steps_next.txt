@@ -113,3 +113,4 @@ og og/fix_og.py
 walksmooth walksmooth/fix_walksmooth.py
 monk monk/fix_monk.py
 tournull tournull/fix_tournull.py
+shopmat shopmat/fix_shopmat.py --variant 1
