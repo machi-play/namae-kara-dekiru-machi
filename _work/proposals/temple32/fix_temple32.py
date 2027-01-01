@@ -90,7 +90,7 @@ EDITS = [
     ("U.setXY(i,(P.getX(i)+.88)/1.76,(.88-P.getZ(i))/1.76);", "U.setXY(i,(P.getX(i)+PX)/(2*PX),(.88-P.getZ(i))/1.76);"),
     ("pc(-.88,-WK,-.88,.88);pc(WK,.88,-.88,.88);", "pc(-PX,-WK,-.88,.88);pc(WK,PX,-.88,.88);"),
     ("B(.36,.19,.05,wall,s*.48,T6,gz);B(.36,.012,.058,stone2,s*.484,T6,gz);B(.4,.03,.1,tile,s*.48,T6+.19,gz);B(.4,.02,.05,shade(tile,.15),s*.48,T6+.22,gz)})}",
-     "const WL=W3?.78:.36,WC=.3+WL/2;/* [temple32] longer walls on the wide site */B(WL,.19,.05,wall,s*WC,T6,gz);B(WL,.012,.058,stone2,s*(WC+.004),T6,gz);B(WL+.04,.03,.1,tile,s*WC,T6+.19,gz);B(WL+.04,.02,.05,shade(tile,.15),s*WC,T6+.22,gz)})}"),
+     "const WL=W3?.74:.36,WC=.3+WL/2;/* [temple32] longer walls on the wide site */B(WL,.19,.05,wall,s*WC,T6,gz);B(WL,.012,.058,stone2,s*(WC+.004),T6,gz);B(WL+.04,.03,.1,tile,s*WC,T6+.19,gz);B(WL+.04,.02,.05,shade(tile,.15),s*WC,T6+.22,gz)})}"),
     ("const px=-.66,pz=-.38,st=[];B(.42,.06,.42,stone,px,T6,pz);", "const px=-.66+XL,pz=-.38,st=[];B(.42,.06,.42,stone,px,T6,pz);"),
     ("{const bx=.6,bz=.12;B(.32,.06,.32,stone,bx,T6,bz);", "{const bx=.6+XR,bz=.12;B(.32,.06,.32,stone,bx,T6,bz);"),
     ("pine(-.7,.4,1.15,1);[[-.52,.5,.05],[-.6,.55,.035],[-.82,.62,.04]].forEach(([x,z,r])=>add(new THREE.DodecahedronGeometry(r,0).scale(1.3,.7,1),'#a9a39a',x,T6+r*.3,z,",

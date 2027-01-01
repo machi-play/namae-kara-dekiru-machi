@@ -36,7 +36,7 @@ KIDS = r'''
        In winter they wear coats, knit caps, scarves and mittens. Nothing moves while the town comes down, in the still demo or with reduced motion.
        The colours are drawn from this lot's own stream (q), which nothing reads after the park */
     if(T.time!=='夜'&&!(winter&&T.fx.has('snow'))){
-      const KR=q,V=new THREE.Vector3(),VX=new THREE.Vector3(),VZ=new THREE.Vector3(),MB=new THREE.Matrix4(),sm=THREE.MathUtils.smoothstep,cl=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,k)=>a+(b-a)*k,
+      const KR=q,V=new THREE.Vector3(),V0=new THREE.Vector3(),QS=new THREE.Quaternion(),sm=THREE.MathUtils.smoothstep,cl=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,k)=>a+(b-a)*k,
         L3=(a,b,k)=>[lerp(a[0],b[0],k),lerp(a[1],b[1],k),lerp(a[2],b[2],k)],
         /* the slide as built above: the platform's top PT with its rails GH high on posts e4 out, the ladder's foot at LF, the chute's bends CP (its level start from C0 to C1,
            the run down to C2, the level exit to C3) with their mitres CM */
@@ -54,9 +54,9 @@ KIDS = r'''
           else{const h=M(new THREE.SphereGeometry(.0181,14,8,0,Math.PI*2,0,Math.PI*.56),'#2b2420',B);h.position.y=.0555;h.rotation.x=-.5}
           return {K,B,ua:two(()=>cap(.0039,.014,col)),fa:two(()=>cap(.004,.013,sl?SKIN:col)),hn:two(()=>M(SPH(.0047,8,6),winter?kc:SKIN)),
             th:two(()=>cap(.006,.0165,pa)),sh:two(()=>cap(.0053,.0165,sl?SKIN:pa)),ft:two(()=>M(new THREE.BoxGeometry(.009,.006,.016),winter?'#5a4636':'#f4f4f0'))}},
-        /* a part from joint a to joint b, its own x kept on the body's side axis (sx,sz), so it never spins about its length (its flat facets would flash);
+        /* a part from joint a to joint b: turned the shortest way from where it pointed the frame before, so it never spins about its own length (its flat facets would flash);
            a two-bone limb from A reaching for B (straight, short of it, if out of reach), its middle joint toward P */
-        seg=(m,a,b,sx,sz)=>{m.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);V.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize();VZ.set(sx,0,sz).cross(V).normalize();VX.crossVectors(V,VZ);m.quaternion.setFromRotationMatrix(MB.makeBasis(VX,V,VZ))},
+        seg=(m,a,b)=>{m.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);V.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize();V0.set(0,1,0).applyQuaternion(m.quaternion);m.quaternion.premultiply(QS.setFromUnitVectors(V0,V)).normalize()},
         ik=(A,B,l1,l2,P)=>{let d=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],n=Math.hypot(...d);const mx=l1+l2-1e-5;if(n>mx){d=d.map(v=>v*mx/n);n=mx}n=Math.max(n,1e-5);
           const u=d.map(v=>v/n),x=(l1*l1-l2*l2+n*n)/(2*n),h=Math.sqrt(Math.max(0,l1*l1-x*x)),pu=P[0]*u[0]+P[1]*u[1]+P[2]*u[2],w=[P[0]-pu*u[0],P[1]-pu*u[1],P[2]-pu*u[2]],wl=Math.hypot(...w)||1;
           return [[A[0]+u[0]*x+w[0]/wl*h,A[1]+u[1]*x+w[1]/wl*h,A[2]+u[2]*x+w[2]/wl*h],[A[0]+d[0],A[1]+d[1],A[2]+d[2]]]},
@@ -67,10 +67,10 @@ KIDS = r'''
            up to the hip has no such place, and its knee would jump from one frame to the next */
         shd=(p,yaw,pt,e)=>{const sy=Math.sin(yaw),cy=Math.cos(yaw),sd=e?-1:1,sp=Math.sin(pt),cp=Math.cos(pt);return [p[0]+cy*sd*.014+sy*(sp*.036-cp*.002),p[1]+cp*.036+sp*.002,p[2]-sy*sd*.014+cy*(sp*.036-cp*.002)]},
         pose=(k,o,p,yaw,pt,an,fp,hd,ep,ew=.5,lc=.012)=>{const r=a=>[a[0]-o[0],a[1]-o[1],a[2]-o[2]],sy=Math.sin(yaw),cy=Math.cos(yaw);k.B.position.set(...r(p));k.B.rotation.set(pt,yaw,0);
-          for(let e=0;e<2;e++){const sd=e?-1:1,hip=r([p[0]+cy*sd*.0075,p[1],p[2]-sy*sd*.0075]),A=r(an[e]),dx=A[0]-hip[0],dz=A[2]-hip[2],h2=dx*dx+dz*dz;if(h2<lc*lc)A[1]=Math.min(A[1],hip[1]-Math.sqrt(lc*lc-h2));
-            const dy=A[1]-hip[1],[kn,a2]=ik(hip,A,.0165,.0165,[-sy*dy,cy*dz+sy*dx,-cy*dy]);seg(k.th[e],hip,kn,cy,-sy);seg(k.sh[e],kn,a2,cy,-sy);
+          for(let e=0;e<2;e++){const sd=e?-1:1,hip=r([p[0]+cy*sd*.0075,p[1],p[2]-sy*sd*.0075]),A=r(an[e]),dx=A[0]-hip[0],dz=A[2]-hip[2],hh=dx*dx+dz*dz;if(hh<lc*lc)A[1]=Math.min(A[1],hip[1]-Math.sqrt(lc*lc-hh));
+            const dy=A[1]-hip[1],[kn,a2]=ik(hip,A,.0165,.0165,[-sy*dy,cy*dz+sy*dx,-cy*dy]);seg(k.th[e],hip,kn);seg(k.sh[e],kn,a2);
             const c=Math.cos(fp[e]),s=Math.sin(fp[e]);k.ft[e].position.set(a2[0]+sy*(c*.004+s*.002),a2[1]+s*.004-c*.002,a2[2]+cy*(c*.004+s*.002));k.ft[e].rotation.set(-fp[e],yaw,0,'YXZ');
-            const sh=r(shd(p,yaw,pt,e)),[el,h2]=ik(sh,r(hd[e]),.014,.013,[ep[0]+cy*sd*ew,ep[1],ep[2]-sy*sd*ew]);seg(k.ua[e],sh,el,cy,-sy);seg(k.fa[e],el,h2,cy,-sy);k.hn[e].position.set(...h2)}},
+            const sh=r(shd(p,yaw,pt,e)),[el,h2]=ik(sh,r(hd[e]),.014,.013,[ep[0]+cy*sd*ew,ep[1],ep[2]-sy*sd*ew]);seg(k.ua[e],sh,el);seg(k.fa[e],el,h2);k.hn[e].position.set(...h2)}},
         /* the hands with the arms hanging, swung forward by a (radians; the right one the other way) */
         hang=(p,yaw,pt,a=0)=>[0,1].map(e=>{const s=shd(p,yaw,pt,e),sd=e?-1:1,b=a*sd,sy=Math.sin(yaw),cy=Math.cos(yaw);return [s[0]+cy*sd*.004+sy*.024*Math.sin(b),s[1]-.024*Math.cos(b),s[2]-sy*sd*.004+cy*.024*Math.sin(b)]}),
         /* lot (s,y,t) to the world's frame */
@@ -136,7 +136,9 @@ KIDS = r'''
               goes up its handrail (off it, up, and on again), then the hand of its own side, one holding while the other moves; the hips rise all the time, faster in the middle of each step, close to the ladder, the body leaning in;
               the knees come up straight ahead, between the stringers */
             const n=u*8,i=Math.min(7,Math.floor(n)),f=n-i,w=sm(f,.1,.9),Q=[[0,0],[0,1],[2,1],[2,3],[4,3],[4,5],[6,5],[6,7],[7,7]],a=Q[i],b=Q[i+1],mv=a[0]!==b[0]?0:1,arc=Math.sin(Math.PI*w),
-              so=[0,1].map(e=>{if(e!==mv){const v=LV(a[e]);return [SS+sd(e)*.0075,v[0],v[1]]}const A=LV(a[e]),B=LV(b[e]),top=b[e]===7;return [SS+sd(e)*.0075,lerp(A[0],B[0],sm(w,0,.65))+(top?.006:.004)*arc,lerp(A[1],B[1],sm(w,.35,1))-(top?.01:.014)*arc]}),
+              so=[0,1].map(e=>{if(e!==mv){const v=LV(a[e]);return [SS+sd(e)*.0075,v[0],v[1]]}const A=LV(a[e]),B=LV(b[e]);
+                /* onto the platform: up first, then ahead, over its edge; from rung to rung: straight up the ladder's slope, drawn back 14 mm to pass the rung between */
+                return b[e]===7?[SS+sd(e)*.0075,lerp(A[0],B[0],sm(w,0,.65))+.006*arc,lerp(A[1],B[1],sm(w,.35,1))-.01*arc]:[SS+sd(e)*.0075,lerp(A[0],B[0],w)+.004*arc,lerp(A[1],B[1],w)-.014*arc]}),
               lv=j=>(Q[j][0]+Q[j][1])/2,pv=lerp(lv(i),lv(i+1),.5*f+.5*sm(f,0,1)),c=LVc(pv),
               /* where the hands hold after step j: a little over the shoulders as they are then (at most the handrail's top) */
               hold=j=>j<0?g+SH+.048:Math.min(LVc(lv(j+1))[0]+SH+HH,PT+GH-.018);
