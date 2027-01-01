@@ -144,3 +144,4 @@ globelamp globelamp/fix_globelamp.py --hall
 stagekeys stagekeys/fix_stagekeys.py
 parknight parknight/fix_parknight.py
 pathedge pathedge/fix_pathedge.py --variant 2
+lonestep lonestep/fix_lonestep1.py
