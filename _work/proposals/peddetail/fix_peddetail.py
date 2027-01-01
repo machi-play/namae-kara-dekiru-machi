@@ -12,7 +12,9 @@ that picture (masks.json).
 --frame a: black rim round each lamp and black visor (default)
 --frame b: dark grey rim and visor, the rim thinner
 --frame c: a thin dark rim, the visor in the housing's own light grey
-Usage: fix_peddetail.py --variant 1|2|3 [--frame a|b|c] --src IN (--check | -o OUT)"""
+Usage: fix_peddetail.py --frame d: a thin mid-grey rim, the visor in the housing's grey (no dark parts)
+--frame e: no rim to see (it is the housing's grey), the visor in the housing's grey
+Usage: fix_peddetail.py --variant 1|2|3 [--frame a|b|c|d|e] --src IN (--check | -o OUT)"""
 import argparse, json, os, sys
 A = "LMAT['p'+a+k]=new THREE.MeshStandardMaterial({color:'#2b2e33',emissive:k==='r'?'#ff2a14':'#00c9a7',emissiveIntensity:0,roughness:.4})}));"
 A2 = "['r','g'].forEach(k=>['i','j'].forEach(a=>{" + A
@@ -22,7 +24,8 @@ M = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mas
 V = {1: dict(house='#c9cccd', fr=M['br'], fg=M['bg'], r=['#7c2b20', '#bb9d82', '#e8432a', '#f7dba4'], g=['#3d6f76', '#a9c5c8', '#8fdcea', '#ffffff']),
      3: dict(house='#c9cccd', fr=M['br'], fg=M['bg'], glow=.3, r=['#a83a2c', '#dcbc9e', '#f04a30', '#fff0c8'], g=['#4f8f98', '#c6dcde', '#2bbfd8', '#ffffff']),
      2: dict(house='#c9cccd', fr=M['lr'], fg=M['lg'], r=['#1d1f21', '#6c6762', '#121314', '#f4623c'], g=['#1d1f21', '#626b66', '#121314', '#86f0b8'])}
-F = {'a': dict(rim='#17181b', rimW=11, visor='#17181b'), 'b': dict(rim='#5a5f64', rimW=7, visor='#6e7378'), 'c': dict(rim='#3a3d41', rimW=5, visor='#c9cccd')}
+F = {'a': dict(rim='#17181b', rimW=11, visor='#17181b'), 'b': dict(rim='#5a5f64', rimW=7, visor='#6e7378'), 'c': dict(rim='#3a3d41', rimW=5, visor='#c9cccd'),
+     'd': dict(rim='#a4a9ad', rimW=5, visor='#c9cccd'), 'e': dict(rim='#c9cccd', rimW=4, visor='#c9cccd')}
 D = "const phG=new THREE.BoxGeometry(.042,.088,.028),lampG=new THREE.BoxGeometry(.03,.034,.004),"
 D_NEW = "const phG=new THREE.BoxGeometry(.042,.088,.028),lampG=new THREE.PlaneGeometry(.036,.037)/* [peddetail] nearly square lamps, as the real ones: the face is a plane on the front of a black hood box, so the figure shows on the front only (never squeezed along the box's sides) */,hoodBG=new THREE.BoxGeometry(.036,.037,.004),"
 def tex(v):
@@ -41,7 +44,7 @@ B_NEW = ("M3(phG,phM,0,0,0,ph);[['r',.021],['g',-.021]].forEach(([k,yy])=>{M3(ho
 C_NEW = ("{const G=LMAT['p'+a+'g'],Rd=LMAT['p'+a+'r'],ro=PS[a]==='r';G.emissiveIntensity=on?1.1:0;Rd.emissiveIntensity=ro?1.1:0;"
          "/* [peddetail] the face drawn lit or unlit */G.map=LMAT.pfT.g[+on];Rd.map=LMAT.pfT.r[+ro]}})")
 def main():
-    p = argparse.ArgumentParser(); p.add_argument('--variant', type=int, choices=[1, 2, 3], required=True); p.add_argument('--frame', choices=['a', 'b', 'c'], default='a'); p.add_argument('--src', required=True)
+    p = argparse.ArgumentParser(); p.add_argument('--variant', type=int, choices=[1, 2, 3], required=True); p.add_argument('--frame', choices=['a', 'b', 'c', 'd', 'e'], default='a'); p.add_argument('--src', required=True)
     p.add_argument('--check', action='store_true'); p.add_argument('-o')
     a = p.parse_args(); t = open(a.src, encoding='utf-8').read()
     for k in (A2, B, C, D):
