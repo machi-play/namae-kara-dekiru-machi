@@ -132,3 +132,4 @@ shorestep shorestep/fix_shorestep.py
 seaslab seaslab/fix_seaslab.py --variant 2
 wavepace shorestep/fix_wavepace.py --variant 1
 kidsplay2 kidsplay2/fix_kidsplay2.py --run 2
+fullmoon fullmoon/fix_fullmoon.py --variant 3
