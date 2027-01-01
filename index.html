@@ -979,6 +979,7 @@ function layout(T,sq32){const PV=1;
           /* a field on the hill that keeps the rule moves only to fewer hill plots at its full size; one that breaks it always moves (no flower plot left off the mountain: no field) */
           if(!fine(G)||pk&&!pk.k[0]&&pk.k[1]<up(G)){G=pk?pk.H:[];best=pk?pk.c:null}}}
       /* [fieldrect] the field is a rectangle that touches no street and lies before no door (the lawn a house with no street at its level opens onto, level or a short drop below, and the walk from there to the street); its old place first, else the nearest best one; at least two plots wide and four plots big where any is */{const D4=[[1,0],[-1,0],[0,1],[0,-1]],D8=[...D4,[1,1],[1,-1],[-1,1],[-1,-1]],at=(c,a,b)=>C[c.i+a]?.[c.j+b],DR=new Set();all.forEach(h=>{if(h.o?.k!=='b'||D4.some(([a,b])=>{const n=at(h,a,b);return n&&n.t==='road'&&!n.rail&&n.e===h.e}))return;const dn=n=>!!n&&!isW(n)&&!n.rail&&n.o?.k!=='b'&&n.o?.k!=='lm'&&n.e<=h.e&&n.e>=h.e-2,wk=n=>dn(n)&&n.e===h.e,from=new Map(),P=D4.map(([a,b])=>at(h,a,b)).filter(n=>{if(dn(n))DR.add(n);return wk(n)});P.forEach(n=>from.set(n,null));for(let k=0;k<P.length;k++){const p=P[k];if(p.t==='road'){for(let q=from.get(p);q;q=from.get(q))DR.add(q);break}D4.forEach(([a,b])=>{const n=at(p,a,b);if(wk(n)&&!from.has(n)){from.set(n,p);P.push(n)}})}});const ok=c=>own(c)&&!(T.ter==='山あい'&&c.e>=3)&&!DR.has(c)&&!D8.some(([a,b])=>{const n=at(c,a,b);return n&&(n.t==='road'||n.t==='bridge')}),inG=new Set(G),cap=Math.max(G.length,4),b0=best,cmp=(p,q)=>{for(let k=0;k<p.length;k++)if(p[k]!==q[k])return p[k]-q[k];return 0};let pk=null;all.forEach(s=>{for(let h=1;h<=cap;h++)for(let w=1;h*w<=cap;w++){const R=[];for(let a=0;a<h;a++)for(let b=0;b<w;b++)R.push(at(s,a,b));if(!R.every(ok))break;const E=R.map(c=>c.e);if(Math.max(...E)-Math.min(...E)>1)continue;const m=Math.min(h,w),k=[R.length>=4&&m>=2?0:1,R.every(c=>inG.has(c))?0:1,-R.length,-m,T.ter==='丘の上'?E.filter(e=>e>1).length:0,Math.hypot(s.i+(h-1)/2-b0.i,s.j+(w-1)/2-b0.j)];if(!pk||cmp(k,pk.k)<0)pk={k,R}}});if(pk){G=pk.R;if(!G.includes(best))best=G.reduce((p,c)=>Math.hypot(c.i-b0.i,c.j-b0.j)<Math.hypot(p.i-b0.i,p.j-b0.j)?c:p)}}
+      /* [fieldrect] the field is a rectangle that touches no street and lies before no door (the lawn a house with no street at its level opens onto, level or a short drop below, and the walk from there to the street); its old place first, else the nearest best one; at least two plots wide and four plots big where any is */{const D4=[[1,0],[-1,0],[0,1],[0,-1]],D8=[...D4,[1,1],[1,-1],[-1,1],[-1,-1]],at=(c,a,b)=>C[c.i+a]?.[c.j+b],DR=new Set();all.forEach(h=>{if(h.o?.k!=='b'||D4.some(([a,b])=>{const n=at(h,a,b);return n&&n.t==='road'&&!n.rail&&n.e===h.e}))return;const dn=n=>!!n&&!isW(n)&&!n.rail&&n.o?.k!=='b'&&n.o?.k!=='lm'&&n.e<=h.e&&n.e>=h.e-2,wk=n=>dn(n)&&n.e===h.e,from=new Map(),P=D4.map(([a,b])=>at(h,a,b)).filter(n=>{if(dn(n))DR.add(n);return wk(n)});P.forEach(n=>from.set(n,null));for(let k=0;k<P.length;k++){const p=P[k];if(p.t==='road'){for(let q=from.get(p);q;q=from.get(q))DR.add(q);break}D4.forEach(([a,b])=>{const n=at(p,a,b);if(wk(n)&&!from.has(n)){from.set(n,p);P.push(n)}})}});const ok=c=>own(c)&&!(T.ter==='山あい'&&c.e>=3)&&!DR.has(c)&&!D8.some(([a,b])=>{const n=at(c,a,b);return n&&(n.t==='road'||n.t==='bridge')}),inG=new Set(G),cap=Math.max(G.length,4),b0=best,cmp=(p,q)=>{for(let k=0;k<p.length;k++)if(p[k]!==q[k])return p[k]-q[k];return 0};let pk=null;all.forEach(s=>{for(let h=1;h<=cap;h++)for(let w=1;h*w<=cap;w++){const R=[];for(let a=0;a<h;a++)for(let b=0;b<w;b++)R.push(at(s,a,b));if(!R.every(ok))break;const E=R.map(c=>c.e);if(Math.max(...E)-Math.min(...E)>1)continue;const m=Math.min(h,w),k=[R.length>=4&&m>=2?0:1,R.every(c=>inG.has(c))?0:1,-R.length,-m,T.ter==='丘の上'?E.filter(e=>e>1).length:0,Math.hypot(s.i+(h-1)/2-b0.i,s.j+(w-1)/2-b0.j)];if(!pk||cmp(k,pk.k)<0)pk={k,R}}});if(pk){G=pk.R;if(!G.includes(best))best=G.reduce((p,c)=>Math.hypot(c.i-b0.i,c.j-b0.j)<Math.hypot(p.i-b0.i,p.j-b0.j)?c:p)}}
       G.sort((u,v)=>u.i-v.i||u.j-v.j).forEach(c=>{if(!c.flw){/* a tree standing inside the field moves elsewhere; a paddy there is drained: both plots join the field */if(c.o){moved.push(c.o);delete c.o}c.t='grass';c.flw=[[.5,.5,'#ffffff']]}c.fld=best;const f=[];
         for(let u=0;u<6;u++)for(let v=0;v<5;v++)f.push([(u+.15+q()*.7)/6*1.2-.1,(v+.15+q()*.7)/5*1.2-.1,c.flw[0][2]]);c.flw=f});
       const I=G.map(c=>c.i),J=G.map(c=>c.j);for(let i=Math.min(...I);i<=Math.max(...I);i++)for(let j=Math.min(...J);j<=Math.max(...J);j++){const c=C[i][j];if(c.t==='field')c.t='grass'}}
@@ -2875,16 +2876,21 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
       /* ---- the swing: of this park's two seats the one on the slide's side; the child sits on its board holding the chains ---- */
       {const st=KP.seats.reduce((a,b)=>b.s>a.s?b:a),sw=st.sw,k=kid(['#e8553f','#f2b632','#5bb974','#e86f9a'][Math.floor(KR()*4)]);sw.add(k.K);
         /* in the seat's frame (x across, z ahead, the pivot at 0): the board's top Y, a hand on each chain CX out; a swing of 2.85 s (about 2 m of chain), at most 29 degrees */
-        const Y=st.board.position.y+st.board.geometry.parameters.height/2,CX=Math.abs(st.chain.position.x)-.001,W2=2*Math.PI/2.85,A0=.5;let ps=0,tf=1,tk=0;k.K.position.set(0,Y,0);
-        const seat=(th,a)=>{/* a: how hard it pumps (0..1); e: legs out (1) or tucked (0); leaning back with the legs out, in with them tucked */
-          const e=a>.02?lerp(.35,.5+.5*Math.sin(ps+.5),a):.35+.1*Math.sin(tk*1.7),pt=lerp(.06,-.3,e),p=[0,Y+.0072,.0025],t1=lerp(-.02,.2,e),t2=t1-lerp(1.58,0,e),
+        const Y=st.board.position.y+st.board.geometry.parameters.height/2,CX=Math.abs(st.chain.position.x)-.001,W2=2*Math.PI/2.85,A0=.5,CAP=1.05;let ps=0,tk=0,X=0,XT=0,idle=0;k.K.position.set(0,Y,0);
+        const seat=(th,a,b)=>{/* a: how hard it pumps (0..1); e: legs out (1) or tucked (0); leaning back with the legs out, in with them tucked; [swinghigh] b: how far it is pushed above its own height (0..1): the higher, the less it leans back (the seat itself tips it back) */
+          const e=a>.02?lerp(.35,.5+.5*Math.sin(ps+.5),a):.35+.1*Math.sin(tk*1.7),pt=lerp(.06,-.3+.24*b,e),p=[0,Y+.0072,.0025],t1=lerp(-.02,.2,e),t2=t1-lerp(1.58,0,e),
             an=[0,1].map(i=>{const x=i?-.0075:.0075;return [x,p[1]+.0165*(Math.sin(t1)+Math.sin(t2)),p[2]+.0165*(Math.cos(t1)+Math.cos(t2))]}),hy=shd(p,0,pt,0)[1]+.01;
           pose(k,[0,Y,0],p,0,pt,an,[t2+1.33,t2+1.33],[[CX,hy,0],[-CX,hy,0]],[0,-.3,-1],0);sw.rotation.x=th};
-        seat(0,0);PK.push(clock(dt=>{tk+=dt;
-          /* a tap's push (the reaction's own swing, laid over this one) takes over: the child stops pumping and lets it swing, then slowly pumps it up again */
-          tf=cl(tf+(sw.userData.rxw&&sw.userData.rxw.rotationx?-3:.12)*dt,0,1);
-          /* 24 s swinging high, 6 s letting it die down, 3 s at rest, 7 s pumping it up again */
-          const c=tk%40,a=(c<24?1:c<30?1-sm(c,24,30):c<33?0:sm(c,33,40))*tf;ps+=W2*dt;seat(-A0*a*Math.sin(ps),a)}))}
+        /* 24 s swinging high, 6 s letting it die down, 3 s at rest, 7 s pumping it up again */
+        const rnd=()=>{const c=tk%40;return c<24?1:c<30?1-sm(c,24,30):c<33?0:sm(c,33,40)};
+        /* [swinghigh] a tap on this swing is a push (kick, called by the tap's reaction in place of its own swing): each adds .15 rad to how high it swings, up to CAP (60 degrees) in all */
+        sw.userData.kick=()=>{XT=Math.min(XT+.15,CAP-A0*rnd());idle=0};
+        seat(0,0,0);PK.push(clock(dt=>{
+          /* [swinghigh] the extra height X eases toward its target (in about half a swing: the height grows, the to and fro goes on as it was); 8 s after the last push the target
+             runs down again. The child's own round stands still meanwhile and goes on afterwards */
+          if(XT>0||X>0){idle+=dt;if(idle>8)XT=Math.max(0,XT-.06*dt);X+=(XT-X)*Math.min(1,2*dt);if(!XT&&X<.0005)X=0}else tk+=dt;
+          /* above its own height the swing takes longer, as a pendulum does (by the angle squared over 16) */
+          const A=A0*rnd()+X;ps+=(A>A0?W2*(16+A0*A0)/(16+A*A):W2)*dt;seat(-A*Math.sin(ps),cl(A/A0,0,1),cl((A-A0)/(CAP-A0),0,1))}))}
       /* ---- the slide: one round of it, in seconds from the foot of the ladder ---- */
       {const k=kid(['#3d8fd8','#ff922b','#8a6fd6','#e8553f'][Math.floor(KR()*4)]);world.add(k.K);
         /* a sole on level v: 0 the ground behind the ladder, 1-6 the rungs (the shoe's middle over the rung), 7 the platform; between levels, in line */
@@ -5257,6 +5263,8 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
         const land=gap.every(c=>c&&!isW(c)),fo={r,d,flat:land&&gap.every(c=>!c.o&&c.e===C[gi][gj].e)};if(land)return fo;any=any||fo}
       return any||(loose?{r:Si<Sj?Math.PI/2:0,d:0}:faceOf(gi,gj,true,S))}
     /* landmarks reached through meanings: park, open-air stage, stadium, observation tower, fountain square. 2×2 cells, local +z faces the street */
+    /* [globelamp] the one globe lamp of both landmark functions, built with the caller's add, CY and group */
+    function globeLamp(add,CY,g,px,pz,y0,rf=.032){/* [parklamp] a globe post lamp (the user's picked drawing): a tall flared cast foot with a lip, a slim tapered round post, a two-step collar, a large globe, a low cap with a knob. [globelamp] y0: where its foot starts, 3 cm under the surface it stands on (0 on a slab whose top is .03) */const ir='#30373a';/* [globelamp] rf: the foot's radius on the ground; its top half as wide but never thinner than the post's foot, the lip 2 mm proud of it */const ft=Math.max(rf/2,.0135);CY(ft,rf,.075,8,ir,px,y0,pz);CY(ft+.002,ft+.002,.006,8,ir,px,y0+.075,pz);CY(.009,.013,.297,10,ir,px,y0+.081,pz);CY(.016,.01,.01,10,ir,px,y0+.378,pz);CY(.02,.02,.006,10,ir,px,y0+.388,pz);add(SPH(.04,16,12),lit?winLit:'#f6f5f0',px,y0+.432,pz,lit?emis:{});CY(.012,.019,.008,10,ir,px,y0+.469,pz);CY(.004,.008,.008,8,ir,px,y0+.477,pz);if(lit){const sp=new THREE.Sprite(glowMat);sp.position.set(px,y0+.43,pz);sp.scale.setScalar(.5);g.add(eyeGlow(sp))}}
     function landmark2(k,x,y,z,face,S=2){const g=new THREE.Group();g.userData.S=S;g.position.set(x,y,z);g.rotation.y=face;world.add(g);
       const add=(geo,c,px,py,pz,o,sh=true)=>{const m=new THREE.Mesh(geo,c&&c.isMaterial?c:mat(c,o));m.position.set(px,py,pz);m.castShadow=sh;m.receiveShadow=true;g.add(m);return m};
       const B=(w,h,d,c,px,py,pz,o,sh)=>add(new THREE.BoxGeometry(w,h,d),c,px,py+h/2,pz,o,sh);
@@ -5309,11 +5317,11 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
       const sign=(txt,bg,fg,w,h,px,py,pz,ry=0)=>{const c=document.createElement('canvas');c.width=256;c.height=Math.round(256*h/w);const t=c.getContext('2d');t.fillStyle=bg;t.fillRect(0,0,c.width,c.height);t.fillStyle=fg;let fs=Math.round(c.height*.6);t.font=`bold ${fs}px ${JF}`;while(fs>8&&t.measureText(txt).width>c.width*.9){fs--;t.font=`bold ${fs}px ${JF}`}/* shrink long text to fit the board */t.textAlign='center';t.textBaseline='middle';t.fillText(txt,c.width/2,c.height*.54);
         const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial(Object.assign({map:tx,roughness:.5},lit?{emissive:'#ffffff',emissiveMap:tx,emissiveIntensity:.6}:{})));m.position.set(px,py,pz);m.rotation.y=ry;g.add(m);return m};
       const tree=(px,pz,h=.5,col,py=0)=>{const tm=treeM(col||(T.season==='秋'?'#e08a3a':T.season==='春'?'#f38db3':'#5aa35a'),Math.abs(Math.round(px*97+pz*31)),h);if(tm){tm.position.set(px,py,pz);g.add(tm)}};
-      const lamp=(px,pz)=>{/* [parklamp] a globe post lamp (the user's picked drawing): a tall flared cast foot with a lip, a slim tapered round post, a two-step collar, a large globe, a low cap with a knob */const ir='#30373a';CY(.016,.032,.075,8,ir,px,0,pz);CY(.018,.018,.006,8,ir,px,.075,pz);CY(.009,.013,.297,10,ir,px,.081,pz);CY(.016,.01,.01,10,ir,px,.378,pz);CY(.02,.02,.006,10,ir,px,.388,pz);add(SPH(.04,16,12),lit?winLit:'#f6f5f0',px,.432,pz,lit?emis:{});CY(.012,.019,.008,10,ir,px,.469,pz);CY(.004,.008,.008,8,ir,px,.477,pz);if(lit){const sp=new THREE.Sprite(glowMat);sp.position.set(px,.43,pz);sp.scale.setScalar(.5);g.add(eyeGlow(sp))}};
+      const lamp=(px,pz,y0=0)=>globeLamp(add,CY,g,px,pz,y0);
       const grass=winter?'#eef2f6':GR[T.season],pave='#e3dccd',RND=rng(T.seed^k.length*7919);
       if(k==='park'){/* neighbourhood park, low-poly (after a reference sheet): a white kerb and a hedge of square clipped blocks all round with a gap at the front; a sign board on wooden posts beside the gap; a paved path of pale tiles to a paved square in the middle; sand play areas behind: a slide (red deck with railings on a green post, blue steps with red handrails, a yellow double chute) on the left, an A-frame swing set with a red and a blue seat on the right; sand at the front right; lawns with white flower boxes, globe lamps, wooden benches, round low-poly trees */
         const PC={lawnSp:'#a2dc4e',crownSp:'#ff7daf',fl1:'#d85f6c',fl2:'#fbe9e4',fl3:'#d54a52',sand:winter?'#f1eee6':'#f6c47a',hedge:'#5ea245',hedge2:'#559b40',hedge3:'#5a9f43',kerb:'#ecebe6',tile:'#ecdbd3',tileLn:'#dbc8c0',
-          red:'#cd4942',yel:'#f7b900',blu:'#2c5091',steel:'#c2cbde',chain:'#8d949c',seatR:'#f36554',seatB:'#407de4',lampC:'#666b7a',wood:'#966534',woodLeg:'#3f4655',
+          red:'#cd4942',yel:'#f7b900',blu:'#2c5091',steel:'#c2cbde',chain:'#8d949c',seatR:'#f36554',seatB:'#407de4',wood:'#966534',woodLeg:'#3f4655',
           box:'#fffff9',bush:'#5d993d',signB:'#fffdf7',signP:'#a98671',bark:'#835f4a',};
         PC.lawn=winter?'#eef2f6':T.season==='春'?PC.lawnSp:GR[T.season];PC.crown=T.season==='秋'?'#e39a3e':T.season==='春'?PC.crownSp:T.season==='夏'?'#5fb84e':'#6cbf58';
         const GL=.042,GS=.046,GP=.05;/* surface heights: lawn, sand, paving (each a few mm apart, never coplanar) */
@@ -5353,7 +5361,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
         /* the A-frame swing set: one seat swings (the blue one); the empty red one only rocks a little in time with it, a quarter swing behind, through the shared top bar (later_list 377) */
         {/* [swingtree] .06 further along its sand toward the hedge, clear of the trees on either side (a swing keeps a clear area round it) */const wx=.42,wz=-.5,H=.52,hw=.24;[-1,1].forEach(a2=>{rod(wx+a2*hw,GS,wz-.13,wx+a2*hw,H,wz,.013,PC.steel);rod(wx+a2*hw,GS,wz+.13,wx+a2*hw,H,wz,.013,PC.steel)});rod(wx-hw-.02,H,wz,wx+hw+.02,H,wz,.015,PC.steel);
           [[PC.seatR,-.12],[PC.seatB,.12]].forEach(([c,a2],q)=>{const sw=new THREE.Group();sw.position.set(wx+a2,H,wz);g.add(sw);sw.userData.swing=1;[-1,1].forEach(e=>{const r=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.38,4),mat(PC.chain));r.position.set(e*.055,-.19,0);sw.add(r)});
-            const seat=new THREE.Mesh(new THREE.BoxGeometry(.14,.02,.065),mat(c));seat.position.y=-.38;seat.castShadow=true;sw.add(seat);anim.push(q?t=>{sw.rotation.x=Math.sin(t*.0022+1.9)*.35}:t=>{sw.rotation.x=Math.sin(t*.0022+.33)*.02})})}
+            const seat=new THREE.Mesh(new THREE.BoxGeometry(.14,.02,.065),mat(c));seat.position.y=-.38;seat.castShadow=true;sw.add(seat);/* [swinghigh] at night the seats hang still (nobody is in the park then); a tap's push still swings one */if(!night)anim.push(q?t=>{sw.rotation.x=Math.sin(t*.0022+1.9)*.35}:t=>{sw.rotation.x=Math.sin(t*.0022+.33)*.02})})}
         /* flower boxes: a white box, green clipped bushes in rows, a blossom on each */
         const fb=[],fbox=(x,z,nx,nz)=>{const w=nx*.058+.03,d=nz*.058+.03;if(winter){/* [winterbloom] replanted for the winter: a rim of four walls, winter flowers in its soil, no bushes */g.add(bedT.wb(B,PC.box,x,GL-.004,z,w,d,.04,.012,.012,'box'));return}
           B(w,.04,d,PC.box,x,GL-.004,z);B(w-.024,.006,d-.024,'#7a5a3e',x,GL+.036,z,{},false);let q=0;
@@ -5361,8 +5369,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
           for(let i=0;i<nx;i++)for(let j=0;j<nz;j++,q++){const px=x-(nx-1)*.029+i*.058,pz=z-(nz-1)*.029+j*.058;add(new THREE.IcosahedronGeometry(.02,0),[PC.fl1,PC.fl2,PC.fl3][(q+i)%3],px,GL+.076+.015,pz,{flatShading:true},false)}};
         fbox(-.685,.12,3,2);fbox(.18,.52,2,3)/* wholly on the lawn strip between the tiles and the sand */;fbox(.62,.28,3,2);if(!winter)g.add(hedgeR(fb,[PC.bush]));
         /* globe lamps */
-        const glamp=(x,z,y0=GL)=>{B(.06,.045,.06,PC.lampC,x,y0-.004,z);add(new THREE.CylinderGeometry(.012,.015,.335,12),PC.lampC,x,y0+.04+.1675,z,{flatShading:false});/* a round post, its top (.375) 19 mm inside the globe */const b=add(new THREE.IcosahedronGeometry(.046,2),lit?winLit:'#fafafa',x,y0+.36+.042,z,lit?Object.assign({flatShading:true},emis):{flatShading:true,emissive:'#ffffff',emissiveIntensity:.4},false);if(lit){const sp=new THREE.Sprite(glowMat);sp.position.set(x,y0+.4,z);sp.scale.setScalar(.5);g.add(eyeGlow(sp))}};
-        glamp(-.7,-.06);glamp(-.02,.24,GP);glamp(.74,.14);
+        /* [globelamp] the town's shared globe lamp, two on the lawn and one on the paved square */lamp(-.7,-.06,GL-.03);lamp(-.02,.24,GP-.03);lamp(.74,.14,GL-.03);
         /* wooden benches: slatted seat and back on dark legs */
         const bench=(x,z,ry,y0)=>{const bg=benchG(g,x,y0,z,ry);const pt=(w,h,d,c,px,py,pz)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(px,py+h/2,pz);m.castShadow=true;m.receiveShadow=true;bg.add(m)};
           [-1,1].forEach(e=>{pt(.016,.06,.05,PC.woodLeg,e*.095,0,.002);pt(.014,.07,.012,PC.wood,e*.095,.072,-.044)});
@@ -5396,7 +5403,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
           const V3=THREE.Vector3,F0=.18/* the deck's top */,[,dr,kp]=g.children.filter(o=>o.userData.person),KM=new Map(),
             FIN={shell:['#c41e3a',{roughness:.35,metalness:.25,flatShading:false}],head:['#f3efe4',{flatShading:false}],chrome:['#d2d6dc',{roughness:.25,metalness:.75,flatShading:false}],
               stand:['#b9bec6',{roughness:.3,metalness:.7,flatShading:false},false],gold:['#d8ad45',{roughness:.3,metalness:.6,flatShading:false}],black:['#1d1e24',{}],
-              red:['#c8202f',{roughness:.4}],piano:['#121216',{roughness:.2,metalness:.15}],wood:['#c99a5b',{}]},
+              red:['#c8202f',{roughness:.4}],piano:['#121216',{roughness:.2,metalness:.15}],wood:['#c99a5b',{}],mic:['#25272d',{roughness:.7,flatShading:false}]/* [stagemic] the microphone's handle, clip and stand foot: matte near-black */},
             put=(k,geo)=>{if(!KM.has(k))KM.set(k,[]);KM.get(k).push(geo.index?geo.toNonIndexed():geo)},
             rodG=(a,b,r,n=6)=>{const A=new V3(...a),Bv=new V3(...b),d=Bv.clone().sub(A);return new THREE.CylinderGeometry(r,r,d.length(),n).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0,1,0),d.normalize())).translate((A.x+Bv.x)/2,(A.y+Bv.y)/2,(A.z+Bv.z)/2)},
             mk=(x,y,z,rx=0,rz=0)=>new THREE.Matrix4().compose(new V3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,0,rz)),new V3(1,1,1)),
@@ -5464,16 +5471,27 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
           const KT=ktx(36);put('red',new THREE.BoxGeometry(.2,.016,.056).translate(.3,.246,-.549));kplane(KT,.19,.024,mk(.3,.2555,-.564));
           put('black',new THREE.BoxGeometry(.19,.003,.028).translate(.3,.2555,-.536));for(let i=0;i<5;i++)put('chrome',new THREE.CylinderGeometry(.0022,.0022,.003,8).translate(.22+i*.012,.2585,-.534));put('black',new THREE.BoxGeometry(.028,.003,.012).translate(.36,.2585,-.534));
           const UP=mk(.3,.292,-.512,-.22);put('black',new THREE.BoxGeometry(.2,.014,.05).applyMatrix4(UP));kplane(KT,.19,.02,new THREE.Matrix4().makeTranslation(0,.0072,-.014).premultiply(UP));
-          [.235,.365].forEach(x=>{put('stand',rodG([x,F0+.0035,-.58],[x,F0+.0035,-.518],.0035));put('stand',rodG([x,.2355,-.575],[x,.2355,-.523],.003));put('stand',rodG([x,.2355,-.53],[x,.283,-.505],.003))});
+          [.235,.365].forEach(x=>{put('stand',rodG([x,F0+.0035,-.58],[x,F0+.0035,-.518],.0035));put('stand',rodG([x,.2355,-.575],[x,.2355,-.523],.003))});/* [stagekeys] the upper tier stands on two posts outside the lower keyboard's ends (4 mm clear of them), not through its front: a cross bar on the stand's top bars, a post at each end of it, a cross bar under the upper keyboard */put('stand',rodG([.19,.2355,-.53],[.41,.2355,-.53],.003));put('stand',rodG([.19,.2827,-.5141],[.41,.2827,-.5141],.003));[.193,.407].forEach(x=>put('stand',rodG([x,.2355,-.53],[x,.2827,-.5141],.003)));
           put('stand',rodG([.235,F0+.004,-.549],[.365,.2355,-.549],.0035));put('stand',rodG([.365,F0+.004,-.549],[.235,.2355,-.549],.0035));put('black',SPH(.005,10,8).translate(.3,.208,-.549));
           const KL=arm(kp,1),KR=arm(kp,-1),PL=[hand(KL,.33,.2662,-.567),hand(KL,.345,.2662,-.567)],PR=[hand(KR,.255,.2662,-.567),hand(KR,.27,.2662,-.567)];
 
+          /* [stagemic] the singer's microphone: a hand microphone in a clip, its head at the singer's mouth (the singer's head is at height .35, its front at z -.588).
+             Built along its own axis (the clip at the origin, the head up) and tilted back toward the singer: a wire-mesh ball (silver, cross-hatched, a bit shiny) with a chrome ring,
+             a collar, a tapering matte handle, a chrome plug end, a sleeve for the clip */
+          const MX=-.3,MM=mk(MX,.3233,-.5604,-.9),mq=(k,geo)=>put(k,geo.applyMatrix4(MM)),
+            mesh=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.fillStyle='#dfe3e8';x.fillRect(0,0,32,32);x.strokeStyle='#767c85';x.lineWidth=1.5;
+              for(let i=-32;i<64;i+=8){x.beginPath();x.moveTo(i,0);x.lineTo(i+32,32);x.moveTo(i+32,0);x.lineTo(i,32);x.stroke()}
+              const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(5,3);t.anisotropy=4;return new THREE.MeshStandardMaterial({map:t,roughness:.3,metalness:.45})})();
+          add(new THREE.SphereGeometry(.0085,14,10).scale(1,.92,1).translate(0,.0205,0).applyMatrix4(MM),mesh,0,0,0);mq('chrome',new THREE.TorusGeometry(.0084,.0009,4,14).rotateX(Math.PI/2).translate(0,.0205,0));
+          mq('mic',new THREE.CylinderGeometry(.0066,.0052,.003,10).translate(0,.0135,0));mq('mic',new THREE.CylinderGeometry(.0052,.0034,.03,10).translate(0,-.003,0));
+          mq('chrome',new THREE.CylinderGeometry(.0028,.0028,.003,8).translate(0,-.0195,0));mq('mic',new THREE.CylinderGeometry(.0058,.0058,.008,10).translate(0,-.006,0));
+          /* the stand: a straight pole in two tubes with a clutch between them, on a round weighted base lying on the deck; a short neck up to the clip */
+          const ZP=-.553;put('stand',rodG([MX,F0+.005,ZP],[MX,.268,ZP],.0032,8));put('stand',rodG([MX,.268,ZP],[MX,.307,ZP],.0022,8));put('mic',new THREE.CylinderGeometry(.0046,.0046,.009,10).translate(MX,.266,ZP));
+          put('mic',rodG([MX,.305,ZP],[MX,.3196,-.5557],.0026));put('mic',new THREE.CylinderGeometry(.03,.03,.003,18).translate(MX,F0+.0015,ZP));put('mic',new THREE.CylinderGeometry(.006,.02,.005,12).translate(MX,F0+.0055,ZP));
           KM.forEach((gs,k)=>add(BGU.mergeGeometries(gs),FIN[k][0],0,0,0,FIN[k][1],FIN[k][2]!==false));
           /* the band plays on the crowd's beat (they jump once every sin(t*.012) turn): sixteen eighth-note slots, the kick on 1, 4, 9 and 12, the crash swaying after it is struck */
           const E8=Math.PI/.012;anim.push(t=>{const s=(t/E8)%16;hit(RA,RH,s);hit(LA,LH,s);bt.rotation.x=.09-.6*Math.sin(Math.PI*seg(KK,s)[2]);
             const tt=s*E8/1000;cr.rotation.z=.15+.1*Math.exp(-tt*2.5)*Math.sin(tt*15);keys(KL,PL,s,4);keys(KR,PR,s,2)})}
-          rod(-.3,.18,-.5,-.3,.33,-.5,.004,'#2b2e36');rod(-.3,.33,-.5,-.3,.35,-.54,.004,'#2b2e36');add(SPH(.012,10,8),'#9aa0a8',-.3,.355,-.545);CY(.03,.03,.006,10,'#2b2e36',-.3,.18,-.5);
-          [-.5,.5].forEach(ax=>{B(.14,.12,.08,'#26282e',ax,.18,-.8);B(.11,.07,.004,'#3a3d45',ax,.2,-.758,{},false)});
         /* speaker stacks */
         /* standing on the ground slab (top .03), not sunk into it */[-1,1].forEach(e=>{for(let q=0;q<3;q++){B(.18,.16,.16,'#1b1d22',e*.82,.03+q*.16,-.5).userData.nosnow=1;/* [stagestep] nor on the speaker stacks: the crew keep the gear clear */add(new THREE.CircleGeometry(.05,14),'#4a4f5a',e*.82,.03+q*.16+.08,-.418,{},false)}});
         /* light rig: spots that sweep and change colour */
@@ -7548,8 +7566,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
           [-1,1].forEach(e=>{const cv=new THREE.Mesh(new THREE.BoxGeometry(.12,.008,.17),mat(blu));cv.position.set(e*.062,.07,0);cv.rotation.z=e*.35;cv.castShadow=true;bk.add(cv);for(let q=0;q<3;q++){const pg=new THREE.Mesh(new THREE.BoxGeometry(.11-q*.006,.006,.16),mat('#ffffff',E('#ffffff',.5)));pg.position.set(e*(.058-q*.003),.079+q*.007,0);pg.rotation.z=e*(.35-q*.08);pg.receiveShadow=true;bk.add(pg)}});
           const sp=new THREE.Mesh(new THREE.BoxGeometry(.02,.03,.17),mat(blu));sp.position.y=.058;bk.add(sp)}
         /* benches, globe lamps, the sign stand */
-        const glamp=(x,z)=>{B(.04,.03,.04,'#646a73',x,.045,z,{},false);add(new THREE.CylinderGeometry(.009,.011,.335,12),'#6a7079',x,.073+.1675,z,{flatShading:false});add(new THREE.IcosahedronGeometry(.036,1),lit?winLit:'#ffffff',x,.43,z,lit?Object.assign({flatShading:true},emis):{flatShading:true,emissive:'#ffffff',emissiveIntensity:.6},false);if(lit){const sp=new THREE.Sprite(glowMat);sp.position.set(x,.43,z);sp.scale.setScalar(.5);g.add(eyeGlow(sp))}};
-        glamp(.26,.5);
+        /* [globelamp] the town's shared globe lamp on the forecourt's paving (top .047) */lamp(.26,.5,.017);
         B(.15,.03,.06,'#5b616c',-.6,.04,.86);B(.14,.17,.014,blu,-.6,.068,.86,{},false);board(.13,.16,-.6,.155,.8705,true);
         /* round low-poly trees: two beside the building, two at the front corners of the forecourt */
         const crown=T.season==='秋'?'#e39a3e':T.season==='春'?'#f39fbe':T.season==='夏'?'#5fb84e':'#6cbf58';
@@ -7977,8 +7994,6 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
           const ltreeAt=(px,pz,py,h)=>{const tm=treeM(crown,hash('ha'+px+pz)%997,h);if(tm){tm.position.set(px,py,pz);g.add(tm)}};
           const bench=(px,pz,ry,py=.02)=>{const b=benchG(g,px,py,pz,ry);const M=(w,h,d,c,x2,y2,z2)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x2,y2+h/2,z2);m.castShadow=true;m.receiveShadow=true;b.add(m)};
             M(.2,.014,.055,'#c58f55',0,.035,0);[-1,1].forEach(e=>M(.012,.035,.045,'#4b5057',e*.08,0,0))};
-          const glamp=(px,pz,py=.02)=>{CY(.016,.018,.012,8,'#24272d',px,py,pz);CY(.008,.01,.355,12,'#24272d',px,py+.012,pz);add(new THREE.SphereGeometry(.03,14,10),lit?winLit:'#f6f6f3',px,py+.38,pz,lit?emis:{flatShading:false},false);
-            if(lit){const sp=new THREE.Sprite(glowMat);sp.position.set(px,py+.38,pz);sp.scale.setScalar(.4);g.add(eyeGlow(sp))}};
           const fountain=(fx,fz,R=.14)=>{[[0,R],[0,-R],[R,0],[-R,0]].forEach(([a,b])=>B(a?.03:2*R+.03,.06,a?2*R+.03:.03,'#e2dfd8',fx+a,.02,fz+b));
             B(2*R-.03,.037,2*R-.03,winter?'#b4d8ec'/* [winterfountain] ice in winter (glossy: no snow on it) */:lit?'#3d6a86':'#7fc4e6',fx,.02,fz,{roughness:.1},false);B(.05,.05,.05,'#e2dfd8',fx,.02,fz);/* still water (<.12): no snow on it */
             if(!winter){/* [winterfountain] the jet is off in winter */const jm=new THREE.MeshStandardMaterial({color:'#e6f6ff',transparent:true,opacity:.6,roughness:.1}),jt=new THREE.Mesh(new THREE.ConeGeometry(.02,.15,10,1,true),jm);jt.position.set(fx,.145,fz);g.add(jt);jt.userData.jet=1;
@@ -8039,7 +8054,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
           {const L1=DX0-.03,fx=-.6;fountain(fx,.3,.14);
             ptree(-.84,-.095);ptree(-.84,.7);
             planterHedge(-.92,-.56,.9);planterHedge(-.935,Math.min(DX0-.04,EX-(CW+.04)/2-.012),Z1+.08,.09,true);
-            bench(fx,.6,Math.PI);bench(-.58,-.08,0);glamp(L1-.02,.36);glamp(L1-.02,.78);glamp(-.93,.32);glamp(.983,.62)/* [walkmat] past the car park's kerb */}
+            bench(fx,.6,Math.PI);bench(-.58,-.08,0);[[L1-.02,.36],[L1-.02,.78],[-.93,.32],[.983,.62,.015]/* [walkmat] past the car park's kerb: a slim foot (r .015) on the strip between the kerb (.964) and the plot's edge (1.0), 4 mm and 2 mm clear */].forEach(([px,pz,rf])=>globeLamp(add,CY,g,px,pz,-.01,rf))/* [globelamp] the town's shared globe lamp, its foot 3 cm under the forecourt's surface (.02) */}
           path('#e3dfd6',.5)}
         else{/* hospital (after the reference): a five-storey ward tower — a solid white stair core with small windows and the green cross beside floors of pale-blue glass between deep white floor slabs — a helipad with corner lights and a windsock on the roof, a deep flat entrance canopy on square columns, a two-storey glass outpatient wing with white fins under its 病院 sign, a paved forecourt with hedges, flower beds, benches, lamps and trees, the entrance's walk straight from the street's pavement, a car park with its own way in, an ambulance lane, a sign pillar by the walk */
           const CYL=(rt,rb,h,c,px,py,pz)=>add(new THREE.CylinderGeometry(rt,rb,h,10),c,px,py+h/2,pz),gl2=(px,py,pz,s)=>{const sp=new THREE.Sprite(glowMat);sp.position.set(px,py,pz);sp.scale.setScalar(s);g.add(eyeGlow(sp))},pl2=(px,pz,s)=>{const m=new THREE.Mesh(poolG,poolM);m.position.set(px,.045,pz);m.scale.set(s,1,s);m.renderOrder=2;g.add(m)};
@@ -9154,7 +9169,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
           if(cuts(r,d[2]?d[1]-zr:d[0]-xr))SG.push({p:[d[0],d[1]],q:d[2]?[xr-d[2]*PL,d[1]]:[d[0],zr-d[3]*PL],k:'d',c:r,y0:topY(c)+.06})});
         APR.forEach(a=>{if(a.fp===undefined)return;const uc=(a.sp2[0]+a.sp2[1])/2,[x,z]=a.W(uc,a.vr+.5-PL),r=cOf(x,z),al=Math.abs(a.sf)<.5;if(!ok(r)||r.dir!==(al?'i':'j'))return;
           /* (one that meets the street within 6 cm of a cell's end joins the pavement there) */
-          const u=al?x-WX(r.i)-.5:z-WX(r.j)-.5,end=Math.abs(u)>.44,e=end?Math.sign(u)*.5-u:0;if(end||cuts(r,u))SG.push({p:al?[x+e,z]:[x,z+e],q:a.W(uc,a.fp),k:'l',c:r,lot:a})});
+          const u=al?x-WX(r.i)-.5:z-WX(r.j)-.5,end=Math.abs(u)>.44,e=end?Math.sign(u)*.5-u:0;if(end||cuts(r,u))SG.push({p:al?[x+e,z]:[x,z+e],q:a.W(uc,a.fp),k:'l',c:r,lot:a,/* [parknight] shut: nobody goes into a park at night */shut:night&&a.R.lm==='park'})});
         /* the pavement runs: a straight cell's two sides (split where a crossing leaves them), a junction's corners and its footways */
         L.all.forEach(c=>{if(!ok(c))return;const x0=WX(c.i)+.5,z0=WX(c.j)+.5,P=(a,b)=>[x0+a,z0+b];
           if(c.dir!=='x'){const al=c.dir==='i',us=[-.5,...(cut.get(c)||[]).sort((p,q)=>p-q),.5];[-1,1].forEach(s=>{for(let k=0;k+1<us.length;k++)SG.push({p:al?P(us[k],s*PL):P(s*PL,us[k]),q:al?P(us[k+1],s*PL):P(s*PL,us[k+1]),k:'p',o:al?[0,s]:[s,0],c})});return}
@@ -9343,7 +9358,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
         WS.filter(s=>s.k==='d').slice(0,3).forEach(h=>{const o=dress();const w=add(h,0,1,fig(CC[Math.floor(R()*CC.length)],.76+R()*.08,o),(.1275+R()*.0375)/1000);
           w.home=h;w.m='in';w.tin=R()*6000;w.g.visible=false;w.wide=o.hat||o.umb;});
         /* and a visitor on the way up each landmark's footpath (up to two) */
-        WS.filter(s=>s.k==='l').slice(0,2).forEach(l=>{const o=dress();const w=add(l,l.len*.3,1,fig(o.coat?CW[Math.floor(R()*CW.length)]:CC[Math.floor(R()*CC.length)],.76+R()*.08,o),(.1275+R()*.0375)/1000);w.wide=o.hat||o.umb;});
+        WS.filter(s=>s.k==='l').slice(0,2).forEach(l=>{const o=dress();const w=add(l,l.len*.3,1,fig(o.coat?CW[Math.floor(R()*CW.length)]:CC[Math.floor(R()*CC.length)],.76+R()*.08,o),(.1275+R()*.0375)/1000);w.wide=o.hat||o.umb;/* [parknight] (made with the same draws; where the footpath is shut it starts away, and comes back into the streets at a door or a corner as the others do) */if(l.shut){w.m='gone';w.g.visible=false;w.tin=0}});
         /* on a morning: three or four schoolchildren in a line, the first one leading */
         const SCH=[];if(T.time==='朝'){const ps=pv.filter(s=>s.len>.3);for(let tries=0;tries<30&&ps.length;tries++){const s=ps[Math.floor(R()*ps.length)],d=R()<.5?1:-1,n=3+Math.floor(R()*2);
           const us=Array.from({length:n},(_,k)=>(d>0?s.len-.02:.02)-d*k*.085);if(us.some(u=>u<0||u>s.len)||!us.every(u=>room(pos(s,u,[0,0,0]),.15)))continue;
@@ -9399,7 +9414,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
             /* never back over the crossing it came over (in the last 20 s), nor over a crossing to a kerb with no way on for it but a pavement that only ends (de): unless there is no other way; one with a hat or a parasol with no wide way on takes a narrow pavement rather than turn back */
             let o=o0.filter(s=>!(s===w.lxs&&w.lxc>0)&&(s.k!=='x'||(f=>f.e.some(e=>e!==s&&e.k!=='x'&&ok(e,f)&&!de(e,f)))(s.A===n?s.B:s.A)));if(!o.length)o=o0;if(!o.length&&w.wide)o=n.e.filter(s=>s!==w.s&&s.k==='p'&&!s.tw);if(!o.length)return null;
             const x=o.filter(s=>s.k==='x');
-            const p0=o.filter(s=>s.k!=='x'&&(s.k!=='l'||!w.home&&R()<.4)),
+            const p0=o.filter(s=>s.k!=='x'&&(s.k!=='l'||!w.home&&R()<.4&&!s.shut/* [parknight] (asked after the draw, so the draws are as they were) */)),
               /* (a pavement with two on it already is passed over if there is another) */busy=s=>P.filter(q=>q!==w&&q.s===s&&q.g.visible).length,p=p0.some(s=>busy(s)<2)?p0.filter(s=>busy(s)<2):p0;
             if(x.length&&(!p.length||R()<.5))return x[Math.floor(R()*x.length)];
             return p.length?p[Math.floor(R()*p.length)]:null},
@@ -10226,7 +10241,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       hall:{t:'市役所',l:['町のだいじなことを決める、町の市役所です。','前庭の噴水のまわりでは、待ち合わせの人がひと休みしています。']},
       hospital:{t:'病院',l:['町のみんなの元気を守っている病院です。','救急車はいつでも出られるように待っていて、屋上にはヘリポートもあります。']},
       school:{t:'学校',l:['町の子どもたちが毎日かよう学校です。','校庭にはサッカーゴールと鉄棒があって、休み時間は大にぎわいです。']},
-      park:{t:'公園',l:['ブランコにすべり台、砂場もある、子どもたちのお気に入りの公園です。','だれもいないときでも、ブランコはゆらゆらとゆれています。']},
+      park:{t:'公園',l:['ブランコにすべり台、砂場もある、子どもたちのお気に入りの公園です。','昼のあいだは、だれもいないときでも、ブランコがゆらゆらとゆれています。']},
       stage:{t:'野外ステージ',l:['今日もライブで大もりあがりの野外ステージです。',['!night','色とりどりの大画面と、ゆらめくスポットライトの下で、歓声がやむことはありません。'],['night','日が暮れると、スポットライトがいっそう明るくかがやきます。']]},
       stadium:{t:'スタジアム',l:[['!冬','赤いトラックに芝のピッチ、町じまんのスタジアムです。'],['冬','冬の季節は、大きな白いドームに早変わり。'],['冬&!night','雪にまけず、今日も試合がひらかれます。'],['冬&night','夜になると、ドームのすそにぐるりと明かりがともります。'],['!lit&!冬','スコアボードのボールのマークが、次の試合を待っています。'],['lit&!冬','試合のあとのスタジアム。照明が消えるまで、もう少しだけ明るいままです。']]},
       tower:{t:'展望タワー',l:['赤と白の鉄塔は、町のシンボル。','てっぺんの丸い展望デッキからは、町も海も山も、ぜんぶ見わたせます。',['春','春には足もとの広場で、桜が満開になります。'],['lit','夜はてっぺんの赤いライトが、空の上でまたたいています。']]},
@@ -10684,7 +10699,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
     const rxGone=m=>{m.parent&&m.parent.remove(m);m.dispose();m.material.dispose()};/* an instanced mesh of ours (its geometry is shared, kept) */
     /* ブランコ: the park's swing set (two seats on one bar) or a 児童公園's: a tap pushes the seat nearest it: each push adds .3 rad to its swing, up to 1.2 rad, the way it is going; [swingmax] left alone it dies down slowly and stops. The other seat goes on as it was (later_list 377; [swingpush]) */
     function rxSwing(lp){let S=[],bd=1e9;world.traverse(o=>{if(o.userData.swing&&o.visible){const p=rxWP(o),d=Math.hypot(p.x-lp.x,p.z-lp.z);if(d<(o.userData.swing===1?.42:.2)&&lp.y>p.y-.6&&d<bd){bd=d;S=[o]}}});
-      S.forEach(o=>{const w=o.userData.swing===1?2.2:3;rxGo(o,()=>{const s=rxSpring(w,3.5);return {f:dt=>{const on=s.step(dt);rx(o,'rotation','x',on?s.x:0);return on},s,end:()=>rx(o,'rotation','x',0)}},e=>e.s.kick(Math.min(1.2,Math.hypot(e.s.x,e.s.v/w)+.3)))});return S}
+      S.forEach(o=>{/* [swinghigh] the seat a child rides is pushed higher in the child's own swing */if(o.userData.kick){o.userData.kick();return}const w=o.userData.swing===1?2.2:3;rxGo(o,()=>{const s=rxSpring(w,3.5);return {f:dt=>{const on=s.step(dt);rx(o,'rotation','x',on?s.x:0);return on},s,end:()=>rx(o,'rotation','x',0)}},e=>e.s.kick(Math.min(1.2,Math.hypot(e.s.x,e.s.v/w)+.3)))});return S}
     /* 船: the boat rolls and pitches and settles; three rings of ripples spread on the water round it */
     const RXRG=new THREE.RingGeometry(.9,1,40).rotateX(-Math.PI/2);
     function rxBoat(b){const big=!!(b.userData.yakata||b.userData.barge);
@@ -10992,6 +11007,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       if(k==='birds'&&f.pt){const B=rxBirds(world.worldToLocal(f.pt().clone()));return B?{bb:rxBB(B)}:null}
       if(k==='fireworks'){const b=rxShell();return b?{bb:rxFW(b)}:null}
       const i=f.i;if(!i)return null;const up=[];for(let q=i.object;q&&q!==world;q=q.parent)up.push(q);const top=up[up.length-1],lp=rxWL(i.point);
+      /* [swinghigh] a tap on the swing a child rides, or on the child on it (whose card opens all the same), pushes that swing */{const ws=up.find(q=>q.userData.kick);if(ws){ws.userData.kick();if(k!=='person')return {bb:rxBB([ws])}}}
       const b=up.find(q=>q.userData.boat||q.userData.yakata||q.userData.barge);if(b){rxBoat(b);if(b.userData.yakata)rxLanterns(b);if(b.userData.barge&&night)rxShell();return {bb:b.userData.barge&&night?rxFW(b):rxBB([b])}}
       /* [monktap] a tap on the bell's monk rings the bell */const mo=up.find(q=>q.userData.bellOf);if(mo){const bg=mo.userData.bellOf;rxBell(bg);return {bb:rxBB([bg,bg.userData.sk,mo])}}
       const A=up.find(q=>q.userData.sp);if(A&&rxAnimal(A))return {bb:rxBB([A])};
