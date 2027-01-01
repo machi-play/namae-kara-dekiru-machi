@@ -83,9 +83,9 @@ rest=i=>vik(am[i],VAP.set((i*2-1)*.015,-.054,i&&opt.bk?.017:.01),VPL(i*2-1));res
 
 BASKET = ("if(opt.bk){M(new THREE.CylinderGeometry(.022,.016,.022,7),'#b9884c',.036,.055,.016);g.add(aMesh(aG(.011,opt.bk,q()*6.28).translate(.03,.07,.016)));g.add(aMesh(aG(.011,opt.bk,q()*6.28).translate(.043,.069,.02)))}return {g,hd,lg,sh,am}",
           js("""
-let bk=null;if(opt.bk){/* the basket (a 30 cm 手かご): its body (deep enough that the two apples sit inside it, only their tops over the rim), a handle across it front to back, two apples; hung from the +x hand */
-bk=J(0,0,0);M(new THREE.CylinderGeometry(.02,.015,.024,8),'#b9884c',0,-.031,0,bk);M(new THREE.TorusGeometry(.0195,.0017,4,10,Math.PI).rotateY(Math.PI/2),'#9a6d38',0,-.019,0,bk);
-bk.add(aMesh(aG(.0085,opt.bk,q()*6.28).translate(-.007,-.0245,.005)));bk.add(aMesh(aG(.0085,opt.bk,q()*6.28).translate(.007,-.025,-.005)));
+let bk=null;if(opt.bk){/* the basket (a 30 cm 手かご): its body (open at the top: a wall with an inside and a floor, turned as one shape; the two apples lie on its floor, below the rim), a handle across it front to back, two apples; hung from the +x hand */
+bk=J(0,0,0);M(new THREE.LatheGeometry([[0,-.043],[.015,-.043],[.02,-.019],[.0175,-.019],[.0135,-.039],[0,-.039]].map(([x,y])=>new THREE.Vector2(x,y)),8),'#b9884c',0,0,0,bk);M(new THREE.TorusGeometry(.0195,.0017,4,10,Math.PI).rotateY(Math.PI/2),'#9a6d38',0,-.019,0,bk);
+bk.add(aMesh(aG(.0085,opt.bk,q()*6.28).translate(-.006,-.0305,.004)));bk.add(aMesh(aG(.0085,opt.bk,q()*6.28).translate(.006,-.0305,-.004)));
 tq.updateMatrix();bk.position.copy(sh[1].position).add(VH).applyMatrix4(tq.matrix).y-=.004}return {g,hd,lg,sh,am,tq,bk}"""))
 
 # the note on the helpers loses vaim
@@ -99,7 +99,7 @@ OLD_PICK_TAIL = "V.hd.rotation.x=(-.16+.34*e)*(1-gl)-.02*gl;V.hd.rotation.y=sg*(
 
 PICK = """
 if(autumn&&k!==1){/* [pickarm %(tag)s] %(what)s */
-let RY=ry;/* where it stands may be changed below, and with it the way it faces */const SW=%(sw)s,TP=4.8,B0=V.g.position.clone(),CLt=CLs[ti][2]||[],APt=AP[ti]||[],V3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),
+let RY=ry,TI=ti,CLt=CLs[ti][2]||[],APt=AP[ti]||[];/* where it stands (and so its tree and the way it faces) may be changed below */const SW=%(sw)s,TP=4.8,B0=V.g.position.clone(),V3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),
 TM=new THREE.Matrix4(),IM=new THREE.Matrix4(),HM=new THREE.Matrix4(),WV=V3(),
 /* pose(a,s,px,py): leaning a from the hips and s forward from the ankles (both feet stay put, the legs slope back), the head pitched px (up < 0)
  and turned py; returns the town <- body matrix */
@@ -120,10 +120,14 @@ if(d>V.am[i].L[0]+V.am[i].L[1]-.002||hatIn(undefined,[])<.003||hatIn([])<h0)cont
 IM.copy(TM).invert();if(AS.every(p=>{const b=p.clone().applyMatrix4(IM),f=Math.atan2(b.x,b.z),m=((f%%1.0472)+1.0472)%%1.0472-.5236;return p.distanceTo(Hc)>=.0305&&(b.y>.07||Math.hypot(b.x,b.z)>=(.024-.005*b.y/.066)*.866/Math.cos(m)+.0065)})&&hatIn(AS.map(p=>[p,.0065]),[])>=.002)return {a,i,ln,s,T,e:d+ln*.1+s,m:null}}return null},
 tg=()=>[0,1].map(i=>APt.map(a=>fit(a,i)).filter(Boolean).sort((x,y)=>x.e-y.e).slice(0,2));
 /* a picker that can reach no apple from where it stands (that side of its tree bare) would only stand and look: it goes round the trunk, at the same distance
- and facing it, to the nearest place with an apple in reach (a little to either side first, then the tree's other side); if there is none it stays */
-let TG=tg();if(!(TG[0].length+TG[1].length)){const [tx0,tz0]=CLs[ti],R0=Math.hypot(B0.x-tx0,B0.z-tz0),a0=Math.atan2(B0.x-tx0,B0.z-tz0),keep=[B0.x,B0.z,RY];
-for(const da of [.5,-.5,1,-1,Math.PI,Math.PI+.5,Math.PI-.5]){B0.x=tx0+Math.sin(a0+da)*R0;B0.z=tz0+Math.cos(a0+da)*R0;RY=a0+da+Math.PI;V.g.rotation.y=RY;TG=tg();if(TG[0].length+TG[1].length)break}
-if(!(TG[0].length+TG[1].length)){[B0.x,B0.z,RY]=keep;V.g.rotation.y=RY}}
+ and facing it, to the nearest place with an apple in reach (a little to either side first, then the tree's other side); if its tree has none anywhere,
+ it goes to the nearest tree of the plot that has one and that no other visitor starts at; if there is none at all it stays */
+let TG=tg();if(!(TG[0].length+TG[1].length)){const [tx0,tz0]=CLs[ti],R0=Math.hypot(B0.x-tx0,B0.z-tz0),a0=Math.atan2(B0.x-tx0,B0.z-tz0),keep=[B0.x,B0.z,RY],
+busy=new Set([...Array(nV)].map((_,n)=>((n*2+ord)%%CLs.length)^(n>>1))),ok=()=>TG[0].length+TG[1].length,
+ord2=CLs.map((_,n)=>n).filter(n=>n===ti||!busy.has(n)&&CLs[n]).sort((a,b)=>Math.hypot(CLs[a][0]-tx0,CLs[a][1]-tz0)-Math.hypot(CLs[b][0]-tx0,CLs[b][1]-tz0));
+out:for(const n of ord2){TI=n;CLt=CLs[n][2]||[];APt=AP[n]||[];for(const da of n===ti?[.5,-.5,1,-1,Math.PI,Math.PI+.5,Math.PI-.5]:[0,Math.PI,.5,-.5,Math.PI+.5,Math.PI-.5]){
+B0.x=CLs[n][0]+Math.sin(a0+da)*R0;B0.z=CLs[n][1]+Math.cos(a0+da)*R0;RY=a0+da+Math.PI;V.g.rotation.y=RY;TG=tg();if(ok())break out}}
+if(!ok()){[B0.x,B0.z,RY]=keep;TI=ti;CLt=CLs[ti][2]||[];APt=AP[ti]||[];V.g.rotation.y=RY}}
 /* the round: twelve picks (each: its hand h, the apple x, its start t, whether the basket is passed first, the pause w after it), then again;
  the first pick passes the basket if the round ends with the other hand picking, so each round starts as the last one ended */
 const h0=TG[1].length&&(!TG[0].length||TG[1][0].e<=TG[0][0].e)?1:0,CY=[],LP=new Map(),w0=1+r()*4;
