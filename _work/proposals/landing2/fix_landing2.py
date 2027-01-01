@@ -19,6 +19,11 @@ After (a 玄関 porch):
       elsewhere (a stone return, or level ground beyond): a stone block in the retaining wall's line, standing down in the paving as the
         walls do, one coping over its whole top; at a stone return level with the plot the coping runs on over the notch wall's line to
         the return's own coping.
+Also (both alternatives carry the same three edits; the body's, at either end of any house's notch):
+  - a deep house's plinth (its face up to 2 cm beyond the notch wall's coping, 2.5 cm beyond the wall) hung over the notch beside the flight's
+    foot: the coping's face now stands 4 mm beyond any plinth that reaches it (copeOut) and the wall's face follows 5 mm behind the coping's;
+  - the coping's corner at a notch's end beside a plot at this height: the piece beside the next block's coping ended 2.1 cm beyond the
+    set-back wall's coping's end (a jog on the next lawn); both now end in one plane, 6 mm into the next block.
 An alternative to sidestep2/fix_sidestep2.py for the same end of the landing: whichever goes second stops at an anchor.
 usage: fix_landing2.py --src IN (--check | -o OUT)   (never writes under /home/user/name-town)"""
 import argparse, os, sys
@@ -51,8 +56,17 @@ EDITS = [
      "if(on){/* set back into the porch's plane, so it lines up with the next flight and landing */Bx(uF,fe,w0,wf-.003,tn-.035,ty,'#bdb5a8');cp(uF-.002*sg,ce,w0-.032,wf+.002)}"
      "else if(!ef&&!!m&&topY(m)<ty-.05){/* beside a lower plot: the plot's own ground carried on (土手のまま), its end in the plane of the plot's side bank */"
      "const yb=Math.max(tn,ty-.08);if(yb>tn)Bx(uF-.003*sg,sg*.5,w0,wf-.003,tn,yb,c.e>=3&&T.ter==='山あい'?mtnSide(c):'#8d603f');Bx(uF-.003*sg,sg*.5,w0,wf-.003,yb,ty,capTone(c,capC(c)),GO(c))}"
-     "else{/* a stone block in the retaining wall's line, standing down in the paving as the walls do */Bx(uF,fe,w0,.54,tn-.035,ty,'#bdb5a8');cp(uF-.002*sg,ce,w0-.032,.545);if(ef&&topY(m)>=ty-.001)cp(ce,sg*.506,w0-.032,w0+.045)}}"
+     "else{/* a stone block in the retaining wall's line, standing down in the paving as the walls do */Bx(uF,fe,w0,.54,tn-.035,ty,'#bdb5a8');cp(uF-.002*sg,ce,w0-.032,.545);if(ef&&topY(m)>=ty-.001)cp(ce,sg*.506,w0-.032,copeOut(c,a,b,NB)-NB/* out to the notch wall's coping's face, where the return's own coping begins */)}}"
      "if(SR.zp)SR.ul=[Math.min(uTop,ue),Math.max(uTop,ue)]"),
+    # the notch's wall and coping carry the whole of the house's plinth
+    ("if(Math.abs(co-ph)<.004)co=ph+.004}return co}",
+     "if(ph>co-.004)/* [landing2] a plinth that stands further out than the coping (a deep house) is carried too: the coping's face 4 mm beyond it, so no corner of the house hangs over the notch */co=ph+.004}return co}"),
+    ("{const wi=.495,wo=.54,ce=b?.005:0,ci=.468,on=",
+     "{const co=copeOut(c,a,b,NB),wi=.495,wo=Math.max(.54,co-.005)/* [landing2] the wall's face follows its coping out, so the plinth stands on solid stone */,ce=b?.005:0,ci=.468,on="),
+    ("cs=(f1-f0)/2;const co=copeOut(c,a,b,NB);RVT=1;", "cs=(f1-f0)/2;RVT=1;"),
+    # the coping's corner at a notch's end: one straight end
+    ("K(k0,.468,.494,.527)}else",
+     "K(k0,.468,.494,.506)/* [landing2] the piece beside the next block's coping ends in the plane of the set-back wall's coping's end (6 mm into the next block), not 2 cm further on: the corner has one straight end */}else"),
 ]
 
 
