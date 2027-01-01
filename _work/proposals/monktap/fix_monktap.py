@@ -13,7 +13,7 @@ E = [("sk.userData.shumoku=1;sk.userData.ringer=rg;bg.userData.sk=sk}}",
 E += [("if(pp){fol(pp);return pp.userData.swim?'person_swim':'person'}}",
        "if(pp){fol(pp);return pp.userData.swim?'person_swim':pp.userData.bellOf?/* [monktap] the monk has a card of his own */'person_monk':'person'}}"),
       ("      person:{t:'まちの人',",
-       "      person_monk:{t:'鐘つきのお坊さん',l:['お寺の鐘をつく、お坊さんです。','太い綱を引いて、長い丸太で鐘をつきます。','鐘の音が、まちじゅうにゆっくりひびいていきます。']},\n      person:{t:'まちの人',")]
+       "      person_monk:{t:'鐘つきのお坊さん',l:['お寺の鐘をつく、お坊さんです。','太い綱を引いて、長い丸太で鐘をつきます。']},\n      person:{t:'まちの人',")]
 def main():
     p = argparse.ArgumentParser(); p.add_argument('--src', required=True); p.add_argument('--check', action='store_true'); p.add_argument('-o')
     a = p.parse_args(); t = open(a.src, encoding='utf-8').read()
