@@ -13,9 +13,9 @@ Usage: fix_submeaning.py --src IN (--check | -o OUT)"""
 import argparse, os, sys
 E = [("const kata=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));\nfunction meanings(n){",
       "const kata=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));\n"
-      "/* [submeaning] second meanings: [characters, the wording of the MEAN row they bring instead, their own wording if it differs]. 結: 縁結び; 桃 梅: fruit trees;\n"
+      "/* [submeaning] second meanings: [characters, the wording of the MEAN row they bring instead, their own wording if it differs]. 結: 縁結び;\n"
       "   紗 綾 絢: woven cloth; 幸: 倖 (joy); 紀 詩 文: writing; 武 将: 武将; 治 (治める) 京 (みやこ): the town hall; 拓: 開拓 */\n"
-      "const SUBM=[['結','鳥居','縁結びの鳥居'],['桃梅','果樹園'],['紗綾絢','染め物の旗がはためく通り'],['幸','観覧車'],['紀詩文','本がならぶ図書館'],['武将','お城'],['治京','市役所'],['拓','クレーンが立つ新しい町']];\n"
+      "const SUBM=[['結','鳥居','縁結びの鳥居'],['紗綾絢','染め物の旗がはためく通り'],['幸','観覧車'],['紀詩文','本がならぶ図書館'],['武将','お城'],['治京','市役所'],['拓','クレーンが立つ新しい町']];\n"
       "function meanings(n){"),
      ("  const seen=new Set();\n  const srt=hits.sort((a,b)=>a.pos-b.pos),out=srt.filter(h=>!seen.has(h.e)&&seen.add(h.e));",
       "  /* [submeaning] a row hit by two or more characters: those with a second meaning bring it instead (one of them keeps the main one), unless the name brings that thing already.\n"

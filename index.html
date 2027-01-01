@@ -5492,7 +5492,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
           /* tongs over the hot dogs */[-1,1].forEach(e=>H(new THREE.CylinderGeometry(.0012,.0012,.034,5).rotateX(Math.PI/2).rotateY(e*.06),'#c9ccd1',e*.0012,.004,.017));
           anim.push(t=>{wr.rotation.y=.22*Math.sin(t*.0016)})}
         sign('FOOD','#ff5a3c','#ffffff',.3,.065,.66,.39,.772);
-        lamp(-.9,.9);lamp(.96,.97)}
+        lamp(-.9,.9);lamp(.925,.925)/* [edgelamp] the foot (r .032) wholly on the ground slab (.96), not across its corner */}
       else if(k==='stadium'){/* stadium, low-poly (after a reference sheet): a faceted oval bowl set back on a pale paved plaza; outside, a lower storey of tall blue glass panels between white piers under a light-blue strip, then a white band, a blue band and a white rim with fins; inside, two broad flat bands of seats (blue above, yellow below, thin white row lines and a few aisles) over a pale inner wall, a red track round a pitch with only its main white lines and two goals; three floodlights (a square panel of 3×3 lamps on a grey post, turned to the street), a scoreboard with a ball icon behind the far stand; at the front an entrance block between two tall piers with glass doors, a canopy and the name on a blue board; blue banners with a ball on poles, flower planters, low-poly trees, hedges and benches round the plaza */
         /* [pitch] a stadium at dusk or at night has every light on: the pass that turns off some landmark windows leaves it alone (as the Ferris wheel's cabins); the floodlights, the entrance and the scoreboard are lit already */
         if(lit)g.userData.allLit=1;
