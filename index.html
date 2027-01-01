@@ -2191,13 +2191,15 @@ const WBH=new Map(),wBlossom=m=>{const geo=m.geometry;let G=WBH.get(geo);
 
     /* ---- water: the sea is deep blue with slow swell and surf; the river is clear turquoise and flows ---- */
     const WAT={sea:{top:[],side:[]},river:{top:[],side:[]},foam:[]},SHELF=[];
+    /* [wavepace] the wave clock (waves per second) shared by the sea's swell, its breaker and the swash on the sand: a wave every 6.2 s (凪: 10.6 s) */
+    const WSPD=T.cv.has('calm')?'.094':'.1625';
     /* the swell comes in from the open sea in one direction (from the land's centre toward the sea's), in straight lines; land that juts out is simply reached first */
     yield;const SDIR=(()=>{let lx=0,lz=0,nl=0,sx=0,sz=0,ns=0;L.all.forEach(c=>{const x=WX(c.i)+.5,z=WX(c.j)+.5;if(c.t==='sea'){sx+=x;sz+=z;ns++}else if(!isW(c)){lx+=x;lz+=z;nl++}});
       const v=new THREE.Vector2(ns?sx/ns-(nl?lx/nl:0):1,ns?sz/ns-(nl?lz/nl:0):0);if(v.length()<1e-3)v.set(1,0);v.normalize();
       if(Math.abs(v.x)>.92)v.set(Math.sign(v.x),0);else if(Math.abs(v.y)>.92)v.set(0,Math.sign(v.y));return v})();
     /* how squarely a shore faces the incoming swell (direction from land to sea at that spot): head-on shores get the full run-up, shores the waves run along barely any */
     /* wave timing at a point of the sea surface: travel along the swell direction plus a slow wobble so crests aren't ruler-straight; the swash on the sand uses the timing of the waterline point below it */
-    const WPH=(()=>{const h=(x,z)=>{const v=Math.sin(x*127.1+z*311.7)*43758.5453;return v-Math.floor(v)},vn=(x,z)=>{const i=Math.floor(x),j=Math.floor(z);let fx=x-i,fz=z-j;fx=fx*fx*(3-2*fx);fz=fz*fz*(3-2*fz);
+    const WPH=(()=>{const h=(x,z)=>{const v=Math.sin(x*127+z*311)*43758.5453;/* [shorestep] the same whole-number weights as the shaders' hW */return v-Math.floor(v)},vn=(x,z)=>{const i=Math.floor(x),j=Math.floor(z);let fx=x-i,fz=z-j;fx=fx*fx*(3-2*fx);fz=fz*fz*(3-2*fz);
       const a=h(i,j)+(h(i+1,j)-h(i,j))*fx,b=h(i,j+1)+(h(i+1,j+1)-h(i,j+1))*fx;return a+(b-a)*fz};return(x,z)=>(x*SDIR.x+z*SDIR.y)/1.1+vn(x*1.3,z*1.3)*.35})();
     const faceTo=(vx,vz)=>{const l=Math.hypot(vx,vz);if(l<1e-6)return 1;return Math.min(1,Math.max(0,(vx*SDIR.x+vz*SDIR.y)/l))};
     /* one shore map for the whole island, worked out over the world and not cell by cell: signed distance to the sea's edge (positive out over the sea, negative up the land) and how squarely the shore there faces the swell, sampled finely and softened a little so the coast reads as one smooth curve; the sea, the shallows and the swash on the sand all read this same map, so a breaker or a swash edge runs on across block boundaries without a seam */
@@ -2211,7 +2213,8 @@ const WBH=new Map(),wBlossom=m=>{const geo=m.geometry;let G=WBH.get(geo);
       const tx=new THREE.DataTexture(hf,S,S,THREE.RGBAFormat,THREE.HalfFloatType);tx.magFilter=tx.minFilter=THREE.LinearFilter;tx.wrapS=tx.wrapT=THREE.ClampToEdgeWrapping;tx.needsUpdate=true;return tx})();
     /* the same swell timing as WPH, in the shaders, evaluated wherever it is needed (continuous everywhere) */
     yield;const WGL=`uniform sampler2D uSDF;uniform float uHN;
-float hW(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+/* [shorestep] whole-number weights: dot() of a grid corner is then exact however the GPU arranges the sum, so the two sides of a grid line always get the same random number and the noise has no seams (with 127.1/311.7 a GPU allowed to rewrite float maths rounded the shared corner differently on each side, and the water's edge jumped along the grid lines) */
+float hW(vec2 p){return fract(sin(dot(p,vec2(127.,311.)))*43758.5453);}
 float vW(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hW(i),hW(i+vec2(1,0)),f.x),mix(hW(i+vec2(0,1)),hW(i+vec2(1,1)),f.x),f.y);}
 float wph(vec2 p){return dot(p,uDir)/1.1+vW(p*1.3)*.35;}
 vec4 sdf(vec2 p){return texture2D(uSDF,(p+uHN)/(2.*uHN));}
@@ -2772,7 +2775,7 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
     const FC='#4c8a5c',FY=y1+.055;GB(1.84,.008,.008,0,FY,-.92,FC);[-1,1].forEach(e=>{GB(.67,.008,.008,e*.585,FY,.92,FC);GB(.008,.008,1.832,e*.92,FY,0,FC)});
     for(let k=-4;k<=4;k++){const v=k*.23;GC(.006,.07,v,y1,-.92,FC);if(Math.abs(k)<4)[-.92,.92].forEach(s=>GC(.006,.07,s,y1,v,FC));if(Math.abs(v)>.25)GC(.006,.07,v,y1,.92,FC)}return true}
   if(u.k==='park'){/* 児童公園 (a 街区公園: a soil ground in a low pipe fence with an entrance between bollards, swings in a low guard rail, a slide with guard rails and a short chute, and a bench facing the swings on a little paving; each piece at the size of the real thing beside the town's people) */
-    Bx(.88,.008,.88,0,0,0,'#d9c7a0',false);const g=.008,FC='#4c8a5c';
+    Bx(.88,.008,.88,0,0,0,'#d9c7a0',false);const g=.008,FC='#4c8a5c';/* [kidsplay] what the children below read of the park as it is built: the back fence's line, the swing's seats, the swings' rail, the slide */const KP={fenceB:-.43,seats:[],rungs:[]};
     const r0f=RVT;RVT=rvNew(RVOB);[.035,.065].forEach(y=>{Bx(.868,.008,.008,0,g+y,-.43,FC,false);[-1,1].forEach(e=>{Bx(.31,.008,.008,e*.275,g+y,.43,FC,false);Bx(.008,.008,.852,e*.43,g+y,0,FC,false)})});
     [[-.43,-.43],[0,-.43],[.43,-.43],[-.43,0],[.43,0],[-.43,.43],[.43,.43],[-.12,.43],[.12,.43]].forEach(([s,t])=>Cy(.006,.078,8,s,g,t,FC));RVT=r0f;
     [-1,1].forEach(e=>{Cy(.011,.07,8,e*.055,g,.43,'#e8e4da');Cy(.013,.008,8,e*.055,g+.07,.43,'#d9442f')});Bx(.24,.006,.12,0,g,.35,'#c9c4b6',false);
@@ -2781,9 +2784,9 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
     {const S=-.2,T=-.22,H=.24,w=.15,y0=g-.004,k=(H-y0)/(H-g);[-1,1].forEach(e=>[-1,1].forEach(b=>rod([S+e*w,H,T],[S+e*w,y0,T+b*.09*k],.007,'#d9442f',6,b>0?Math.PI/6:0)));rod([S-w-.015,H,T],[S+w+.015,H,T],.008,'#d9442f',6);[-1,1].forEach(e=>Sp(.0095,S+e*w,H,T,'#d9442f'));
       [-1,1].forEach(e=>{const s=S+e*.06,[x,z]=W(s,T),o=new THREE.Group(),sw=new THREE.Group(),cl=H-.046;o.position.set(x,ty+H-.005,z);o.rotation.y=ry;o.add(sw);sw.userData.swing=2;world.add(o);
         [-1,1].forEach(b=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.0015,.0015,cl,4),mat('#8a8f96'));m.position.set(b*.02,-cl/2,0);m.receiveShadow=true;sw.add(m)});
-        const st=new THREE.Mesh(new THREE.BoxGeometry(.05,.006,.026),mat('#f2c230'));st.position.y=.043-H;st.receiveShadow=true;sw.add(st)});
+        const st=new THREE.Mesh(new THREE.BoxGeometry(.05,.006,.026),mat('#f2c230'));st.position.y=.043-H;st.receiveShadow=true;sw.add(st);/* [kidsplay] */KP.seats.push({s,sw,board:st,chain:sw.children[0]})});
       /* the rail: the front at t .01 (the seats reach t -.06), the open side at s .01; posts every 10-20 cm, a top bar and a knee bar, each bar ending inside a post (the posts stand a little above the top bars) */
-      const RC='#e6b422',RF=.01,RS=.01,R0=-.415;[-.405,-.3,-.2,-.1,RS].forEach(s=>Cy(.004,.063,6,s,g,RF,RC,false));[R0,-.3,-.2,-.1].forEach(t=>Cy(.004,.063,6,RS,g,t,RC,false));
+      const RC='#e6b422',RF=.01,RS=.01,R0=-.415;/* [kidsplay] */KP.railS=RS;[-.405,-.3,-.2,-.1,RS].forEach(s=>Cy(.004,.063,6,s,g,RF,RC,false));[R0,-.3,-.2,-.1].forEach(t=>Cy(.004,.063,6,RS,g,t,RC,false));
       [.058,.03].forEach((y,i)=>{rod([-.405,g+y,RF],[RS,g+y,RF],.0035,RC,6,i*.3);rod([RS,g+y-.004,RF],[RS,g+y-.004,R0],.0035,RC,6,i*.3+.2)})}
     /* the slide (すべり台): a 1.6 m platform on four posts that run up into its guard rails (70 cm, both sides, a sit-down bar over the start; open only where the ladder arrives
        and where the chute starts); a ladder at the back with a handrail each side; the chute in three parts: a short level start, a 38-degree run, a level exit 25 cm up */
@@ -2793,18 +2796,183 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
       /* the ladder: stringers from 11 cm behind the posts (their feet in the ground, their tops into the deck's back edge), yellow rungs between them;
          a handrail each side: up out of the ground, a bend (a round elbow), then up to the back post, into which it runs */
       const LF=T-.115,LT=T-.036,LY=PT-.005,lk=(LT-LF)/(LY-g);[-1,1].forEach(e=>{rod([S+e*.025,g-.004,LF-.004*lk],[S+e*.025,LY,LT],.004,PC,6);const hb=[S+e*e4,g+.075,LF-.004];
-        rod([S+e*e4,g-.003,LF-.004],hb,.0035,PC,8);rod(hb,[S+e*e4,PT+GH-.012,T-e4],.0035,PC,8);Sp(.0039,...hb,PC)});
-      for(let k=1;k<7;k++){const f=k/7;rod([S-.025,g+(LY-g)*f,LF+(LT-LF)*f],[S+.025,g+(LY-g)*f,LF+(LT-LF)*f],.003,'#f2c230',5)}
+        rod([S+e*e4,g-.003,LF-.004],hb,.0035,PC,8);{const ht=[S+e*e4,PT+GH-.012,T-e4];rod(hb,ht,.0035,PC,8);/* [kidsplay] */KP.hand=[hb,ht]}Sp(.0039,...hb,PC)});
+      for(let k=1;k<7;k++){const f=k/7;rod([S-.025,g+(LY-g)*f,LF+(LT-LF)*f],[S+.025,g+(LY-g)*f,LF+(LT-LF)*f],.003,'#f2c230',5);/* [kidsplay] */KP.rungs.push([g+(LY-g)*f,LF+(LT-LF)*f])}
       /* the chute: one piece from the deck's front edge to the exit, its bed (keeps no snow: children slide it clear) and two low edges each a single bent profile
          (mitred at the two bends, so no gap and no step where the parts meet); the bed and the edges butt against the deck's front face */
       const ye=g+.025,t0=T+.04,t1=T+.06,t2=t1+(PT-ye)/Math.tan(38*Math.PI/180),t3=t2+.045,P=[[t0,PT],[t1,PT],[t2,ye],[t3,ye]],N=P.slice(1).map((q,i)=>{const dt=q[0]-P[i][0],dy=q[1]-P[i][1],l=Math.hypot(dt,dy);return [-dy/l,dt/l]}),
         M=P.map((p,i)=>{const a=N[Math.max(0,i-1)],b=N[Math.min(2,i)],k=1+a[0]*b[0]+a[1]*b[1];return [(a[0]+b[0])/k,(a[1]+b[1])/k]}),
         pf=(up,dn,w,s0)=>{const sh=new THREE.Shape();P.forEach((p,i)=>{const x=-(p[0]+M[i][0]*up),y=p[1]+M[i][1]*up;i?sh.lineTo(x,y):sh.moveTo(x,y)});for(let i=3;i>=0;i--)sh.lineTo(-(P[i][0]-M[i][0]*dn),P[i][1]-M[i][1]*dn);
           const q=new THREE.ExtrudeGeometry(sh,{depth:w,bevelEnabled:false});q.deleteAttribute('uv');return at(q.translate(0,0,-w/2).rotateY(Math.PI/2),s0,0,0)};
-      nr(pf(0,.006,.052,S),'#f2c230',1);[-1,1].forEach(e=>nr(pf(.022,.008,.006,S+e*.029),'#e0402f'));
-      /* the exit rests on two short legs */[-1,1].forEach(e=>Cy(.004,ye-.006-g,6,S+e*.02,g,t3-.018,PC,false))}
+      nr(pf(0,.006,.052,S),'#f2c230',1);[-1,1].forEach(e=>nr(pf(.022,.008,.006,S+e*.029),'#e0402f'));/* [kidsplay] */KP.edge=[.022,.029];
+      /* the exit rests on two short legs */[-1,1].forEach(e=>Cy(.004,ye-.006-g,6,S+e*.02,g,t3-.018,PC,false));/* [kidsplay] */KP.sl={S,T,PT,GH,e4,LF,ye,P,M}}
     /* the bench: near the entrance, on the swings' side of the entrance paving (a 35 cm strip of ground between them, 35 cm from the fence), facing the swings across the open ground, well outside their rail */
-    Bx(.24,.006,.1,-.27,g,.32,'#c9c4b6',false);bench(-.27,.32,Math.PI,g+.006);return true}
+    Bx(.24,.006,.1,-.27,g,.32,'#c9c4b6',false);bench(-.27,.32,Math.PI,g+.006);
+    /* [kidsplay] two children play here by day (nobody at night, nobody while it snows): one on the swing by the slide, pumping it high (legs out and leaning back
+       on the way forward, tucked and leaning in on the way back), now and then letting it die down for a rest and pumping it up again; the other goes round the slide:
+       climbs the ladder with a hand on each handrail, crosses the platform, sits behind the sit-down bar, ducks under it, slides down (gathering speed on the slope,
+       slowing on the exit), stands up off the exit and runs back to the ladder: off ahead, round in a curve to the open ground between the slide and the swings' rail,
+       along it, and round behind the ladder to its foot, every step planted where it lands. A parent sits on the bench watching, turning a little toward the child on
+       the slide. Everything is placed on the slide and the swing as built above (KP: their own numbers and meshes), so the children move with them if they are moved.
+       In winter they wear coats, knit caps, scarves and mittens. Nothing moves while the town comes down, in the still demo or with reduced motion.
+       The colours are drawn from this lot's own stream (q), which nothing reads after the park */
+    if(T.time!=='夜'&&!(winter&&T.fx.has('snow'))){
+      const KR=q,V=new THREE.Vector3(),V0=new THREE.Vector3(),QS=new THREE.Quaternion(),sm=THREE.MathUtils.smoothstep,cl=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,k)=>a+(b-a)*k,
+        L3=(a,b,k)=>[lerp(a[0],b[0],k),lerp(a[1],b[1],k),lerp(a[2],b[2],k)],
+        /* the slide as built above: the platform's top PT with its rails GH high on posts e4 out, the ladder's foot at LF, the chute's bends CP (its level start from C0 to C1,
+           the run down to C2, the level exit to C3) with their mitres CM */
+        {S:SS,T:ST,PT,GH,e4,LF,ye:YE,P:CP,M:CM}=KP.sl,C0=CP[0][0],C1=CP[1][0],C2=CP[2][0],C3=CP[3][0],TA=(PT-YE)/(C2-C1),AS=Math.atan(TA),HX=e4-.002,
+        bedY=t=>t<C1?PT:t<C2?PT-(t-C1)*TA:t<=C3?YE:g,
+        /* where the hips run down the chute: HO over the bed (mitred at the bends, as the chute is); sitting, the hips rise as the body leans forward so its seat never sinks */
+        HO=winter?.0082:.0075,seatY=pt=>Math.max(HO,(winter?.0155:.0148)-.01*Math.cos(pt)),HP=CP.map((p,i)=>[p[0]+HO*CM[i][0],p[1]+HO*CM[i][1]]),
+        hipAt=t=>{let i=0;while(i<2&&t>HP[i+1][0])i++;const f=(t-HP[i][0])/(HP[i+1][0]-HP[i][0]);return [lerp(HP[i][0],HP[i+1][0],f),lerp(HP[i][1],HP[i+1][1],f)]},
+        /* a child about 1.1 m tall (hips 35 cm up standing); its parts are placed each frame in its group's frame */
+        kid=col=>{const K=new THREE.Group();K.userData.person=1;const M=(geo,c,p=K)=>{const m=new THREE.Mesh(geo,mat(c));m.castShadow=true;p.add(m);return m},
+            cap=(r,l,c,p)=>M(new THREE.CapsuleGeometry(r,l,2,7),c,p),SKIN='#f1c9a5',pa=winter?'#3b4252':mix(col,'#2b2e36',.55),sl=T.season==='夏',
+            kc=winter?['#d84a3a','#f2efe6','#3d6fb0','#e8c34a'][Math.floor(KR()*4)]:null,B=new THREE.Group(),two=f=>[f(),f()];B.rotation.order='YXZ';K.add(B);
+          cap(winter?.0152:.0145,.022,col,B).position.y=.021;M(SPH(.0175,12,10),SKIN,B).position.y=.055;
+          if(winter){M(new THREE.SphereGeometry(.0182,14,6,0,Math.PI*2,0,Math.PI*.5),kc,B).position.y=.057;M(SPH(.005,6,5),kc,B).position.y=.0755;M(new THREE.TorusGeometry(.0108,.0042,5,14).rotateX(Math.PI/2),kc,B).position.y=.04}
+          else{const h=M(new THREE.SphereGeometry(.0181,14,8,0,Math.PI*2,0,Math.PI*.56),'#2b2420',B);h.position.y=.0555;h.rotation.x=-.5}
+          return {K,B,ua:two(()=>cap(.0039,.014,col)),fa:two(()=>cap(.004,.013,sl?SKIN:col)),hn:two(()=>M(SPH(.0047,8,6),winter?kc:SKIN)),
+            th:two(()=>cap(.006,.0165,pa)),sh:two(()=>cap(.0053,.0165,sl?SKIN:pa)),ft:two(()=>M(new THREE.BoxGeometry(.009,.006,.016),winter?'#5a4636':'#f4f4f0'))}},
+        /* a part from joint a to joint b: turned the shortest way from where it pointed the frame before, so it never spins about its own length (its flat facets would flash);
+           a two-bone limb from A reaching for B (straight, short of it, if out of reach), its middle joint toward P */
+        seg=(m,a,b)=>{m.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);V.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize();V0.set(0,1,0).applyQuaternion(m.quaternion);m.quaternion.premultiply(QS.setFromUnitVectors(V0,V)).normalize()},
+        ik=(A,B,l1,l2,P)=>{let d=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],n=Math.hypot(...d);const mx=l1+l2-1e-5;if(n>mx){d=d.map(v=>v*mx/n);n=mx}n=Math.max(n,1e-5);
+          const u=d.map(v=>v/n),x=(l1*l1-l2*l2+n*n)/(2*n),h=Math.sqrt(Math.max(0,l1*l1-x*x)),pu=P[0]*u[0]+P[1]*u[1]+P[2]*u[2],w=[P[0]-pu*u[0],P[1]-pu*u[1],P[2]-pu*u[2]],wl=Math.hypot(...w)||1;
+          return [[A[0]+u[0]*x+w[0]/wl*h,A[1]+u[1]*x+w[1]/wl*h,A[2]+u[2]*x+w[2]/wl*h],[A[0]+d[0],A[1]+d[1],A[2]+d[2]]]},
+        /* the pose, every point in one frame (x across, y up, z ahead), o the group's own place in it: hips p, facing yaw (0: +z), leaning forward pt;
+           ankles an[e], each shoe pitched fp[e] (toes up); hands hd[e]; elbows toward ep with ew of their own side added (e 0 the left, 1 the right).
+           A knee bends to the front of its own leg (the leg's line turned a quarter round the body's side axis: ahead of a leg that hangs, over one stretched ahead, under one kicked up behind),
+           never out to the side, and whichever way the leg points it has one place only. An ankle that would pass within 12 mm of its hip passes under it instead: a leg folded
+           up to the hip has no such place, and its knee would jump from one frame to the next */
+        shd=(p,yaw,pt,e)=>{const sy=Math.sin(yaw),cy=Math.cos(yaw),sd=e?-1:1,sp=Math.sin(pt),cp=Math.cos(pt);return [p[0]+cy*sd*.014+sy*(sp*.036-cp*.002),p[1]+cp*.036+sp*.002,p[2]-sy*sd*.014+cy*(sp*.036-cp*.002)]},
+        pose=(k,o,p,yaw,pt,an,fp,hd,ep,ew=.5)=>{const r=a=>[a[0]-o[0],a[1]-o[1],a[2]-o[2]],sy=Math.sin(yaw),cy=Math.cos(yaw);k.B.position.set(...r(p));k.B.rotation.set(pt,yaw,0);
+          for(let e=0;e<2;e++){const sd=e?-1:1,hip=r([p[0]+cy*sd*.0075,p[1],p[2]-sy*sd*.0075]),A=r(an[e]),dx=A[0]-hip[0],dz=A[2]-hip[2],hh=dx*dx+dz*dz;if(hh<.000144)A[1]=Math.min(A[1],hip[1]-Math.sqrt(.000144-hh));
+            const dy=A[1]-hip[1],[kn,a2]=ik(hip,A,.0165,.0165,[-sy*dy,cy*dz+sy*dx,-cy*dy]);seg(k.th[e],hip,kn);seg(k.sh[e],kn,a2);
+            const c=Math.cos(fp[e]),s=Math.sin(fp[e]);k.ft[e].position.set(a2[0]+sy*(c*.004+s*.002),a2[1]+s*.004-c*.002,a2[2]+cy*(c*.004+s*.002));k.ft[e].rotation.set(-fp[e],yaw,0,'YXZ');
+            const sh=r(shd(p,yaw,pt,e)),[el,h2]=ik(sh,r(hd[e]),.014,.013,[ep[0]+cy*sd*ew,ep[1],ep[2]-sy*sd*ew]);seg(k.ua[e],sh,el);seg(k.fa[e],el,h2);k.hn[e].position.set(...h2)}},
+        /* the hands with the arms hanging, swung forward by a (radians; the right one the other way) */
+        hang=(p,yaw,pt,a=0)=>[0,1].map(e=>{const s=shd(p,yaw,pt,e),sd=e?-1:1,b=a*sd,sy=Math.sin(yaw),cy=Math.cos(yaw);return [s[0]+cy*sd*.004+sy*.024*Math.sin(b),s[1]-.024*Math.cos(b),s[2]-sy*sd*.004+cy*.024*Math.sin(b)]}),
+        /* lot (s,y,t) to the world's frame */
+        WP=(s,y,t)=>{const [x,z]=W(s,t);return [x,ty+y,z]},
+        /* where the child stands: TS behind the ladder's foot, DB just on the platform, DF at its middle; sits at SB, shuffles under the bar to SF; lands on its feet at TE, past the exit */
+        TS=LF-.021,DB=ST-.027,DF=ST-.002,SB=ST-.02,SF=ST+.048,TE=C3+.024,
+        PK=[],KD={p:[SS,0,TS]},clock=f=>{let lt=0;return t=>{const dt=lt&&t>lt?Math.min(.1,(t-lt)/1000):0;lt=t;if(dt)f(dt)}};
+      /* ---- the swing: of this park's two seats the one on the slide's side; the child sits on its board holding the chains ---- */
+      {const st=KP.seats.reduce((a,b)=>b.s>a.s?b:a),sw=st.sw,k=kid(['#e8553f','#f2b632','#5bb974','#e86f9a'][Math.floor(KR()*4)]);sw.add(k.K);
+        /* in the seat's frame (x across, z ahead, the pivot at 0): the board's top Y, a hand on each chain CX out; a swing of 2.85 s (about 2 m of chain), at most 29 degrees */
+        const Y=st.board.position.y+st.board.geometry.parameters.height/2,CX=Math.abs(st.chain.position.x)-.001,W2=2*Math.PI/2.85,A0=.5;let ps=0,tf=1,tk=0;k.K.position.set(0,Y,0);
+        const seat=(th,a)=>{/* a: how hard it pumps (0..1); e: legs out (1) or tucked (0); leaning back with the legs out, in with them tucked */
+          const e=a>.02?lerp(.35,.5+.5*Math.sin(ps+.5),a):.35+.1*Math.sin(tk*1.7),pt=lerp(.06,-.3,e),p=[0,Y+.0072,.0025],t1=lerp(-.02,.2,e),t2=t1-lerp(1.58,0,e),
+            an=[0,1].map(i=>{const x=i?-.0075:.0075;return [x,p[1]+.0165*(Math.sin(t1)+Math.sin(t2)),p[2]+.0165*(Math.cos(t1)+Math.cos(t2))]}),hy=shd(p,0,pt,0)[1]+.01;
+          pose(k,[0,Y,0],p,0,pt,an,[t2+1.33,t2+1.33],[[CX,hy,0],[-CX,hy,0]],[0,-.3,-1],0);sw.rotation.x=th};
+        seat(0,0);PK.push(clock(dt=>{tk+=dt;
+          /* a tap's push (the reaction's own swing, laid over this one) takes over: the child stops pumping and lets it swing, then slowly pumps it up again */
+          tf=cl(tf+(sw.userData.rxw&&sw.userData.rxw.rotationx?-3:.12)*dt,0,1);
+          /* 24 s swinging high, 6 s letting it die down, 3 s at rest, 7 s pumping it up again */
+          const c=tk%40,a=(c<24?1:c<30?1-sm(c,24,30):c<33?0:sm(c,33,40))*tf;ps+=W2*dt;seat(-A0*a*Math.sin(ps),a)}))}
+      /* ---- the slide: one round of it, in seconds from the foot of the ladder ---- */
+      {const k=kid(['#3d8fd8','#ff922b','#8a6fd6','#e8553f'][Math.floor(KR()*4)]);world.add(k.K);
+        /* a sole on level v: 0 the ground behind the ladder, 1-6 the rungs (the shoe's middle over the rung), 7 the platform; between levels, in line */
+        const RG=KP.rungs,LV=v=>v<=0?[g,TS]:v>=7?[PT,DB]:[RG[v-1][0]+.003,RG[v-1][1]-.004],LVc=v=>{const a=Math.floor(v),A=LV(a),B=LV(Math.min(7,a+1));return [lerp(A[0],B[0],v-a),lerp(A[1],B[1],v-a)]},
+          /* the handrails: up from the ground to the bend hb, then up to where they run into the back posts ht */
+          [hb,ht]=KP.hand,RL=y=>y<=hb[1]?hb[2]:lerp(hb[2],ht[2],(y-hb[1])/(ht[1]-hb[1])),
+          /* the run back, as a line on the ground: from the landing 15 cm straight on, round to the left (a half circle) into the open ground between the slide and the swings' rail,
+             back along the slide, and round behind the ladder (a half circle that keeps 34 cm from the back fence's line) to come up straight to the standing spot. Its radius is
+             the room behind the ladder, at most what puts the way back midway between the slide's posts and the rail. at(d): the spot d along it; tan(d): the way it heads there
+             (turning left, so it falls from 0 to -2 pi); k(d): how sharply it bends */
+          RP=(()=>{const tc=TS-.014,ta=TE+.015,r=Math.min((SS-e4-KP.railS)/4+e4/2,tc-KP.fenceB-.034),d1=.015,d2=d1+Math.PI*r,d3=d2+ta-tc,d4=d3+Math.PI*r,arc=(c,a)=>[SS-r+r*Math.cos(a),c+r*Math.sin(a)];
+            return {L:d4+.014,at:d=>d<=d1?[SS,TE+d]:d<d2?arc(ta,(d-d1)/r):d<=d3?[SS-2*r,ta-(d-d2)]:d<d4?arc(tc,Math.PI+(d-d3)/r):[SS,tc+d-d4],
+              tan:d=>d<=d1?0:d<d2?-(d-d1)/r:d<=d3?-Math.PI:d<d4?-Math.PI-(d-d3)/r:-2*Math.PI,k:d=>d>d1&&d<d2||d>d3&&d<d4?1/r:0}})(),
+          /* the body turns a little ahead of and behind the line's own turning (over 12 cm each way), so it never starts or stops turning at once */
+          rpAt=RP.at,rpYaw=d=>(RP.tan(d-.012)+2*RP.tan(d)+RP.tan(d+.012))/4,
+          /* its pace: from a stand up to 1.7 m/s and down to a stand again (3 m/s2), slower round the curves (2.5 m/s2 sideways at most); in 4 mm pieces, the speed at each piece's end and the time to it */
+          /* [run] the way it runs: top speed RV2, step SL, how high the swinging foot lifts LFT, how much the hips bob BOB, the lean at a stand-still pace LEAN,
+             how far the arms swing ARM (radians) and how much further out than hanging the hands are held at speed AOX */
+          [RV2,SL,LFT,BOB,LEAN,ARM,AOX]=[.185,.033,.019,.0035,.16,1,0],RS=(()=>{const n=Math.ceil(RP.L/.004),ds=RP.L/n,v=[0],t=[0];for(let i=1;i<n;i++)v.push(Math.min(RV2,Math.sqrt(.25/Math.max(RP.k(i*ds),1e-6)),Math.sqrt(v[i-1]**2+.6*ds)));v.push(0);
+            for(let i=n-1;i>0;i--)v[i]=Math.min(v[i],Math.sqrt(v[i+1]**2+.6*ds));for(let i=0;i<n;i++)t.push(t[i]+2*ds/(v[i]+v[i+1]));return {v,t,ds,T:t[n]}})(),
+          /* how far along it is at time tt, and how fast */
+          runAt=tt=>{const {v,t}=RS;let i=0;while(i<t.length-2&&t[i+1]<tt)i++;const x=cl(tt-t[i],0,t[i+1]-t[i]),a=(v[i+1]-v[i])/(t[i+1]-t[i]);return [i*RS.ds+v[i]*x+a*x*x/2,v[i]+a*x]},
+          /* its steps: SL long (the first two and the last two shorter), the right foot first. Step k lands with the hips at D[k], the foot at F[k] a third of a step ahead of them,
+             stands until the hips are as far past it, and then both feet are in the air for the last third of the step; the last two land side by side at the standing spot */
+          ST2=(()=>{const m=Math.max(1,Math.round(RP.L/SL-2.1)),w=[.35,.7,...Array(m).fill(1),.7,.35],uu=RP.L/(m+2.1),D=[0],F=[0];w.forEach((x,i)=>{D.push(i===w.length-1?RP.L:D[i]+x*uu);F.push(i>w.length-3?RP.L:D[i+1]+.32*x*uu)});return {D,F,n:w.length}})(),
+          /* foot e with the hips at d: [how far along the line it is, how far through its swing (0 while it stands), how far through its stand (1 while it swings)] */
+          footAt=(e,d)=>{const {D,F,n}=ST2;let k=e?1:2;while(k<=n&&d>=D[k])k+=2;if(k>n)return [RP.L,0,0];const a=k>2?F[k-2]:0,l0=k>2?D[k-2]:0,d0=k>1?l0+.64*(D[k-1]-l0):0;
+            if(d<=d0)return [a,0,d0>l0?(d-l0)/(d0-l0):0];const w=(d-d0)/(D[k]-d0);return [lerp(a,F[k],sm(w,0,1)),w,1]},
+          /* the hands of a runner: the upper arms swung forward by a (the right one the other way), the forearms bent up by bd, the hands ao out from the shoulders */
+          arms=(p,yaw,pt,a,bd,ao)=>[0,1].map(e=>{const s=shd(p,yaw,pt,e),sd=e?-1:1,b=a*sd,f=.014*Math.sin(b)+.0125*Math.sin(b+bd),sy=Math.sin(yaw),cy=Math.cos(yaw);return [s[0]+cy*sd*ao+sy*f,s[1]-.014*Math.cos(b)-.0125*Math.cos(b+bd),s[2]-sy*sd*ao+cy*f]}),
+          /* the slide down: a push off the level start, the slope at 2.2 m/s2 from 0.5 m/s, the exit slowing to a stop with the hips 4 mm short of its end */
+          sv0=.05,sa=.218,sL=(C2-C1)/Math.cos(AS),sT=(-sv0+Math.sqrt(sv0*sv0+2*sa*sL))/sa,sD=C3-.004-C2,sX=2*sD/(sv0+sa*sT),
+          PH=[['climb',3.04],['deck',.6],['sit',.5],['duck',1],['wait',.3],['push',.35],['down',sT],['out',sX],['stand',.8],['run',RS.T],['grab',.45]],LP=PH.reduce((a,b)=>a+b[1],0),
+          /* a leg lying along the platform or the chute from the hips at (t,y): lowered (about the hip, at most to the run's slope) until it rests 6 mm over the bed under it,
+             so it tips over the start's edge as the hips come to it; level along the exit and in the air past its end; its ankle (the knee bent up a little) */
+          lay=(t,y)=>{let A=-AS*(1-sm(t,C2-.02,C2+.001));const lo=a=>[.0165,.033].some(l=>{const x=t+l*Math.cos(a),fl=x>C3+.002?g:bedY(x);return y+l*Math.sin(a)<fl+.006});
+            if(lo(A)){let a=A,b=Math.PI/2;for(let n=0;n<20;n++){const m=(a+b)/2;if(lo(m))a=m;else b=m}A=b}return [t+.031*Math.cos(A),y+.031*Math.sin(A),A]},
+          /* the hands: on the side rails' lower bars beside the shoulders, or on the tops of the chute's edges beside the hips */
+          rail=(th,pt)=>[0,1].map(e=>[SS+(e?-1:1)*HX,PT+GH/2,Math.min(th+.012+.03*Math.sin(pt),ST+.029)]),
+          edge=th=>{const tt=cl(th+.006,C0+.001,C3-.003);return [0,1].map(e=>[SS+(e?-1:1)*KP.edge[1],bedY(tt)+KP.edge[0]/(tt>C1&&tt<C2?Math.cos(AS):1),tt])},
+          SH=.0355,HH=.04,HZ=.008,PTC=.36,climbH=y=>{const hy=Math.min(y+.048,PT+GH-.018);return [0,1].map(e=>[SS+(e?-1:1)*HX,hy,RL(hy)])};
+        const go=tau=>{let T0=((tau%LP)+LP)%LP,ph=0;while(T0>PH[ph][1]&&ph<PH.length-1){T0-=PH[ph][1];ph++}const nm=PH[ph][0],u=cl(T0/PH[ph][1],0,1),sd=e=>e?-1:1;
+          let P,yaw=0,pt=0,bank=0,an,fp=[0,0],hd,ep=[0,-.6,-1];
+          if(nm==='climb'){/* eight steps, the right foot first: right 1, left 2, right 3, left 4, right 5, left 6, right onto the platform, left beside it. With each foot the other side's hand
+              goes up its handrail (off it, up, and on again), then the hand of its own side, one holding while the other moves; the hips rise all the time, faster in the middle of each step, close to the ladder, the body leaning in;
+              the knees come up straight ahead, between the stringers */
+            const n=u*8,i=Math.min(7,Math.floor(n)),f=n-i,w=sm(f,.1,.9),Q=[[0,0],[0,1],[2,1],[2,3],[4,3],[4,5],[6,5],[6,7],[7,7]],a=Q[i],b=Q[i+1],mv=a[0]!==b[0]?0:1,arc=Math.sin(Math.PI*w),
+              so=[0,1].map(e=>{if(e!==mv){const v=LV(a[e]);return [SS+sd(e)*.0075,v[0],v[1]]}const A=LV(a[e]),B=LV(b[e]);
+                /* onto the platform: up first, then ahead, over its edge; from rung to rung: straight up the ladder's slope, drawn back 14 mm to pass the rung between */
+                return b[e]===7?[SS+sd(e)*.0075,lerp(A[0],B[0],sm(w,0,.65))+.006*arc,lerp(A[1],B[1],sm(w,.35,1))-.01*arc]:[SS+sd(e)*.0075,lerp(A[0],B[0],w)+.004*arc,lerp(A[1],B[1],w)-.014*arc]}),
+              lv=j=>(Q[j][0]+Q[j][1])/2,pv=lerp(lv(i),lv(i+1),.5*f+.5*sm(f,0,1)),c=LVc(pv),
+              /* where the hands hold after step j: a little over the shoulders as they are then (at most the handrail's top) */
+              hold=j=>j<0?g+SH+.048:Math.min(LVc(lv(j+1))[0]+SH+HH,PT+GH-.018);
+            pt=PTC*sm(pv,0,1)*(1-sm(pv,6.2,7));P=[SS,Math.min(c[0]+SH-.005*sm(pv,0,1)*(1-sm(pv,6,7)),Math.min(so[0][1],so[1][1])+SH),c[1]-HZ*sm(pv,0,1.2)*(1-sm(pv,6.6,7))];
+            an=so.map(s=>[s[0],s[1]+.005,s[2]]);hd=[0,1].map(e=>{const hw=e===mv?sm(f,.5,1):sm(f,.05,.55),y=lerp(hold(i-1),hold(i),hw);return [SS+sd(e)*HX,y,RL(y)-.005*Math.sin(Math.PI*hw)]});ep=[0,-.4,-1]}
+          else if(nm==='deck'){/* two short steps onto the platform, the hands sliding along its top side rails */
+            const ts=lerp(DB,DF,sm(u,0,1));P=[SS,PT+SH,ts];an=[0,1].map(e=>[SS+sd(e)*.0075,PT+.005+.006*Math.sin(Math.PI*cl(u*2-e,0,1)),lerp(DB,DF,sm(u,e*.5,.5+e*.5))]);
+            const R=climbH(PT+SH);hd=[0,1].map(e=>L3(R[e],[SS+sd(e)*HX,PT+GH-.004,ts+.012],sm(u,0,.4)))}
+          else if(nm==='stand'){/* off the exit: a push on the edges takes the hips just past its end, then the feet go down onto the ground in front of it and the child stands up over them */
+            const h0=hipAt(C3-.004),l=lay(h0[0],h0[1]),w=sm(u,.15,.5),E=edge(h0[0]),a=sm(u,0,.3);P=[SS,lerp(h0[1]+.006*a,g+SH,sm(u,.3,1)),u<.3?lerp(h0[0],C3+.004,a):lerp(C3+.004,TE,sm(u,.3,1))];pt=.35*Math.sin(Math.PI*sm(u,.1,.9));
+            an=[0,1].map(e=>[SS+sd(e)*.0075,lerp(l[1],g+.005,w),lerp(l[0],TE,w)]);fp=[lerp(1.3,0,w),lerp(1.3,0,w)];
+            const H=hang(P,0,pt);hd=[0,1].map(e=>L3(E[e],H[e],sm(u,.25,.6)))}
+          else if(nm==='run'){/* running back: the hips along the line, turned the way it runs, lowest in the middle of each stand and highest in the air; leaning forward with the speed, more
+              while it gathers speed and back while it brakes, and into the curves; each foot stays where it landed, rolls up onto its toes, kicks up behind and swings through with the knee lifted;
+              the arms bent, swinging against the legs */
+            const tt=u*RS.T,[d,v]=runAt(tt),ac=(runAt(tt+.15)[1]-runAt(tt-.15)[1])/.3,c=rpAt(d),en=sm(v,0,.6*RV2),{D}=ST2;let j=1;while(j<ST2.n&&d>=D[j])j++;const us=(d-D[j-1])/(D[j]-D[j-1]);
+            yaw=rpYaw(d);P=[c[0],g+SH-.005*en-BOB*en*Math.cos(2*Math.PI*(us-.3)),c[1]];pt=en*(LEAN+.1*v/RV2+.4*ac);bank=.5*v*v*(rpYaw(d-.01)-rpYaw(d+.01))/.02/.98;
+            an=[0,1].map(e=>{const [fd,w,st]=footAt(e,d),c2=rpAt(fd),y=rpYaw(fd),ax=c2[0]+Math.cos(y)*sd(e)*.0075,az=c2[1]-Math.sin(y)*sd(e)*.0075,hh=(ax-P[0]-Math.cos(yaw)*sd(e)*.0075)**2+(az-P[2]+Math.sin(yaw)*sd(e)*.0075)**2;fp[e]=-en*(.5*sm(st,.6,1)*(1-sm(w,.5,1))+.6*Math.sin(Math.PI*w)*(1-w));
+              /* on its toes the ankle rises just so much that the toe stays on the ground */
+              let ay=g+.005+LFT*en*Math.sin(Math.PI*Math.pow(w,.75))+Math.max(0,.012*Math.sin(-fp[e])-.005*(1-Math.cos(fp[e])));
+              /* swinging through, the foot passes at least 19 mm under its hip, its toes let down no further than the ground */
+              if(hh<.000361){const lo=P[1]-Math.sqrt(.000361-hh);if(lo<ay){ay=lo;fp[e]=Math.max(fp[e],-Math.asin(cl((ay-g-.005)/.012,0,1)))}}
+              return [ax,ay,az]});
+            hd=arms(P,yaw,pt,-ARM*en*Math.cos(Math.PI*(j-1+us)),.15+1.3*en,.004+AOX*en);ep=[-Math.sin(yaw),-.4,-Math.cos(yaw)]}
+          else if(nm==='grab'){/* at the foot of the ladder: a hand up onto each handrail */
+            P=[SS,g+SH,TS];an=[0,1].map(e=>[SS+sd(e)*.0075,g+.005,TS]);const H=hang(P,0,0),R=climbH(P[1]);hd=[0,1].map(e=>L3(H[e],R[e],sm(u,0,1)))}
+          else{/* sitting: down on the platform behind the bar; leaning well forward to pass under it and shuffling to the chute's start, then sitting up a little;
+              pushing off, down the slope, along the exit. The hips over the platform or the bed, the legs along it */
+            let th,hy;
+            if(nm==='sit'){const w=sm(u,0,1);th=lerp(DF,SB,w);pt=.25*Math.sin(Math.PI*w);hy=lerp(PT+SH,PT+seatY(pt),w)}
+            else if(nm==='duck'){th=lerp(SB,SF,sm(u,.3,1));pt=u<.3?.95*sm(u,0,.3):lerp(.95,.26,sm(u,.6,1));hy=PT+seatY(pt)}
+            else if(nm==='wait'){th=SF;pt=.26;hy=PT+seatY(pt)}
+            else if(nm==='push'){th=lerp(SF,C1,u*u);pt=lerp(.26,.05,u);hy=PT+seatY(pt)}
+            else if(nm==='down'){const x=sv0*u*sT+.5*sa*(u*sT)**2,h=hipAt(C1+x*Math.cos(AS));th=h[0];hy=h[1];pt=lerp(.05,-.1,sm(u,0,.4))}
+            else{const h=hipAt(C2+sD*(1-(1-u)**2));th=h[0];hy=h[1];pt=lerp(-.1,0,u)}
+            P=[SS,hy,th];const l=lay(th,hy),fl=l[2]+1.3;
+            if(nm==='sit'){const w=sm(u,0,1);an=[0,1].map(e=>[SS+sd(e)*.0075,lerp(PT+.005,l[1],w),lerp(DF,l[0],w)]);fp=[w*fl,w*fl];
+              const R=rail(th,pt);hd=[0,1].map(e=>L3([SS+sd(e)*HX,PT+GH-.004,ST+.01],R[e],w))}
+            else{an=[0,1].map(e=>[SS+sd(e)*.0075,l[1],l[0]]);fp=[fl,fl];hd=nm==='duck'?rail(th,pt):nm==='wait'?[0,1].map(e=>L3(rail(th,pt)[e],edge(th)[e],sm(u,0,1))):edge(th)}}
+          /* placed: the group on the ground under the hips, in the lot's frame; the parts relative to it */
+          const o=[P[0],0,P[2]];k.K.position.set(...WP(P[0],0,P[2]));k.K.rotation.y=ry;pose(k,o,P,yaw,pt,an,fp,hd,ep);k.B.rotation.z=bank;KD.p=P};
+        go(0);let clk=0;PK.push(clock(dt=>{clk+=dt;go(clk)}))}
+      /* ---- the parent on the bench (the one just built here), sitting as the town's seated people do, turning a little toward the child on the slide ---- */
+      {let b=null;for(let i=world.children.length-1;i>=0&&!b;i--)if(world.children[i].userData.bench)b=world.children[i];
+        if(b){const col=winter?['#5a6b7d','#7a4a3a','#3d4a5c'][Math.floor(KR()*3)]:['#c9a27a','#6b8fb3','#b5656b','#7aa07a'][Math.floor(KR()*4)],sc=.8,p=new THREE.Group(),r0=b.rotation.y;p.userData.person=1;p.userData.sit=1;
+          const yb=b.position.y+.054,lg=mat(mix(col,'#2b2e36',.55)),L=yb-(ty+g)+.012*sc;p.position.set(b.position.x+Math.sin(r0)*.013,yb,b.position.z+Math.cos(r0)*.013);p.rotation.y=r0;
+          [-1,1].forEach(e=>{const th=new THREE.Mesh(new THREE.CylinderGeometry(.012*sc,.012*sc,.055*sc,6).rotateX(Math.PI/2),lg);th.position.set(e*.014*sc,.012*sc,.022*sc);const sh=new THREE.Mesh(new THREE.CylinderGeometry(.011*sc,.012*sc,L,6),lg);sh.position.set(e*.014*sc,.012*sc-L/2,.048*sc);th.castShadow=sh.castShadow=true;p.add(th,sh)});
+          const bo=new THREE.Mesh(new THREE.CapsuleGeometry(.033*sc,.045*sc,3,8),mat(col));bo.position.set(0,.062*sc,-.004*sc);const h=new THREE.Mesh(SPH(.032*sc,10,8),mat('#f1c9a5'));h.position.set(0,.148*sc,0);bo.castShadow=h.castShadow=true;p.add(bo,h);world.add(p);
+          PK.push(clock(dt=>{const [x,,z]=WP(KD.p[0],0,KD.p[2]),a=Math.atan2(x-p.position.x,z-p.position.z),d=Math.atan2(Math.sin(a-r0),Math.cos(a-r0));p.rotation.y+=(r0+cl(d,-.35,.35)-p.rotation.y)*Math.min(1,dt*1.5)}))}}
+      anim.push(t=>{if(RV||PRE||!t)return;for(const f of PK)f(t)})}
+    return true}
   if(u.k==='shed'){/* a house's yard (t toward the house): a 物干し (two T-shaped posts on concrete feet, two poles) with a little washing out in soft colours (none in winter; none at dusk or at night either, as it is taken in during the afternoon);
        the rest stays the town's ordinary lawn: its two grass tufts are drawn by the town, kept clear of the posts, feet and poles (the keep-out test returned, in the lot's frame) */
     const e=q()<.5?-1:1,S=-e*.08,T=.02;/* [laundry] the rack and its washing are one thing that pops up in place in the reveal */rvAs(RVPP,()=>{[-1,1].forEach(k=>{Bx(.045,.02,.045,S+k*.15,0,T,'#b8b2a6',false);Cy(.0055,.17,8,S+k*.15,.02,T,'#c3c8cf');Bx(.014,.012,.08,S+k*.15,.185,T,'#c3c8cf')});
@@ -2932,19 +3100,19 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
           });
         /* the sandy shelf of a sea cell is one surface: for each point the highest of the slopes running down from every low shore around it (edges and corners), so where two shores meet the slopes join instead of crossing and poking a wedge up through the water */
         if(sea)[[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>{const n=C[c.i+a]?.[c.j+b];if(lowL(n))src.push([a,b,topY(n),1])});
-        if(src.length){const ly=-.12,RUN=.55,g=new THREE.PlaneGeometry(1,1,12,12).rotateX(-Math.PI/2),ps=g.attributes.position,sh=new Float32Array(ps.count),fa=new Float32Array(ps.count),ow=new Float32Array(ps.count);
+        if(src.length){const ly=-.12,RUN=.55,TOE=.35,shf=n=>n.t==='sea'&&[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]].some(([a,b])=>lowL(C[n.i+a]?.[n.j+b])),DR=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]].filter(([a,b])=>{const n=C[c.i+a]?.[c.j+b];return n&&isW(n)&&!shf(n)})/* the neighbours in the island whose floor lies bare at -.18 */,g=new THREE.PlaneGeometry(1,1,12,12).rotateX(-Math.PI/2),ps=g.attributes.position,sh=new Float32Array(ps.count),fa=new Float32Array(ps.count),ow=new Float32Array(ps.count);
           for(let k=0;k<ps.count;k++){const u=ps.getX(k),v=ps.getZ(k);let h=ly,dm=9,se=0,fk=1,wx=u,wz=v;
-            for(const [a,b,hy,pt] of src){const d=pt?Math.hypot(u-a*.5,v-b*.5):.5-(a?a*u:b*v);if(d<dm){fk=faceTo(-a,-b);if(pt){wx=a*.5;wz=b*.5}else if(a){wx=a*.5;wz=v}else{wx=u;wz=b*.5}}dm=Math.min(dm,d);se+=Math.exp(-d/.1);const t=hy-(hy-ly)*Math.min(d,RUN)/RUN,K=.14,e=Math.max(K-Math.abs(h-t),0)/K;h=Math.max(h,t)+e*e*K/4}/* smooth max: slopes from two shores round into each other, no crease */
-            fa[k]=fk;ow[k]=WPH(x0+wx,z0+wz);ps.setY(k,Math.min(h,Math.max(...src.map(q=>q[2]))));/* meets the beach top exactly: no lit step along the cell edge */sh[k]=-Math.min(Math.max(0,-.1*Math.log(se)),RUN)}/* soft nearest-shore distance: the swash edge rounds a corner */
+            for(const [a,b,hy,pt] of src){const d=pt?Math.hypot(u-a*.5,v-b*.5):.5-(a?a*u:b*v);if(d<dm){fk=faceTo(-a,-b);if(pt){wx=a*.5;wz=b*.5}else if(a){wx=a*.5;wz=v}else{wx=u;wz=b*.5}}dm=Math.min(dm,d);se+=Math.exp(-d/.1);const t=hy-(hy-ly)*(x=>x+x*x-x*x*x)(Math.min(d,RUN)/RUN)/* the same slope at the shore, levelling off smoothly into the plateau: no crease */,K=.14,e=Math.max(K-Math.abs(h-t),0)/K;h=Math.max(h,t)+e*e*K/4}/* smooth max: slopes from two shores round into each other, no crease */
+            fa[k]=fk;ow[k]=WPH(x0+wx,z0+wz);/* the toe: within TOE of sea without a shelf (or a river) the shelf runs smoothly down to the floor (to 3 mm over it), so it ends in a slope, never in a step */const dd=Math.min(TOE,...DR.map(([a,b])=>Math.hypot(Math.max(Math.abs(u-a)-.5,0),Math.max(Math.abs(v-b)-.5,0))));ps.setY(k,-.177+(Math.min(h,Math.max(...src.map(q=>q[2])))+.177)*THREE.MathUtils.smoothstep(dd,0,TOE));/* 3 mm over the floor at its foot, so where two sides fall away together the corner never lies flat on the floor *//* meets the beach top exactly: no lit step along the cell edge */sh[k]=-Math.min(Math.max(0,-.1*Math.log(se)),RUN)}/* soft nearest-shore distance: the swash edge rounds a corner */
           g.translate(x0,0,z0);g.computeVertexNormals();put(g.clone(),'#dcc394',{side:THREE.DoubleSide},false,true);
-          /* where the shelf's edge stands over the lower floor (-.18: the island's edge, or a sea or river cell with no shelf of its own) a sand face closes the step straight down to
-             the floor, so no slot under the shelf (and the dark ground at the shore behind it) shows through the water's side; at the island's edge it stands 4 mm inside the water's side.
+          /* at the island's edge a sand face closes the shelf straight down to the floor (-.18), 4 mm inside the water's side, so no slot under the shelf
+             (and the dark ground at the shore behind it) shows through the water's side.
              It is lit as the level sand is (normals up), so it reads as part of the same sand bed, not as a shaded band */
-          {const SK=[],shf=n=>n.t==='sea'&&[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]].some(([a,b])=>lowL(C[n.i+a]?.[n.j+b]));
-            [[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const n=C[c.i+a]?.[c.j+b];if(n&&(!isW(n)||shf(n)))return;const e=n?.5:.496,E=[];
+          {const SK=[];
+            [[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const n=C[c.i+a]?.[c.j+b];if(n)return;const e=.496,E=[];
               for(let k=0;k<ps.count;k++){const u=ps.getX(k)-x0,v=ps.getZ(k)-z0;if(Math.abs((a?a*u:b*v)-.5)<1e-4)E.push([a?v:u,ps.getY(k)])}E.sort((p,q)=>p[0]-q[0]);
-              const P=(t,y)=>a?[x0+a*e,y,z0+t]:[x0+t,y,z0+b*e];for(let k=0;k+1<E.length;k++){const [t0,y0]=E[k],[t1,y1]=E[k+1];SK.push(...P(t0,y0),...P(t1,y1),...P(t1,-.18),...P(t0,y0),...P(t1,-.18),...P(t0,-.18))}});
-            if(SK.length){const gs=new THREE.BufferGeometry();gs.setAttribute('position',new THREE.Float32BufferAttribute(SK,3));upN(gs);put(gs,'#dcc394',{side:THREE.DoubleSide,flatShading:false},false,true)}}
+              const P=(t,y)=>a?[x0+a*e,y,z0+t]:[x0+t,y,z0+b*e];for(let k=0;k+1<E.length;k++){const [t0,y0]=E[k],[t1,y1]=E[k+1];/* wound to face the open water (away from the shelf) on every side, so the front side is the side one sees */if(a-b<0)SK.push(...P(t0,y0),...P(t1,-.18),...P(t1,y1),...P(t0,y0),...P(t0,-.18),...P(t1,-.18));else SK.push(...P(t0,y0),...P(t1,y1),...P(t1,-.18),...P(t0,y0),...P(t1,-.18),...P(t0,-.18))}});
+            if(SK.length){const gs=new THREE.BufferGeometry();gs.setAttribute('position',new THREE.Float32BufferAttribute(SK,3));upN(gs);put(gs,'#dcc394',{flatShading:false},false,true)}}
           g.deleteAttribute('uv');const w=g.clone();w.setAttribute('shore',new THREE.BufferAttribute(sh,1));w.setAttribute('face',new THREE.BufferAttribute(fa,1));w.setAttribute('off',new THREE.BufferAttribute(ow,1));const wn=w.toNonIndexed();wn.translate(0,.008,0);upN(wn);SHELF.push(wn)}
         if(c.t==='bridge'){RVT=T.two?RVBR:1;const brN0=world.children.length;const CV={"gw":0.06,"gh":0.05,"kerb":"#cbc3b4","body":"arch","body1":"#c2b9a7","body2":"#a99f8d","rail":{"posts":[-0.4,-0.2,0,0.2,0.4],"pw":0.04,"pc":"#d3ccbe","rails":[[0.112,0.135,0.055]],"rc":"#c9c1b2","top":0.135,"bal":{"n":20,"w":0.016,"h":0.112,"c":"#d9d2c4"}},"newel":{"h":0.2,"c":"#cfc7b8","cap":"#bdb4a4","lamp":0.12}};/* [bridge2] the road bridge after a real Japanese type (CV, set per variant): the deck keeps its arch and meets the banks' road at the same height; what changes is what it is
            built of and how it reads from the street: the carriageway's surface, the kerb at the deck's edge (地覆), the railing (高欄), the newel posts (親柱) at both ends and the body below.
@@ -3968,16 +4136,16 @@ float vn0(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs0(
 vec3 gw(vec2 d,float L,float A,float Q,vec2 p,inout vec3 n){float k=6.2832/L,f=k*dot(d,p)-uT*sqrt(9.8*k)*.55;float c=cos(f),s=sin(f);n.x-=d.x*k*A*c;n.z-=d.y*k*A*c;n.y-=Q*k*A*s;return vec3(d.x*Q*A*c,A*s,d.y*Q*A*c);}
 `+sd.vertexShader.replace('#include <beginnormal_vertex>',`float rim=clamp((uH-max(abs(position.x),abs(position.z)))/.7,0.,1.),sl=smoothstep(.72,1.35,shore)*smoothstep(.62,.95,texture2D(uSDF,(position.xz+uHN)/(2.*uHN)).r)/* and dead flat wherever the breaker is drawn by the shallows sheet lying on it, so no swell pokes up through it */,fq=flt(position.xz),am=rim*sl*fq*${T.cv.has('calm')?'.18':'1.'};/* 凪: a glassy, barely moving sea *//* the sea lies flat over the whole breaker zone (out to where the white line first shows): a surface still heaving or sliding there would carry the breaker up, down and sideways against the shallows' sheet, so the line would part from itself where the two meet */vec3 nn=vec3(0.,1.,0.);vec2 pp=position.xz;
 vec3 dsp=gw(normalize(vec2(-1.,.25)),1.7,.03*am,.8,pp,nn)+gw(normalize(vec2(-.8,-.6)),1.05,.018*am,.7,pp,nn)+gw(normalize(vec2(-.3,1.)),.72,.011*am,.6,pp,nn)+gw(normalize(vec2(.4,.9)),.45,.006*am,.5,pp,nn);
-/* swell lines that travel toward the nearest land whatever way the coast faces; a crest reaches the shore every 1/.13 s, when the swash starts its run */
-vO=off;vL=offL;vDL=dL;float sp=6.2832*(off+uT*${T.cv.has('calm')?'.075':'.13'}),sa=.024*smoothstep(.65,1.,shore)*smoothstep(.62,.95,texture2D(uSDF,(position.xz+uHN)/(2.*uHN)).r)*(1.-smoothstep(1.4,3.2,shore))*rim*fq;dsp.y+=sa*${T.cv.has('calm')?'.3':'1.'}*sin(sp);vSw=sin(sp)*(1.-smoothstep(1.4,3.2,shore));
+/* swell lines that travel toward the nearest land whatever way the coast faces; a crest reaches the shore every 1/WSPD s, when the swash starts its run */
+vO=off;vL=offL;vDL=dL;float sp=6.2832*(off+uT*${WSPD}),sa=.024*smoothstep(.65,1.,shore)*smoothstep(.62,.95,texture2D(uSDF,(position.xz+uHN)/(2.*uHN)).r)*(1.-smoothstep(1.4,3.2,shore))*rim*fq;dsp.y+=sa*${T.cv.has('calm')?'.3':'1.'}*sin(sp);vSw=sin(sp)*(1.-smoothstep(1.4,3.2,shore));
 vec3 objectNormal=normalize(nn);`).replace('#include <begin_vertex>',`vec3 transformed=position+dsp;vS=shore;vH=dsp.y/max(.03,.065*am);/* never divide by an almost-flat swell near the shore: that blew tiny ripples up into pale crest bands with hard ends */vP=position.xz;`);
             sd.fragmentShader=(WHU?WHU.glsl:'')+`uniform float uT;uniform vec2 uDir;uniform vec3 uDeep,uShal,uCrest;varying float vS,vH,vSw,vO,vL,vDL;varying vec2 vP;
-`+WGL+`float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+`+WGL+`float hs(vec2 p){return fract(sin(dot(p,vec2(127.,311.)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
 `+sd.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
 float dep=smoothstep(.05,2.4,vS);vec3 wc=mix(uShal,uDeep,dep);wc=mix(wc,uCrest,clamp(vH,0.,1.)*${T.cv.has('calm')?'.1':'.45'});/* 凪: hardly any pale crests on the open sea */
 float n1=vn(vP*5.+vec2(uT*.25,-uT*.18)),n2=vn(vP*11.-vec2(uT*.3,uT*.1));
-/* breakers: one white line that rolls in toward the beach and, without a pause or a change of width, becomes the foam edge of the swash running up the sand (the same phase, speed 1.4 units per wave and width .15 on both sides of the waterline) */vec4 SD=sdf(vP);float dS=max(SD.r,0.),phW=fract(wph(vP)+uT*${T.cv.has('calm')?'.075':'.13'}-.25);/* 凪: a long, slow swell from far away */float bX=fract(phW+dS*1.4+(vn(vP*4.)-.5)*.1);/* only the last breaker before the beach shows: one wave length (1/1.4) out from the waterline, so lines never stack up in rows */float band=smoothstep(0.,.03,bX)*(1.-smoothstep(${T.cv.has('calm')?'.08,.11':'.17,.22'},bX))*(1.-smoothstep(.25,.45,dS))*(1.-SD.b);
+/* breakers: one white line that rolls in toward the beach and, without a pause or a change of width, becomes the foam edge of the swash running up the sand (the same phase, speed 1.4 units per wave and width .15 on both sides of the waterline) */vec4 SD=sdf(vP);float dS=max(SD.r,0.),phW=fract(wph(vP)+uT*${WSPD}-.25);/* 凪: a long, slow swell from far away */float bX=fract(phW+dS*1.4+(vn(vP*4.)-.5)*.1);/* only the last breaker before the beach shows: one wave length (1/1.4) out from the waterline, so lines never stack up in rows */float band=smoothstep(0.,.03,bX)*(1.-smoothstep(${T.cv.has('calm')?'.08,.11':'.17,.22'},bX))*(1.-smoothstep(.25,.45,dS))*(1.-SD.b);
 float sph=phW,srun=sph<.3?1.-pow(1.-sph/.3,2.):1.-smoothstep(.3,.85,sph);
 float edge=0.;/* no foam strip of the sea's own along the waterline: the sea surface meets the sloping shallows along the edges of the shallows' triangles, so anything drawn there was cut into a zigzag; the shore foam belongs to the shallows' sheet alone */
 float cap=0.;/* no whitecap blotches: random white patches read as noise, not waves; the only white on the water is the one breaker line */
@@ -3998,24 +4166,24 @@ diffuseColor.rgb=mix(wc,vec3(1.),foam);diffuseColor.a=mix(.62,.94,dep);/* [swash
 if(cl<.5)transformed.y=max(transformed.y,uWY+.003);/* over the drowned part of the shelf the sheet lies flat just on the sea surface: one top layer of water from the open sea up the sand, so the breaker and the water colour are drawn once, at one height, and nothing is cut by where the shelf crosses the water level */
 vD=shore;vF=face;vO=off;vCl=cl;vY=position.y;vQ=position.xz;`);
             sd.fragmentShader=`uniform float uT;uniform vec2 uDir;uniform vec3 uW,uWet;uniform float uWY;varying float vD,vF,vO,vCl,vY;varying vec2 vQ;
-`+WGL+`float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+`+WGL+`float h1(vec2 p){return fract(sin(dot(p,vec2(127.,311.)))*43758.5453);}
 float n1(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
 `+sd.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
 /* on the beach and the shallows everything is read from the island's one shore map at this very spot; only the wet foot of a cliff keeps its own measure (height up the wall) */vec4 SD=sdf(vQ);bool CL=vCl>.5;float D=CL?vD:-SD.r;
 /* every point on the sand takes its wave from the one point of the waterline straight below it (down the slope of the shore map), so the whole strip of run-up from the waterline to its edge rises and drains as one connected sheet and never strands puddles */vec2 gq=vec2(sdf(vQ+vec2(.04,0.)).r-sdf(vQ-vec2(.04,0.)).r,sdf(vQ+vec2(0.,.04)).r-sdf(vQ-vec2(0.,.04)).r);vec2 P0=vQ+(dot(gq,gq)>1e-10?normalize(gq):vec2(0.))*max(D,0.);vec4 S0=sdf(P0);
-float nz=n1(vQ*1.3),ph=fract((CL?vO:wph(P0))+uT*${T.cv.has('calm')?'.075':'.13'}-.25);/* timed by the wave's arrival at the waterline below this spot, so a whole tongue of water rises and drains together */
-float run=ph<.3?1.-pow(1.-ph/.3,2.):1.-smoothstep(.3,.85,ph),back=smoothstep(.3,.85,ph);/* the run-up is quick, then the water slides back down the sand */
+float nz=n1(vQ*1.3),ph=fract((CL?vO:wph(P0))+uT*${WSPD}-.25);/* timed by the wave's arrival at the waterline below this spot, so a whole tongue of water rises and drains together */
+/* [swashlinger] a thrown sheet of water: the run-up eases into its top, the backwash leaves at once and falls faster as it goes */float run=ph<.3?1.-pow(1.-ph/.3,2.):max(0.,1.-pow((ph-.3)/.5,2.)),back=smoothstep(.3,.8,ph);/* the run-up is quick, then the water slides back down the sand */
 float fF=clamp(((CL?vF:S0.g)-.1)/.6,0.,1.);
 /* the drained waterline is never ruler-straight: a thin film lingers to a wandering line on the sand, further in some places than others */
-float rest=.01+.09*n1(P0*2.1+3.)+.03*n1(P0*6.3+11.);
-float Rm=${T.cv.has('calm')?'.35*':''}(.42+.06*n1(P0*3.+7.))*mix(.12,1.,fF)*(CL?1.:smoothstep(.55,.95,S0.a)),ke=clamp(.3*1.4/Rm,1.,3.),fr=(ph<.3?Rm*(1.-pow(1.-ph/.3,ke)):Rm*run)+(n1(P0*2.)-.5)*.035*run,reach=max(rest,fr);/* one front for the water sheet and its foam edge, so the foam never shows holes where the two disagree *//* the run-up starts at the breaker's own speed, so the white line does not jump as it crosses the waterline */
+/* [swashlinger] between waves the water's edge rests just over the waterline (so the sand's edge under it never shows) and laps a few cm in and out with the wave, never standing as a line on the sand */float rest=.045+.02*n1(P0*2.1+3.)+.01*n1(P0*6.3+11.)+.03*(.5+.5*cos(6.2832*(ph+.1)));
+float Rm=${T.cv.has('calm')?'.35*':''}(.42+.06*n1(P0*3.+7.))*mix(.12,1.,fF)*(CL?1.:smoothstep(.55,.95,S0.a)),ke=clamp(.3*1.4/Rm,1.,3.),x0=clamp(ph/.3,0.,1.),m0=min(.42/Rm,3.),pr=ph<.3?(3.*x0*x0-2.*x0*x0*x0)+m0*(x0*x0*x0-2.*x0*x0+x0):1.-pow((ph-.3)/.5,2.),fr=Rm*pr+(n1(P0*2.)-.5)*.035*run,reach=max(rest,fr);/* [swashlinger] how long ago the backwash left this spot (in waves): the sand it uncovers is freshly wet and dries back */float uL=sqrt(clamp(1.-max(D,0.)/Rm,0.,1.)),phL=.3+.5*uL,dtL=ph>=phL?ph-phL:ph+1.-phL;/* one front for the water sheet and its foam edge, so the foam never shows holes where the two disagree *//* the run-up starts at the breaker's own speed, so the white line does not jump as it crosses the waterline */
 float wob=(n1(P0*14.+uT*.6)-.5)*.05*run,lim=reach+wob;
 float sheet=1.-smoothstep(lim-.05,lim,D),under=smoothstep(-.62,-.12,D)*(1.-smoothstep(rest-.03,rest,D));/* the shallow water's colour fades in gradually from the open sea, no edge */
-/* the breaker over the shallow shelf: the same line as on the open sea */float bX=fract(ph-min(D,0.)*1.4+(n1(vQ*4.)-.5)*.1),brk=${T.cv.has('calm')?'.33*':''}smoothstep(0.,.03,bX)*(1.-smoothstep(${T.cv.has('calm')?'.08,.11':'.17,.22'},bX))*smoothstep(-.45,-.25,D)*(1.-step(0.,D))*(CL?0.:SD.b);/* the breaker rises a little way out, once the previous run-up on the sand has faded, so only one white line shows at a time *//* drawn here only where this sheet is the top water (above the sea surface); further out the sea surface itself carries the breaker, so the line is never drawn twice at two heights, which from an angle showed as two offset lines and a break */
-/* on the sand the breaker is the swash's leading edge: it enters at the waterline as the wave arrives and keeps its width as it runs up, then fades as the water slides back */float fc=fr+wob,edge=smoothstep(fc-.157,fc-.13,D)*(1.-smoothstep(fc-.015,fc,D))*(1.-smoothstep(.25,.4,ph))*step(0.,D)*${T.cv.has('calm')?'.35':'1.'};/* 凪: only a faint foam edge on the lap */
-float wet=(1.-smoothstep(.0,.5+.06*nz,D))*(1.-sheet)*.32;
+/* the breaker over the shallow shelf: the same line as on the open sea */float bX=fract(ph-min(D,0.)*1.4+(n1(vQ*4.)-.5)*.1),brk=${T.cv.has('calm')?'.33*':''}smoothstep(0.,.03,bX)*(1.-smoothstep(${T.cv.has('calm')?'.08,.11':'.17,.22'},bX))*mix(1.,.25+.3*n1(vQ*7.+vec2(uT*.2,-uT*.15)),smoothstep(.03,.09,bX))*smoothstep(-.45,-.25,D)*(1.-smoothstep(-.04,0.,D))*(CL?0.:SD.b);/* [swashlinger] the breaker is a white foam line at its front with a thinning, broken tail of foam behind it, so the water shows through it (a flat opaque band .15 wide read as a sand bar under the water, beige at dusk); it hands over to the swash's foam edge across the last .04 before the waterline instead of being cut there in a hard, jagged line *//* the breaker rises a little way out, once the previous run-up on the sand has faded, so only one white line shows at a time *//* drawn here only where this sheet is the top water (above the sea surface); further out the sea surface itself carries the breaker, so the line is never drawn twice at two heights, which from an angle showed as two offset lines and a break */
+/* on the sand the breaker is the swash's leading edge: it enters at the waterline as the wave arrives and keeps its width as it runs up, then fades as the water slides back */float fc=fr+wob,edge=smoothstep(fc-.157,fc-.13,D)*(1.-smoothstep(fc-.015,fc,D))*(1.-.75*smoothstep(.22,.75,ph))*(1.-smoothstep(.72,.8,ph))*smoothstep(-.04,0.,D)*${T.cv.has('calm')?'.35':'1.'};/* 凪: only a faint foam edge on the lap */
+/* [swashlinger] wet sand: only where the water reached, darkest just as the water leaves, drying back smoothly to a faint damp tone */float wet=(1.-smoothstep(Rm-.06,Rm+.03,D))*(1.-sheet)*.32*(.3+(1.-.3)*exp(-dtL/.3))*step(0.,D);
 vec3 uw2=mix(uW,vec3(1.),.8*brk);
-/* [swashcol] on the sand the run-up is a film that thins toward its tip: full water at the waterline (the same colour and opacity as the water just seaward of it), toward the front clear thin water over the darker wet sand, with the white foam edge kept */float th=D>0.?1.-smoothstep(0.,max(lim,.06),D):1.;diffuseColor.rgb=mix(D<0.?uw2:uWet,mix(mix(uWet,uw2,.35+.65*th),vec3(1.),.8*edge),sheet);diffuseColor.a=max(max(max(sheet*(mix(.32,.62,th)+.3*edge)*(1.-back*.12),wet),under*.62),brk*.9);if(!CL){if(D<-.62)discard;diffuseColor.a=max(diffuseColor.a*(D>0.?1.:smoothstep(-.62,-.25,D)*smoothstep(.15,.85,SD.b)),brk*.9);}/* the shallows' own water shows only close to the waterline (where it hides the line along which the sea surface meets the sloping sand) and fades out gradually toward the open sea and toward sea with no shelf, so the sea's own look carries on; the breaker keeps its full white *//* over open water the sea itself shows, so its waves come all the way in */`)};
+/* [swashcol] on the sand the run-up is a film that thins toward its tip: full water at the waterline (the same colour and opacity as the water just seaward of it), toward the front clear thin water over the darker wet sand, with the white foam edge kept */float th=D>0.?1.-smoothstep(0.,max(lim,.06),D):1.;diffuseColor.rgb=mix(D<0.?uw2:uWet,mix(mix(uWet,uw2,.35+.65*th),vec3(1.),.8*edge),sheet);diffuseColor.a=max(max(max(sheet*(mix(.32,.62,th)+.3*edge)*(1.-back*.12),wet),under*.62),brk*.9);if(!CL){if(D<-.62)discard;/* [swashlinger] the blurred shelf mask is only about .5 at the waterline: it no longer thins the water there (a pale line of the dry shelf top showed through) */diffuseColor.a=max(diffuseColor.a*(D>0.?1.:smoothstep(-.62,-.25,D)*max(smoothstep(.15,.85,SD.b),1.-smoothstep(-.2,-.06,D))),brk*.9);/* [swashlinger] at the join the water is deep enough to hide the sand under it: from the water's edge out to .25 over the shelf it is near-opaque water (the shelf's top above the sea surface and the shelf just under it), back to the sheet's own fade by .5, so the sand meets water at once with no tan strip */diffuseColor.a=max(diffuseColor.a,.88*(D>0.?(1.-smoothstep(0.,rest,D))*sheet:smoothstep(-.5,-.25,D)));}/* the shallows' own water shows only close to the waterline (where it hides the line along which the sea surface meets the sloping sand) and fades out gradually toward the open sea and toward sea with no shelf, so the sea's own look carries on; the breaker keeps its full white *//* over open water the sea itself shows, so its waves come all the way in */`)};
           sm.customProgramCacheKey=()=>'swash';const mm=new THREE.Mesh(geo,sm);mm.receiveShadow=true;mm.renderOrder=2;world.add(mm);anim.push(t=>{if(sm.userData.u)sm.userData.u.uT.value=t*.001})}}
       if(WAT.foam.length){const fm=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.7,depthWrite:false,fog:false});world.add(new THREE.Mesh(BGU.mergeGeometries(WAT.foam.map(clean)),fm));anim.push(t=>{fm.opacity=.45+Math.sin(t*.0016)*.25})}}
     /* river banks: dressed stone revetment between water and land */

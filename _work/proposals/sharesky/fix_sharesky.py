@@ -10,9 +10,9 @@ shape, the first star, snow, the rainbow and cloudless / broken-cloud skies):
   * 雲の流れる空 (a name with 雲, which keeps its clouds): the picture had the same two clouds as any town.
   * (variant 2 only) the setting sun of a dusk town: the app's sky has the sun's disc low in its glow, the picture only the warm colours.
 
-Variant 1 (modest): a small comet (bright head, a thin straight bluish tail and a short curved cream tail, as the app's comet has them:
+Variant 1 (modest): a small comet, whole inside the picture (bright head, a thin straight bluish tail and a short curved cream tail, as the app's comet has them:
   tails up and to the left) in open sky; two more small clouds for a 雲 town.
-Variant 2 (bolder): the comet up to about twice as long and brighter; a 雲 town's two clouds larger with four small ones round them;
+Variant 2 (bolder): the comet up to about twice as long and brighter (its fading tail may run off the left edge); a 雲 town's two clouds larger with four small ones round them;
   and a dusk town's sun, a pale orange disc in its glow low on the left, behind the island.
 
 Everything is drawn before the words and the island, and the comet is only put where it is clear of the words, the marks beside the
@@ -25,11 +25,12 @@ import argparse, os, sys
 
 FORBIDDEN = '/home/user/name-town'
 
-# per variant: comet lengths tried (px, longest first), its brightness, its tails' width; the clouds added for a 雲 town
+# per variant: comet lengths tried (px, longest first), its brightness, its tails' width, how far left it may reach (variant 2: its
+# fading tail may run off the picture's left edge); the clouds added for a 雲 town
 V = {
-    '1': dict(len='[230,190,150]', a='.8', w='.13',
+    '1': dict(len='[230,190,150]', a='.8', w='.13', x0='24',
               cloud="[84,318,.3*L.cloudS],[W-78,296,.28*L.cloudS]", big='1'),
-    '2': dict(len='[430,360,300,240,180]', a='1', w='.17',
+    '2': dict(len='[430,360,300,240,180]', a='1', w='.17', x0='-400',
               cloud="[84,318,.36*L.cloudS],[W-78,296,.32*L.cloudS],[330,L.cloudY-40,.34*L.cloudS],[W-350,L.cloudY-52,.3*L.cloudS]", big='1.18'),
 }
 
@@ -40,19 +41,19 @@ COMET = r"""  if(n&&cv.has('comet')){/* [sharesky] ほうき星 (彗): a bright 
       (clear of the words, the marks beside the name, the island, the moon, the fireworks, and with 斗 the right half, the Dipper's), nearest the upper left (with 斗: the lower right); none if nothing fits */
     const u=[-.82,-.57],v=[-.57,.82],at=(x,y,l,s,w)=>[x+(u[0]*s+v[0]*w)*l,y+(u[1]*s+v[1]*w)*l],mid=s=>.3*s*s,
       mk=[Math.max(128,W/2-nw/2+24),Math.min(W-128,W/2+nw/2-24)],fw=fx.has('fireworks')?[[150,L.whoY+150,150],[W-150,L.whoY+190,140],[W-100,92,90]]:[],
-      ok=(x,y)=>x>24&&x<W-24&&y>24&&y<cy-20&&!inb(x,y,14)&&Math.hypot(x-(dip?104:W-104),y-306)>110&&!mk.some(m=>Math.abs(x-m)<90&&Math.abs(y-L.nameY+50)<80)&&!fw.some(([a,b,r])=>Math.hypot(x-a,y-b)<r)
+      ok=(x,y)=>x>@X0@&&x<W-24&&y>24&&y<cy-20&&!inb(x,y,14)&&Math.hypot(x-(dip?104:W-104),y-306)>110&&!mk.some(m=>Math.abs(x-m)<90&&Math.abs(y-L.nameY+50)<80)&&!fw.some(([a,b,r])=>Math.hypot(x-a,y-b)<r)
         &&!(dip&&x>W/2&&y<iy+ih*.45)&&![[0,0],[14,0],[-14,0],[0,14],[0,-14]].some(([a,b])=>isle(x+a,y+b)),tg=dip?[W*.75,470]:[W*.24,400];
     let P=null;for(const l of @LEN@){for(let y=60;y<iy+ih*.55;y+=10)for(let x=40;x<W-40;x+=10){if(![[0,0],[.5,0],[1,0],[.5,mid(.5)+@W@*.5],[1,mid(1)+@W@],[1,mid(1)]].every(([s,w])=>ok(...at(x,y,l,s,w))))continue;
         const d=Math.hypot(x+u[0]*l*.5-tg[0],y+u[1]*l*.5-tg[1]);if(!P||d<P[3])P=[x,y,l,d]}if(P)break}
     if(P){const [x,y,l]=P,e=at(x,y,l,1,0),fade=(col,a)=>{const g=c.createLinearGradient(x,y,e[0],e[1]);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);return g};
-      /* the curved tail: three fans, each narrower, so that it is brightest along its middle */[1,.6,.28].forEach(k=>{c.fillStyle=fade('255,240,204',.3*@A@);c.beginPath();c.moveTo(x,y);
+      /* the curved tail: eight fans, each narrower, so that it is soft at its edges and brightest along its middle */[1,.88,.76,.64,.52,.4,.28,.16].forEach(k=>{c.fillStyle=fade('255,240,204',.13*@A@);c.beginPath();c.moveTo(x,y);
         for(let i=1;i<=12;i++)c.lineTo(...at(x,y,l,i/12,mid(i/12)+@W@*k*i/12));for(let i=12;i>=1;i--)c.lineTo(...at(x,y,l,i/12,mid(i/12)-@W@*.45*k*i/12));c.fill()});
       c.strokeStyle=fade('176,204,255',.75*@A@);c.lineWidth=l*.016;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(e[0],e[1]);c.stroke();
-      dot(x,y,l*.13,'255,246,220',.85*@A@);c.fillStyle='#fffdf6';c.beginPath();c.arc(x,y,l*.022,0,7);c.fill()}}
+      dot(x,y,l*.15,'255,246,220',@A@);c.fillStyle='#fffdf6';c.beginPath();c.arc(x,y,l*.022,0,7);c.fill()}}
 """
 
 SUN = r"""  if(T.time==='夕方'){/* [sharesky] 夕日: the setting sun, a pale orange disc in its glow, low on the left (the app's west), behind the island */const x=128,y=cy-112,g=c.createRadialGradient(x,y,0,x,y,230),d=c.createRadialGradient(x,y,0,x,y,46);
-    [[0,.7],[.3,.34],[1,0]].forEach(([s,a])=>g.addColorStop(s,`rgba(255,206,140,${a})`));c.fillStyle=g;c.fillRect(x-230,y-230,460,460);d.addColorStop(0,'#fff0c4');d.addColorStop(.55,'#ffe4a8');d.addColorStop(1,'#fdcc8c');c.fillStyle=d;c.beginPath();c.arc(x,y,46,0,7);c.fill()}
+    [[0,.7],[.3,.34],[1,0]].forEach(([s,a])=>g.addColorStop(s,`rgba(255,206,140,${a})`));c.fillStyle=g;c.fillRect(x-230,y-230,460,460);d.addColorStop(0,'#fff3cf');d.addColorStop(.55,'#ffdc98');d.addColorStop(1,'#ffc06e');c.fillStyle=d;c.beginPath();c.arc(x,y,46,0,7);c.fill()}
 """
 
 
@@ -69,7 +70,7 @@ def patch(t, variant):
     cls = (":(k=>[[120,L.cloudY,L.cloudS*k],[W-110,L.cloudY+20,.82*L.cloudS*k],.../* [sharesky] 雲の流れる空 (雲): more clouds */(k>0?[%s]:[])])(T.hits.some(q=>q.src==='雲')?%s:0),"
            % (p['cloud'], p['big'])).replace('L.cloudS*k]', 'L.cloudS*(k||1)]')
     t = rep(t, A_CLS, cls)
-    comet = COMET.replace('@LEN@', p['len']).replace('@A@', p['a']).replace('@W@', p['w'])
+    comet = COMET.replace('@LEN@', p['len']).replace('@A@', p['a']).replace('@W@', p['w']).replace('@X0@', p['x0'])
     return rep(t, A_DRAW, comet + (SUN if variant == '2' else '') + A_DRAW)
 
 

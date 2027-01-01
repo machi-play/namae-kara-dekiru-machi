@@ -127,3 +127,8 @@ sharemt sharemt/fix_sharemt.py
 popcount popcount/fix_popcount.py
 cabglow cabglow/fix_cabglow.py --variant 1
 temple32 temple32/fix_temple32.py
+swashlinger swashlinger/fix_swashlinger.py --variant 1
+shorestep shorestep/fix_shorestep.py
+seaslab seaslab/fix_seaslab.py --variant 2
+wavepace shorestep/fix_wavepace.py --variant 1
+kidsplay2 kidsplay2/fix_kidsplay2.py --run 2

@@ -6,7 +6,7 @@ Now: a road tunnel's bore holds the carriageway only; the street's pavements end
 Every bored road tunnel gets a walkway (a railway tunnel, and a road portal whose hill is not bored, stay as they are):
   歩道つきトンネル: the road bore becomes a flattened arch .465 each side of the axis (its crown as high as before), and the street's two pavements run
   on into it as they are: the same kerb line (.37 off the axis), the same height (.035) and the same colour, out to the bore's wall, so there is no
-  step and no jog where they pass the mouth. A railing stands on each kerb's edge inside the hill, and a small lamp on each wall over the walkway.
+  step and no jog where they pass the mouth. A railing stands against each kerb's face inside the hill, and a small lamp on each wall over the walkway.
   The headwall is widened with the bore (.49 each side: still inside the street's cell; its coping is as it was).
 The pavement's walk goes on in along the walkway.
   - Through a hill one cell deep the two mouths' walks meet in the middle: one walks straight through, in sight all the way.
@@ -116,7 +116,7 @@ WALK = [
 
 # ---------------------------------------------------------------- the wider bore, its headwall, and the pavements carried on into it
 BORE = [
-    (TRR_A, TRR_A + "/* [tunnelwalk] a road bore people walk through: a flattened arch, TWR each side of the axis, rising TWE more than that (less: a half ellipse) over its springing at .21 (its walls upright to above a walker's head), its crown as high as the round one's. TWK: the street's kerb line, which runs on into the bore (a car in its lane, outer corner .287 off the axis, keeps .08 clear of the railing on it; a walker on the pavement's line, out to .445, keeps .014 clear of the lining). TWW: its headwall's half width (the plain one's is .48), inside the street's cell and the coping's ends (.495) */const TWR=.465,TWE=-.205,TWK=.37,TWW=.49;"),
+    (TRR_A, TRR_A + "/* [tunnelwalk] a road bore people walk through: a flattened arch, TWR each side of the axis, rising TWE more than that (less: a half ellipse) over its springing at .21 (its walls upright to above a walker's head), its crown as high as the round one's. TWK: the street's kerb line, which runs on into the bore (a car in its lane, outer corner .287 off the axis, keeps .074 clear of the railing at it; a walker on the pavement's line, out to .445, keeps .014 clear of the lining). TWW: its headwall's half width (the plain one's is .48), inside the street's cell and the coping's ends (.495) */const TWR=.465,TWE=-.205,TWK=.37,TWW=.49;"),
     ("const archP=(r,hs,y0,n=12)=>{const p=[[-r,y0],[-r,hs]];for(let k=1;k<n;k++){const a=Math.PI-Math.PI*k/n;p.push([r*Math.cos(a),hs+r*Math.sin(a)])}",
      "/* (e: an arch rising e more than it is wide, a half ellipse; [tunnelwalk]) */const archP=(r,hs,y0,n=12,e=0)=>{const p=[[-r,y0],[-r,hs]];for(let k=1;k<n;k++){const a=Math.PI-Math.PI*k/n;p.push([r*Math.cos(a),hs+(r+e)*Math.sin(a)])}"),
     ("const lining=(r,hs,yf,oB,oF,colF,M=8)=>{const P=archP(r,hs,yf),n=P.length,pos=[],nor=[],col=[],idx=[];\n      const NP=P.map(([u,y],k)=>{if(k<=1)return [1,0];if(k>=n-2)return [-1,0];const l=Math.hypot(u,y-hs);return [-u/l,-(y-hs)/l]});",
@@ -134,12 +134,12 @@ BORE = [
      "        [-1,1].forEach(s=>{const U=(a,b)=>s>0?[a,b]:[-b,-a];emit('#cfc9bd',bx(...U(r,W),y0,hs,-.012,D));emit('#bdb6aa',bx(...U(r-.008,r+.02),y0-.004,hs,D-.004,D+.01))})}else{" + WALL_A),
     (RING_A, RING_A + "}\n"
      "      /* [tunnelwalk] the walkways: the street's two pavements carried on into the hill as they are (their kerb line TWK, their height .035 and their colour: no step and no jog at the mouth), out to the bore's wall,\n"
-     "         from the hill's face (where the street's pavement ends) to the bore's end; on the kerb's edge a railing (posts about every .1, a top rail and a middle rail) from just inside the hill's face:\n"
+     "         from the hill's face (where the street's pavement ends) to the bore's end; against the kerb's face, standing on the road, a railing (posts about every .1, a top rail and a middle rail: all of it short of a walker on the pavement's line, who comes to 5 mm from the kerb's edge) from just inside the hill's face:\n"
      "         to 2 cm before a dead end, and through a hill to the middle, where the far mouth's railing meets it (its last post half a bay short of there, so the bays run on evenly). On each wall over the\n"
      "         walkway, above the heads, a small lamp at every other crown lamp's place, fading into the dark as those do. Floor and railing are lit, and darkened by depth as the cars are */\n"
      "      if(wk){const o0=thru?oB:oB+.02,o1=-.004,np=Math.max(2,Math.round((o1-o0)/.1)+(thru?0:1)),yl=.26,ul=(r-.006)*Math.sqrt(1-((yl-hs)/(r+e-.006))**2),kp='dk'+pvC('#dcdcd8');[-1,1].forEach(s=>{const U=(a,b)=>s>0?[a,b]:[-b,-a];\n"
      "          emit(kp,bx(...U(TWK,r+.002),-.005,.035,oB,0));\n"
-     "          for(let k=0;k<np;k++){const o=o1-(o1-o0)*k/(np-(thru?.5:1));emit('dk#c9cdd1',bx(...U(TWK+.001,TWK+.008),.034,.13,o-.004,o+.004))}emit('dk#c9cdd1',bx(...U(TWK-.001,TWK+.01),.122,.134,o0-(thru?0:.006),o1+.002));emit('dk#c9cdd1',bx(...U(TWK+.002,TWK+.007),.08,.088,o0,o1));\n"
+     "          for(let k=0;k<np;k++){const o=o1-(o1-o0)*k/(np-(thru?.5:1));emit('dk#c9cdd1',bx(...U(TWK-.007,TWK),-.003,.13,o-.004,o+.004))}emit('dk#c9cdd1',bx(...U(TWK-.009,TWK+.002),.122,.134,o0-(thru?0:.006),o1+.002));emit('dk#c9cdd1',bx(...U(TWK-.006,TWK-.001),.08,.088,o0,o1));\n"
      "          emit('lampI',{g:bx(-.006,.006,-.009,.009,-.012,.012),at:lampA.map((o,i)=>[s*(ul-.004),yl,o,lampK[i]]).filter((_,i)=>i%2===0)})})}"),
     ("-.484,.484));", "-(wk?/* [tunnelwalk] between the wider headwall's ends and the coping's */.4925:.484),wk?.4925:.484));"),
     # the hill's bore and the road on its floor
