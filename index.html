@@ -753,13 +753,15 @@ function makeTown(mode,n1,b1,n2,b2){
     /* a suffix whose characters are already in the stem gives way to the next one (丘山が丘 → 丘山台) */
     name=stem+(fx.has('small')?'村':[0,1,2].map(k=>sf[(i+k)%sf.length]).find(s=>![...s].some(c=>stem.includes(c)))||sf[i])}
   const pal=pick(r,PAL0),popR=r(),food=(()=>{const fe=FOODFX.find(([k])=>fx.has(k)),fl=fe?fe[1]:(FOODT[ter]||FOODT.丘の上),f=fl[Math.floor(r()*fl.length)],nm=(n1||'')+(two?(n2||''):''),k=FOODK.find(([re])=>re.test(nm));return k?k[1]:f})();
-  let pop=800+popR*46000;if(fx.has('big'))pop*=2.5;if(fx.has('small'))pop/=6;
   /* one name with two landmark characters (演奏: a Ferris wheel and a music stage) gets both, if the town has room for the second */
   let lm2=!two&&A.lm2&&A.lm2.k!==A.lm.k&&!(A.lm2.k==='light'&&ter!=='海辺')?A.lm2:null;if(lm2&&lm2.k==='lookout'&&ter!=='丘の上')lm2=A.lm.k==='tower'?null:LMX.find(l=>l.k==='tower');if(lm2&&lm2.k==='zoo'&&fx.has('small'))lm2={...lm2,n:'ふれあい牧場'};
   return {lm2,two,A,B,key,seed:hash('t|'+key),ter,season,/* the month the season was taken from (0 when a character names it) */mon:sH||sAlt?0:A.m,/* the town's one wind, the way it blows (downwind) as a unit [x,z]: boats, flags, the windsock, the windmill and drifting steam all follow it */wind:(a=>[Math.cos(a),Math.sin(a)])(hash('w|'+key)/4294967296*Math.PI*2),time,sWhy,tWhy,name,fx,flk,gk,wfield,b2fw,nbird,cv,hits:all,hitsShow:allShow,
-    pal:palI!==undefined?(PAL[palI].st1?{...soften(pal),n:PAL[palI].n,st:soften(PAL[palI])}:soften(PAL[palI])):soften(pal),pop:Math.round(pop/10)*10,food,
+    pal:palI!==undefined?(PAL[palI].st1?{...soften(pal),n:PAL[palI].n,st:soften(PAL[palI])}:soften(PAL[palI])):soften(pal),popR,food,
     bridge:two?(B.first+A.first+'橋'):'',riverPh:r()*6};
 }
+/* [popcount] the population, from the buildings of the layout: 100 people for each dwelling (a house is one; an apartment block has two on
+   each floor, none on a shop's ground floor), spread by up to 8 % either way with the town's own draw popR, rounded to 10 */
+const popOf=T=>Math.round((T.lay.all.reduce((s,c)=>{const o=c.o;return o&&o.k==='b'?s+(o.apt?2*(o.fl-(o.shop?1:0)):1):s},0)**3.4*.00192+(T.fx.has('small')||T.fx.has('forest')?0:3000))*(.92+.16*T.popR)/10)*10;
 
 /* ---------- palette helpers ----------*/
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
@@ -2073,7 +2075,7 @@ const WBH=new Map(),wBlossom=m=>{const geo=m.geometry;let G=WBH.get(geo);
     const tUni=()=>({uTO:{value:new THREE.Vector3()},uTD:{value:new THREE.Vector3(1,0,0)},uTa:{value:.2},uTb:{value:.03},uTn:{value:0},uTc:{value:new THREE.Vector4(0,0,0,0)/* [tunnelcar] no end-wall tint until a portal sets it */}});
     /* one portal. emit(kind, geo): kind is a colour or one of the merged kinds; dh: the hill's height above the road; rail: a railway portal; bore: the hill's bore (tunBore) */
     /* the road bore's radius: a car in its lane (outer corner .287 off the axis) keeps .06 clear of the lining and the arch */const TRR=.35;/* [tunnelfade] the headwall's front, out from the hill's face */const TUD=.14;
-    /* [tunneltop] the headwall's top (Hw) and the turf wedge's top behind it (Ytop), over the road, for a hill dh above it: used by the portal and by the mountain's field */const tunH=(dh,crown)=>{let Hw=Math.max(crown+.1,Math.min(crown+.12,dh-.075));/* never level with the hill's soil top (dh-.08): no shared planes */[dh-.08,dh-.08+.03].forEach(h=>{if(Math.abs(Hw-h)<.005)Hw-=.009});/* nor the coping's top or bottom level with a retaining wall's cope next to the portal (its faces sit at a step height -.03 to -.0375 and +.01 to +.0175) */for(let it=0;it<8&&[Hw-.006,Hw+.028].some(h=>[-.03,-.0325,-.035,-.0375,.01,.0125,.015,.0175].some(o=>{const d=((h-o)%STEP+STEP)%STEP;return d<.0025||d>STEP-.0025}));it++)Hw-=.003;const Ytop=Math.max(Hw+.01,Math.min(dh-.045,Hw+.15));return {Hw,Ytop}};const tunBuild=(emit,dh,rail,grassC,bore)=>{
+    /* [tunneltop] the headwall's top (Hw) and the turf wedge's top behind it (Ytop), over the road, for a hill dh above it: used by the portal and by the mountain's field */const tunH=(dh,crown)=>{let Hw=Math.max(crown+.1,Math.min(crown+.12,dh-.075));/* never level with the hill's soil top (dh-.08): no shared planes */[dh-.08,dh-.08+.03].forEach(h=>{if(Math.abs(Hw-h)<.005)Hw-=.009});/* nor the coping's top or bottom level with a retaining wall's cope next to the portal (its faces sit at a step height -.03 to -.0375 and +.01 to +.0175) */for(let it=0;it<8&&[Hw-.006,Hw+.028].some(h=>[-.03,-.0325,-.035,-.0375,.01,.0125,.015,.0175].some(o=>{const d=((h-o)%STEP+STEP)%STEP;return d<.0025||d>STEP-.0025}));it++)Hw-=.003;const Ytop=Math.max(Hw+.01,Math.min(dh-.045,Hw+.15));return {Hw,Ytop}};const tunBuild=(emit,dh,rail,grassC,bore,flat)=>{
       const r=rail?.215:TRR,hs=rail?.3:.12,crown=hs+r,D=TUD,oB=bore?-bore.L:rail?.035:.025,/* [xing2] an unbored railway portal's end wall in front of the hill's ground slab (o .030) */W=.48,y0=-.02;
       const {Hw,Ytop}=tunH(dh,crown);
       /* the bore: lining colours. Day: the concrete at the mouth fades into the dark; warm light pools under each lamp. Night: dim, the mouth flooded warm by the lamps */
@@ -2095,9 +2097,9 @@ const WBH=new Map(),wBlossom=m=>{const geo=m.geometry;let G=WBH.get(geo);
       if(!rail&&!COB/* [cobbletunnel] a cobbled street has no centre line, in the bore as outside */){const a=thru?-.5:Math.max(-.65,oB+.012),b=-.35;if(b-a>.01)emit('#fbfaf5',bx(-.025,.025,-.003,.004,a,b))}
       /* the mass: a wall with an arched notch from the face (sunk a hair into the hill) to the headwall front; an arch trim standing proud of it, a coping along the top */
       emit('#cfc9bd',ext(notchShape(W,r,hs,y0,[[W,Hw],[-W,Hw]]),-.012,D));
-      emit('#bdb6aa',ext(ringShape(r-.008/* [tunnelline] 2 mm inside the lining (r-.006), which ends in the trim: no slot round the mouth to see behind the lining through */,r+.034,hs,y0-.004),D-.004,D+.01));emit('#bdb6aa',bx(-.495,.495,Hw-.006,Hw+.028,D-.075,D+.014));
+      emit('#bdb6aa',ext(ringShape(r-.008/* [tunnelline] 2 mm inside the lining (r-.006), which ends in the trim: no slot round the mouth to see behind the lining through */,r+.034,hs,y0-.004),D-.004,D+.01));emit('#bdb6aa',bx(-.495,.495,Hw-.006,Hw+.028,/* [portaltop2] flat: the coping runs back into the hill's face */flat?-.012:D-.075,D+.014));
       /* the slope behind the headwall: turf rising from behind the coping to just under the hill's edge */
-      emit(grassC,extU([[-.016,Hw-.037],[D-.07,Hw-.037],[D-.07,Hw+.02],[-.016,Ytop]],-.47,.47));
+      /* [portaltop2] not under the deep coping; 4 mm wider than the headwall at each end, so none of its pale top shows */if(!flat)emit(grassC,extU([[-.016,Hw-.037],[D-.07,Hw-.037],[D-.07,Hw+.02],[-.016,Ytop]],-.484,.484));
       /* the 扁額 in its frame: .2 wide, wider for a long name, its frame at most .416 across (the headwall is .96) */emit('plaque',{w:.2,wMax:.4,h:Math.min(.044,Hw-crown-.064),y:(crown+.034+Hw-.006)/2,o:D+.006});/* centred in the band between the arch trim and the coping, its frame (at most .016 taller) clear of both by at least 4 mm */
       /* a hill lower than the portal (a railway line under a low rise): the cover is heaped up over the bore as an embankment of turf, so the portal does not stand up alone */
       if(!bore&&dh<Hw+.02)emit(grassC,extU([[-.008,dh-.03],[-.008,Hw+.01],[-.34,Hw-.02],[-.7,dh+.05],[-.94,dh-.03]],-.464,.464));/* narrower than the turf wedge behind the headwall: their side faces never share a plane */
@@ -2128,7 +2130,7 @@ const WBH=new Map(),wBlossom=m=>{const geo=m.geometry;let G=WBH.get(geo);
       const p=toW(0,0,info.D+.12);const q=toW(0,info.crown-.06,info.D-.02);pool(q.x,p.y-.02,q.z,.38)};
     /* a road portal: called from the road-ends pass */
     const tunRoad=(c,n,a,b,x0,z0,ty)=>{const fx=x0+a*.5,fz=z0+b*.5,ry=Math.atan2(-a,-b),F=tFrame(ry,fx,ty,fz),dh=topY(n)-ty,parts=[],/* [tunnelname] the number of the mouth at the other end of this line through the hill (the road end beyond the unbroken run of hill cells, its portal facing back) if that is built, else the next */k=(()=>{let m=n;while(m&&m.t!=='road'&&!isW(m)&&topY(m)>ty+.3)m=C[m.i+a]?.[m.j+b];const q=TUNP.find(p=>p.c===m&&p.a===-a&&p.b===-b);return q?q.k:tunK++})();
-      const bore=tunBoreOf(n,a,b),info=tunBuild((kd,g)=>parts.push([kd,g]),dh,false,capC(n),bore);RVT=1;tMesh(parts,world,k,F);RVT=0;
+      const bore=tunBoreOf(n,a,b),/* [portaltop2] flat: the hill's top is level with the coping's top or up to 3 cm over it */Hc=tunH(dh,.12+TRR).Hw+.028,flat=dh>=Hc&&dh<Hc+.03&&!MSET.has(n)&&!n.wet&&!notchOf(n)&&!(n.o?.k==='lm'&&LFL[n.o.ref.lm]),info=tunBuild((kd,g)=>parts.push([kd,g]),dh,false,capC(n),bore,flat);RVT=1;tMesh(parts,world,k,F);RVT=0;
       {const n0=world.children.length;tNight((u,y,o)=>new THREE.Vector3(u,y,o).applyAxisAngle(new THREE.Vector3(0,1,0),ry).add(new THREE.Vector3(fx,ty,fz)),info);world.children.slice(n0).forEach(o=>o.userData.rvStill=1)}
       TUNP.push(Object.assign({c,n,k,a,b,x:fx,z:fz,ty,thru:!!(bore&&bore.thru)},info))};
     /* a railway portal inside the station's group (its local +x runs along the line; the face is at x = xe, the line on z = TZ) */
@@ -9704,7 +9706,8 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
     /* [revealfall] a figure built in the town (a visitor) and a car of the car park pop up in place when the drop reaches them, as the people on what drops do; a lit bulb moves exactly as its lamp */units.forEach(u=>{if(u.pp)u.t0=u.k*S+D});iu.forEach(v=>{if(v.car)v.t0=v.k*S+D});units.forEach(u=>{if(!u.lb)return;let m=null,bd=.3;iu.forEach(v=>{if(!v.one||v.car)return;const d=Math.hypot(v.P.x-u.P.x,v.P.z-u.P.z);if(d<bd){bd=d;m=v}});if(m){u.P=m.P;u.k=m.k;u.plant=m.plant}});    /* people and parked cars on what drops pop up once it has settled; cars and people on the streets pop up with the plants, the middle first */
     const pops=[];units.forEach(u=>{if(!u.plant)u.pv.traverse(o=>{if(o.userData.person||o.userData.rvCar)pops.push({o,s:o.scale.clone(),t0:u.k*S+D})})});
     cars.forEach(o=>pops.push({o,s:o.scale.clone(),t0:T1+Math.min(1,Math.hypot(o.position.x,o.position.z)/mr)*.35}));
-    return {W,kids,wholes,temps,srcs,hid,isave,units,iu,pops,bl:BL,gnd,br:BR,fx:FX,brR:BRR,brD:BRR.reduce((d,e)=>Math.max(d,e.D),0),m:new THREE.Matrix4(),a:new THREE.Matrix4(),b:new THREE.Matrix4(),c:new THREE.Matrix4(),z:new THREE.Matrix4().makeScale(0,0,0)}}
+    /* [rvshadow] during the reveal small things cast no shadow (figures, flowers, pieces under .1 high); nosh: those to cast again on landing */const nosh=[],shOff=o=>o.traverse(m=>{if(m.isMesh&&m.castShadow){m.castShadow=false;nosh.push(m)}}),shB3=new THREE.Box3();units.forEach(u=>{if(u.pp)shOff(u.pv);else{shB3.setFromObject(u.pv);if(shB3.max.y-shB3.min.y<.1)shOff(u.pv)}});pops.forEach(p=>{if(p.o.userData.person)shOff(p.o)});isave.forEach(([im])=>{if(im.userData.fl)shOff(im)});
+     return {nosh,W,kids,wholes,temps,srcs,hid,isave,units,iu,pops,bl:BL,gnd,br:BR,fx:FX,brR:BRR,brD:BRR.reduce((d,e)=>Math.max(d,e.D),0),m:new THREE.Matrix4(),a:new THREE.Matrix4(),b:new THREE.Matrix4(),c:new THREE.Matrix4(),z:new THREE.Matrix4().makeScale(0,0,0)}}
   /* the drop at p (0..1): falls .8, squashes 8.5%, hops .11, a last 3% give; it grows from nothing over the first fifth */
   const Q={y:0,sx:1,sy:1},drop=p=>{const a=oc(cl(p/.22));let y=0,k=0;
     if(p<.42){const f=p/.42;y=.8*(1-f*f)}else if(p<.54)k=.085*Math.sin(Math.PI*(p-.42)/.12);else if(p<.76){const f=(p-.54)/.22;y=.44*f*(1-f);k=-.03*Math.sin(Math.PI*f)}else if(p<.88)k=.03*Math.sin(Math.PI*(p-.76)/.12);
@@ -9744,7 +9747,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
     const cur=new Set(W.children),list=M.kids.filter(o=>M.wholes.has(o)||cur.has(o));W.children.forEach(o=>{if(!M.kids.includes(o))list.push(o)});
     W.children.length=0;list.forEach(o=>{o.parent=W;W.children.push(o)});
     M.wholes.forEach(o=>o.updateMatrixWorld(true));M.srcs.forEach(([o,v])=>{o.visible=v});M.hid.forEach(o=>{o.visible=true});
-    M.isave.forEach(([im,arr,fc])=>{im.instanceMatrix.array.set(arr);im.instanceMatrix.needsUpdate=true;im.frustumCulled=fc;/* [instcull] bounds the renderer may have taken from the reveal's zero matrices are dropped: they are made again from the real ones at the next draw */im.boundingSphere=im.boundingBox=null});M.pops.forEach(p=>p.o.scale.copy(p.s))};
+    M.isave.forEach(([im,arr,fc])=>{im.instanceMatrix.array.set(arr);im.instanceMatrix.needsUpdate=true;im.frustumCulled=fc;/* [instcull] bounds the renderer may have taken from the reveal's zero matrices are dropped: they are made again from the real ones at the next draw */im.boundingSphere=im.boundingBox=null});M.pops.forEach(p=>p.o.scale.copy(p.s));/* [rvshadow] */M.nosh.forEach(m=>{m.castShadow=true})};
   /* stop at once (a new town is being built): the old one is put back first; its 「できました」 is not shown */
   R3.rvStop=()=>{upAt=0;up=true;if(PRE){land(PRE);PRE=null}if(!RV)return;const r=RV;RV=null;land(r.M)};
   /* how much higher the birds fly: .9 from a new build until the landing, then gliding back down over 1.4 s */
@@ -9761,7 +9764,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
     RV={M,t:0,t0:performance.now(),done,sd:1/60,first:true}};
   /* each frame: the frame the curtain lifts on does not count; after that each step is the recent frame time, eased, at most 1/20 s (a slow phone still
      sees the whole show, and one long frame never makes it jump) */
-  R3.rvTick=()=>{if(!RV)return;const now=performance.now(),raw=(now-RV.t0)/1000;RV.t0=now;
+  R3.rvTick=()=>{/* [rvshadow] during the reveal the two sun shadow maps are 1024 (a quarter of the texels to fill); 2048 again once the town has landed */{const z=RV?1024:2048;[sun,sunN].forEach(l=>{if(l.shadow.mapSize.x!==z){l.shadow.mapSize.set(z,z);if(l.shadow.map){l.shadow.map.dispose();l.shadow.map=null}}})}if(!RV)return;const now=performance.now(),raw=(now-RV.t0)/1000;RV.t0=now;
     if(RV.first)RV.first=false;else{RV.sd+=(Math.min(raw,1/20)-RV.sd)*.35;RV.t+=RV.sd}
     if(RV.t<DUR+RV.M.brD){move(RV.M,RV.t);return}const r=RV;RV=null;land(r.M);upAt=performance.now();r.done&&r.done()};
   }
@@ -9856,7 +9859,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
     reg('lamp',[[cy(.035,.045,.06,8,0,0,0),'#5d636c'],[cy(.014,.018,.9,8,0,.05,0),'#7d848d'],[bx(.2,.02,.03,-.1,.93,0),'#7d848d'],[bx(.09,.035,.06,-.2,.9,0),'#5d636c'],[bx(.07,.01,.045,-.2,.893,0),'#fff3c4',{emissive:'#fff3c4',emissiveIntensity:.4}]]);}
   R3.spin=v=>{controls.autoRotate=v;/* [camspeed] stopped from outside (the demo town gives way to a town being made) the turn ends at once, so the new town's first view is the same every time */if(!v)spinV=0};R3.resetView=()=>{firstFit=true};
   /* [share6] the town alone for the share picture, to be cut out of its sky: W×H pixels, from the starting view's distance and height for that shape (a little further back
-     for a mountain's summit), turned to the side the view faces now. o.vo [FW,FH,x,y]: the picture is the part at x,y of a view FW×FH (a close crop of the town drawn
+     for a mountain's summit), turned to the side the view faces now ([sharemt] a mountain town: always the starting side). o.vo [FW,FH,x,y]: the picture is the part at x,y of a view FW×FH (a close crop of the town drawn
      large); o.low: the eye lowered by that angle (radians); o.lift [a,b,c,d,e]: the town lit up for the picture
      (the sky's light times a, the exposure times b, the light from below whitened by c; the street lamps' glows, pools and beams times d and the bloom times e,
      so that the lamps do not blow out into pale blobs under the raised exposure; lit windows and the lighthouse glow as they do). While it is open the stage is not drawn, and the sky is put away: everything on the scene but the town and the
@@ -9870,7 +9873,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       was={p:camera.position.clone(),q:camera.quaternion.clone(),a:camera.aspect,n:camera.near,f:camera.far,k:sun.userData.k,bg:scene.background,fn:scene.fog&&scene.fog.near,ff:scene.fog&&scene.fog.far,
         cc:renderer.getClearColor(new THREE.Color()),ca:renderer.getClearAlpha(),hi:hemi.intensity,hg:hemi.groundColor.clone(),ex:renderer.toneMappingExposure,go:glowMat.opacity,po:poolM.opacity,ld:LDIM.value,bs:bloom.strength},hid=[],off=x=>{if(x.visible){x.visible=false;hid.push(x)}},
       t=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),[FW,FH]=o.vo||[W,H],need=Math.max(N*1.08/(2*t),N*1.5/(2*t*FW/FH))*(world.userData.peak?1.15:1),
-      tg=new V(0,-N*.22+mtDY,0),az=Math.atan2(was.p.x-controls.target.x,was.p.z-controls.target.z)-Math.PI/4,L={birds:0,glow:bloom.enabled};R3.busy=L;
+      tg=new V(0,-N*.22+mtDY,0),az=/* [sharemt] a mountain town: the starting side, the mountain at the back */world.userData.peak?0:Math.atan2(was.p.x-controls.target.x,was.p.z-controls.target.z)-Math.PI/4,L={birds:0,glow:bloom.enabled};R3.busy=L;
     scene.children.forEach(x=>{if(x!==world&&!x.isLight)off(x)});world.children.forEach(x=>{if(x.renderOrder===6)off(x)});world.traverse(x=>{if(x.userData.bird&&x.visible){L.birds++;off(x)}});/* the fireworks' shells (the ribbons of their stars; the Points of their embers and smoke): the picture draws its own in the sky */world.traverse(x=>{const g=x.geometry&&x.geometry.attributes;if(g&&((x.isMesh&&g.aDir)||(x.isPoints&&g.size&&x.material.vertexColors)))off(x)});
     scene.background=null;if(scene.fog){scene.fog.near=1e6;scene.fog.far=2e6}
     if(o.lift){hemi.intensity*=o.lift[0];renderer.toneMappingExposure*=o.lift[1];hemi.groundColor.lerp(new THREE.Color('#ffffff'),o.lift[2]);glowMat.opacity*=o.lift[3];poolM.opacity*=o.lift[3];LDIM.value*=o.lift[3];bloom.strength*=o.lift[4]}
@@ -10892,7 +10895,7 @@ function apply(T){
   $('ts').textContent=T.two?`${T.A.n} と ${T.B.n} のまち`:(T.A.n?`${T.A.n} のまち`:'名前を入れてください');
   const has2=T.lm2&&T.lay?.lms?.includes(T.lm2.k),sym=T.two?`${T.A.lm.n}（${T.A.n}）・${T.B.lm.n}（${T.B.n}）`:T.A.lm.n+(has2?'・'+T.lm2.n:'');
   const flower=T.two?`${FLOWERS[T.A.m-1]}と${FLOWERS[T.B.m-1]}`:FLOWERS[T.A.m-1];
-  const rows=[['地形',T.two?'川をはさんだ二つの地区':T.ter],['季節',`${T.season}（${T.sWhy}）`],['時間',T.tWhy?`${T.time}（${T.tWhy}）`:T.time],['人口',T.pop.toLocaleString('ja-JP')+'人'],['シンボル',sym],['町の花',flower],['名物',T.food],['街並み',`<span class="sw" style="background:${(T.pal.st||T.pal).w[1]}"></span><span class="sw" style="background:${(T.pal.st||T.pal).r[0]}"></span>${T.pal.n}`]];
+  const rows=[['地形',T.two?'川をはさんだ二つの地区':T.ter],['季節',`${T.season}（${T.sWhy}）`],['時間',T.tWhy?`${T.time}（${T.tWhy}）`:T.time],['人口',popOf(T).toLocaleString('ja-JP')+'人'],['シンボル',sym],['町の花',flower],['名物',T.food],['街並み',`<span class="sw" style="background:${(T.pal.st||T.pal).w[1]}"></span><span class="sw" style="background:${(T.pal.st||T.pal).r[0]}"></span>${T.pal.n}`]];
   if(T.two)rows.splice(4,0,['ふたつを結ぶ橋',T.bridge]);
   const wfL=wfRest(T)&&T.lay?.all.some(c=>c.fld)?'スイセンの花畑':'',lab0=h=>/* [smallfix2] by day the town's lights are off: the lighthouse alone */h.e[3]==='灯台と町のあかり'&&(T.time==='朝'||T.time==='昼')?'灯台':wfL&&/花畑/.test(h.e[3])?wfL:T.flk==='lotus'&&/花畑/.test(h.e[3])?'ハスの咲く池':T.gk&&/花畑/.test(h.e[3])?GDK[T.gk].lb:T.flk&&/花畑/.test(h.e[3])?FLN[T.flk]+(FLN[T.flk].endsWith('花')?'畑':'の花畑'):T.fx.has('small')&&h.e[4].lm==='zoo'?'ふれあい牧場':T.b2fw&&(h.e[4].fx||[]).includes('birds')?({'空をわたる鳥':'夜空をわたる花火','広い空と鳥':'広い空と花火'}[h.e[3]]||h.e[3].replace(/鳥/g,'花火')):h.e[3];
   const FLD={春:'水を張った田んぼ',夏:'青々とした田んぼ',秋:'黄金の田んぼ',冬:'雪の田んぼ'},lab=h=>{const f=h.e[4].fx||[],t=lab0(h);const CVL={'一':['estar','夕やけと一番星'],'壱':['estar','夕やけと一番星'],'三':['crescent','三日月の夜'],'朔':['nomoon','月のない新月の星空'],'斗':['dipper','北斗七星の夜空'],'彗':['comet','ほうき星の夜空'],'凪':['calm','波の静かな凪の海'],'鯨':['whale','鯨の泳ぐ海'],'滝':['fall','滝の流れ落ちるまち'],'湖':['lake','湖のあるまち'],'雲':[null,'雲の流れる空と鳥']},cl=CVL[h.src];
@@ -10905,8 +10908,8 @@ function apply(T){
   $('prof').innerHTML=rows.map(([k,v])=>`<dt>${k}</dt><dd>${k==='街並み'?v:esc(v)}</dd>`).join('');
   /* [aichip] characters that bring the same thing are named together */const msG=[];HS.forEach(h=>{const l=lab(h),g=msG.find(x=>x.l===l);if(g)g.s.push(h.src);else msG.push({l,s:[h.src]})});const ms=msG.length?'名前の'+msG.map(g=>g.s.map(s=>`「${s}」`).join('と')+`が${g.l}`).join('、')+'を連れてきました。':'';
   $('story').textContent=ms+(T.two
-    ?`${T.season}の${T.time}、川の西には${T.A.n}の${T.A.lm.n}、東には${T.B.n}の${T.B.lm.n}。ふたつの地区は「${T.bridge}」でつながり、${T.pop.toLocaleString('ja-JP')}人がくらしています。町の花は${flower}、名物は${T.food}。${T.name}は、ふたりが出会わなければ地図に載らなかったまちです。`
-    :`${T.season}の${T.time}、${T.ter}にひろがる${T.name}。${T.A.lm.n}${has2?'と'+T.lm2.n:''}が見守るこの町には${T.pop.toLocaleString('ja-JP')}人がくらしています。町の花は${FLOWERS[T.A.m-1]}、名物は${T.food}。`);
+    ?`${T.season}の${T.time}、川の西には${T.A.n}の${T.A.lm.n}、東には${T.B.n}の${T.B.lm.n}。ふたつの地区は「${T.bridge}」でつながり、${popOf(T).toLocaleString('ja-JP')}人がくらしています。町の花は${flower}、名物は${T.food}。${T.name}は、ふたりが出会わなければ地図に載らなかったまちです。`
+    :`${T.season}の${T.time}、${T.ter}にひろがる${T.name}。${T.A.lm.n}${has2?'と'+T.lm2.n:''}が見守るこの町には${popOf(T).toLocaleString('ja-JP')}人がくらしています。町の花は${FLOWERS[T.A.m-1]}、名物は${T.food}。`);
   $('fig').setAttribute('aria-label',`${T.name}の風景：${T.season}の${T.time}、${sym}`);
 }
 /* building a town takes a moment: typing never builds on every key (nor while a word is still being converted); a short pause after the last key
