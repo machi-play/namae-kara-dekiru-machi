@@ -19,8 +19,8 @@ The variants (all keep the blue family and the yellow marks; the coral label sta
      golden edge.
   3  frosted band: a translucent white rounded band (62 % white, a fine white rim, a soft shadow below: the card's own style) across the
      title, the label sitting on its top edge; the words navy inside it; the marks the same yellow with a thin navy edge.
-In all three 「〜のまち」 is 56 px instead of 50 and its rules 4 px instead of 3, and a day town's clouds stand 60 px lower, clear of
-「〜のまち」 and its rules (the glow / oval / band is drawn over the sky's things, so nothing of the sky crosses the words).
+In all three 「〜のまち」 is 56 px instead of 50 and its rules 4 px instead of 3, and a day town's clouds stand 80 px lower, clear of
+「〜のまち」, its rules and the band (now the left cloud's top reaches up beside 「〜のまち」; snow already keeps off the words, the birds stay below them).
 
 Only the day's look (S6TH.昼) gets new values. The code that reads them is shared, and a time of day without them is drawn exactly as
 before: morning, dusk and night pictures do not change (checked pixel for pixel).
@@ -33,11 +33,11 @@ FORBIDDEN = '/home/user/name-town'
 # the day's look per variant: its sky, its round glow, and the title's own values (see the comment put before S6TH below)
 DAY = {
     '1': '"sky":["#86ccf4","#bfe4fa","#eaf7fe"],"ink":"#1d3766","halo":[255,255,255,0],'
-         '"tt":{"top":["31,111,198",430,760],"ink":"#ffffff","sh":["rgba(12,40,96,.5)",14,4],"who":[56,4],"cloud":60},',
+         '"tt":{"top":["31,111,198",430,760],"ink":"#ffffff","sh":["rgba(12,40,96,.5)",14,4],"who":[56,4],"cloud":80},',
     '2': '"sky":["#6fbff1","#bfe4fa","#eaf7fe"],"ink":"#1d3766","halo":[255,255,255,0],'
-         '"tt":{"oval":[262,600,250,0.96],"sw":0.018,"who":[56,4],"edge":["#e0a106",7],"cloud":60},',
+         '"tt":{"oval":[262,600,250,0.96],"sw":0.018,"who":[56,4],"edge":["#e0a106",7],"cloud":80},',
     '3': '"sky":["#86ccf4","#bfe4fa","#eaf7fe"],"ink":"#1d3766","halo":[255,255,255,0.3],'
-         '"tt":{"band":[71,396,0.62],"sw":0.012,"who":[56,4],"edge":["#1d3766",6],"cloud":60},',
+         '"tt":{"band":[71,396,0.62],"sw":0.012,"who":[56,4,100],"edge":["#1d3766",6],"cloud":80},',
 }
 SP = {'1': '"sp":"#ffe066","sw":14', '2': '"sp":"#ffc81e","sw":12', '3': '"sp":"#f7d548","sw":12'}
 
@@ -53,6 +53,7 @@ A_WHOF = "s6Fit(c,wt,900,50,W-380)"
 A_WHO = "c.fillStyle=th.ink;c.fillText(wt,W/2+3,L.whoY);"
 A_RULE = "if(ll>24){c.fillStyle=th.ink;c.fillRect(W/2-ww/2-26-ll,L.whoY-17,ll,3);c.fillRect(W/2+ww/2+26,L.whoY-17,ll,3)}"
 A_CARD = "const s6Card=(c,W,H,S)=>{"
+A_LL = "const ll=Math.min(110,(W-ww)/2-60);"
 A_BIRD = "L.whoY+24,th.ink)"
 
 DOC = {
@@ -60,7 +61,7 @@ DOC = {
     '2': "oval ([y, rx, ry, a]): a feathered white oval behind the words; sw: a stroke in the words' colour, this share of their size; edge: the marks' edge [colour, width added]",
     '3': "band ([y0, y1, a]): a translucent white rounded band behind the words, as wide as the card; sw: a stroke in the words' colour, this share of their size; edge: the marks' edge [colour, width added]",
 }
-# what lies behind the title, drawn after the sky's own things and before the words
+# what lies behind the title, drawn before the words
 PLATE = {
     '1': "if(tt.top){const [col,y1,y2]=tt.top,g=c.createLinearGradient(0,0,0,y2);g.addColorStop(0,`rgba(${col},1)`);g.addColorStop(y1/y2,`rgba(${col},.86)`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(0,0,W,y2)}",
     '2': "if(tt.oval){const [y,rx,ry,a]=tt.oval,g=c.createRadialGradient(0,0,0,0,0,1);[[0,a],[.5,a*.88],[.78,a*.36],[1,0]].forEach(([s,k])=>g.addColorStop(s,`rgba(255,255,255,${k})`));c.save();c.translate(W/2,y);c.scale(rx,ry);c.fillStyle=g;c.beginPath();c.arc(0,0,1,0,7);c.fill();c.restore()}",
@@ -94,17 +95,20 @@ def patch(t, v):
     t = rep(t, A_DAY, '"昼":{' + DAY[v])
     t = rep(t, A_SP, A_SP.replace('"sp":"#f7d548","sw":12', SP[v]))
     t = rep(t, A_TH, "  /* [sharetitle] tt: the title's own look (a look without it: as before). " + DOC[v]
-            + "; who: 「〜のまち」 [size, its rules' height]; cloud: the clouds this much lower */\n" + A_TH)
+            + "; who: 「〜のまち」 [size, its rules' height%s]; cloud" % (", how near the picture's side the rules may come" if v == '3' else '') + ": the clouds this much lower */\n" + A_TH)
     t = rep(t, A_SKYL, "const s6Sky=(c,W,H,T,th,I,ix,iy,iw,ih,cy)=>{const L=/* [sharetitle] */th.tt?{...S6L,cloudY:S6L.cloudY+th.tt.cloud}:S6L,fx=T.fx,")
-    t = rep(t, A_CARD, "/* [sharetitle] what lies behind the title, over the sky's things; and the title's words */\n"
+    t = rep(t, A_CARD, "/* [sharetitle] what lies behind the title; and the title's words */\n"
             "const s6Plate=(c,W,tt)=>{" + PLATE[v] + "},\n  s6Word=" + WORD[v] + ";\n" + A_CARD + "const tt=(S6TH[S.T.time]||S6TH.昼).tt||{};")
-    t = rep(t, A_SKY, A_SKY + "  s6Plate(c,W,tt);\n")
+    # the deeper sky lies under the sky's things (the clouds stay white), the oval and the band over them
+    t = rep(t, A_SKY, "  s6Plate(c,W,tt);\n" + A_SKY if v == '1' else A_SKY + "  s6Plate(c,W,tt);\n")
     px = v != '1'   # the stroke goes by the words' size
     t = rep(t, A_NAME, "s6Word(c,th,tt,nt,W/2,L.nameY+nf*.36%s);" % (',nf' if px else ''))
     t = rep(t, A_MARK, MARK[v])
     t = rep(t, A_WHOF, ("const wf=" if px else "") + "s6Fit(c,wt,900,/* [sharetitle] */tt.who?tt.who[0]:50,W-380)")
     t = rep(t, A_WHO, "s6Word(c,th,tt,wt,W/2+3,L.whoY%s);" % (',wf' if px else ''))
     t = rep(t, A_RULE, "if(ll>24){const rh=tt.who?tt.who[1]:3;c.fillStyle=%s;c.fillRect(W/2-ww/2-26-ll,L.whoY-17-(rh-3),ll,rh);c.fillRect(W/2+ww/2+26,L.whoY-17-(rh-3),ll,rh)}" % RULEINK[v])
+    if v == '3':   # the rules end inside the band
+        t = rep(t, A_LL, "const ll=Math.min(110,(W-ww)/2-26-/* [sharetitle] */(tt.who?tt.who[2]:34));")
     if v == '1':   # on the deeper sky the birds are white like the words
         t = rep(t, A_BIRD, "L.whoY+24,/* [sharetitle] */tt.ink||th.ink)")
     return t
