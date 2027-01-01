@@ -4,13 +4,15 @@ and the index from tools/page/template_index.html.
 usage: mkpage.py SPEC.json OUTDIR
 SPEC: {"title": "…：比べる", "search": "two to four plain English sentences for the page's claude:search tag", "src": "/abs/app.html", "first": 1,
        "variants": [["0 現在", "what it is", []], ["案1 …", "what it is", [["relative/or/abs/fix_x.py", "--variant", "1"], …]], …],
-       "towns": [["label", "name", "2000-05-01"], …]}
+       "towns": [["label", "name", "2000-05-01"], …], "intro": true (optional: keep the making screen and the tour)}
 A fix command gets --src and -o added. Paths of fix scripts are relative to _work/proposals."""
 import json, pathlib, re, subprocess, sys
 T = pathlib.Path(__file__).resolve().parent
 P = T.parent / 'proposals'
 spec = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding='utf8')); D = pathlib.Path(sys.argv[2]); D.mkdir(parents=True, exist_ok=True)
-SNIP = (T / 'autogo.html').read_text(encoding='utf8'); C = []
+# unless the spec says "intro": true (pages about the opening itself), the making screen and the tour are skipped: the town is simply there
+SKIP = "const mk=document.getElementById('mk'),ev=()=>dispatchEvent(new KeyboardEvent('keydown',{key:'Shift'}));mk.style.display='none';let q=0;const u=setInterval(()=>{if(++q>150)clearInterval(u);if(mk.hidden||mk.classList.contains('out')){ev();if(!mk.dataset.z)mk.dataset.z=q;else if(q-mk.dataset.z>25)clearInterval(u)}else if(mk.classList.contains('can'))ev()},200)"
+SNIP = (T / 'autogo.html').read_text(encoding='utf8').replace('/*SKIP*/', '' if spec.get('intro') else SKIP); C = []
 for k, (label, desc, cmds) in enumerate(spec['variants']):
     cur = pathlib.Path(spec['src'])
     for n, c in enumerate(cmds):

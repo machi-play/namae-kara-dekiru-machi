@@ -107,3 +107,4 @@ arcadelamp arcadelamp/fix_arcadelamp.py
 awningflick awningflick/fix_awningflick.py
 doorknob doorknob/fix_doorknob.py
 tunnelname tunnelname/fix_tunnelname.py
+sitlegs sitlegs/fix_sitlegs.py --foot round
