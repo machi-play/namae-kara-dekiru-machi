@@ -111,3 +111,5 @@ sitlegs sitlegs/fix_sitlegs.py --foot round
 share6 share6/fix_share6b.py --tod-asa 1 --tod-yu 3 --tod-yoru 3 --mark c --birds draw
 og og/fix_og.py
 walksmooth walksmooth/fix_walksmooth.py
+monk monk/fix_monk.py
+tournull tournull/fix_tournull.py

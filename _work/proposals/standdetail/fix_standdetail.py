@@ -29,10 +29,10 @@ B1 = ("/* [standdetail] an open-fronted shed: u runs across it, v to the back, y
 B2 = ("/* [standdetail] the tin roof, high over the front and falling to the back, its ribs, and a fascia board along the front eave */"
       "RT(new THREE.BoxGeometry(.398,.014,.2955).translate(0,0,.00225),'#8a4b3a');"
       "for(let k=0;k<10;k++)RT(new THREE.BoxGeometry(.01,.004,.293).translate(-.18+k*.04,.008,.0025),'#a05c48');"
-      "RT(new THREE.BoxGeometry(.4,.025,.0045).translate(0,-.0035,-.14625),TD);")
+      "RT(new THREE.BoxGeometry(.4,.02,.0045).translate(0,-.001,-.14625),TD);")
 V2 = ("/* [standdetail] a shelf on the back wall; a short noren under the beam, taken in for the winter */"
       "bx(.3,.006,.03,0,.085,.072,'#c99a62');"
-      "if(!W)for(let k=0;k<5;k++)bx(.058,.025,.002,-.12+k*.06,.112,-.1005,k%2?'#f4ead8':'#d9412b');")
+      "if(!W)for(let k=0;k<5;k++)bx(.058,.03,.002,-.12+k*.06,.107,-.1005,k%2?'#f4ead8':'#d9412b');")
 def main():
     p = argparse.ArgumentParser(); p.add_argument('--src', required=True)
     p.add_argument('--check', action='store_true'); p.add_argument('-o')
