@@ -12,7 +12,7 @@ Why it is weak now (measured on the picture as the app makes it, 結愛＆陽翔
   * 「〜のまち」 is 50 px of 1350 (a third of the name), with 6 px letter-spacing and two rules 3 px thin: on a phone it is about 17 px.
 
 The variants (all keep the blue family and the yellow marks; the coral label stays):
-  1  deeper sky: a full mid blue behind the label, the name and 「〜のまち」 that fades out behind the town; the words WHITE with a soft
+  1  deeper sky: a full mid blue behind the label, the name and 「〜のまち」 that fades out behind the town; the words (and the town's birds) WHITE, the words with a soft
      navy shadow; the marks a lighter yellow (bright on the blue), a little thicker.
   2  soft white haze: the sky a shade deeper at the top, and a wide feathered white oval (no edge) behind the name and 「〜のまち」
      instead of the round glow; the words navy with a thin stroke in their own colour (a touch heavier); the marks a deeper yellow with a
@@ -37,7 +37,7 @@ DAY = {
     '2': '"sky":["#6fbff1","#bfe4fa","#eaf7fe"],"ink":"#1d3766","halo":[255,255,255,0],'
          '"tt":{"oval":[262,600,250,0.96],"sw":0.018,"who":[56,4],"edge":["#e0a106",7],"cloud":60},',
     '3': '"sky":["#86ccf4","#bfe4fa","#eaf7fe"],"ink":"#1d3766","halo":[255,255,255,0.3],'
-         '"tt":{"band":[71,404,0.62],"sw":0.012,"who":[56,4],"edge":["#1d3766",6],"cloud":60},',
+         '"tt":{"band":[71,396,0.62],"sw":0.012,"who":[56,4],"edge":["#1d3766",6],"cloud":60},',
 }
 SP = {'1': '"sp":"#ffe066","sw":14', '2': '"sp":"#ffc81e","sw":12', '3': '"sp":"#f7d548","sw":12'}
 
@@ -53,9 +53,10 @@ A_WHOF = "s6Fit(c,wt,900,50,W-380)"
 A_WHO = "c.fillStyle=th.ink;c.fillText(wt,W/2+3,L.whoY);"
 A_RULE = "if(ll>24){c.fillStyle=th.ink;c.fillRect(W/2-ww/2-26-ll,L.whoY-17,ll,3);c.fillRect(W/2+ww/2+26,L.whoY-17,ll,3)}"
 A_CARD = "const s6Card=(c,W,H,S)=>{"
+A_BIRD = "L.whoY+24,th.ink)"
 
 DOC = {
-    '1': "top ([r,g,b], y1, y2): a deeper sky over the top, full down to y1 and gone at y2; ink: the words' own colour (the birds keep the look's ink); sh: the words' shadow [colour, blur, down]",
+    '1': "top ([r,g,b], y1, y2): a deeper sky over the top, full down to y1 and gone at y2; ink: the words' and the birds' own colour; sh: the words' shadow [colour, blur, down]",
     '2': "oval ([y, rx, ry, a]): a feathered white oval behind the words; sw: a stroke in the words' colour, this share of their size; edge: the marks' edge [colour, width added]",
     '3': "band ([y0, y1, a]): a translucent white rounded band behind the words, as wide as the card; sw: a stroke in the words' colour, this share of their size; edge: the marks' edge [colour, width added]",
 }
@@ -104,6 +105,8 @@ def patch(t, v):
     t = rep(t, A_WHOF, ("const wf=" if px else "") + "s6Fit(c,wt,900,/* [sharetitle] */tt.who?tt.who[0]:50,W-380)")
     t = rep(t, A_WHO, "s6Word(c,th,tt,wt,W/2+3,L.whoY%s);" % (',wf' if px else ''))
     t = rep(t, A_RULE, "if(ll>24){const rh=tt.who?tt.who[1]:3;c.fillStyle=%s;c.fillRect(W/2-ww/2-26-ll,L.whoY-17-(rh-3),ll,rh);c.fillRect(W/2+ww/2+26,L.whoY-17-(rh-3),ll,rh)}" % RULEINK[v])
+    if v == '1':   # on the deeper sky the birds are white like the words
+        t = rep(t, A_BIRD, "L.whoY+24,/* [sharetitle] */tt.ink||th.ink)")
     return t
 
 
