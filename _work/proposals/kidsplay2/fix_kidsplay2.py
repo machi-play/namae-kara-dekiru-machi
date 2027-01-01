@@ -19,6 +19,11 @@ By day (none at night, none while it snows; in winter in coats, knit caps, scarv
     the body leans with the speed, more while speeding up, back while braking, and into the curves)
     (this replaces the old turn on the spot, run to the fence, turn, side-steps);
   - a parent on the bench, turning a little toward the child on the slide.
+Legs and arms (two faults seen on the test page, mended here): a knee always bends to the front of its own leg, never out to the side (climbing, the knees
+were pushed 16 mm out each side: bow legs); a foot never comes nearer than 12 mm to its own hip (19 mm running; it used to pass within 2 mm, and the knee then
+jumped to the other side of the leg and back within a frame or two, twice a stride); a limb turns the shortest way from where it pointed the frame before
+(placed afresh from straight up, it spun about its own length whenever it passed near straight down, and its flat facets flashed); from rung to rung the foot
+goes straight up the ladder's slope (it went up first, past the hip).
 No sound, no speech. The colours come from the lot's own generator (q=rng(u.sd), made for this lot and read by nothing after the park), so no draw
 of the town's streams is added, removed or reordered. Limit: the turn behind the ladder needs at least 1 m of ground between the ladder's foot and
 the back fence (there are 1.15 m now); if the slide were moved nearer the fence than that, the run would touch the fence.
