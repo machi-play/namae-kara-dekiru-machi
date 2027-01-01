@@ -13,7 +13,7 @@ now-unused lamp colour are removed.
          are built in the other landmark function, so the lamp's body moves out into one function (globeLamp) that
          both call. Same x/z; foot 3 cm under the forecourt's surface (.02); top .475; glow sprite .5 as the shared
          lamp's (was .4). The lamp at x .983 stands on a strip only .036 wide between the car park's kerb (.964) and
-         the plot's edge: the flared foot (r .028 at the surface) reaches 9 mm into that kerb and 1 cm past the edge.
+         the plot's edge (1.0): it alone gets a slim foot (r .015, top .0135, lip .0155): .968 to .998.
 Usage: fix_globelamp.py --src IN [--hall] (--check | -o OUT)"""
 import argparse, os, sys
 R = [
@@ -39,14 +39,17 @@ H_LM2 = "    function landmark2(k,x,y,z,face,S=2){"
 H_DEF = ("          const glamp=(px,pz,py=.02)=>{CY(.016,.018,.012,8,'#24272d',px,py,pz);CY(.008,.01,.355,12,'#24272d',px,py+.012,pz);add(new THREE.SphereGeometry(.03,14,10),lit?winLit:'#f6f6f3',px,py+.38,pz,lit?emis:{flatShading:false},false);\n"
          "            if(lit){const sp=new THREE.Sprite(glowMat);sp.position.set(px,py+.38,pz);sp.scale.setScalar(.4);g.add(eyeGlow(sp))}};\n")
 H_USE = "glamp(L1-.02,.36);glamp(L1-.02,.78);glamp(-.93,.32);glamp(.983,.62)/* [walkmat] past the car park's kerb */}"
-H_NEW = "[[L1-.02,.36],[L1-.02,.78],[-.93,.32],[.983,.62]/* [walkmat] past the car park's kerb */].forEach(([px,pz])=>globeLamp(add,CY,g,px,pz,-.01))/* [globelamp] the town's shared globe lamp, its foot 3 cm under the forecourt's surface (.02) */}"
+H_NEW = "[[L1-.02,.36],[L1-.02,.78],[-.93,.32],[.983,.62,.015]/* [walkmat] past the car park's kerb: a slim foot (r .015) on the strip between the kerb (.964) and the plot's edge (1.0), 4 mm and 2 mm clear */].forEach(([px,pz,rf])=>globeLamp(add,CY,g,px,pz,-.01,rf))/* [globelamp] the town's shared globe lamp, its foot 3 cm under the forecourt's surface (.02) */}"
 def hall(t):
     # the shared lamp's body becomes a function both landmark functions can reach; landmark2's lamp calls it
     new0 = R[0][1]; tail = "sp.scale.setScalar(.5);g.add(eyeGlow(sp))}};"
     a = t.index(new0); b = t.index(tail, a) + len(tail); body = t[a + len(HEAD):b - 1]
     if t.count(H_LM2) != 1 or t.count(H_DEF) != 1 or t.count(H_USE) != 1: sys.exit('hall anchors x%d x%d x%d' % (t.count(H_LM2), t.count(H_DEF), t.count(H_USE)))
+    F0 = "CY(.016,.032,.075,8,ir,px,y0,pz);CY(.018,.018,.006,8,ir,px,y0+.075,pz);"
+    if body.count(F0) != 1: sys.exit('foot anchor')
+    body = body.replace(F0, "/* [globelamp] rf: the foot's radius on the ground; its top half as wide but never thinner than the post's foot, the lip 2 mm proud of it */const ft=Math.max(rf/2,.0135);CY(ft,rf,.075,8,ir,px,y0,pz);CY(ft+.002,ft+.002,.006,8,ir,px,y0+.075,pz);")
     t = t[:a] + "const lamp=(px,pz,y0=0)=>globeLamp(add,CY,g,px,pz,y0);" + t[b:]
-    t = t.replace(H_LM2, "    /* [globelamp] the one globe lamp of both landmark functions, built with the caller's add, CY and group */\n    function globeLamp(add,CY,g,px,pz,y0){" + body + "\n" + H_LM2)
+    t = t.replace(H_LM2, "    /* [globelamp] the one globe lamp of both landmark functions, built with the caller's add, CY and group */\n    function globeLamp(add,CY,g,px,pz,y0,rf=.032){" + body + "\n" + H_LM2)
     return t.replace(H_DEF, '').replace(H_USE, H_NEW)
 def main():
     p = argparse.ArgumentParser(); p.add_argument('--src', required=True)
