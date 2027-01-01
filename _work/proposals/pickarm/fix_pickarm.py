@@ -83,9 +83,9 @@ rest=i=>vik(am[i],VAP.set((i*2-1)*.015,-.054,i&&opt.bk?.017:.01),VPL(i*2-1));res
 
 BASKET = ("if(opt.bk){M(new THREE.CylinderGeometry(.022,.016,.022,7),'#b9884c',.036,.055,.016);g.add(aMesh(aG(.011,opt.bk,q()*6.28).translate(.03,.07,.016)));g.add(aMesh(aG(.011,opt.bk,q()*6.28).translate(.043,.069,.02)))}return {g,hd,lg,sh,am}",
           js("""
-let bk=null;if(opt.bk){/* the basket (a 30 cm 手かご): its body, a handle across it front to back, two apples; hung from the +x hand */
-bk=J(0,0,0);M(new THREE.CylinderGeometry(.016,.012,.018,8),'#b9884c',0,-.029,0,bk);M(new THREE.TorusGeometry(.0155,.0017,4,10,Math.PI).rotateY(Math.PI/2),'#9a6d38',0,-.0195,0,bk);
-bk.add(aMesh(aG(.009,opt.bk,q()*6.28).translate(-.005,-.018,.004)));bk.add(aMesh(aG(.009,opt.bk,q()*6.28).translate(.006,-.019,-.004)));
+let bk=null;if(opt.bk){/* the basket (a 30 cm 手かご): its body (deep enough that the two apples sit inside it, only their tops over the rim), a handle across it front to back, two apples; hung from the +x hand */
+bk=J(0,0,0);M(new THREE.CylinderGeometry(.02,.015,.024,8),'#b9884c',0,-.031,0,bk);M(new THREE.TorusGeometry(.0195,.0017,4,10,Math.PI).rotateY(Math.PI/2),'#9a6d38',0,-.019,0,bk);
+bk.add(aMesh(aG(.0085,opt.bk,q()*6.28).translate(-.007,-.0245,.005)));bk.add(aMesh(aG(.0085,opt.bk,q()*6.28).translate(.007,-.025,-.005)));
 tq.updateMatrix();bk.position.copy(sh[1].position).add(VH).applyMatrix4(tq.matrix).y-=.004}return {g,hd,lg,sh,am,tq,bk}"""))
 
 # the note on the helpers loses vaim
