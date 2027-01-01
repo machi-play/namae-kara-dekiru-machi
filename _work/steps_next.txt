@@ -91,5 +91,6 @@ bandjoin bandjoin/fix_bandjoin.py
 camspeed camspeed/fix_camspeed.py
 introhold introhold/fix_introhold.py
 azumayalamp azumayalamp/fix_azumayalamp.py --variant 3
+icon6 icon6/fix_icon6.py
 tunnelfade tunnelfade/fix_tunnelfade.py --curve c --depth 2
 tunnelline tunnelline/fix_tunnelline.py
