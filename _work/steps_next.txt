@@ -135,3 +135,4 @@ kidsplay2 kidsplay2/fix_kidsplay2.py --run 2
 fullmoon fullmoon/fix_fullmoon.py --variant 3
 edgelamp edgelamp/fix_edgelamp.py
 tunnelwalk tunnelwalk/fix_tunnelwalk2.py
+halldoor halldoor/fix_halldoor.py --glow 1
