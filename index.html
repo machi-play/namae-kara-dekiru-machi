@@ -2099,7 +2099,7 @@ const WBH=new Map(),wBlossom=m=>{const geo=m.geometry;let G=WBH.get(geo);
     const tNight=(toW,info)=>{if(!lit)return;info.lampO.forEach(o=>{const p=toW(0,info.crown-.03,o);glow(p.x,p.y,p.z,.12)});
       const p=toW(0,0,info.D+.12);const q=toW(0,info.crown-.06,info.D-.02);pool(q.x,p.y-.02,q.z,.38)};
     /* a road portal: called from the road-ends pass */
-    const tunRoad=(c,n,a,b,x0,z0,ty)=>{const fx=x0+a*.5,fz=z0+b*.5,ry=Math.atan2(-a,-b),F=tFrame(ry,fx,ty,fz),dh=topY(n)-ty,parts=[],k=(()=>{const q=TUNP.findIndex(p=>p.n===n);return q<0?tunK++:TUNP[q].k})();
+    const tunRoad=(c,n,a,b,x0,z0,ty)=>{const fx=x0+a*.5,fz=z0+b*.5,ry=Math.atan2(-a,-b),F=tFrame(ry,fx,ty,fz),dh=topY(n)-ty,parts=[],/* [tunnelname] the number of the mouth at the other end of this line through the hill (the road end beyond the unbroken run of hill cells, its portal facing back) if that is built, else the next */k=(()=>{let m=n;while(m&&m.t!=='road'&&!isW(m)&&topY(m)>ty+.3)m=C[m.i+a]?.[m.j+b];const q=TUNP.find(p=>p.c===m&&p.a===-a&&p.b===-b);return q?q.k:tunK++})();
       const bore=tunBoreOf(n,a,b),info=tunBuild((kd,g)=>parts.push([kd,g]),dh,false,capC(n),bore);RVT=1;tMesh(parts,world,k,F);RVT=0;
       {const n0=world.children.length;tNight((u,y,o)=>new THREE.Vector3(u,y,o).applyAxisAngle(new THREE.Vector3(0,1,0),ry).add(new THREE.Vector3(fx,ty,fz)),info);world.children.slice(n0).forEach(o=>o.userData.rvStill=1)}
       TUNP.push(Object.assign({c,n,k,a,b,x:fx,z:fz,ty,thru:!!(bore&&bore.thru)},info))};
@@ -4132,7 +4132,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
       Bx(w+.07,h+.05,.02,0,.006,y,trim);Bx(w+.02,h+.015,.022,0,.009,y,'#2b2620');Bx(w,h,.02,0,.013,y+.004,dc);
       [-1,1].forEach(e=>{Bx(w*.36,h*.3,.012,e*w*.22,.02,y+.03,dl);Bx(w*.36,.01,.014,e*w*.22,.022,y+.03+h*.3,shade(dc,.25))});
       Bx(w*.72,h*.3,.012,0,.02,y+h*.5,gl,ge);Bx(.007,h*.3,.016,0,.024,y+h*.5,dc);Bx(w*.72,.007,.016,0,.024,y+h*.65,dc);
-      Bx(.016,.016,.02,w*.36,.03,y+h*.42,'#d8b45a',{metalness:.6,roughness:.3});
+      Bx(.011,.011,.02,w*.45,.03,y+.0145+h*.4,'#d8b45a',{metalness:.6,roughness:.3});/* [doorknob] on the stile (w*.4 to w*.5), in the middle of the lock rail between the lower panel's ledge (top .04+h*.3) and the light (h*.5) */
       Bx(w+.14,.025,.11,0,.055,y+h+.05,trim,{},true);Bx(w+.15,.012,.115,0,.057,y+h+.075,o.hood||shade(dc,.1));
       [-1,1].forEach(e=>{Bx(.028,.045,.028,e*(w/2+.075),.02,y+h*.62,'#34343a');Bx(.02,.032,.022,e*(w/2+.075),.03,y+h*.62+.007,lit?winLit:'#f3e7c4',lit?lampE:{})});
       const st=o.steps||0,so=o.so||.02,n=Math.max(1,Math.round(st/.04)),sc=o.stone||'#d8d2c6';
@@ -4308,7 +4308,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
             B(.165,.315,.02,u,.013,y0+.005,dc);
             [-1,1].forEach(e=>{B(.055,.1,.012,u+e*.037,.02,y0+.03,dl);B(.055,.012,.014,u+e*.037,.022,y0+.13,shade(dc,.2))});
             B(.11,.075,.012,u,.02,y0+.165,lit?winLit:glass,lit?emis:{roughness:.2});B(.116,.008,.016,u,.024,y0+.2,dc);B(.008,.081,.016,u,.024,y0+.162,dc);
-            B(.016,.016,.02,u+.06,.03,y0+.133,'#d8b45a',{metalness:.6,roughness:.3});
+            B(.011,.011,.02,u+.0735,.03,y0+.1465,'#d8b45a',{metalness:.6,roughness:.3});/* [doorknob] on the stile (.0645 to .0825 out from the middle), on the lock rail between the lower panel's ledge (top .142) and the light's frame (.162) */
             if(!(o.apt&&o.fl>1)&&h>.42){B(.32,.025,.12,u,.06,y0+.385,mix(stone,'#ffffff',.25),{},true);B(.33,.012,.125,u,.062,y0+.41,shade(o.roof,.1));if(winter){/* snow lies on the hood: a soft white cushion, slightly rounded, a touch short of the edges */const [px,pz]=at(u,.062);const sg=new THREE.CapsuleGeometry(.022,.27,4,10).rotateZ(Math.PI/2).scale(1,.62,2.3).rotateY(ry);put(sg.translate(px,y0+.418,pz),'#f6f9fc',{flatShading:false,roughness:.95})}
             [-1,1].forEach(e=>B(.018,.05,.09,u+e*.135,.05,y0+.335,trim))}/* an apartment's first-floor balcony slab sits right above the door and is its canopy */
             {const lu=u+(u>0?-.19:.19);B(.03,.05,.03,lu,.02,y0+.22,'#3a3a40');B(.022,.035,.026,lu,.03,y0+.228,lit?winLit:'#f3e7c4',lit?lampE:{})}
@@ -4344,7 +4344,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
               put(place(new THREE.BoxGeometry(sw,.012,D).translate(xc,0,D/2).rotateX(tl)),c);
               put(place(new THREE.BoxGeometry(sw,.028,.008).translate(xc,dy-.014,cy)),c);
               put(place(new THREE.CylinderGeometry(sw/2,sw/2,.008,10,1,false,-Math.PI/2,Math.PI).rotateX(Math.PI/2).scale(1,.55,1).translate(xc,dy-.028,cy)),c)}
-            [-1,1].forEach(e=>{const g=new THREE.BufferGeometry(),x=e*W/2;g.setAttribute('position',new THREE.Float32BufferAttribute([x,0,0, x,dy,cy, x,dy-.028,cy, x,0,0, x,dy-.028,cy, x,-.015,0],3));g.computeVertexNormals();put(place(g),o.aw,{side:THREE.DoubleSide})});
+            [-1,1].forEach(e=>{const g=new THREE.BufferGeometry(),x=e*(W/2-.004),Q=[[x,0,0],[x,dy,cy],[x,dy-.028,cy],[x,-.015,0]];/* [awningflick] the cheek hangs 4 mm inside the canopy's and the valance's ends (no shared plane) and faces out of the awning on both sides, so it is lit as the ends beside it */g.setAttribute('position',new THREE.Float32BufferAttribute((e>0?[0,1,2,0,2,3]:[0,2,1,0,3,2]).flatMap(k=>Q[k]),3));g.computeVertexNormals();put(place(g),o.aw,{side:THREE.DoubleSide})});
             put(place(new THREE.CylinderGeometry(.006,.006,W+.01,6).rotateZ(Math.PI/2).translate(0,dy,cy)),'#5b6068');
             if(winter)put(place(new THREE.CapsuleGeometry(.012,W-.03,4,10).rotateZ(Math.PI/2).scale(1,.7,(D*.92)/.024).translate(0,.012,D/2).rotateX(tl)),'#f6f9fc',{flatShading:false,roughness:.95})/* snow on the awning */}
           }});
@@ -6841,7 +6841,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
         const WALL=['#ecd6b8','#f0dcc2','#e6cfae','#efdcc6','#e9d2b4','#f2e0c8'],ROOF=['#5fb0d8','#f08aa0','#6cbf8f','#f2c46b','#e9a06b','#8ec7e6'];
         const stripes={};const stT=c=>{if(stripes[c])return stripes[c];const cv=document.createElement('canvas');cv.width=64;cv.height=8;const t=cv.getContext('2d');for(let q=0;q<8;q++){t.fillStyle=q%2?'#fbf8f0':c;t.fillRect(q*8,0,8,8)}const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;return stripes[c]=new THREE.MeshStandardMaterial({map:tx,roughness:.8})};
         /* a striped awning over a shopfront: a sloping canvas with a drop valance; built in a group facing +z at the wall plane z=0, then turned to the wall */
-        const awning=(gr,W,y,c)=>{const m=stT(c),a=new THREE.Mesh(new THREE.BoxGeometry(W,.008,.1),m);a.position.set(0,y,.05);a.rotation.x=.42;a.castShadow=true;gr.add(a);const v=new THREE.Mesh(new THREE.BoxGeometry(W,.03,.006),m);v.position.set(0,y-.035,.096);gr.add(v)};
+        const awning=(gr,W,y,c)=>{const m=stT(c),a=new THREE.Mesh(new THREE.BoxGeometry(W,.008,.1),m);a.position.set(0,y,.05);a.rotation.x=.42;a.castShadow=true;gr.add(a);const v=new THREE.Mesh(new THREE.BoxGeometry(W-.006,.03,.006)/* [awningflick] its ends 3 mm inside the canvas's ends */,m);v.position.set(0,y-.035,.096);gr.add(v)};
         /* a shopfront on one wall: name board, awning, a display window and a glazed door, in a group whose +z is out of the wall */
         const front=(px,py,pz,ry,W,nm,sc)=>{const h=new THREE.Group();h.position.set(px,py,pz);h.rotation.y=ry;g.add(h);const Q=(w,hh,d,c,x,y,z,o,sh=false)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,hh,d),c&&c.isMaterial?c:mat(c,o));m.position.set(x,y+hh/2,z);m.castShadow=sh;h.add(m);return m};
           Q(W-.02,.23,.01,'#4a4038',0,.0,.005);/* the frame, behind */const gw=W*.62,dw=W*.22,gx=-W/2+.03+gw/2,dx=W/2-.03-dw/2;
@@ -7168,8 +7168,8 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
         const nm0=(['商','店','街'].includes(T.A.first)||!T.A.first?'中央':T.A.first)+'商店街';
         [-.95,.95].forEach(gz=>{[-1,1].forEach(s=>{CY(.026,.03,.66,12,'#2b2e33',s*.34,.03,gz,{flatShading:false,roughness:.5});add(SPH(.042,14,10),'#e0475a',s*.34,.73,gz,{flatShading:false,roughness:.4})});
           B(.66,.116,.03,'#e0475a',0,.512,gz);[0,Math.PI].forEach(r=>sign(nm0,'#e0475a','#ffffff',.6,.11,0,.57,gz+Math.cos(r)*.023,r));B(.68,.014,.034,'#b8324a',0,.498,gz);B(.68,.014,.034,'#b8324a',0,.628,gz)/* [arcsign] hung high: its top trim (to .642) runs 2 mm into the feet of the arch over the gate (.64), so the arch stands on it; the banner fills only the gap between its two trims (.512-.628) and the trims sit on its bottom and top, so no face of one lies inside the other a hair behind a face of the same way (that flickered seen from below) */});
-        [[-.935,.935],[.935,.935]].forEach(([px,pz])=>lamp(px,pz));
-        {/* an A-frame board at the arcade's way in, just inside the lane by the end shop: clear of its goods and the walkers; its feet on the lane's paving (.036) */const h=new THREE.Group();h.position.set(-.195,.0372,.9);h.rotation.y=.3;g.add(h);[-1,1].forEach(s=>{const b=new THREE.Mesh(new THREE.BoxGeometry(.07,.1,.006),mat('#c58a4e'));b.position.set(0,.048,s*.014);b.rotation.x=-s*.25;h.add(b);const f=new THREE.Mesh(new THREE.BoxGeometry(.054,.07,.002),mat('#f6f1e4'));f.position.set(0,.05,s*.0175);f.rotation.x=-s*.25;h.add(f)})}
+        [[-.925,.925],[.925,.925]].forEach(([px,pz])=>lamp(px,pz));/* [arcadelamp] the foot (r .032) wholly inside the plot (.96) */
+        {/* an A-frame board at the arcade's way in, just inside the lane by the end shop: clear of its goods and the walkers; its feet on the lane's paving (.036) */const abT=(()=>{const c=document.createElement('canvas');c.width=216;c.height=280;const x=c.getContext('2d'),tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=8;const ft='"Zen Maru Gothic",sans-serif',paint=()=>{x.fillStyle='#f6f1e4';x.fillRect(0,0,216,280);x.fillStyle='#d9442f';x.fillRect(0,0,216,64);x.textAlign='center';x.textBaseline='middle';x.fillStyle='#ffffff';x.font=`900 44px ${ft}`;x.fillText('商店街',108,34);x.fillStyle='#d9442f';x.font=`900 84px ${ft}`;x.fillText('大売',108,120);x.fillText('出し',108,208);x.fillStyle='#2b2b2b';x.fillRect(40,258,136,6);tx.needsUpdate=true};paint();if(document.fonts&&document.fonts.load)document.fonts.load(`900 64px ${ft}`,'商店街大売出し').then(paint,()=>{});return tx})();const h=new THREE.Group();h.position.set(-.195,.0372,.9);h.rotation.y=.3;g.add(h);[-1,1].forEach(s=>{const b=new THREE.Mesh(new THREE.BoxGeometry(.07,.1,.006),mat('#c58a4e'));b.position.set(0,.048,s*.014);b.rotation.x=-s*.25;h.add(b);const f=new THREE.Mesh(new THREE.BoxGeometry(.054,.07,.002),mat('#f6f1e4'));f.position.set(0,.05,s*.0175);f.rotation.x=-s*.25;h.add(f);/* [arcadeboard] the lettering: a plane 0.3 mm off the face, redrawn once the app's font has its glyphs */const p=new THREE.Mesh(new THREE.PlaneGeometry(.054,.07),new THREE.MeshStandardMaterial({map:abT,roughness:.9}));p.position.z=s*.0013;p.rotation.y=s<0?Math.PI:0;f.add(p)})}
       }
       else if(k==='onsen'){/* hot-spring inn: a two-storey Japanese inn with a tiled roof and a curtained door with the hot-spring sign, an open-air rock bath behind a bamboo screen, steam curling up, lanterns, a footbath by the path */
         const rf='#3b3f46',wd='#7a4a2e';
