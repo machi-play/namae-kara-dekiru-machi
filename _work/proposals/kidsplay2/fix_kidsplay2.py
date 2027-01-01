@@ -34,7 +34,7 @@ usage: fix_kidsplay2.py [--run N] --check --src IN  |  fix_kidsplay2.py [--run N
 import argparse, os, sys
 MAIN = '/home/user/name-town'
 # --run: top speed, step, foot lift, hip bob, lean, arm swing, hands out (1 the steady run, 2 hurried, 3 a small child's pattering dash)
-RUNS = {1: '[.17,.042,.022,.003,.1,.75,.004]', 2: '[.185,.033,.019,.0035,.16,1,.004]', 3: '[.19,.025,.013,.004,.12,.55,.011]'}
+RUNS = {1: '[.17,.042,.022,.003,.1,.75,0]', 2: '[.185,.033,.019,.0035,.16,1,0]', 3: '[.19,.025,.013,.004,.12,.55,.007]'}
 KIDS = r'''
     /* [kidsplay] two children play here by day (nobody at night, nobody while it snows): one on the swing by the slide, pumping it high (legs out and leaning back
        on the way forward, tucked and leaning in on the way back), now and then letting it die down for a rest and pumping it up again; the other goes round the slide:
@@ -117,8 +117,8 @@ KIDS = r'''
           rpAt=RP.at,rpYaw=d=>(RP.tan(d-.012)+2*RP.tan(d)+RP.tan(d+.012))/4,
           /* its pace: from a stand up to 1.7 m/s and down to a stand again (3 m/s2), slower round the curves (2.5 m/s2 sideways at most); in 4 mm pieces, the speed at each piece's end and the time to it */
           /* [run] the way it runs: top speed RV2, step SL, how high the swinging foot lifts LFT, how much the hips bob BOB, the lean at a stand-still pace LEAN,
-             how far the arms swing ARM (radians) and how far out from the shoulders the hands are held AOUT */
-          [RV2,SL,LFT,BOB,LEAN,ARM,AOUT]=/*RUN*/,RS=(()=>{const n=Math.ceil(RP.L/.004),ds=RP.L/n,v=[0],t=[0];for(let i=1;i<n;i++)v.push(Math.min(RV2,Math.sqrt(.25/Math.max(RP.k(i*ds),1e-6)),Math.sqrt(v[i-1]**2+.6*ds)));v.push(0);
+             how far the arms swing ARM (radians) and how much further out than hanging the hands are held at speed AOX */
+          [RV2,SL,LFT,BOB,LEAN,ARM,AOX]=/*RUN*/,RS=(()=>{const n=Math.ceil(RP.L/.004),ds=RP.L/n,v=[0],t=[0];for(let i=1;i<n;i++)v.push(Math.min(RV2,Math.sqrt(.25/Math.max(RP.k(i*ds),1e-6)),Math.sqrt(v[i-1]**2+.6*ds)));v.push(0);
             for(let i=n-1;i>0;i--)v[i]=Math.min(v[i],Math.sqrt(v[i+1]**2+.6*ds));for(let i=0;i<n;i++)t.push(t[i]+2*ds/(v[i]+v[i+1]));return {v,t,ds,T:t[n]}})(),
           /* how far along it is at time tt, and how fast */
           runAt=tt=>{const {v,t}=RS;let i=0;while(i<t.length-2&&t[i+1]<tt)i++;const x=cl(tt-t[i],0,t[i+1]-t[i]),a=(v[i+1]-v[i])/(t[i+1]-t[i]);return [i*RS.ds+v[i]*x+a*x*x/2,v[i]+a*x]},
@@ -128,8 +128,8 @@ KIDS = r'''
           /* foot e with the hips at d: [how far along the line it is, how far through its swing (0 while it stands), how far through its stand (1 while it swings)] */
           footAt=(e,d)=>{const {D,F,n}=ST2;let k=e?1:2;while(k<=n&&d>=D[k])k+=2;if(k>n)return [RP.L,0,0];const a=k>2?F[k-2]:0,l0=k>2?D[k-2]:0,d0=k>1?l0+.64*(D[k-1]-l0):0;
             if(d<=d0)return [a,0,d0>l0?(d-l0)/(d0-l0):0];const w=(d-d0)/(D[k]-d0);return [lerp(a,F[k],sm(w,0,1)),w,1]},
-          /* the hands of a runner: the upper arms swung forward by a (the right one the other way), the forearms bent up by bd */
-          arms=(p,yaw,pt,a,bd)=>[0,1].map(e=>{const s=shd(p,yaw,pt,e),sd=e?-1:1,b=a*sd,f=.014*Math.sin(b)+.0125*Math.sin(b+bd),sy=Math.sin(yaw),cy=Math.cos(yaw);return [s[0]+cy*sd*AOUT+sy*f,s[1]-.014*Math.cos(b)-.0125*Math.cos(b+bd),s[2]-sy*sd*AOUT+cy*f]}),
+          /* the hands of a runner: the upper arms swung forward by a (the right one the other way), the forearms bent up by bd, the hands ao out from the shoulders */
+          arms=(p,yaw,pt,a,bd,ao)=>[0,1].map(e=>{const s=shd(p,yaw,pt,e),sd=e?-1:1,b=a*sd,f=.014*Math.sin(b)+.0125*Math.sin(b+bd),sy=Math.sin(yaw),cy=Math.cos(yaw);return [s[0]+cy*sd*ao+sy*f,s[1]-.014*Math.cos(b)-.0125*Math.cos(b+bd),s[2]-sy*sd*ao+cy*f]}),
           /* the slide down: a push off the level start, the slope at 2.2 m/s2 from 0.5 m/s, the exit slowing to a stop with the hips 4 mm short of its end */
           sv0=.05,sa=.218,sL=(C2-C1)/Math.cos(AS),sT=(-sv0+Math.sqrt(sv0*sv0+2*sa*sL))/sa,sD=C3-.004-C2,sX=2*sD/(sv0+sa*sT),
           PH=[['climb',3.04],['deck',.6],['sit',.5],['duck',1],['wait',.3],['push',.35],['down',sT],['out',sX],['stand',.8],['run',RS.T],['grab',.45]],LP=PH.reduce((a,b)=>a+b[1],0),
@@ -173,7 +173,7 @@ KIDS = r'''
               /* swinging through, the foot passes at least 19 mm under its hip, its toes let down no further than the ground */
               if(hh<.000361){const lo=P[1]-Math.sqrt(.000361-hh);if(lo<ay){ay=lo;fp[e]=Math.max(fp[e],-Math.asin(cl((ay-g-.005)/.012,0,1)))}}
               return [ax,ay,az]});
-            hd=arms(P,yaw,pt,-ARM*en*Math.cos(Math.PI*(j-1+us)),.15+1.3*en);ep=[-Math.sin(yaw),-.4,-Math.cos(yaw)]}
+            hd=arms(P,yaw,pt,-ARM*en*Math.cos(Math.PI*(j-1+us)),.15+1.3*en,.004+AOX*en);ep=[-Math.sin(yaw),-.4,-Math.cos(yaw)]}
           else if(nm==='grab'){/* at the foot of the ladder: a hand up onto each handrail */
             P=[SS,g+SH,TS];an=[0,1].map(e=>[SS+sd(e)*.0075,g+.005,TS]);const H=hang(P,0,0),R=climbH(P[1]);hd=[0,1].map(e=>L3(H[e],R[e],sm(u,0,1)))}
           else{/* sitting: down on the platform behind the bar; leaning well forward to pass under it and shuffling to the chute's start, then sitting up a little;
