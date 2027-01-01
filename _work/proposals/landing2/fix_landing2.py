@@ -9,7 +9,8 @@ and its railing turns back there.
 After (a 玄関 porch):
   - the landing ends at the house's corner, 1 cm past its plinth; the railing turns back to the wall there, its posts on the landing's top
     (4 mm up, clear of the plinth top's plane). Not where the flight climbs back from beyond the door (a tunnel mouth): unchanged.
-  - beyond the porch the stair notch is filled out again to the strip's end, and the notch wall's coping stops 2 mm inside the landing's end:
+  - beyond the porch the stair notch is filled out again to the strip's end, and the notch wall's coping stops 3 mm inside the plinth's corner (the lawn
+    meets the landing's back behind its end; the landing's back stands 1 mm inside the lawn's edge):
       beside a lower plot: the plot's own ground carried on (土手のまま): an earth body on the notch's floor and the plot's top slab (its colour,
         snow and season) level with the garden, from 3 mm inside the landing's end to the plot's edge, its end in the plane of the plot's
         side bank, its face toward the street 3 mm behind the landing's; the notch's back wall ends 5 mm inside the plot's edge there, so
@@ -45,8 +46,8 @@ EDITS = [
      " the wall ends 5 mm inside the plot's edge there, inside the earth */eT=eS&&eS.pf&&lo(eS.sg)&&!on(eS.sg,NB)&&!endFace(C[c.i+(a?0:eS.sg)]?.[c.j+(a?eS.sg:0)],a,b,tn+pvAt(n,a,b))?eS.sg:0,"
      "g0=eT<0?-.005:e0,g1=eT>0?-.005:e1,wl=1+g0+g1,ws=(g1-g0)/2,"),
     ("(cut?[[-.5-f0,cut[0]],[cut[1],.5+f1]]:[[-.5-f0,.5+f1]])",
-     "(cut?[[-.5-f0,cut[0]],[cut[1],.5+f1]]:eS&&eS.pf?/* [landing2] beyond a house porch the notch is filled out again: the coping stops 2 mm inside the landing's end */"
-     "(eS.sg>0?[[-.5-f0,eS.uF-.002]]:[[eS.uF+.002,.5+f1]]):[[-.5-f0,.5+f1]])"),
+     "(cut?[[-.5-f0,cut[0]],[cut[1],.5+f1]]:eS&&eS.pf?/* [landing2] beyond a house porch the notch is filled out again: the coping stops 3 mm inside the plinth's corner (1.3 cm short of the landing's end), so no grey strip lies on the lawn behind the landing's end */"
+     "(eS.sg>0?[[-.5-f0,eS.uF-.013]]:[[eS.uF+.013,.5+f1]]):[[-.5-f0,.5+f1]])"),
     # the fill beyond the porch
     ("if(SR.zp)SR.ul=[Math.min(uTop,ue),Math.max(uTop,ue)]",
      "/* [landing2] beyond the porch the notch is filled out again (pf), from the landing's end to the strip's end. ef: a stone return there (the next plot at full height); on: the next plot's notch"
@@ -67,6 +68,9 @@ EDITS = [
     # the coping's corner at a notch's end: one straight end
     ("K(k0,.468,.494,.527)}else",
      "K(k0,.468,.494,.506)/* [landing2] the piece beside the next block's coping ends in the plane of the set-back wall's coping's end (6 mm into the next block), not 2 cm further on: the corner has one straight end */}else"),
+    # the landing's back edge meets the lawn
+    ("const lw=.495-(.5-NB)-.004,lc=(.495+.5-NB)/2,",
+     "const lw=.495-(.5-NB)-.001,lc=(.495+.5-NB)/2-.0015,/* [landing2] the landing's back 1 mm inside the lawn's edge (it stood 2 mm off it, behind the coping), so the two meet where no coping lies behind it */"),
 ]
 
 

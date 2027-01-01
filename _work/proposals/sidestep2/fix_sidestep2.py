@@ -8,7 +8,7 @@ and the next lawn the edge steps in and out: landing end, coping corner, low sto
 After (a cheek wall, 袖壁): where the next plot along stands at this plot's height and the flight's landing ends at a stone return (a house's
 or a block of flats' landing; not a footpath's, not one that climbs back past the door), the landing runs on to the strip's end (.5 mm
 short of the cell's edge), so its side is one plain stone face from the notch's back wall to the street face, standing up from the next
-lawn, which meets it in one straight line. The notch's back coping stops 3 mm short of that face; the return under the landing is only a
+lawn, which meets it in one straight line. The notch's back coping stops 3 mm inside the house's plinth's corner (the lawn meets the landing's back, which stands 1 mm inside the lawn's edge); the return under the landing is only a
 3 mm plate over the next plot's side, its end in the plane of the next wall's end; the pieces that carried the next wall and the copings
 over the return are not drawn there. The rails, the flight and every other landing are unchanged.
 Also (both alternatives carry the same three edits; the body's, at either end of any house's notch):
@@ -36,8 +36,8 @@ EDITS = [
     ("ue=!far&&endFace(C[c.i+tx*sg]?.[c.j+tz*sg],a,b,tn)?.47*sg:uF",
      "ue=landEnd(c,a,b)?.4995*sg/* [sidestep2] beside a next plot at this one's height it runs on over the return to the strip's end: its side is one plain face that the next lawn meets in a straight line */:!far&&endFace(C[c.i+tx*sg]?.[c.j+tz*sg],a,b,tn)?.47*sg:uF"),
     # the notch's back coping stops 3 mm short of the landing's side
-    ("f0=on(-1,NB)?", "le=NB?landEnd(c,a,b):0/* [sidestep2] the landing's side there: the coping stops 3 mm short of it */,f0=le===-1?-.003:on(-1,NB)?"),
-    ("f1=on(1,NB)?", "f1=le===1?-.003:on(1,NB)?"),
+    ("f0=on(-1,NB)?", "le=NB?landEnd(c,a,b):0,/* [sidestep2] toward the landing's side the coping stops 3 mm inside the corner of the house's plinth (no grey strip on the lawn behind the landing; 3 mm short of the landing's side where no house stands) */lp=le&&c.o?.k==='b'?(b?c.o.a:c.o.b)-.478:-.003,f0=le===-1?lp:on(-1,NB)?"),
+    ("f1=on(1,NB)?", "f1=le===1?lp:on(1,NB)?"),
     # the notch's wall and coping carry the whole of the house's plinth
     ("if(Math.abs(co-ph)<.004)co=ph+.004}return co}",
      "if(ph>co-.004)/* [sidestep2] a plinth that stands further out than the coping (a deep house) is carried too: the coping's face 4 mm beyond it, so no corner of the house hangs over the notch */co=ph+.004}return co}"),
@@ -47,6 +47,9 @@ EDITS = [
     # the coping's corner at a notch's end: one straight end
     ("K(k0,.468,.494,.527)}else",
      "K(k0,.468,.494,.506)/* [sidestep2] the piece beside the next block's coping ends in the plane of the set-back wall's coping's end (6 mm into the next block), not 2 cm further on: the corner has one straight end */}else"),
+    # the landing's back edge meets the lawn
+    ("const lw=.495-(.5-NB)-.004,lc=(.495+.5-NB)/2,",
+     "const lw=.495-(.5-NB)-.001,lc=(.495+.5-NB)/2-.0015,/* [sidestep2] the landing's back 1 mm inside the lawn's edge (it stood 2 mm off it, behind the coping), so the two meet where no coping lies behind it */"),
 ]
 
 
