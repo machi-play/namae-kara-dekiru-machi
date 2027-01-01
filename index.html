@@ -4316,10 +4316,10 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
           const bal=o.apt&&isD&&f>0;
           if(bal){/* balcony: a glazed door down to the slab so it can be stepped out on, and an opaque panel parapet with a handrail */
             const on=r()<(o.lv?.5:night?.2:.45),fb=y0+f*fh+.03,dh=Math.min(.3,fh*.82);WS.door(at,n,u,fb,dh,on);
-            let [px,pz]=at(u,.08);box(.3,.03,.14,px,y0+f*fh,pz,mix(stone,'#ffffff',.35),{},ry);
+            /* [balconyjoin] the slab runs from .003 inside the wall out to .15 */let [px,pz]=at(u,.0735);box(.3,.03,.153,px,y0+f*fh,pz,mix(stone,'#ffffff',.35),{},ry);
             [px,pz]=at(u,.145);box(.3,.1,.012,px,y0+f*fh+.03,pz,mix(o.wall,'#dfe7ee',.6),{},ry,false);
             [px,pz]=at(u,.145);box(.31,.012,.02,px,y0+f*fh+.13,pz,'#8a929c',{},ry,false);
-            [-1,1].forEach(e=>{[px,pz]=at(u+e*.145,.08);box(.012,.1,.13,px,y0+f*fh+.03,pz,mix(o.wall,'#dfe7ee',.6),{},ry,false)});return}
+            /* [balconyjoin] the side panels too: from .003 inside the wall out to .145, into the front panel */[-1,1].forEach(e=>{[px,pz]=at(u+e*.145,.071);box(.012,.1,.148,px,y0+f*fh+.03,pz,mix(o.wall,'#dfe7ee',.6),{},ry,false)});return}
           {const on=r()<(o.lv?.5:night?.2:.45);/* [shopside] a shop's ground floor is the shop on every side: its windows are lit while the shop is open and lit (dusk) and dark when its shutter is down (night), whatever the floors above do (they keep their own random light; the draw is made as before, so nothing else moves) */
             WS.win(at,n,u,y0+f*fh+fh*.3,o.shop&&f===0?!night:on,o.shop&&f===0?SLC:null)}
 });
@@ -5515,7 +5515,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
         /* moving water without particles: soft streaks along each stream scroll from its source to where it lands, so the jets read as running, not frozen */
         /* the water at the top: a thin, soft jet (half the old thickness), its streaks faint, with a few sparkles where it breaks at the top */
         const jT=(()=>{const c=document.createElement('canvas');c.width=128;c.height=8;const x=c.getContext('2d');const q=rng(T.seed^0x5a7e);for(let i=0;i<128;i++){const v=.8+.2*Math.pow(.5+.5*Math.sin(i/128*Math.PI*2*3+q()*.6),2.2)*(.75+q()*.25);x.fillStyle=`rgb(${Math.round(v*255)},${Math.round(v*255)},${Math.round(v*255)})`;x.fillRect(i,0,1,8)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,1);return t})();
-        const jM=new THREE.MeshStandardMaterial({color:'#f2f9fc',map:jT,alphaMap:jT,transparent:true,opacity:.55,roughness:.05,depthWrite:false,emissive:lit?'#7fb8ff':'#000000',emissiveIntensity:lit?.5:0});
+        const jM=new THREE.MeshStandardMaterial({color:'#f2f9fc',map:jT,alphaMap:jT,transparent:true,opacity:.55,roughness:.05,depthWrite:false,emissive:lit?'#7fb8ff':'#000000',emissiveIntensity:lit?.16:0}/* [fountainglow] a faint glow only */);
         anim.push(t=>{jT.offset.x=-(t*.0009)%1});
         const arc=(P0,P1,P2,r)=>{const cv=new THREE.QuadraticBezierCurve3(P0,P1,P2);g.add(new THREE.Mesh(new THREE.TubeGeometry(cv,14,r,5,false),jM));return cv};
         const V=(x,y,z)=>new THREE.Vector3(x,y,z),crownA=[];arc(V(0,.57,0),V(0,.78,0),V(0,.86,0),.007);
@@ -8690,10 +8690,13 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       ['i','j'].forEach(a=>['g','y','r'].forEach(k=>{LMAT[a+k]=new THREE.MeshStandardMaterial({color:'#2b2e33',emissive:{g:'#00c9a7',y:'#ffa800',r:'#ff2a14'}[k],emissiveIntensity:0,roughness:.35})}));
       /* one signal per approach, modelled on the Japanese layout: pole on the far-left corner, mast arm with a brace,
          a horizontal head with hooded lamps over the lane, and a pedestrian head with a push-button box on the pole */
-      {const poleM=mat('#9aa1aa',{metalness:.35,roughness:.5}),bodyM=mat('#b8bfc8',{metalness:.2,roughness:.55}),backM=mat('#2f3540'),hoodM=new THREE.MeshStandardMaterial({color:'#aeb5bf',side:THREE.DoubleSide,roughness:.6}),
-        btnM=mat('#e8c33a');['r','g'].forEach(k=>['i','j'].forEach(a=>{LMAT['p'+a+k]=new THREE.MeshStandardMaterial({color:'#2b2e33',emissive:k==='r'?'#ff2a14':'#00c9a7',emissiveIntensity:0,roughness:.4})}));
-        const hoodG=new THREE.CylinderGeometry(.023,.023,.03,10,1,true,Math.PI/2,Math.PI).rotateX(Math.PI/2),M3=(g,m,x,y,z,p=null)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o};
-        SIG.forEach(c=>{const cx=WX(c.i)+.5,cz=WX(c.j)+.5,y=topY(c);DIR.forEach(([hx,hz],d)=>{if(!link(c,opp(d)))return;const lx=hz,lz=-hx,st=!link(c,d),fa=st?.41:.58,la=st?.45:.47,px=cx+hx*fa+lx*la,pz=cz+hz*fa+lz*la,a=ax(d);/* the pole stands on the far-left kerb past the crossing, off the carriageway, and the arm reaches over the lane; on the stem of a T (no road ahead) that corner is the plot across the street, so there it stands on the junction's own corner slab, .04 behind the kerb, clear of the shop front and its awning */
+      {const poleM=mat('#9aa1aa',{metalness:.35,roughness:.5}),bodyM=mat('#b8bfc8',{metalness:.2,roughness:.55}),backM=mat('#2f3540'),hoodM=new THREE.MeshStandardMaterial({color:'#aeb5bf',side:THREE.DoubleSide,roughness:.6});['r','g'].forEach(k=>['i','j'].forEach(a=>{LMAT['p'+a+k]=new THREE.MeshStandardMaterial({color:'#2b2e33',emissive:k==='r'?'#ff2a14':'#00c9a7',emissiveIntensity:0,roughness:.4})}));
+        /* [pedheads] pedHead: one pedestrian head in parent p (a pole's group) at x,y,z, turned rotY about the upright (0: it faces p's +z), its lamps (red over green) showing axis pa's walk phase; armG: the arm out of the pole (it runs along the head's +x, the head's own right) and the hanger under its end that holds the head */
+        const phG=new THREE.BoxGeometry(.042,.088,.028),lampG=new THREE.BoxGeometry(.03,.034,.004),armG=BGU.mergeGeometries([new THREE.BoxGeometry(.064,.008,.01).translate(.022,.056,0),new THREE.BoxGeometry(.008,.009,.008).translate(0,.0485,0)]),
+          pedHead=(p,x,y,z,rotY,pa)=>{const ph=new THREE.Group();ph.position.set(x,y,z);ph.rotation.y=rotY;p.add(ph);M3(phG,bodyM,0,0,0,ph);[['r',.021],['g',-.021]].forEach(([k,yy])=>M3(lampG,LMAT['p'+pa+k],0,yy,.015,ph));return ph},
+          hoodG=new THREE.CylinderGeometry(.023,.023,.03,10,1,true,Math.PI/2,Math.PI).rotateX(Math.PI/2),M3=(g,m,x,y,z,p=null)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o};
+        SIG.forEach(c=>{const cx=WX(c.i)+.5,cz=WX(c.j)+.5,y=topY(c);DIR.forEach(([hx,hz],d)=>{const lx=hz,lz=-hx,st=!link(c,d),/* [pedheads] zb: a zebra lies across this street (.64 out from the junction's middle, kerbs .37 either side); pa: the phase its walkers use, the other axis's; hp: this street's signal pole stands at the zebra's left end and carries that end's head */zb=nb(c,d)?.t==='road',pa=ax(d)==='i'?'j':'i',hp=link(c,opp(d))&&!st;
+          if(!link(c,opp(d)))return;const fa=st?.41:.58,la=st?.45:.47,px=cx+hx*fa+lx*la,pz=cz+hz*fa+lz*la,a=ax(d);/* the pole stands on the far-left kerb past the crossing, off the carriageway, and the arm reaches over the lane; on the stem of a T (no road ahead) that corner is the plot across the street, so there it stands on the junction's own corner slab, .04 behind the kerb, clear of the shop front and its awning */
           const g=new THREE.Group();g.position.set(px,y+.035,pz);g.rotation.y=Math.atan2(-hx,-hz);world.add(g);g.userData.rvStill=1;g.userData.signal=1;
           M3(new THREE.CylinderGeometry(.013,.017,.66,8).translate(0,.33,0),poleM,0,0,0,g);M3(SPH(.015,8,6),poleM,0,.66,0,g);
           M3(new THREE.CylinderGeometry(.008,.009,.27,6).rotateZ(Math.PI/2),poleM,.135,.6,0,g);
@@ -8701,10 +8704,8 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
           const hd=new THREE.Group();hd.position.set(.21,.6,.012);g.add(hd);
           M3(new THREE.BoxGeometry(.19,.07,.034),bodyM,0,0,0,hd);M3(new THREE.BoxGeometry(.205,.084,.006),backM,0,0,-.019,hd);
           ['g','y','r'].forEach((k,u)=>{const x=-.056+u*.056;M3(new THREE.CylinderGeometry(.019,.019,.008,14).rotateX(Math.PI/2),LMAT[a+k],x,0,.019,hd);M3(hoodG,hoodM,x,0,.032,hd)});
-          const ph=new THREE.Group();ph.position.set(0,.36,.024);g.add(ph);
-          M3(new THREE.BoxGeometry(.042,.088,.028),bodyM,0,0,0,ph);
-          [['r',.021],['g',-.021]].forEach(([k,yy])=>M3(new THREE.BoxGeometry(.03,.034,.004),LMAT['p'+a+k],0,yy,.015,ph));
-          M3(new THREE.BoxGeometry(.03,.045,.022),btnM,0,-.13,0,ph)})})}
+          /* [pedheads] the pole at the zebra's left end: its head faces across the street (the pole's +x, the mast arm's side), hung under the end of one arm that leaves the pole toward the junction (the pole's +z), .03 clear of the pole; no push-button box */
+          if(hp){M3(armG,poleM,0,0,0,pedHead(g,0,.36,.066,Math.PI/2,pa))}})})}
       /* the path through one cell, in the left lane: straight, a turn (quadratic) or a U-turn (cubic) */
       const segOf=(c,din,dout)=>{const cx=WX(c.i)+.5,cz=WX(c.j)+.5,hi=DIR[din],ho=DIR[dout],RL=.2,E=[cx-hi[0]*.5+hi[1]*RL,cz-hi[1]*.5-hi[0]*RL],X=[cx+ho[0]*.5+ho[1]*RL,cz+ho[1]*.5-ho[0]*RL];let f;
         if(dout===din)f=t=>[E[0]+(X[0]-E[0])*t,E[1]+(X[1]-E[1])*t];
