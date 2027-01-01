@@ -1,31 +1,45 @@
 #!/usr/bin/env python3
-"""[peddetail] More detail on the pedestrian signal head (after pedsignal/fix_pedheads.py; same placing):
-a figure in each lamp (standing in the red, walking in the green; the figure glows brightest, the
-ground round it dimly), a dark face panel behind the two lamps, and a small visor over each lamp.
-Usage: fix_peddetail.py --src IN (--check | -o OUT)"""
-import argparse, os, sys
+"""[peddetail] The pedestrian signal head after the owner's reference picture of the two real kinds
+(same placing; after pedsignal/fix_pedheads.py). Light grey housing, a black hood round each lamp
+with a visor over it; the figures (standing in the red, walking in the green) are traced from
+that picture (masks.json).
+--variant 1 (電球式, bulb): a coloured ground (red / pale blue-green) with a white figure; the unlit
+            lamp is a dark shade of its own colour
+--variant 2 (LED式): a black ground, only the figure glows (red / green); the unlit figure is dim grey
+Usage: fix_peddetail.py --variant 1|2 --src IN (--check | -o OUT)"""
+import argparse, json, os, sys
 A = "LMAT['p'+a+k]=new THREE.MeshStandardMaterial({color:'#2b2e33',emissive:k==='r'?'#ff2a14':'#00c9a7',emissiveIntensity:0,roughness:.4})}));"
 A2 = "['r','g'].forEach(k=>['i','j'].forEach(a=>{" + A
-B = ".forEach(([k,yy])=>M3(lampG,LMAT['p'+pa+k],0,yy,.015,ph));return ph},"
-TEX = ("/* [peddetail] the lamps' figures: white on a dim ground, used as the glow's map (30 x 34 mm lamp) */"
-       "const pfT=(()=>{const mk=w=>{const c=document.createElement('canvas');c.width=60;c.height=68;const x=c.getContext('2d');x.fillStyle='#4a4a4a';x.fillRect(0,0,60,68);x.fillStyle=x.strokeStyle='#ffffff';x.lineCap='round';x.lineJoin='round';"
-       "x.beginPath();x.arc(w?33:30,13,6.5,0,6.283);x.fill();const ln=(lw,...p)=>{x.lineWidth=lw;x.beginPath();x.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)x.lineTo(p[i],p[i+1]);x.stroke()};"
-       "if(w){ln(9,32,25,29,40);ln(6,29,41,38,50,40,61);ln(6,29,41,22,51,15,59);ln(5,32,26,41,33,46,39);ln(5,31,26,22,31,18,38)}"
-       "else{ln(12,30,26,30,40);ln(6,26.5,42,26.5,61);ln(6,33.5,42,33.5,61);ln(4.5,21,24,20,41);ln(4.5,39,24,40,41)}"
-       "const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};return {r:mk(0),g:mk(1)}})();")
-A_NEW = A.replace("emissiveIntensity:0,", "emissiveMap:pfT[k],emissiveIntensity:0,")
-B_NEW = (".forEach(([k,yy])=>{M3(lampG,LMAT['p'+pa+k],0,yy,.015,ph);"
-         "/* [peddetail] a visor over each lamp, out 14 mm from the face */M3(visG,bodyM,0,yy+.0187,.021,ph)});"
-         "/* [peddetail] the dark face panel behind the lamps, 1.5 mm proud of the body */M3(faceG,backM,0,0,.0145,ph);return ph},"
-         "visG=new THREE.BoxGeometry(.036,.003,.014),faceG=new THREE.BoxGeometry(.038,.082,.002),")
+B = "M3(phG,bodyM,0,0,0,ph);[['r',.021],['g',-.021]].forEach(([k,yy])=>M3(lampG,LMAT['p'+pa+k],0,yy,.015,ph));return ph},"
+C = "LMAT['p'+a+'g'].emissiveIntensity=on?1.1:0;LMAT['p'+a+'r'].emissiveIntensity=PS[a]==='r'?1.1:0})"
+M = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'masks.json')))  # the four figures, traced from the owner's reference picture (48 x 48 bits each)
+V = {1: dict(house='#c9cccd', visor='#17181b', fr=M['br'], fg=M['bg'], r=['#5e1c14', '#8f7460', '#e8432a', '#f7dba4'], g=['#274f55', '#7f9da0', '#8fdcea', '#ffffff']),
+     2: dict(house='#c9cccd', visor='#17181b', fr=M['lr'], fg=M['lg'], r=['#121314', '#3a2a28', '#121314', '#f4623c'], g=['#121314', '#28362f', '#121314', '#86f0b8'])}
+D = "const phG=new THREE.BoxGeometry(.042,.088,.028),lampG=new THREE.BoxGeometry(.03,.034,.004),"
+D_NEW = "const phG=new THREE.BoxGeometry(.042,.088,.028),lampG=new THREE.BoxGeometry(.036,.037,.004)/* [peddetail] nearly square lamps, as the real ones */,"
+def tex(v):
+    return ("/* [peddetail] the lamps' faces, 144 x 148 px: per colour [unlit, lit, glow]; the glow is the lit face at .6 with black round it. The figures are 48 x 48 bit masks traced from the reference picture */"
+            "LMAT.pfT=(()=>{const V=%s,"
+            "man=(x,bits,fg)=>{const s=atob(bits),c=document.createElement('canvas');c.width=c.height=48;const y=c.getContext('2d'),d=y.createImageData(48,48),C=new THREE.Color(fg);"
+            "for(let i=0;i<2304;i++)if(s.charCodeAt(i>>3)>>(7-(i&7))&1){d.data[i*4]=C.r*255;d.data[i*4+1]=C.g*255;d.data[i*4+2]=C.b*255;d.data[i*4+3]=255}y.putImageData(d,0,0);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(c,13,13,118,122)},"
+            "mk=(bg,fg,bits,gl)=>{const c=document.createElement('canvas');c.width=144;c.height=148;const x=c.getContext('2d');x.fillStyle=gl?'#000000':V.visor;x.fillRect(0,0,144,148);if(gl)x.globalAlpha=.6;"
+            "/* the lens inside the black hood's rim */x.fillStyle=bg;x.beginPath();x.roundRect(11,11,122,126,12);x.fill();man(x,bits,fg);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};"
+            "return {r:[mk(V.r[0],V.r[1],V.fr),mk(V.r[2],V.r[3],V.fr),mk(V.r[2],V.r[3],V.fr,1)],g:[mk(V.g[0],V.g[1],V.fg),mk(V.g[2],V.g[3],V.fg),mk(V.g[2],V.g[3],V.fg,1)],house:V.house,visor:V.visor}})();"
+            ) % json.dumps(v)
+A_NEW = "LMAT['p'+a+k]=new THREE.MeshStandardMaterial({color:'#ffffff',map:LMAT.pfT[k][0],emissive:'#ffffff',emissiveMap:LMAT.pfT[k][2],emissiveIntensity:0,roughness:.4})}));"
+B_NEW = ("M3(phG,phM,0,0,0,ph);[['r',.021],['g',-.021]].forEach(([k,yy])=>{M3(lampG,LMAT['p'+pa+k],0,yy,.015,ph);"
+         "/* [peddetail] the black visor over each lamp, out 9 mm from the face */M3(visG,visM,0,yy+.0202,.0185,ph)});return ph},"
+         "/* [peddetail] the head's own housing colour */phM=mat(LMAT.pfT.house,{roughness:.6}),visM=mat(LMAT.pfT.visor,{roughness:.6}),visG=new THREE.BoxGeometry(.038,.003,.009),")
+C_NEW = ("{const G=LMAT['p'+a+'g'],Rd=LMAT['p'+a+'r'],ro=PS[a]==='r';G.emissiveIntensity=on?1.1:0;Rd.emissiveIntensity=ro?1.1:0;"
+         "/* [peddetail] the face drawn lit or unlit */G.map=LMAT.pfT.g[+on];Rd.map=LMAT.pfT.r[+ro]}})")
 def main():
-    p = argparse.ArgumentParser(); p.add_argument('--src', required=True)
+    p = argparse.ArgumentParser(); p.add_argument('--variant', type=int, choices=[1, 2], required=True); p.add_argument('--src', required=True)
     p.add_argument('--check', action='store_true'); p.add_argument('-o')
     a = p.parse_args(); t = open(a.src, encoding='utf-8').read()
-    for k in (A2, B):
+    for k in (A2, B, C, D):
         if t.count(k) != 1: sys.exit('anchor x%d: %s' % (t.count(k), k[:50]))
     if a.check: print('ok'); return
     if os.path.abspath(a.o).startswith('/home/user/name-town'): sys.exit('refuse')
-    t = t.replace(A2, TEX + A2.replace(A, A_NEW)).replace(B, B_NEW)
+    t = t.replace(A2, tex(V[a.variant]) + A2.replace(A, A_NEW)).replace(B, B_NEW).replace(C, C_NEW).replace(D, D_NEW)
     open(a.o, 'w', encoding='utf-8').write(t); print('ok')
 main()
