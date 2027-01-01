@@ -15,8 +15,9 @@ The pavement's walk goes on in along the walkway.
     out of the far mouth's dark the same way.
   - A tunnel with one mouth (its road leaves the town through the hill, as the cars do): its dark end is a way out of the town and into it, as a
     pavement's end at the island's edge: one walks in and is gone in the dark, and people come walking out of the dark.
-Nobody vanishes at a portal, and nobody turns back there, but: the walkway is one lane, so one who would meet somebody coming the other way waits at
-the mouth until it is clear; and nobody with a brim or an umbrella, and no line of schoolchildren, goes in (those turn back at the mouth as now).
+The two walkways are each walked one way (nobody can pass anybody on them): in on the left, as the cars drive, and out on the other side, so nobody
+meets anybody inside and nobody waits at a mouth. One who comes to a mouth along the pavement on the way-out side turns back there as now, and so
+does anyone with a brim or an umbrella, and a line of schoolchildren.
 
 The town stays the same: the streets' pavement walks end where they ended (the headwall's place is kept as their end although people now pass it), the
 walkways' walks are not counted where the people are set out, and no random draw is added, removed or moved while the town is made. The bore's crown,
@@ -42,10 +43,10 @@ PORTAL = [
      "        /* [tunnelwalk] (dk#colour: a walkway's floor or railing: lit, and darkened by its depth into the bore as a car is) */else if(kd[0]==='d'){const m=new THREE.Mesh(BGU.mergeGeometries(gs,false),tDark(mat(kd.slice(2)).clone(),U));m.castShadow=m.receiveShadow=true;m.userData.nosnow=1;if(RVT)m.userData.rvStill=1;parent.add(m)}\n"
      "        else{const m=new THREE.Mesh(BGU.mergeGeometries(gs,false),TMAT[kd]);"),
     ("info=tunBuild((kd,g)=>parts.push([kd,g]),dh,false,capC(n),bore,flat);RVT=1;tMesh(parts,world,k,F);RVT=0;",
-     "/* [tunnelwalk] a bored road tunnel has a walkway */wk=!!bore,info=tunBuild((kd,g)=>parts.push([kd,g]),dh,false,capC(n),bore,flat,wk),U=tUni();U.uTO.value.set(fx,ty,fz);U.uTD.value.set(a,0,b);U.uTa.value=info.D;U.uTb.value=info.oK;U.uTn.value=info.kM;"
+     "/* [tunnelwalk] a bored road tunnel has a walkway (wk: on its -u and its +u side, whether the ground beside the street stands in a retaining wall there, from below the bore's springing up: that wall's face runs into the mouth 1 mm outside the lining) */wk=bore?[-1,1].map(s=>{const m=C[c.i-b*s]?.[c.j+a*s];return wallAt(m,b*s,-a*s)&&!nbOf(m,b*s,-a*s)&&topY(m)-ty>=.25}):null,info=tunBuild((kd,g)=>parts.push([kd,g]),dh,false,capC(n),bore,flat,wk),U=tUni();U.uTO.value.set(fx,ty,fz);U.uTD.value.set(a,0,b);U.uTa.value=/* the walkway's own ramp starts from nothing at the hill's face, where it takes over from the street's pavement (a car's, and the road's film, start at the headwall's front), and is as deep as theirs where they are */0;U.uTb.value=info.oK;U.uTn.value=info.kM;"
      "if(bore&&!bore.thru)U.uTc.value.set(info.endC.r,info.endC.g,info.endC.b,.85);RVT=1;tMesh(parts,world,k,F,U);RVT=0;"),
     ("TUNP.push(Object.assign({c,n,k,a,b,x:fx,z:fz,ty,thru:!!(bore&&bore.thru)},info))};",
-     "TUNP.push(Object.assign({c,n,k,a,b,x:fx,z:fz,ty,thru:!!(bore&&bore.thru),/* [tunnelwalk] with a walkway */wk},info))};"),
+     "TUNP.push(Object.assign({c,n,k,a,b,x:fx,z:fz,ty,thru:!!(bore&&bore.thru),/* [tunnelwalk] with a walkway */wk:!!wk},info))};"),
 ]
 
 # ---------------------------------------------------------------- the walkers
@@ -90,7 +91,7 @@ WALK = [
      "        WS.forEach(s=>{if(s.tw&&!s.tw.p.thru&&!s.B.tq){s.B.out=[s.tw.p.a,s.tw.p.b];s.B.tw=1;EX.push(s.B)}});\n"
      "        /* [leaving] what each meeting point of walks is:"),
     ("if(!en||!room([en.x,0,en.z],.15))continue;",
-     "if(!en||!room([en.x,0,en.z],.15)||/* [tunnelwalk] in by a tunnel: nobody with a brim or an umbrella, no line of schoolchildren, and not while someone is walking in on that walkway */en.tw&&(w.wide||w.G||P.some(o=>o.g.visible&&o.s===en.e[0]&&(o.m==='exit'||o.m==='net'&&o.d>0))))continue;"),
+     "if(!en||!room([en.x,0,en.z],.15)||/* [tunnelwalk] in by a tunnel: nobody with a brim or an umbrella, no line of schoolchildren, and only along the walkway that leads out */en.tw&&(w.wide||w.G||en.e[0].tw.s<0))continue;"),
     ("const CN=nodes.filter(m=>(m.kd==='corner'||m.kd==='junc')&&m.e.some(e=>e.k==='p'));",
      "/* [tunnelwalk] (a walkway's dark end is no dead end: the way goes on) */nodes.forEach(m=>{if(m.tq)m.kd='mid'});\n        const CN=nodes.filter(m=>(m.kd==='corner'||m.kd==='junc')&&m.e.some(e=>e.k==='p'));"),
     ("const pv=WS.filter(s=>s.k==='p'&&!s.br)", "const pv=WS.filter(s=>s.k==='p'&&!s.br&&/* [tunnelwalk] nor a tunnel's walkways */!s.tw)"),
@@ -106,12 +107,9 @@ WALK = [
      "/* [tunnelwalk] at a walkway's dark end: on, unseen, through the hill */if(n?.tq){w.m='tun';w.tq=n.tq;w.tin=Math.hypot(n.tq.x-n.x,n.tq.z-n.z)/w.v;w.g.visible=false;w.sq=w.yf=w.ys=null;continue}\n"
      "              /* at a way out: on out over the edge ([tunnelwalk] or on into the dark of a tunnel with one mouth: anyone) */if(n?.out&&(!w.home||n.tw)){"),
     ("const ok=(s,n)=>s.k!=='d'&&!(s.br&&R3.brShut)",
-     "const ok=(s,n)=>s.k!=='d'&&/* [tunnelwalk] nobody with a brim or an umbrella, and no line of schoolchildren, into a tunnel's walkway */!(s.tw&&(w.wide||w.G))&&!(s.br&&R3.brShut)"),
+     "const ok=(s,n)=>s.k!=='d'&&/* [tunnelwalk] nobody with a brim or an umbrella, and no line of schoolchildren, into a tunnel's walkway; and each walkway is walked one way only, so nobody meets anybody on it and nobody has to wait at a mouth: in on the left (as the cars drive: the mouth's -u side), out on the other (which is the far mouth's left) */!(s.tw&&(w.wide||w.G||s.A===n&&s.tw.s>0))&&!(s.br&&R3.brShut)"),
     ("if(!o.length&&w.wide)o=n.e.filter(s=>s!==w.s&&s.k==='p');", "if(!o.length&&w.wide)o=n.e.filter(s=>s!==w.s&&s.k==='p'&&!s.tw);"),
-    ("const s=next(w,n);{w.yb=undefined;w.gb=null;if(s===null){",
-     "const s=next(w,n);/* [tunnelwalk] a walkway is one lane: at its mouth one waits while anyone is coming this way on it, on the far mouth's, unseen in the hill between, or in out of the dark */\n"
-     "              if(s&&s.tw&&s.A===n&&P.some(o=>o!==w&&(o.m==='tun'?o.tq===s.B:o.m==='enter'?o.en===s.B:o.g.visible&&o.m==='net'&&(o.s===s&&o.d<0||o.s===s.tw.o&&o.d>0)))){w.cv=0;pose(w,dt);continue}\n"
-     "              {w.yb=undefined;w.gb=null;if(s===null){"),
+    ("for(const s of m.e){if(s.k!=='p'&&s.k!=='x'||s===ex&&m===n)continue;", "for(const s of m.e){if(s.k!=='p'&&s.k!=='x'||s===ex&&m===n||/* [tunnelwalk] (nor the wrong way along a tunnel's walkway) */s.tw&&s.A===m&&s.tw.s>0)continue;"),
 ]
 
 # ---------------------------------------------------------------- the wider bore, its headwall, and the pavements carried on into it
@@ -128,15 +126,15 @@ BORE = [
     ("oB,oF,colF,bore?26:10);g.userData.dead=!thru;", "oB,oF,colF,bore?26:10,e);g.userData.dead=!thru;"),
     ("not black */));", "not black */,e));"),
     ("emit('film',film(r-.006,oB,D,", "emit('film',film(wk?/* [tunnelwalk] to 3 mm inside the pavements' kerbs */TWK+.003:r-.006,oB,D,"),
-    (WALL_A, "/* [tunnelwalk] the headwall and the arch trim of a bore people walk through: upright piers and trim legs to the springing, and over them the wall and the trim round the flattened arch, each a piece of its own (so nothing that spans from the ground to the arch lies over the walkway) */\n"
+    (WALL_A, "/* [tunnelwalk] the headwall and the arch trim of a bore people walk through: upright piers and trim legs to the springing, and over them the wall and the trim round the flattened arch, each a piece of its own (so nothing that spans from the ground to the arch lies over the walkway). Beside a retaining wall the trim has no leg (it would stand 3 mm proud of that wall's face, a sliver down to the pavement), and its inner edge leaves the springing from behind the wall's face: the arch's trim grows out of the wall, and below it the wall runs straight into the lining */\n"
      "      if(wk){const A=q=>archP(q,hs,hs,12,e).slice(1,-1),S=new THREE.Shape(),G=new THREE.Shape();S.moveTo(-W,hs);A(r).forEach(([u,y])=>S.lineTo(u,y));S.lineTo(W,hs);S.lineTo(W,Hw);S.lineTo(-W,Hw);S.closePath();emit('#cfc9bd',ext(S,-.012,D));\n"
-     "        G.moveTo(-r-.02,hs);A(r+.02).slice(1).forEach(([u,y])=>G.lineTo(u,y));A(r-.008).reverse().forEach(([u,y])=>G.lineTo(u,y));G.closePath();emit('#bdb6aa',ext(G,D-.004,D+.01));\n"
-     "        [-1,1].forEach(s=>{const U=(a,b)=>s>0?[a,b]:[-b,-a];emit('#cfc9bd',bx(...U(r,W),y0,hs,-.012,D));emit('#bdb6aa',bx(...U(r-.008,r+.02),y0-.004,hs,D-.004,D+.01))})}else{" + WALL_A),
+     "        G.moveTo(-r-.02,hs);A(r+.02).slice(1).forEach(([u,y])=>G.lineTo(u,y));{const I=A(r-.008);if(wk[0])I[0][0]=.0045-r;if(wk[1])I[I.length-1][0]=r-.0045;I.reverse().forEach(([u,y])=>G.lineTo(u,y))}G.closePath();emit('#bdb6aa',ext(G,D-.004,D+.01));\n"
+     "        [-1,1].forEach(s=>{const U=(a,b)=>s>0?[a,b]:[-b,-a];emit('#cfc9bd',bx(...U(r,W),y0,hs,-.012,D));if(!wk[(s+1)/2])emit('#bdb6aa',bx(...U(r-.008,r+.02),y0-.004,hs,D-.004,D+.01))})}else{" + WALL_A),
     (RING_A, RING_A + "}\n"
      "      /* [tunnelwalk] the walkways: the street's two pavements carried on into the hill as they are (their kerb line TWK, their height .035 and their colour: no step and no jog at the mouth), out to the bore's wall,\n"
      "         from the hill's face (where the street's pavement ends) to the bore's end; against the kerb's face, standing on the road, a railing (posts about every .1, a top rail and a middle rail: all of it short of a walker on the pavement's line, who comes to 5 mm from the kerb's edge) from just inside the hill's face:\n"
      "         to 2 cm before a dead end, and through a hill to the middle, where the far mouth's railing meets it (its last post half a bay short of there, so the bays run on evenly). On each wall over the\n"
-     "         walkway, above the heads, a small lamp at every other crown lamp's place, fading into the dark as those do. Floor and railing are lit, and darkened by depth as the cars are */\n"
+     "         walkway, above the heads, a small lamp at every other crown lamp's place, fading into the dark as those do. Floor and railing are lit, and darkened by depth with the cars' curve, from no darkening at the hill's face (so the pavement is one strip of one colour across the mouth) to the bore's full dark where the road's is */\n"
      "      if(wk){const o0=thru?oB:oB+.02,o1=-.004,np=Math.max(2,Math.round((o1-o0)/.1)+(thru?0:1)),yl=.26,ul=(r-.006)*Math.sqrt(1-((yl-hs)/(r+e-.006))**2),kp='dk'+pvC('#dcdcd8');[-1,1].forEach(s=>{const U=(a,b)=>s>0?[a,b]:[-b,-a];\n"
      "          emit(kp,bx(...U(TWK,r+.002),-.005,.035,oB,0));\n"
      "          for(let k=0;k<np;k++){const o=o1-(o1-o0)*k/(np-(thru?.5:1));emit('dk#c9cdd1',bx(...U(TWK-.007,TWK),-.003,.13,o-.004,o+.004))}emit('dk#c9cdd1',bx(...U(TWK-.009,TWK+.002),.122,.134,o0-(thru?0:.006),o1+.002));emit('dk#c9cdd1',bx(...U(TWK-.006,TWK-.001),.08,.088,o0,o1));\n"

@@ -83,6 +83,8 @@ def edits(v):
     E.append(("p.position.set(px,py,pz);p.rotation.y=ry;const " + LG + ";\n            [-1,1].forEach(e=>{const l=new THREE.Mesh(" + LEG + ",lg);l.position.set(e*.014*sc,.025*sc,0);l.castShadow=true;p.add(l)});\n            const b=new THREE.Mesh(" + BODY + ");b.position.y=.085*sc;const h=new THREE.Mesh(" + HEAD + ");", STD))
     # the monk at the temple bell: his merged parts shaded smooth
     E.append(("put=(G,c,p=rg)=>part(BGU.mergeGeometries(G,false),mat(c),p),", [("mat(c)", "pM(c)")]))
+    if v > 1:  # his head: a rounder outline, as the others'
+        E.append(("put([ball(.0256,v(0,.164,0))],'#f1c9a5');", [("ball(.0256,v(0,.164,0))", "new THREE.SphereGeometry(.0256,20,12).translate(0,.164,0)")]))
     # the street's walkers: unit parts, each mesh at the walker's scale
     E.append(("g.rotation.order='YXZ';const " + LG + ",cm=mat(col),", [(LG, LGN), ("cm=mat(col)", "cm=pM(col)")]))
     E.append(("limb=(geo,m,x,y,dy)=>{const p=new THREE.Group();p.position.set(x,y,0);part(geo,m,0,dy,0,p);g.add(p);return p};",
