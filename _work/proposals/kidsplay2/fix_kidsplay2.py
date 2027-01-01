@@ -20,7 +20,7 @@ By day (none at night, none while it snows; in winter in coats, knit caps, scarv
     (this replaces the old turn on the spot, run to the fence, turn, side-steps);
   - a parent on the bench, turning a little toward the child on the slide.
 Legs and arms (two faults seen on the test page, mended here): a knee always bends to the front of its own leg, never out to the side (climbing, the knees
-were pushed 16 mm out each side: bow legs); a foot never comes nearer than 12 mm to its own hip (19 mm running; it used to pass within 2 mm, and the knee then
+were pushed 16 mm out each side: bow legs); a foot never comes nearer than 12 mm to its own hip (19 mm running, its toes kept off the ground; it used to pass within 2 mm, and the knee then
 jumped to the other side of the leg and back within a frame or two, twice a stride); a limb turns the shortest way from where it pointed the frame before
 (placed afresh from straight up, it spun about its own length whenever it passed near straight down, and its flat facets flashed); from rung to rung the foot
 goes straight up the ladder's slope (it went up first, past the hip).
@@ -72,11 +72,11 @@ KIDS = r'''
         /* the pose, every point in one frame (x across, y up, z ahead), o the group's own place in it: hips p, facing yaw (0: +z), leaning forward pt;
            ankles an[e], each shoe pitched fp[e] (toes up); hands hd[e]; elbows toward ep with ew of their own side added (e 0 the left, 1 the right).
            A knee bends to the front of its own leg (the leg's line turned a quarter round the body's side axis: ahead of a leg that hangs, over one stretched ahead, under one kicked up behind),
-           never out to the side, and whichever way the leg points it has one place only. An ankle that would pass within lc of its hip passes under it instead: a leg folded
+           never out to the side, and whichever way the leg points it has one place only. An ankle that would pass within 12 mm of its hip passes under it instead: a leg folded
            up to the hip has no such place, and its knee would jump from one frame to the next */
         shd=(p,yaw,pt,e)=>{const sy=Math.sin(yaw),cy=Math.cos(yaw),sd=e?-1:1,sp=Math.sin(pt),cp=Math.cos(pt);return [p[0]+cy*sd*.014+sy*(sp*.036-cp*.002),p[1]+cp*.036+sp*.002,p[2]-sy*sd*.014+cy*(sp*.036-cp*.002)]},
-        pose=(k,o,p,yaw,pt,an,fp,hd,ep,ew=.5,lc=.012)=>{const r=a=>[a[0]-o[0],a[1]-o[1],a[2]-o[2]],sy=Math.sin(yaw),cy=Math.cos(yaw);k.B.position.set(...r(p));k.B.rotation.set(pt,yaw,0);
-          for(let e=0;e<2;e++){const sd=e?-1:1,hip=r([p[0]+cy*sd*.0075,p[1],p[2]-sy*sd*.0075]),A=r(an[e]),dx=A[0]-hip[0],dz=A[2]-hip[2],hh=dx*dx+dz*dz;if(hh<lc*lc)A[1]=Math.min(A[1],hip[1]-Math.sqrt(lc*lc-hh));
+        pose=(k,o,p,yaw,pt,an,fp,hd,ep,ew=.5)=>{const r=a=>[a[0]-o[0],a[1]-o[1],a[2]-o[2]],sy=Math.sin(yaw),cy=Math.cos(yaw);k.B.position.set(...r(p));k.B.rotation.set(pt,yaw,0);
+          for(let e=0;e<2;e++){const sd=e?-1:1,hip=r([p[0]+cy*sd*.0075,p[1],p[2]-sy*sd*.0075]),A=r(an[e]),dx=A[0]-hip[0],dz=A[2]-hip[2],hh=dx*dx+dz*dz;if(hh<.000144)A[1]=Math.min(A[1],hip[1]-Math.sqrt(.000144-hh));
             const dy=A[1]-hip[1],[kn,a2]=ik(hip,A,.0165,.0165,[-sy*dy,cy*dz+sy*dx,-cy*dy]);seg(k.th[e],hip,kn);seg(k.sh[e],kn,a2);
             const c=Math.cos(fp[e]),s=Math.sin(fp[e]);k.ft[e].position.set(a2[0]+sy*(c*.004+s*.002),a2[1]+s*.004-c*.002,a2[2]+cy*(c*.004+s*.002));k.ft[e].rotation.set(-fp[e],yaw,0,'YXZ');
             const sh=r(shd(p,yaw,pt,e)),[el,h2]=ik(sh,r(hd[e]),.014,.013,[ep[0]+cy*sd*ew,ep[1],ep[2]-sy*sd*ew]);seg(k.ua[e],sh,el);seg(k.fa[e],el,h2);k.hn[e].position.set(...h2)}},
@@ -142,7 +142,7 @@ KIDS = r'''
           edge=th=>{const tt=cl(th+.006,C0+.001,C3-.003);return [0,1].map(e=>[SS+(e?-1:1)*KP.edge[1],bedY(tt)+KP.edge[0]/(tt>C1&&tt<C2?Math.cos(AS):1),tt])},
           SH=.0355,HH=.04,HZ=.008,PTC=.36,climbH=y=>{const hy=Math.min(y+.048,PT+GH-.018);return [0,1].map(e=>[SS+(e?-1:1)*HX,hy,RL(hy)])};
         const go=tau=>{let T0=((tau%LP)+LP)%LP,ph=0;while(T0>PH[ph][1]&&ph<PH.length-1){T0-=PH[ph][1];ph++}const nm=PH[ph][0],u=cl(T0/PH[ph][1],0,1),sd=e=>e?-1:1;
-          let P,yaw=0,pt=0,bank=0,an,fp=[0,0],hd,ep=[0,-.6,-1],lc;
+          let P,yaw=0,pt=0,bank=0,an,fp=[0,0],hd,ep=[0,-.6,-1];
           if(nm==='climb'){/* eight steps, the right foot first: right 1, left 2, right 3, left 4, right 5, left 6, right onto the platform, left beside it. With each foot the other side's hand
               goes up its handrail (off it, up, and on again), then the hand of its own side, one holding while the other moves; the hips rise all the time, faster in the middle of each step, close to the ladder, the body leaning in;
               the knees come up straight ahead, between the stringers */
@@ -164,13 +164,16 @@ KIDS = r'''
             const H=hang(P,0,pt);hd=[0,1].map(e=>L3(E[e],H[e],sm(u,.25,.6)))}
           else if(nm==='run'){/* running back: the hips along the line, turned the way it runs, lowest in the middle of each stand and highest in the air; leaning forward with the speed, more
               while it gathers speed and back while it brakes, and into the curves; each foot stays where it landed, rolls up onto its toes, kicks up behind and swings through with the knee lifted;
-              the arms bent, swinging against the legs. The foot swinging through passes at least 19 mm under its hip (lc) */
+              the arms bent, swinging against the legs */
             const tt=u*RS.T,[d,v]=runAt(tt),ac=(runAt(tt+.15)[1]-runAt(tt-.15)[1])/.3,c=rpAt(d),en=sm(v,0,.6*RV2),{D}=ST2;let j=1;while(j<ST2.n&&d>=D[j])j++;const us=(d-D[j-1])/(D[j]-D[j-1]);
             yaw=rpYaw(d);P=[c[0],g+SH-.005*en-BOB*en*Math.cos(2*Math.PI*(us-.3)),c[1]];pt=en*(LEAN+.1*v/RV2+.4*ac);bank=.5*v*v*(rpYaw(d-.01)-rpYaw(d+.01))/.02/.98;
-            an=[0,1].map(e=>{const [fd,w,st]=footAt(e,d),c2=rpAt(fd),y=rpYaw(fd);fp[e]=-en*(.5*sm(st,.6,1)*(1-sm(w,.5,1))+.6*Math.sin(Math.PI*w)*(1-w));
+            an=[0,1].map(e=>{const [fd,w,st]=footAt(e,d),c2=rpAt(fd),y=rpYaw(fd),ax=c2[0]+Math.cos(y)*sd(e)*.0075,az=c2[1]-Math.sin(y)*sd(e)*.0075,hh=(ax-P[0]-Math.cos(yaw)*sd(e)*.0075)**2+(az-P[2]+Math.sin(yaw)*sd(e)*.0075)**2;fp[e]=-en*(.5*sm(st,.6,1)*(1-sm(w,.5,1))+.6*Math.sin(Math.PI*w)*(1-w));
               /* on its toes the ankle rises just so much that the toe stays on the ground */
-              return [c2[0]+Math.cos(y)*sd(e)*.0075,g+.005+LFT*en*Math.sin(Math.PI*Math.pow(w,.75))+Math.max(0,.012*Math.sin(-fp[e])-.005*(1-Math.cos(fp[e]))),c2[1]-Math.sin(y)*sd(e)*.0075]});
-            hd=arms(P,yaw,pt,-ARM*en*Math.cos(Math.PI*(j-1+us)),.15+1.3*en);lc=.019;ep=[-Math.sin(yaw),-.4,-Math.cos(yaw)]}
+              let ay=g+.005+LFT*en*Math.sin(Math.PI*Math.pow(w,.75))+Math.max(0,.012*Math.sin(-fp[e])-.005*(1-Math.cos(fp[e])));
+              /* swinging through, the foot passes at least 19 mm under its hip, its toes let down no further than the ground */
+              if(hh<.000361){const lo=P[1]-Math.sqrt(.000361-hh);if(lo<ay){ay=lo;fp[e]=Math.max(fp[e],-Math.asin(cl((ay-g-.005)/.012,0,1)))}}
+              return [ax,ay,az]});
+            hd=arms(P,yaw,pt,-ARM*en*Math.cos(Math.PI*(j-1+us)),.15+1.3*en);ep=[-Math.sin(yaw),-.4,-Math.cos(yaw)]}
           else if(nm==='grab'){/* at the foot of the ladder: a hand up onto each handrail */
             P=[SS,g+SH,TS];an=[0,1].map(e=>[SS+sd(e)*.0075,g+.005,TS]);const H=hang(P,0,0),R=climbH(P[1]);hd=[0,1].map(e=>L3(H[e],R[e],sm(u,0,1)))}
           else{/* sitting: down on the platform behind the bar; leaning well forward to pass under it and shuffling to the chute's start, then sitting up a little;
@@ -187,7 +190,7 @@ KIDS = r'''
               const R=rail(th,pt);hd=[0,1].map(e=>L3([SS+sd(e)*HX,PT+GH-.004,ST+.01],R[e],w))}
             else{an=[0,1].map(e=>[SS+sd(e)*.0075,l[1],l[0]]);fp=[fl,fl];hd=nm==='duck'?rail(th,pt):nm==='wait'?[0,1].map(e=>L3(rail(th,pt)[e],edge(th)[e],sm(u,0,1))):edge(th)}}
           /* placed: the group on the ground under the hips, in the lot's frame; the parts relative to it */
-          const o=[P[0],0,P[2]];k.K.position.set(...WP(P[0],0,P[2]));k.K.rotation.y=ry;pose(k,o,P,yaw,pt,an,fp,hd,ep,.5,lc);k.B.rotation.z=bank;KD.p=P};
+          const o=[P[0],0,P[2]];k.K.position.set(...WP(P[0],0,P[2]));k.K.rotation.y=ry;pose(k,o,P,yaw,pt,an,fp,hd,ep);k.B.rotation.z=bank;KD.p=P};
         go(0);let clk=0;PK.push(clock(dt=>{clk+=dt;go(clk)}))}
       /* ---- the parent on the bench (the one just built here), sitting as the town's seated people do, turning a little toward the child on the slide ---- */
       {let b=null;for(let i=world.children.length-1;i>=0&&!b;i--)if(world.children[i].userData.bench)b=world.children[i];
