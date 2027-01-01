@@ -117,3 +117,9 @@
 - バス停・自転車置き場の屋根のあかり：いらないので閉じた（今のまま）。運転席うすあかり・お寺3×2・波打ちぎわ3・公園の子ども（走り方2）は本体とmainに入った。
 - 家の前（外構）：全部いらないので閉じた（今のまま）。
 - 運動場の種類：今のままでよいので閉じた。
+
+## 2027-01-01 (later)
+- Decided and in the body: swing (push → higher, still at night) + park card sentence, stage mic (straight stand, no cable, no amps), square flower field, capped globe lamps (park, library, city hall), keyboard stand posts outside, nobody walks into the park at night.
+- Decided, in check: lookout path timber edging removed (pathedge --variant 2).
+- People look: round + shoe in the leg's colour; children's shoes stay white in summer only (user: OK). Not yet approved for the body.
+- Wanted by the user, in work: no walkers into temple / castle / fountain square / zoo at night; comet (彗) in the share picture; day share title easier to read (blue family and yellow marks stay).
