@@ -753,13 +753,15 @@ function makeTown(mode,n1,b1,n2,b2){
     /* a suffix whose characters are already in the stem gives way to the next one (丘山が丘 → 丘山台) */
     name=stem+(fx.has('small')?'村':[0,1,2].map(k=>sf[(i+k)%sf.length]).find(s=>![...s].some(c=>stem.includes(c)))||sf[i])}
   const pal=pick(r,PAL0),popR=r(),food=(()=>{const fe=FOODFX.find(([k])=>fx.has(k)),fl=fe?fe[1]:(FOODT[ter]||FOODT.丘の上),f=fl[Math.floor(r()*fl.length)],nm=(n1||'')+(two?(n2||''):''),k=FOODK.find(([re])=>re.test(nm));return k?k[1]:f})();
-  let pop=800+popR*46000;if(fx.has('big'))pop*=2.5;if(fx.has('small'))pop/=6;
   /* one name with two landmark characters (演奏: a Ferris wheel and a music stage) gets both, if the town has room for the second */
   let lm2=!two&&A.lm2&&A.lm2.k!==A.lm.k&&!(A.lm2.k==='light'&&ter!=='海辺')?A.lm2:null;if(lm2&&lm2.k==='lookout'&&ter!=='丘の上')lm2=A.lm.k==='tower'?null:LMX.find(l=>l.k==='tower');if(lm2&&lm2.k==='zoo'&&fx.has('small'))lm2={...lm2,n:'ふれあい牧場'};
   return {lm2,two,A,B,key,seed:hash('t|'+key),ter,season,/* the month the season was taken from (0 when a character names it) */mon:sH||sAlt?0:A.m,/* the town's one wind, the way it blows (downwind) as a unit [x,z]: boats, flags, the windsock, the windmill and drifting steam all follow it */wind:(a=>[Math.cos(a),Math.sin(a)])(hash('w|'+key)/4294967296*Math.PI*2),time,sWhy,tWhy,name,fx,flk,gk,wfield,b2fw,nbird,cv,hits:all,hitsShow:allShow,
-    pal:palI!==undefined?(PAL[palI].st1?{...soften(pal),n:PAL[palI].n,st:soften(PAL[palI])}:soften(PAL[palI])):soften(pal),pop:Math.round(pop/10)*10,food,
+    pal:palI!==undefined?(PAL[palI].st1?{...soften(pal),n:PAL[palI].n,st:soften(PAL[palI])}:soften(PAL[palI])):soften(pal),popR,food,
     bridge:two?(B.first+A.first+'橋'):'',riverPh:r()*6};
 }
+/* [popcount] the population, from the buildings of the layout: 100 people for each dwelling (a house is one; an apartment block has two on
+   each floor, none on a shop's ground floor), spread by up to 8 % either way with the town's own draw popR, rounded to 10 */
+const popOf=T=>Math.round((T.lay.all.reduce((s,c)=>{const o=c.o;return o&&o.k==='b'?s+(o.apt?2*(o.fl-(o.shop?1:0)):1):s},0)**3.4*.00192+(T.fx.has('small')||T.fx.has('forest')?0:3000))*(.92+.16*T.popR)/10)*10;
 
 /* ---------- palette helpers ----------*/
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
@@ -10893,7 +10895,7 @@ function apply(T){
   $('ts').textContent=T.two?`${T.A.n} と ${T.B.n} のまち`:(T.A.n?`${T.A.n} のまち`:'名前を入れてください');
   const has2=T.lm2&&T.lay?.lms?.includes(T.lm2.k),sym=T.two?`${T.A.lm.n}（${T.A.n}）・${T.B.lm.n}（${T.B.n}）`:T.A.lm.n+(has2?'・'+T.lm2.n:'');
   const flower=T.two?`${FLOWERS[T.A.m-1]}と${FLOWERS[T.B.m-1]}`:FLOWERS[T.A.m-1];
-  const rows=[['地形',T.two?'川をはさんだ二つの地区':T.ter],['季節',`${T.season}（${T.sWhy}）`],['時間',T.tWhy?`${T.time}（${T.tWhy}）`:T.time],['人口',T.pop.toLocaleString('ja-JP')+'人'],['シンボル',sym],['町の花',flower],['名物',T.food],['街並み',`<span class="sw" style="background:${(T.pal.st||T.pal).w[1]}"></span><span class="sw" style="background:${(T.pal.st||T.pal).r[0]}"></span>${T.pal.n}`]];
+  const rows=[['地形',T.two?'川をはさんだ二つの地区':T.ter],['季節',`${T.season}（${T.sWhy}）`],['時間',T.tWhy?`${T.time}（${T.tWhy}）`:T.time],['人口',popOf(T).toLocaleString('ja-JP')+'人'],['シンボル',sym],['町の花',flower],['名物',T.food],['街並み',`<span class="sw" style="background:${(T.pal.st||T.pal).w[1]}"></span><span class="sw" style="background:${(T.pal.st||T.pal).r[0]}"></span>${T.pal.n}`]];
   if(T.two)rows.splice(4,0,['ふたつを結ぶ橋',T.bridge]);
   const wfL=wfRest(T)&&T.lay?.all.some(c=>c.fld)?'スイセンの花畑':'',lab0=h=>/* [smallfix2] by day the town's lights are off: the lighthouse alone */h.e[3]==='灯台と町のあかり'&&(T.time==='朝'||T.time==='昼')?'灯台':wfL&&/花畑/.test(h.e[3])?wfL:T.flk==='lotus'&&/花畑/.test(h.e[3])?'ハスの咲く池':T.gk&&/花畑/.test(h.e[3])?GDK[T.gk].lb:T.flk&&/花畑/.test(h.e[3])?FLN[T.flk]+(FLN[T.flk].endsWith('花')?'畑':'の花畑'):T.fx.has('small')&&h.e[4].lm==='zoo'?'ふれあい牧場':T.b2fw&&(h.e[4].fx||[]).includes('birds')?({'空をわたる鳥':'夜空をわたる花火','広い空と鳥':'広い空と花火'}[h.e[3]]||h.e[3].replace(/鳥/g,'花火')):h.e[3];
   const FLD={春:'水を張った田んぼ',夏:'青々とした田んぼ',秋:'黄金の田んぼ',冬:'雪の田んぼ'},lab=h=>{const f=h.e[4].fx||[],t=lab0(h);const CVL={'一':['estar','夕やけと一番星'],'壱':['estar','夕やけと一番星'],'三':['crescent','三日月の夜'],'朔':['nomoon','月のない新月の星空'],'斗':['dipper','北斗七星の夜空'],'彗':['comet','ほうき星の夜空'],'凪':['calm','波の静かな凪の海'],'鯨':['whale','鯨の泳ぐ海'],'滝':['fall','滝の流れ落ちるまち'],'湖':['lake','湖のあるまち'],'雲':[null,'雲の流れる空と鳥']},cl=CVL[h.src];
@@ -10906,8 +10908,8 @@ function apply(T){
   $('prof').innerHTML=rows.map(([k,v])=>`<dt>${k}</dt><dd>${k==='街並み'?v:esc(v)}</dd>`).join('');
   /* [aichip] characters that bring the same thing are named together */const msG=[];HS.forEach(h=>{const l=lab(h),g=msG.find(x=>x.l===l);if(g)g.s.push(h.src);else msG.push({l,s:[h.src]})});const ms=msG.length?'名前の'+msG.map(g=>g.s.map(s=>`「${s}」`).join('と')+`が${g.l}`).join('、')+'を連れてきました。':'';
   $('story').textContent=ms+(T.two
-    ?`${T.season}の${T.time}、川の西には${T.A.n}の${T.A.lm.n}、東には${T.B.n}の${T.B.lm.n}。ふたつの地区は「${T.bridge}」でつながり、${T.pop.toLocaleString('ja-JP')}人がくらしています。町の花は${flower}、名物は${T.food}。${T.name}は、ふたりが出会わなければ地図に載らなかったまちです。`
-    :`${T.season}の${T.time}、${T.ter}にひろがる${T.name}。${T.A.lm.n}${has2?'と'+T.lm2.n:''}が見守るこの町には${T.pop.toLocaleString('ja-JP')}人がくらしています。町の花は${FLOWERS[T.A.m-1]}、名物は${T.food}。`);
+    ?`${T.season}の${T.time}、川の西には${T.A.n}の${T.A.lm.n}、東には${T.B.n}の${T.B.lm.n}。ふたつの地区は「${T.bridge}」でつながり、${popOf(T).toLocaleString('ja-JP')}人がくらしています。町の花は${flower}、名物は${T.food}。${T.name}は、ふたりが出会わなければ地図に載らなかったまちです。`
+    :`${T.season}の${T.time}、${T.ter}にひろがる${T.name}。${T.A.lm.n}${has2?'と'+T.lm2.n:''}が見守るこの町には${popOf(T).toLocaleString('ja-JP')}人がくらしています。町の花は${FLOWERS[T.A.m-1]}、名物は${T.food}。`);
   $('fig').setAttribute('aria-label',`${T.name}の風景：${T.season}の${T.time}、${sym}`);
 }
 /* building a town takes a moment: typing never builds on every key (nor while a word is still being converted); a short pause after the last key

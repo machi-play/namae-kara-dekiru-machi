@@ -28,9 +28,13 @@ No sound, no speech. The colours come from the lot's own generator (q=rng(u.sd),
 of the town's streams is added, removed or reordered. Limit: the turn behind the ladder needs at least 1 m of ground between the ladder's foot and
 the back fence (there are 1.15 m now); if the slide were moved nearer the fence than that, the run would touch the fence.
 Each anchor must be found exactly once, or the script stops and names it.
-usage: fix_kidsplay2.py --check --src IN  |  fix_kidsplay2.py --src IN -o OUT   (OUT never under /home/user/name-town)"""
+--run 1|2|3: how the child runs back (1, the default: steady, 42 cm steps at 1.7 m/s; 2: hurried, 33 cm steps at 1.85 m/s, the arms pumping, leaning more;
+3: a small child's pattering dash, 25 cm steps at 1.9 m/s, low quick feet, the hands held out, more bounce). The round's length follows the run's.
+usage: fix_kidsplay2.py [--run N] --check --src IN  |  fix_kidsplay2.py [--run N] --src IN -o OUT   (OUT never under /home/user/name-town)"""
 import argparse, os, sys
 MAIN = '/home/user/name-town'
+# --run: top speed, step, foot lift, hip bob, lean, arm swing, hands out (1 the steady run, 2 hurried, 3 a small child's pattering dash)
+RUNS = {1: '[.17,.042,.022,.003,.1,.75,.004]', 2: '[.185,.033,.019,.0035,.16,1,.004]', 3: '[.19,.025,.013,.004,.12,.55,.011]'}
 KIDS = r'''
     /* [kidsplay] two children play here by day (nobody at night, nobody while it snows): one on the swing by the slide, pumping it high (legs out and leaning back
        on the way forward, tucked and leaning in on the way back), now and then letting it die down for a rest and pumping it up again; the other goes round the slide:
@@ -112,18 +116,20 @@ KIDS = r'''
           /* the body turns a little ahead of and behind the line's own turning (over 12 cm each way), so it never starts or stops turning at once */
           rpAt=RP.at,rpYaw=d=>(RP.tan(d-.012)+2*RP.tan(d)+RP.tan(d+.012))/4,
           /* its pace: from a stand up to 1.7 m/s and down to a stand again (3 m/s2), slower round the curves (2.5 m/s2 sideways at most); in 4 mm pieces, the speed at each piece's end and the time to it */
-          RV2=.17,RS=(()=>{const n=Math.ceil(RP.L/.004),ds=RP.L/n,v=[0],t=[0];for(let i=1;i<n;i++)v.push(Math.min(RV2,Math.sqrt(.25/Math.max(RP.k(i*ds),1e-6)),Math.sqrt(v[i-1]**2+.6*ds)));v.push(0);
+          /* [run] the way it runs: top speed RV2, step SL, how high the swinging foot lifts LFT, how much the hips bob BOB, the lean at a stand-still pace LEAN,
+             how far the arms swing ARM (radians) and how far out from the shoulders the hands are held AOUT */
+          [RV2,SL,LFT,BOB,LEAN,ARM,AOUT]=/*RUN*/,RS=(()=>{const n=Math.ceil(RP.L/.004),ds=RP.L/n,v=[0],t=[0];for(let i=1;i<n;i++)v.push(Math.min(RV2,Math.sqrt(.25/Math.max(RP.k(i*ds),1e-6)),Math.sqrt(v[i-1]**2+.6*ds)));v.push(0);
             for(let i=n-1;i>0;i--)v[i]=Math.min(v[i],Math.sqrt(v[i+1]**2+.6*ds));for(let i=0;i<n;i++)t.push(t[i]+2*ds/(v[i]+v[i+1]));return {v,t,ds,T:t[n]}})(),
           /* how far along it is at time tt, and how fast */
           runAt=tt=>{const {v,t}=RS;let i=0;while(i<t.length-2&&t[i+1]<tt)i++;const x=cl(tt-t[i],0,t[i+1]-t[i]),a=(v[i+1]-v[i])/(t[i+1]-t[i]);return [i*RS.ds+v[i]*x+a*x*x/2,v[i]+a*x]},
-          /* its steps: 42 cm long (the first two and the last two shorter), the right foot first. Step k lands with the hips at D[k], the foot at F[k] a third of a step ahead of them,
+          /* its steps: SL long (the first two and the last two shorter), the right foot first. Step k lands with the hips at D[k], the foot at F[k] a third of a step ahead of them,
              stands until the hips are as far past it, and then both feet are in the air for the last third of the step; the last two land side by side at the standing spot */
-          ST2=(()=>{const m=Math.max(1,Math.round(RP.L/.042-2.1)),w=[.35,.7,...Array(m).fill(1),.7,.35],uu=RP.L/(m+2.1),D=[0],F=[0];w.forEach((x,i)=>{D.push(i===w.length-1?RP.L:D[i]+x*uu);F.push(i>w.length-3?RP.L:D[i+1]+.32*x*uu)});return {D,F,n:w.length}})(),
+          ST2=(()=>{const m=Math.max(1,Math.round(RP.L/SL-2.1)),w=[.35,.7,...Array(m).fill(1),.7,.35],uu=RP.L/(m+2.1),D=[0],F=[0];w.forEach((x,i)=>{D.push(i===w.length-1?RP.L:D[i]+x*uu);F.push(i>w.length-3?RP.L:D[i+1]+.32*x*uu)});return {D,F,n:w.length}})(),
           /* foot e with the hips at d: [how far along the line it is, how far through its swing (0 while it stands), how far through its stand (1 while it swings)] */
           footAt=(e,d)=>{const {D,F,n}=ST2;let k=e?1:2;while(k<=n&&d>=D[k])k+=2;if(k>n)return [RP.L,0,0];const a=k>2?F[k-2]:0,l0=k>2?D[k-2]:0,d0=k>1?l0+.64*(D[k-1]-l0):0;
             if(d<=d0)return [a,0,d0>l0?(d-l0)/(d0-l0):0];const w=(d-d0)/(D[k]-d0);return [lerp(a,F[k],sm(w,0,1)),w,1]},
           /* the hands of a runner: the upper arms swung forward by a (the right one the other way), the forearms bent up by bd */
-          arms=(p,yaw,pt,a,bd)=>[0,1].map(e=>{const s=shd(p,yaw,pt,e),sd=e?-1:1,b=a*sd,f=.014*Math.sin(b)+.0125*Math.sin(b+bd),sy=Math.sin(yaw),cy=Math.cos(yaw);return [s[0]+cy*sd*.004+sy*f,s[1]-.014*Math.cos(b)-.0125*Math.cos(b+bd),s[2]-sy*sd*.004+cy*f]}),
+          arms=(p,yaw,pt,a,bd)=>[0,1].map(e=>{const s=shd(p,yaw,pt,e),sd=e?-1:1,b=a*sd,f=.014*Math.sin(b)+.0125*Math.sin(b+bd),sy=Math.sin(yaw),cy=Math.cos(yaw);return [s[0]+cy*sd*AOUT+sy*f,s[1]-.014*Math.cos(b)-.0125*Math.cos(b+bd),s[2]-sy*sd*AOUT+cy*f]}),
           /* the slide down: a push off the level start, the slope at 2.2 m/s2 from 0.5 m/s, the exit slowing to a stop with the hips 4 mm short of its end */
           sv0=.05,sa=.218,sL=(C2-C1)/Math.cos(AS),sT=(-sv0+Math.sqrt(sv0*sv0+2*sa*sL))/sa,sD=C3-.004-C2,sX=2*sD/(sv0+sa*sT),
           PH=[['climb',3.04],['deck',.6],['sit',.5],['duck',1],['wait',.3],['push',.35],['down',sT],['out',sX],['stand',.8],['run',RS.T],['grab',.45]],LP=PH.reduce((a,b)=>a+b[1],0),
@@ -160,11 +166,11 @@ KIDS = r'''
               while it gathers speed and back while it brakes, and into the curves; each foot stays where it landed, rolls up onto its toes, kicks up behind and swings through with the knee lifted;
               the arms bent, swinging against the legs. The foot swinging through passes at least 19 mm under its hip (lc) */
             const tt=u*RS.T,[d,v]=runAt(tt),ac=(runAt(tt+.15)[1]-runAt(tt-.15)[1])/.3,c=rpAt(d),en=sm(v,0,.6*RV2),{D}=ST2;let j=1;while(j<ST2.n&&d>=D[j])j++;const us=(d-D[j-1])/(D[j]-D[j-1]);
-            yaw=rpYaw(d);P=[c[0],g+SH-.005*en-.003*en*Math.cos(2*Math.PI*(us-.3)),c[1]];pt=en*(.1+.1*v/RV2+.4*ac);bank=.5*v*v*(rpYaw(d-.01)-rpYaw(d+.01))/.02/.98;
+            yaw=rpYaw(d);P=[c[0],g+SH-.005*en-BOB*en*Math.cos(2*Math.PI*(us-.3)),c[1]];pt=en*(LEAN+.1*v/RV2+.4*ac);bank=.5*v*v*(rpYaw(d-.01)-rpYaw(d+.01))/.02/.98;
             an=[0,1].map(e=>{const [fd,w,st]=footAt(e,d),c2=rpAt(fd),y=rpYaw(fd);fp[e]=-en*(.5*sm(st,.6,1)*(1-sm(w,.5,1))+.6*Math.sin(Math.PI*w)*(1-w));
               /* on its toes the ankle rises just so much that the toe stays on the ground */
-              return [c2[0]+Math.cos(y)*sd(e)*.0075,g+.005+.022*en*Math.sin(Math.PI*Math.pow(w,.75))+Math.max(0,.012*Math.sin(-fp[e])-.005*(1-Math.cos(fp[e]))),c2[1]-Math.sin(y)*sd(e)*.0075]});
-            hd=arms(P,yaw,pt,-.75*en*Math.cos(Math.PI*(j-1+us)),.15+1.3*en);lc=.019;ep=[-Math.sin(yaw),-.4,-Math.cos(yaw)]}
+              return [c2[0]+Math.cos(y)*sd(e)*.0075,g+.005+LFT*en*Math.sin(Math.PI*Math.pow(w,.75))+Math.max(0,.012*Math.sin(-fp[e])-.005*(1-Math.cos(fp[e]))),c2[1]-Math.sin(y)*sd(e)*.0075]});
+            hd=arms(P,yaw,pt,-ARM*en*Math.cos(Math.PI*(j-1+us)),.15+1.3*en);lc=.019;ep=[-Math.sin(yaw),-.4,-Math.cos(yaw)]}
           else if(nm==='grab'){/* at the foot of the ladder: a hand up onto each handrail */
             P=[SS,g+SH,TS];an=[0,1].map(e=>[SS+sd(e)*.0075,g+.005,TS]);const H=hang(P,0,0),R=climbH(P[1]);hd=[0,1].map(e=>L3(H[e],R[e],sm(u,0,1)))}
           else{/* sitting: down on the platform behind the bar; leaning well forward to pass under it and shuffling to the chute's start, then sitting up a little;
@@ -213,7 +219,7 @@ EDITS = [
     # the 児童公園's drawer ends with the bench and returns; the children go in just before that
     (";return true}\n  if(u.k==='shed'){", ";\n" + KIDS.strip('\n') + "\n    return true}\n  if(u.k==='shed'){"),
 ]
-def apply(t):
+def apply(t, run=1):
     if '[kidsplay]' in t:
         sys.exit('[kidsplay] is already in the source (fix_kidsplay.py or this patch applied?)')
     for a, b in EDITS:
@@ -221,15 +227,17 @@ def apply(t):
         if n != 1:
             sys.exit('anchor x%d: %r' % (n, a[:90]))
         t = t.replace(a, b)
-    return t
+    if t.count('/*RUN*/') != 1:
+        sys.exit('/*RUN*/ x%d' % t.count('/*RUN*/'))
+    return t.replace('/*RUN*/', RUNS[run])
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); p.add_argument('--src', required=True); p.add_argument('-o'); p.add_argument('--check', action='store_true')
+    p = argparse.ArgumentParser(); p.add_argument('--src', required=True); p.add_argument('-o'); p.add_argument('--check', action='store_true'); p.add_argument('--run', type=int, choices=[1, 2, 3], default=1)
     a = p.parse_args(); t = open(a.src, encoding='utf8').read()
     if a.check:
-        apply(t); print('ok'); sys.exit()
+        apply(t, a.run); print('ok'); sys.exit()
     if not a.o:
         sys.exit('give -o OUT')
     o = os.path.realpath(a.o)
     if o == MAIN or o.startswith(MAIN + '/'):
         sys.exit('refusing: never write under /home/user/name-town')
-    open(a.o, 'w', encoding='utf8').write(apply(t)); print('wrote', a.o)
+    open(a.o, 'w', encoding='utf8').write(apply(t, a.run)); print('wrote', a.o)
