@@ -51,7 +51,7 @@ rep('<div id="intro" class="intro">', '<div id="intro" class="intro" hidden>')
 today = datetime.date.today().isoformat()
 rep('<h1><span class="tac">名前</span>からできる<span class="tcm">、</span>世界に<span class="tac">一つのまち</span></h1>',
     f'<h1><span class="tac">名前からできるまち</span>：今の全部の要素</h1><p class="ver">アプリ版 {md5[:8]}・{today}</p>')
-rep('<title>名前からできるまち</title>', '<title>名前からできるまち：今の全部の要素</title><meta name="claude:search" content="A catalog of every element the 3D town app can show: landmarks, houses, lot uses, trees, flowers, fields, water, vehicles, sky, seasons and times, palettes and people. Pick a card in the grouped list and the 3D view beside it shows a town that has that element, close up, ready to orbit and zoom.">')
+rep('<title>名前からできる、世界に一つのまち</title>', '<title>名前からできるまち：今の全部の要素</title><meta name="claude:search" content="A catalog of every element the 3D town app can show: landmarks, houses, lot uses, trees, flowers, fields, water, vehicles, sky, seasons and times, palettes and people. Pick a card in the grouped list and the 3D view beside it shows a town that has that element, close up, ready to orbit and zoom.">')
 # --- the cards whose text changes with the town (read from the app's own card table) ---
 import html, re, json
 def card_variants(src):

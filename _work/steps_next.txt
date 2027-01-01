@@ -100,3 +100,4 @@ fountainglow fountainglow/fix_fountainglow.py --variant 1
 balconyjoin balconyjoin/fix_balconyjoin.py
 pedheads pedsignal/fix_pedheads.py --noposts --out
 tunnelcar tunnelcar/fix_tunnelcar.py
+title title/fix_title.py
