@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>リンクの絵：自分で直す</title>
+<style>@import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap');
+body{margin:0;font-family:system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;background:#f6f3ec;color:#2b2a27;line-height:1.6}main{max-width:1000px;margin:0 auto;padding:16px 14px 60px}h1{font-size:20px}h2{font-size:16px;margin:22px 0 8px;border-left:6px solid #e0803a;padding-left:10px}
+#wrap{width:100%;overflow:hidden;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.15);position:relative}.stg{width:1200px;height:630px;position:relative;transform-origin:0 0;font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;color:#1f3864;background-size:cover;overflow:hidden;touch-action:none}
+.plate{position:absolute;left:50%;top:22px;transform:translateX(-50%);background:#fffaf0;border-radius:34px;padding:16px 38px 20px;box-shadow:0 10px 26px rgba(31,56,100,.18);text-align:center;white-space:nowrap}.plate h1{margin:0;font-size:58px;font-weight:900;letter-spacing:.02em;line-height:1.18}
+.chip{position:absolute;display:flex;align-items:center;gap:12px;background:#fffaf0;border-radius:99px;padding:7px 22px 7px 8px;font-weight:700;font-size:25px;box-shadow:0 6px 16px rgba(31,56,100,.16);white-space:nowrap;cursor:grab;user-select:none}
+.chip b{display:inline-flex;align-items:center;justify-content:center;width:50px;height:50px;border-radius:50%;color:#fff;font-size:31px;font-weight:900}
+.isl{position:absolute;left:50%;transform:translateX(-50%);pointer-events:none}#sqw{width:min(100%,420px);aspect-ratio:1;overflow:hidden;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.15);position:relative;margin-top:6px}#sqw>div{pointer-events:none;position:absolute;left:0;top:0;transform-origin:0 0}#sqw #sq{display:none}
+#sq{position:absolute;left:285px;top:0;width:630px;height:630px;border-left:3px dashed rgba(255,255,255,.8);border-right:3px dashed rgba(255,255,255,.8);pointer-events:none;box-sizing:border-box}
+.r{display:grid;grid-template-columns:3.2em 1fr 3.4em 2.6em;gap:8px;margin:6px 0;align-items:center}input[type=text]{font:inherit;padding:8px 10px;border:1px solid #cfc9bb;border-radius:8px;min-width:0;background:#fff;color:inherit}input[type=color]{width:100%;height:40px;padding:0;border:1px solid #cfc9bb;border-radius:8px;background:#fff}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid #cfc9bb;background:#fff;color:inherit;cursor:pointer}button.del{padding:8px 0}textarea{width:100%;height:120px;font:13px ui-monospace,monospace;box-sizing:border-box;border:1px solid #cfc9bb;border-radius:8px;padding:8px;background:#fff;color:inherit}
+label{display:flex;gap:8px;align-items:center;margin:6px 0}.t{display:grid;grid-template-columns:1fr 1fr;gap:8px}p{margin:6px 0;font-size:14px;color:#5d5a53}</style></head><body><main>
+<h1>リンクの絵：自分で直す</h1><p>札は、絵の上で引っぱると動かせます。同じ高さの札は、たての動きがいっしょになります。白い点線の内がわが、真四角に切られた時に残る所です。</p>
+<div id="wrap"><div id="st" class="stg"><img id="isl" class="isl" alt=""><div class="plate"><h1 id="ttl"></h1></div><div id="sq"></div></div></div>
+<label><input type="checkbox" id="sqon" checked>真四角の線を出す</label>
+<h2>町</h2><label>大きさ<input type="range" id="tw" min="360" max="800" style="flex:1"></label><label>高さ<input type="range" id="ty" min="120" max="420" style="flex:1"></label>
+<h2>真四角に切られた時</h2><div id="sqw"></div>
+<h2>題名（色をつけたい言葉は［ ］でかこむ。行を分ける所は / ）</h2><input type="text" id="ti" style="width:100%;box-sizing:border-box">
+<div class="t"><label>ふつうの字の色<input type="color" id="c1"></label><label>［ ］の字の色<input type="color" id="c2"></label></div>
+<h2>札（漢字・意味・丸の色）</h2><div id="rows"></div><button id="add">札を足す</button>
+<h2>できたら、下の文字をぜんぶコピーして、チャットにはってください</h2><textarea id="out" readonly></textarea><button id="cp">コピーする</button>
+</main><script>
+const IS="@IS@";let D={title:"［名前］からできる、/世界に［一つのまち］",c1:"#395e9d",c2:"#fb7560",town:{w:520,y:283},chips:[["陽", "青空", "#3f9fe0", 35, 216], ["雪", "雪がふる日", "#8fc3d8", 35, 300], ["星", "満天の星", "#4560ba", 35, 384], ["朝", "朝の光", "#f2b632", 35, 468], ["夕", "夕やけ", "#f0843c", 932, 216], ["翔", "空をわたる鳥", "#3aa89a", 932, 300], ["愛", "ハートの広場", "#ee6f92", 932, 384], ["海", "海辺のまち", "#2f7fb8", 932, 468]]};
+const st=document.getElementById('st'),$=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+st.style.background='linear-gradient(@SKY@)';$('isl').src=IS;
+const fit=()=>{const k=$('wrap').clientWidth/1200;st.style.transform='scale('+k+')';$('wrap').style.height=630*k+'px';sqv()};addEventListener('resize',fit);
+function draw(){$('ttl').style.color=D.c1;$('ttl').innerHTML=esc(D.title).split('/').join('\n').replace(/［([^］]*)］/g,(m,a)=>'<span style="color:'+D.c2+'">'+a+'</span>').split('\n').join('<br>');
+ st.querySelectorAll('.chip').forEach(e=>e.remove());D.chips.forEach((c,i)=>{const e=document.createElement('div');e.className='chip';e.dataset.i=i;e.style.left=c[3]+'px';e.style.top=c[4]+'px';e.innerHTML='<b style="background:'+c[2]+'">'+esc(c[0])+'</b>'+esc(c[1]);st.appendChild(e)});
+ $('isl').style.width=D.town.w+'px';$('isl').style.top=D.town.y+'px';$('out').value=JSON.stringify(D);sqv()}
+function sqv(){const w=$('sqw'),k=w.clientWidth/630,c=st.cloneNode(true);c.removeAttribute('id');c.style.transform='scale('+k+') translateX(-285px)';w.replaceChildren(c)}
+function rows(){$('rows').innerHTML=D.chips.map((c,i)=>'<div class="r"><input type="text" data-i="'+i+'" data-k="0" value="'+esc(c[0])+'"><input type="text" data-i="'+i+'" data-k="1" value="'+esc(c[1])+'"><input type="color" data-i="'+i+'" data-k="2" value="'+c[2]+'"><button class="del" data-d="'+i+'">消す</button></div>').join('')}
+$('rows').addEventListener('input',e=>{const t=e.target;if(t.dataset.k){D.chips[+t.dataset.i][+t.dataset.k]=t.value;draw()}});
+$('rows').addEventListener('click',e=>{const d=e.target.dataset.d;if(d!==undefined){D.chips.splice(+d,1);rows();draw()}});
+$('add').onclick=()=>{D.chips.push(['花','一面の花畑','#ee6f92',40,510]);rows();draw()};
+$('tw').value=D.town.w;$('ty').value=D.town.y;$('tw').oninput=e=>{D.town.w=+e.target.value;draw()};$('ty').oninput=e=>{D.town.y=+e.target.value;draw()};$('ti').value=D.title;$('c1').value=D.c1;$('c2').value=D.c2;$('ti').oninput=e=>{D.title=e.target.value;draw()};$('c1').oninput=e=>{D.c1=e.target.value;draw()};$('c2').oninput=e=>{D.c2=e.target.value;draw()};
+$('sqon').onchange=e=>{$('sq').style.display=e.target.checked?'':'none'};
+$('cp').onclick=()=>{$('out').select();try{document.execCommand('copy');$('cp').textContent='コピーしました'}catch(e){}setTimeout(()=>$('cp').textContent='コピーする',1500)};
+let g=null;st.addEventListener('pointerdown',e=>{const c=e.target.closest('.chip');if(!c)return;const k=$('wrap').clientWidth/1200,o=D.chips[+c.dataset.i];g={o,c,x:e.clientX/k-o[3],y:e.clientY/k-o[4],k,m:D.chips.map((q,i)=>q!==o&&q[4]===o[4]?i:-1).filter(i=>i>=0)};st.setPointerCapture(e.pointerId)});
+st.addEventListener('pointermove',e=>{if(!g)return;g.o[3]=Math.round(e.clientX/g.k-g.x);g.o[4]=Math.round(e.clientY/g.k-g.y);g.c.style.left=g.o[3]+'px';g.c.style.top=g.o[4]+'px';g.m.forEach(i=>{D.chips[i][4]=g.o[4];st.querySelector('.chip[data-i="'+i+'"]').style.top=g.o[4]+'px'})});
+const up=()=>{if(g){g=null;$('out').value=JSON.stringify(D);sqv()}};st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
+rows();draw();fit();
+</script></body></html>
