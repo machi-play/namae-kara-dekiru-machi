@@ -6,12 +6,12 @@ Usage: fix_og.py --src IN (--check | -o OUT)"""
 import argparse, os, sys
 U = 'https://yuta557.github.io/namae-kara-dekiru-machi/'
 N = '名前からできる、世界に一つのまち'
-D = '名前を入れるだけで、世界に一つの町ができるゲーム。漢字の意味で、町の姿が変わります。'
+D = '名前を入れるだけで、世界に一つのまちができるゲーム。漢字の意味によって、できるまちが変わります。'
 A = '<title>%s</title>\n' % N
 B = A + ''.join('<meta %s="%s" content="%s">\n' % t for t in [
     ('name', 'description', D), ('property', 'og:title', N), ('property', 'og:description', D), ('property', 'og:type', 'website'),
     ('property', 'og:url', U), ('property', 'og:site_name', N), ('property', 'og:locale', 'ja_JP'), ('property', 'og:image', U + 'og.png'),
-    ('property', 'og:image:width', '1200'), ('property', 'og:image:height', '630'), ('property', 'og:image:alt', '空にうかぶ小さな町と「%s」の文字。まわりに、漢字と町になるものの札' % N),
+    ('property', 'og:image:width', '1200'), ('property', 'og:image:height', '630'), ('property', 'og:image:alt', '空にうかぶ小さなまちと「%s」の文字。まわりに、漢字とまちになるものの札' % N),
     ('name', 'twitter:card', 'summary_large_image')])
 def main():
     p = argparse.ArgumentParser(); p.add_argument('--src', required=True)
