@@ -5263,6 +5263,8 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
         const land=gap.every(c=>c&&!isW(c)),fo={r,d,flat:land&&gap.every(c=>!c.o&&c.e===C[gi][gj].e)};if(land)return fo;any=any||fo}
       return any||(loose?{r:Si<Sj?Math.PI/2:0,d:0}:faceOf(gi,gj,true,S))}
     /* landmarks reached through meanings: park, open-air stage, stadium, observation tower, fountain square. 2×2 cells, local +z faces the street */
+    /* [globelamp] the one globe lamp of both landmark functions, built with the caller's add, CY and group */
+    function globeLamp(add,CY,g,px,pz,y0,rf=.032){/* [parklamp] a globe post lamp (the user's picked drawing): a tall flared cast foot with a lip, a slim tapered round post, a two-step collar, a large globe, a low cap with a knob. [globelamp] y0: where its foot starts, 3 cm under the surface it stands on (0 on a slab whose top is .03) */const ir='#30373a';/* [globelamp] rf: the foot's radius on the ground; its top half as wide but never thinner than the post's foot, the lip 2 mm proud of it */const ft=Math.max(rf/2,.0135);CY(ft,rf,.075,8,ir,px,y0,pz);CY(ft+.002,ft+.002,.006,8,ir,px,y0+.075,pz);CY(.009,.013,.297,10,ir,px,y0+.081,pz);CY(.016,.01,.01,10,ir,px,y0+.378,pz);CY(.02,.02,.006,10,ir,px,y0+.388,pz);add(SPH(.04,16,12),lit?winLit:'#f6f5f0',px,y0+.432,pz,lit?emis:{});CY(.012,.019,.008,10,ir,px,y0+.469,pz);CY(.004,.008,.008,8,ir,px,y0+.477,pz);if(lit){const sp=new THREE.Sprite(glowMat);sp.position.set(px,y0+.43,pz);sp.scale.setScalar(.5);g.add(eyeGlow(sp))}}
     function landmark2(k,x,y,z,face,S=2){const g=new THREE.Group();g.userData.S=S;g.position.set(x,y,z);g.rotation.y=face;world.add(g);
       const add=(geo,c,px,py,pz,o,sh=true)=>{const m=new THREE.Mesh(geo,c&&c.isMaterial?c:mat(c,o));m.position.set(px,py,pz);m.castShadow=sh;m.receiveShadow=true;g.add(m);return m};
       const B=(w,h,d,c,px,py,pz,o,sh)=>add(new THREE.BoxGeometry(w,h,d),c,px,py+h/2,pz,o,sh);
@@ -5315,11 +5317,11 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
       const sign=(txt,bg,fg,w,h,px,py,pz,ry=0)=>{const c=document.createElement('canvas');c.width=256;c.height=Math.round(256*h/w);const t=c.getContext('2d');t.fillStyle=bg;t.fillRect(0,0,c.width,c.height);t.fillStyle=fg;let fs=Math.round(c.height*.6);t.font=`bold ${fs}px ${JF}`;while(fs>8&&t.measureText(txt).width>c.width*.9){fs--;t.font=`bold ${fs}px ${JF}`}/* shrink long text to fit the board */t.textAlign='center';t.textBaseline='middle';t.fillText(txt,c.width/2,c.height*.54);
         const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial(Object.assign({map:tx,roughness:.5},lit?{emissive:'#ffffff',emissiveMap:tx,emissiveIntensity:.6}:{})));m.position.set(px,py,pz);m.rotation.y=ry;g.add(m);return m};
       const tree=(px,pz,h=.5,col,py=0)=>{const tm=treeM(col||(T.season==='秋'?'#e08a3a':T.season==='春'?'#f38db3':'#5aa35a'),Math.abs(Math.round(px*97+pz*31)),h);if(tm){tm.position.set(px,py,pz);g.add(tm)}};
-      const lamp=(px,pz)=>{/* [parklamp] a globe post lamp (the user's picked drawing): a tall flared cast foot with a lip, a slim tapered round post, a two-step collar, a large globe, a low cap with a knob */const ir='#30373a';CY(.016,.032,.075,8,ir,px,0,pz);CY(.018,.018,.006,8,ir,px,.075,pz);CY(.009,.013,.297,10,ir,px,.081,pz);CY(.016,.01,.01,10,ir,px,.378,pz);CY(.02,.02,.006,10,ir,px,.388,pz);add(SPH(.04,16,12),lit?winLit:'#f6f5f0',px,.432,pz,lit?emis:{});CY(.012,.019,.008,10,ir,px,.469,pz);CY(.004,.008,.008,8,ir,px,.477,pz);if(lit){const sp=new THREE.Sprite(glowMat);sp.position.set(px,.43,pz);sp.scale.setScalar(.5);g.add(eyeGlow(sp))}};
+      const lamp=(px,pz,y0=0)=>globeLamp(add,CY,g,px,pz,y0);
       const grass=winter?'#eef2f6':GR[T.season],pave='#e3dccd',RND=rng(T.seed^k.length*7919);
       if(k==='park'){/* neighbourhood park, low-poly (after a reference sheet): a white kerb and a hedge of square clipped blocks all round with a gap at the front; a sign board on wooden posts beside the gap; a paved path of pale tiles to a paved square in the middle; sand play areas behind: a slide (red deck with railings on a green post, blue steps with red handrails, a yellow double chute) on the left, an A-frame swing set with a red and a blue seat on the right; sand at the front right; lawns with white flower boxes, globe lamps, wooden benches, round low-poly trees */
         const PC={lawnSp:'#a2dc4e',crownSp:'#ff7daf',fl1:'#d85f6c',fl2:'#fbe9e4',fl3:'#d54a52',sand:winter?'#f1eee6':'#f6c47a',hedge:'#5ea245',hedge2:'#559b40',hedge3:'#5a9f43',kerb:'#ecebe6',tile:'#ecdbd3',tileLn:'#dbc8c0',
-          red:'#cd4942',yel:'#f7b900',blu:'#2c5091',steel:'#c2cbde',chain:'#8d949c',seatR:'#f36554',seatB:'#407de4',lampC:'#666b7a',wood:'#966534',woodLeg:'#3f4655',
+          red:'#cd4942',yel:'#f7b900',blu:'#2c5091',steel:'#c2cbde',chain:'#8d949c',seatR:'#f36554',seatB:'#407de4',wood:'#966534',woodLeg:'#3f4655',
           box:'#fffff9',bush:'#5d993d',signB:'#fffdf7',signP:'#a98671',bark:'#835f4a',};
         PC.lawn=winter?'#eef2f6':T.season==='春'?PC.lawnSp:GR[T.season];PC.crown=T.season==='秋'?'#e39a3e':T.season==='春'?PC.crownSp:T.season==='夏'?'#5fb84e':'#6cbf58';
         const GL=.042,GS=.046,GP=.05;/* surface heights: lawn, sand, paving (each a few mm apart, never coplanar) */
@@ -5367,8 +5369,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
           for(let i=0;i<nx;i++)for(let j=0;j<nz;j++,q++){const px=x-(nx-1)*.029+i*.058,pz=z-(nz-1)*.029+j*.058;add(new THREE.IcosahedronGeometry(.02,0),[PC.fl1,PC.fl2,PC.fl3][(q+i)%3],px,GL+.076+.015,pz,{flatShading:true},false)}};
         fbox(-.685,.12,3,2);fbox(.18,.52,2,3)/* wholly on the lawn strip between the tiles and the sand */;fbox(.62,.28,3,2);if(!winter)g.add(hedgeR(fb,[PC.bush]));
         /* globe lamps */
-        const glamp=(x,z,y0=GL)=>{B(.06,.045,.06,PC.lampC,x,y0-.004,z);add(new THREE.CylinderGeometry(.012,.015,.335,12),PC.lampC,x,y0+.04+.1675,z,{flatShading:false});/* a round post, its top (.375) 19 mm inside the globe */const b=add(new THREE.IcosahedronGeometry(.046,2),lit?winLit:'#fafafa',x,y0+.36+.042,z,lit?Object.assign({flatShading:true},emis):{flatShading:true,emissive:'#ffffff',emissiveIntensity:.4},false);if(lit){const sp=new THREE.Sprite(glowMat);sp.position.set(x,y0+.4,z);sp.scale.setScalar(.5);g.add(eyeGlow(sp))}};
-        glamp(-.7,-.06);glamp(-.02,.24,GP);glamp(.74,.14);
+        /* [globelamp] the town's shared globe lamp, two on the lawn and one on the paved square */lamp(-.7,-.06,GL-.03);lamp(-.02,.24,GP-.03);lamp(.74,.14,GL-.03);
         /* wooden benches: slatted seat and back on dark legs */
         const bench=(x,z,ry,y0)=>{const bg=benchG(g,x,y0,z,ry);const pt=(w,h,d,c,px,py,pz)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(px,py+h/2,pz);m.castShadow=true;m.receiveShadow=true;bg.add(m)};
           [-1,1].forEach(e=>{pt(.016,.06,.05,PC.woodLeg,e*.095,0,.002);pt(.014,.07,.012,PC.wood,e*.095,.072,-.044)});
@@ -7565,8 +7566,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
           [-1,1].forEach(e=>{const cv=new THREE.Mesh(new THREE.BoxGeometry(.12,.008,.17),mat(blu));cv.position.set(e*.062,.07,0);cv.rotation.z=e*.35;cv.castShadow=true;bk.add(cv);for(let q=0;q<3;q++){const pg=new THREE.Mesh(new THREE.BoxGeometry(.11-q*.006,.006,.16),mat('#ffffff',E('#ffffff',.5)));pg.position.set(e*(.058-q*.003),.079+q*.007,0);pg.rotation.z=e*(.35-q*.08);pg.receiveShadow=true;bk.add(pg)}});
           const sp=new THREE.Mesh(new THREE.BoxGeometry(.02,.03,.17),mat(blu));sp.position.y=.058;bk.add(sp)}
         /* benches, globe lamps, the sign stand */
-        const glamp=(x,z)=>{B(.04,.03,.04,'#646a73',x,.045,z,{},false);add(new THREE.CylinderGeometry(.009,.011,.335,12),'#6a7079',x,.073+.1675,z,{flatShading:false});add(new THREE.IcosahedronGeometry(.036,1),lit?winLit:'#ffffff',x,.43,z,lit?Object.assign({flatShading:true},emis):{flatShading:true,emissive:'#ffffff',emissiveIntensity:.6},false);if(lit){const sp=new THREE.Sprite(glowMat);sp.position.set(x,.43,z);sp.scale.setScalar(.5);g.add(eyeGlow(sp))}};
-        glamp(.26,.5);
+        /* [globelamp] the town's shared globe lamp on the forecourt's paving (top .047) */lamp(.26,.5,.017);
         B(.15,.03,.06,'#5b616c',-.6,.04,.86);B(.14,.17,.014,blu,-.6,.068,.86,{},false);board(.13,.16,-.6,.155,.8705,true);
         /* round low-poly trees: two beside the building, two at the front corners of the forecourt */
         const crown=T.season==='秋'?'#e39a3e':T.season==='春'?'#f39fbe':T.season==='夏'?'#5fb84e':'#6cbf58';
@@ -7994,8 +7994,6 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
           const ltreeAt=(px,pz,py,h)=>{const tm=treeM(crown,hash('ha'+px+pz)%997,h);if(tm){tm.position.set(px,py,pz);g.add(tm)}};
           const bench=(px,pz,ry,py=.02)=>{const b=benchG(g,px,py,pz,ry);const M=(w,h,d,c,x2,y2,z2)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x2,y2+h/2,z2);m.castShadow=true;m.receiveShadow=true;b.add(m)};
             M(.2,.014,.055,'#c58f55',0,.035,0);[-1,1].forEach(e=>M(.012,.035,.045,'#4b5057',e*.08,0,0))};
-          const glamp=(px,pz,py=.02)=>{CY(.016,.018,.012,8,'#24272d',px,py,pz);CY(.008,.01,.355,12,'#24272d',px,py+.012,pz);add(new THREE.SphereGeometry(.03,14,10),lit?winLit:'#f6f6f3',px,py+.38,pz,lit?emis:{flatShading:false},false);
-            if(lit){const sp=new THREE.Sprite(glowMat);sp.position.set(px,py+.38,pz);sp.scale.setScalar(.4);g.add(eyeGlow(sp))}};
           const fountain=(fx,fz,R=.14)=>{[[0,R],[0,-R],[R,0],[-R,0]].forEach(([a,b])=>B(a?.03:2*R+.03,.06,a?2*R+.03:.03,'#e2dfd8',fx+a,.02,fz+b));
             B(2*R-.03,.037,2*R-.03,winter?'#b4d8ec'/* [winterfountain] ice in winter (glossy: no snow on it) */:lit?'#3d6a86':'#7fc4e6',fx,.02,fz,{roughness:.1},false);B(.05,.05,.05,'#e2dfd8',fx,.02,fz);/* still water (<.12): no snow on it */
             if(!winter){/* [winterfountain] the jet is off in winter */const jm=new THREE.MeshStandardMaterial({color:'#e6f6ff',transparent:true,opacity:.6,roughness:.1}),jt=new THREE.Mesh(new THREE.ConeGeometry(.02,.15,10,1,true),jm);jt.position.set(fx,.145,fz);g.add(jt);jt.userData.jet=1;
@@ -8056,7 +8054,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
           {const L1=DX0-.03,fx=-.6;fountain(fx,.3,.14);
             ptree(-.84,-.095);ptree(-.84,.7);
             planterHedge(-.92,-.56,.9);planterHedge(-.935,Math.min(DX0-.04,EX-(CW+.04)/2-.012),Z1+.08,.09,true);
-            bench(fx,.6,Math.PI);bench(-.58,-.08,0);glamp(L1-.02,.36);glamp(L1-.02,.78);glamp(-.93,.32);glamp(.983,.62)/* [walkmat] past the car park's kerb */}
+            bench(fx,.6,Math.PI);bench(-.58,-.08,0);[[L1-.02,.36],[L1-.02,.78],[-.93,.32],[.983,.62,.015]/* [walkmat] past the car park's kerb: a slim foot (r .015) on the strip between the kerb (.964) and the plot's edge (1.0), 4 mm and 2 mm clear */].forEach(([px,pz,rf])=>globeLamp(add,CY,g,px,pz,-.01,rf))/* [globelamp] the town's shared globe lamp, its foot 3 cm under the forecourt's surface (.02) */}
           path('#e3dfd6',.5)}
         else{/* hospital (after the reference): a five-storey ward tower — a solid white stair core with small windows and the green cross beside floors of pale-blue glass between deep white floor slabs — a helipad with corner lights and a windsock on the roof, a deep flat entrance canopy on square columns, a two-storey glass outpatient wing with white fins under its 病院 sign, a paved forecourt with hedges, flower beds, benches, lamps and trees, the entrance's walk straight from the street's pavement, a car park with its own way in, an ambulance lane, a sign pillar by the walk */
           const CYL=(rt,rb,h,c,px,py,pz)=>add(new THREE.CylinderGeometry(rt,rb,h,10),c,px,py+h/2,pz),gl2=(px,py,pz,s)=>{const sp=new THREE.Sprite(glowMat);sp.position.set(px,py,pz);sp.scale.setScalar(s);g.add(eyeGlow(sp))},pl2=(px,pz,s)=>{const m=new THREE.Mesh(poolG,poolM);m.position.set(px,.045,pz);m.scale.set(s,1,s);m.renderOrder=2;g.add(m)};

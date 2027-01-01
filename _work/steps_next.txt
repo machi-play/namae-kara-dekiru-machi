@@ -141,3 +141,4 @@ swingcard swinghigh/fix_swingcard.py
 stagemic stagemic/fix_stagemic.py
 fieldtrim sunflower/fix_fieldtrim.py --variant 2
 globelamp globelamp/fix_globelamp.py --hall
+stagekeys stagekeys/fix_stagekeys.py
