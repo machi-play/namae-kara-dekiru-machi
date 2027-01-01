@@ -6,7 +6,7 @@ all drawn with the town's flat-shaded materials, so every facet shows: the body 
 
 --variant 1  smooth light only: the same shapes and the same triangle count, shaded smooth (the facets go, the outlines stay slightly angular)
 --variant 2  round: smooth, and the outlines rounder too (12-sided body and coat, 10-sided legs, 8-sided arms); the head gets a lighter ball
-             (20x12, it no longer needs the facets hidden by sheer count), so a person takes fewer triangles than now
+             (20x12: shaded smooth, it no longer needs 720 triangles to hide its facets), so a person takes fewer triangles than now
 --variant 3  round with shoes: variant 2, and each standing person's leg ends in a rounded shoe pointing forward (one geometry with the leg: no new mesh)
 
 In every variant a part's geometry is made once and shared by everyone of the same size (street walkers, whose size varies, share unit parts and take
@@ -18,26 +18,26 @@ usage: fix_peoplelook.py [--variant N] --src IN --check  |  fix_peoplelook.py [-
 import argparse, os, sys
 MAIN = '/home/user/name-town'
 T = '/* [peoplelook] */'
-# per variant: body/coat capsule (cap, radial), head (w, h), limb sides, arm capsule (cap, radial), small balls (w, h), orchard visitor (leg, body, arm sides)
-SEG = {1: dict(bc=3, br=8, hw=24, hh=16, lr=6, ac=2, ar=6, sr=8, vl=5, vb=6, va=5),
-       2: dict(bc=4, br=12, hw=20, hh=12, lr=10, ac=3, ar=8, sr=10, vl=8, vb=10, va=7),
-       3: dict(bc=4, br=12, hw=20, hh=12, lr=10, ac=3, ar=8, sr=10, vl=8, vb=10, va=7)}
+# per variant: body and coat capsule (radial; the coat's cap segments), head (w, h), leg sides, arm sides, orchard visitor (leg, body, arm sides)
+SEG = {1: dict(br=8, cc=3, hw=24, hh=16, lr=6, ar=6, vl=5, vb=6, va=5),
+       2: dict(br=12, cc=2, hw=20, hh=12, lr=10, ar=8, vl=8, vb=10, va=7),
+       3: dict(br=12, cc=2, hw=20, hh=11, lr=10, ar=8, vl=8, vb=10, va=7)}
 
 def helper(v):
     s = SEG[v]
     leg = 'new THREE.CylinderGeometry(.011*s,.012*s,.05*s,%d)' % s['lr']
     if v == 3:  # the shoe: a low dome with a sole, on the ground under the leg, its toe forward (+z)
-        leg = ('BGU.mergeGeometries([%s,new THREE.SphereGeometry(1,10,4,0,Math.PI*2,0,Math.PI/2).scale(.0125*s,.012*s,.018*s).translate(0,-.025*s,.006*s),'
-               'new THREE.CircleGeometry(1,10).rotateX(Math.PI/2).scale(.0125*s,1,.018*s).translate(0,-.025*s,.006*s)])' % leg)
+        leg = ('BGU.mergeGeometries([%s,new THREE.SphereGeometry(1,8,3,0,Math.PI*2,0,Math.PI/2).scale(.0125*s,.012*s,.018*s).translate(0,-.025*s,.006*s),'
+               'new THREE.CircleGeometry(1,8).rotateX(Math.PI/2).scale(.0125*s,1,.018*s).translate(0,-.025*s,.006*s)])' % leg)
     what = {1: 'the same shapes as before', 2: 'rounder in outline too (more sides), the head a lighter ball',
             3: 'rounder in outline too (more sides), the head a lighter ball, and a standing leg ends in a rounded shoe, its toe forward (+z)'}[v]
     return ("\n  /* [peoplelook] the town's people are shaded smooth, so no facet shows on them (pM: a colour's smooth material, one for all who wear it); %s.\n"
             "     A part is made once and shared by everyone of its size (pG: the geometry kept under a name; pBody, pCoat, pHead, pLeg, pArm at scale s) */\n"
             "  const PGC=new Map(),pG=(k,f)=>{let g=PGC.get(k);if(!g){g=f();PGC.set(k,g)}return g},pM=c=>mat(c,{flatShading:false}),\n"
-            "    pBody=s=>pG('b'+s,()=>new THREE.CapsuleGeometry(.033*s,.045*s,%d,%d)),pCoat=s=>pG('c'+s,()=>new THREE.CapsuleGeometry(.036*s,.06*s,%d,%d)),\n"
+            "    pBody=s=>pG('b'+s,()=>new THREE.CapsuleGeometry(.033*s,.045*s,3,%d)),pCoat=s=>pG('c'+s,()=>new THREE.CapsuleGeometry(.036*s,.06*s,%d,%d)),\n"
             "    pHead=s=>pG('h'+s,()=>new THREE.SphereGeometry(.032*s,%d,%d)),pLeg=s=>pG('l'+s,()=>%s),\n"
-            "    pArm=s=>pG('a'+s,()=>new THREE.CapsuleGeometry(.009*s,.034*s,%d,%d));"
-            % (what, s['bc'], s['br'], s['bc'], s['br'], s['hw'], s['hh'], leg, s['ac'], s['ar']))
+            "    pArm=s=>pG('a'+s,()=>new THREE.CapsuleGeometry(.009*s,.034*s,2,%d));"
+            % (what, s['br'], s['cc'], s['br'], s['hw'], s['hh'], leg, s['ar']))
 
 LG = "lg=mat(mix(col,'#2b2e36',.55))"
 LGN = "lg=pM(mix(col,'#2b2e36',.55))"
@@ -58,7 +58,7 @@ def edits(v):
     E.append(("const j=J(e*.011,.052,0);M(new THREE.CylinderGeometry(.008,.009,.052,5),'#4a4540',0,-.026,0,j);return j});\n            M(new THREE.CylinderGeometry(.019,.024,.066,6),col,0,.081,0);const hd=J(0,.114,0);\n            M(ico(.022,1),'#f1c9a5',0,.023,0,hd);",
               [("new THREE.CylinderGeometry(.008,.009,.052,5)", "pG('vl',()=>new THREE.CylinderGeometry(.008,.009,.052,%d))" % s['vl']),
                ("new THREE.CylinderGeometry(.019,.024,.066,6)", "pG('vb',()=>new THREE.CylinderGeometry(.019,.024,.066,%d))" % s['vb']),
-               ("ico(.022,1)", "pG('vh',()=>%s)" % ("ico(.022,1)" if v == 1 else "new THREE.SphereGeometry(.022,14,10)"))]))
+               ("ico(.022,1)", "pG('vh',()=>%s)" % ("ico(.022,1)" if v == 1 else "new THREE.SphereGeometry(.022,12,8)"))]))
     E.append(("const m=M(new THREE.CylinderGeometry(.005,.0065,1.04,5).translate(0,.5,0),col,0,0,0,j),e=i*2-1;",
               [("new THREE.CylinderGeometry(.005,.0065,1.04,5).translate(0,.5,0)", "pG('va',()=>new THREE.CylinderGeometry(.005,.0065,1.04,%d).translate(0,.5,0))" % s['va'])]))
     # a figure seated sideways (boats, rides): thighs and shins of its own lengths
@@ -71,7 +71,7 @@ def edits(v):
     E.append(("p.userData.person=1;o.add(p);const " + LG + ",LG=[-1,1].map(e=>{const h=new THREE.Group();h.position.set(e*.014*sc,.028+.05*sc,0);\n          const l=new THREE.Mesh(" + LEG + ",lg);l.position.y=-.025*sc;l.castShadow=true;h.add(l);p.add(h);return h});\n        const b=new THREE.Mesh(" + BODY + ");b.position.y=.028+.085*sc;const hd=new THREE.Mesh(" + HEAD + ");", STD))
     # a seated figure's legs (thigh, shin, shoe) and the figure
     E.append(("th=new THREE.Mesh(new THREE.CapsuleGeometry(r,kz,3,8).rotateX(Math.PI/2),m),\n            sh=new THREE.Mesh(new THREE.CylinderGeometry(r,.011*sc,L,6),m),ft=new THREE.Mesh(new THREE.SphereGeometry(1,12,6,0,Math.PI*2,0,Math.PI/2).scale(.0125*sc,.012*sc,.02*sc),m);",
-              [("new THREE.CapsuleGeometry(r,kz,3,8).rotateX(Math.PI/2)", "pG('kt'+sc,()=>new THREE.CapsuleGeometry(r,kz,3,%d).rotateX(Math.PI/2))" % s['ar']),
+              [("new THREE.CapsuleGeometry(r,kz,3,8).rotateX(Math.PI/2)", "pG('kt'+sc,()=>new THREE.CapsuleGeometry(r,kz,3,8).rotateX(Math.PI/2))"),
                ("new THREE.CylinderGeometry(r,.011*sc,L,6)", "pG('ks'+sc+'|'+L,()=>new THREE.CylinderGeometry(r,.011*sc,L,%d))" % s['lr']),
                ("new THREE.SphereGeometry(1,12,6,0,Math.PI*2,0,Math.PI/2).scale(.0125*sc,.012*sc,.02*sc)", "pG('kf'+sc,()=>new THREE.SphereGeometry(1,12,6,0,Math.PI*2,0,Math.PI/2).scale(.0125*sc,.012*sc,.02*sc))")]))
     E.append(("p.userData.sit=1;p.position.set(px,py,pz);p.rotation.y=ry;const " + LG + ";\n        [-1,1].forEach(e=>p.add(...sitLeg(lg,e,sc,py-fy)));\n        const b=new THREE.Mesh(" + BODY + ");b.position.set(0,.062*sc,-.004*sc);const h=new THREE.Mesh(" + HEAD + ");", STD[:3]))
@@ -94,7 +94,7 @@ def edits(v):
                ("part(SPH(.032*sc,10,8),mat('#f1c9a5'),0,.17*sc);", "U(pHead(1),pM('#f1c9a5'),.17*sc);")]))
     E.append(("if(o.coat){part(new THREE.CapsuleGeometry(.036*sc,.06*sc,3,8),cm,0,.078*sc);part(new THREE.TorusGeometry(.021*sc,.008*sc,5,12).rotateX(Math.PI/2),mat(o.coat),0,.137*sc)}\n            if(o.hat){part(new THREE.CylinderGeometry(.046*sc,.046*sc,.005*sc,14),mat('#e9d6a0'),0,.188*sc);part(new THREE.CylinderGeometry(.026*sc,.03*sc,.026*sc,12),mat('#e9d6a0'),0,.2*sc);part(new THREE.CylinderGeometry(.0305*sc,.0305*sc,.006*sc,12),mat('#c8553d'),0,.193*sc)}",
               [("part(new THREE.CapsuleGeometry(.036*sc,.06*sc,3,8),cm,0,.078*sc);", "U(pCoat(1),cm,.078*sc);"),
-               ("part(new THREE.TorusGeometry(.021*sc,.008*sc,5,12).rotateX(Math.PI/2),mat(o.coat),0,.137*sc)", "U(pG('sf',()=>new THREE.TorusGeometry(.021,.008,%d,%d).rotateX(Math.PI/2)),pM(o.coat),.137*sc)" % ((5, 12) if v == 1 else (6, 14))),
+               ("part(new THREE.TorusGeometry(.021*sc,.008*sc,5,12).rotateX(Math.PI/2),mat(o.coat),0,.137*sc)", "U(pG('sf',()=>new THREE.TorusGeometry(.021,.008,5,12).rotateX(Math.PI/2)),pM(o.coat),.137*sc)"),
                ("part(new THREE.CylinderGeometry(.046*sc,.046*sc,.005*sc,14),mat('#e9d6a0'),0,.188*sc);", "U(pG('hb',()=>new THREE.CylinderGeometry(.046,.046,.005,14)),pM('#e9d6a0'),.188*sc);"),
                ("part(new THREE.CylinderGeometry(.026*sc,.03*sc,.026*sc,12),mat('#e9d6a0'),0,.2*sc);", "U(pG('hc',()=>new THREE.CylinderGeometry(.026,.03,.026,12)),pM('#e9d6a0'),.2*sc);"),
                ("part(new THREE.CylinderGeometry(.0305*sc,.0305*sc,.006*sc,12),mat('#c8553d'),0,.193*sc)", "U(pG('hr',()=>new THREE.CylinderGeometry(.0305,.0305,.006,12)),pM('#c8553d'),.193*sc)")]))

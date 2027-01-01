@@ -13,9 +13,9 @@ What changes, and nothing else:
     22/7/2.5/8.5 s (variant 1) or 20/8/2/10 s (variant 2).
 The motion stays a sine (still at the top, fastest at the bottom), the legs go out and the body leans back on the way forward and tuck on the way
 back as before (that pose already follows the swing). The seat, chains and child turn as one stiff piece about the pivot under the top bar, so they
-stay as far from the bar and the frame's legs as at rest; nothing of them comes further than 21 cm... see the numbers in the report: the front rail
-stands 2.3 m ahead of the pivot and the back fence 2.1 m behind it, further than the 2.1 m the lowest point of the child is from the pivot only when
-the swing is level, which it never is (at 50 degrees it reaches 1.7 m forward and 1.6 m back).
+stay as far from the bar (1.09 m) and the frame's legs (57 cm) as at rest. Measured on the built town over a whole round (now / 1 / 2):
+furthest forward of the pivot 1.24 / 1.46 / 1.69 m, leaving 1.03 / 0.89 / 0.79 m to the front rail (2.3 m ahead); furthest back 1.07 / 1.33 / 1.61 m,
+leaving 0.97 / 0.71 / 0.43 m to the back fence (2.1 m behind); lowest point 16 cm over the ground in all three.
 Untouched: the empty seat beside it (still), the tap's push (up to 1.2 rad on any seat, as before), the landmark park's own swing set
 (its empty seat rocks 0.35 rad, 20 degrees), the children's hours (by day, not at night, not while it snows), every random draw.
 Each anchor must be found exactly once, or the script stops and names it.
