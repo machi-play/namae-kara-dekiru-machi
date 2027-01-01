@@ -12,16 +12,16 @@ A = "LMAT['p'+a+k]=new THREE.MeshStandardMaterial({color:'#2b2e33',emissive:k===
 A2 = "['r','g'].forEach(k=>['i','j'].forEach(a=>{" + A
 B = "M3(phG,bodyM,0,0,0,ph);[['r',.021],['g',-.021]].forEach(([k,yy])=>M3(lampG,LMAT['p'+pa+k],0,yy,.015,ph));return ph},"
 C = "LMAT['p'+a+'g'].emissiveIntensity=on?1.1:0;LMAT['p'+a+'r'].emissiveIntensity=PS[a]==='r'?1.1:0})"
-M = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'masks.json')))  # the four figures, traced from the owner's reference picture (48 x 48 bits each)
+M = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'masks.json')))  # the four figures, traced from the owner's reference picture (96 x 96 bits each, by trace_masks.py; the standing figures made left-right symmetric, the fine gaps at the arms and legs cut in)
 V = {1: dict(house='#c9cccd', visor='#17181b', fr=M['br'], fg=M['bg'], r=['#5e1c14', '#8f7460', '#e8432a', '#f7dba4'], g=['#274f55', '#7f9da0', '#8fdcea', '#ffffff']),
      2: dict(house='#c9cccd', visor='#17181b', fr=M['lr'], fg=M['lg'], r=['#121314', '#3a2a28', '#121314', '#f4623c'], g=['#121314', '#28362f', '#121314', '#86f0b8'])}
 D = "const phG=new THREE.BoxGeometry(.042,.088,.028),lampG=new THREE.BoxGeometry(.03,.034,.004),"
 D_NEW = "const phG=new THREE.BoxGeometry(.042,.088,.028),lampG=new THREE.BoxGeometry(.036,.037,.004)/* [peddetail] nearly square lamps, as the real ones */,"
 def tex(v):
-    return ("/* [peddetail] the lamps' faces, 144 x 148 px: per colour [unlit, lit, glow]; the glow is the lit face at .6 with black round it. The figures are 48 x 48 bit masks traced from the reference picture */"
+    return ("/* [peddetail] the lamps' faces, 144 x 148 px: per colour [unlit, lit, glow]; the glow is the lit face at .6 with black round it. The figures are 96 x 96 bit masks traced from the reference picture */"
             "LMAT.pfT=(()=>{const V=%s,"
-            "man=(x,bits,fg)=>{const s=atob(bits),c=document.createElement('canvas');c.width=c.height=48;const y=c.getContext('2d'),d=y.createImageData(48,48),C=new THREE.Color(fg);"
-            "for(let i=0;i<2304;i++)if(s.charCodeAt(i>>3)>>(7-(i&7))&1){d.data[i*4]=C.r*255;d.data[i*4+1]=C.g*255;d.data[i*4+2]=C.b*255;d.data[i*4+3]=255}y.putImageData(d,0,0);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(c,13,13,118,122)},"
+            "man=(x,bits,fg)=>{const s=atob(bits),c=document.createElement('canvas');c.width=c.height=96;const y=c.getContext('2d'),d=y.createImageData(96,96),C=new THREE.Color(fg);"
+            "for(let i=0;i<9216;i++)if(s.charCodeAt(i>>3)>>(7-(i&7))&1){d.data[i*4]=C.r*255;d.data[i*4+1]=C.g*255;d.data[i*4+2]=C.b*255;d.data[i*4+3]=255}y.putImageData(d,0,0);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(c,13,13,118,122)},"
             "mk=(bg,fg,bits,gl)=>{const c=document.createElement('canvas');c.width=144;c.height=148;const x=c.getContext('2d');x.fillStyle=gl?'#000000':V.visor;x.fillRect(0,0,144,148);if(gl)x.globalAlpha=.6;"
             "/* the lens inside the black hood's rim */x.fillStyle=bg;x.beginPath();x.roundRect(11,11,122,126,12);x.fill();man(x,bits,fg);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};"
             "return {r:[mk(V.r[0],V.r[1],V.fr),mk(V.r[2],V.r[3],V.fr),mk(V.r[2],V.r[3],V.fr,1)],g:[mk(V.g[0],V.g[1],V.fg),mk(V.g[2],V.g[3],V.fg),mk(V.g[2],V.g[3],V.fg,1)],house:V.house,visor:V.visor}})();"
