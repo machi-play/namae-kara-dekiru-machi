@@ -19,6 +19,17 @@ off (the apple leaves the tree as before and comes down in the hand), brings it 
 lets it go, and the arm comes back down to its side. Between picks it looks up into the tree for the next one. Each picked apple grows back
 5.5 s after it was taken. Tapping a picker still shows its card, which follows it.
 
+The third visitor of a plot, who in autumn carries a basket from one tree to the next and back, only looked round at each tree and walked on. Now it picks
+too (with the same reach): at each of its two trees one hand takes an apple on its side of the row, and every stop ends with a pick before it turns to go
+(one in each stay, two in a stay of 14.5 s or more). Where its hand reaches none, the tree gets one hanging there, as the pickers' side has (drawn from a
+stream of its own, rng(o.sd+n*31+8); no draw of the town's is added, removed or moved). A tree with nothing in its reach it does not walk to (it stays and
+picks at the other); with nothing at either it carries no basket. An apple belongs to the one figure that picks it (a.by), and a picker that has to change
+its place keeps out of the walker's stops and of the other pickers' places.
+
+The harvest basket on the ground of the plots without the stand was a solid block with five apples lying on its top; four of them lay low enough to count as
+flat on the ground in the town's making and were there from the start, while the fifth, higher, came down alone from the sky. It is a hollow basket now (a
+wall with an inside and a floor, as the hand basket), the apples in it, the top one above the rim, and one made thing: it comes down whole.
+
   --variant 1  つんでかごへ: one hand picks (the one with the nearest apple within reach), the other holds the basket; a pause of 2 to 3.5 s.
   --variant 2  ときどき持ちかえ: as 1, but now and then (about one pick in three) it passes the basket to the picking hand in front of it
                and picks with the other hand; pauses of 2.5 to 7.5 s, and during the longer ones it looks round further.
@@ -191,6 +202,10 @@ WX=WS.map(({c,n,X,x})=>{const [tx,tz,CL,id]=CLs[n],al=DW(c[0]-tx,c[1]-tz)[0],Q=r
 for(const d of [.025,.04,.01,.055]){if(x[HP].length)break;fruitOn(CL,[['p',al+HA*d,.108,-1]],FC,.016,tx,tz,Q,AP[n]);x=X()}RVT=r0;return x[HP].length&&[c,x[HP].map(PK.hold)]}).filter(Boolean),one=WX.length===1;
 if(PK){if(one)[A,B].forEach(S=>S.splice(0,2,WX[0][0][0],WX[0][0][1]));if(WX.length){PK.st(...WX[0][0]);PK.pose(0,0,0,0);PK.rest(HP)}else V.bk.visible=false}
 const [nx,nz]=DW(0,k%2?-.06:.06),len="""))
+# its way between the two trees swings in toward the row halfway; in autumn it keeps to the lane for longer at each end (the swing squared), so its head passes clear
+# of the apples it picks (.108 to .118 out from the row, up to .06 along from where it stands)
+WALK_PATH = ("at=f=>[A[0]+(B[0]-A[0])*f+nx*Math.sin(Math.PI*f),A[1]+(B[1]-A[1])*f+nz*Math.sin(Math.PI*f)]",
+             "sw=f=>Math.sin(Math.PI*f)**(PK?2:1),at=f=>[A[0]+(B[0]-A[0])*f+nx*sw(f),A[1]+(B[1]-A[1])*f+nz*sw(f)]")
 WALK_SWING = ("V.sh[0].rotation.x=-.6*th;if(!autumn)V.sh[1].rotation.x=.6*th;", "V.sh[HP].rotation.x=(HP?.6:-.6)*th;if(!autumn)V.sh[1].rotation.x=.6*th;")
 # the apples of a tree can be added to later (H), from another stream (Q), and a hanging one can be on the other side of the row (a slot's fourth entry -1)
 FRUIT1 = ("const fruitOn=(CL,SL,cols,r,tx,tz)=>{const U=new THREE.Vector3(),O=new THREE.Vector3(),H=[],V3=", "const fruitOn=(CL,SL,cols,r,tx,tz,Q=q,H=[])=>{const U=new THREE.Vector3(),O=new THREE.Vector3(),V3=")
@@ -240,7 +255,7 @@ def apply(t, v):
         sys.exit('anchor: the picker of [appletree]')
     j = t.index(OLD_PICK_TAIL) + len(OLD_PICK_TAIL)
     t = t[:i] + js(PICK % VARIANTS[v]) + t[j:]
-    for a, b in (WALK_PLAN, WALK_SWING, WALK_TIME, WALK_PICK):
+    for a, b in (WALK_PLAN, WALK_PATH, WALK_SWING, WALK_TIME, WALK_PICK):
         t = rep(t, a, b)
     return t
 
