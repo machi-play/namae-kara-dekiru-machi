@@ -181,13 +181,14 @@ WALK_PLAN = ("B=[N2[0]+dx,N2[1]+dz],[nx,nz]=DW(0,k%2?-.06:.06),len=",
              js("""
 B=[N2[0]+dx,N2[1]+dz],/* [pickarm] in autumn the walker picks too: at each of its two trees one hand (HP: the one that reaches an apple at more of them as they are; the basket is
  in the other, and the free arm is the one that swings) takes an apple on its own side of the row that no picker takes, and every stop ends with a pick. Where none
- is in reach from its place, the tree gets one there, hanging under the leaves as those on the pickers' side do (its draws from a stream of its own; part of the tree
+ is in reach from its place, the tree gets one there (a little to that hand's side), hanging under the leaves as those on the pickers' side do (its draws from a stream of its own; part of the tree
  for the town's making). A tree where it still reaches none it does not walk to: it stays at the other one; with none at either it carries no basket, a visitor
  strolling as in the other seasons. WX: its stops (the place, the apples) */
 WS=PK?[[A,ti],[B,ti^1]].map(([S,n])=>{const c=[S[0],S[1],ry,n],[tx,tz]=CLs[n],X=()=>{PK.st(...c);return PK.tg(a=>DW(a.p.x-tx,a.p.z-tz)[1]>0)};return {c,n,X,x:X()}}):[],
 HP=WS.filter(w=>w.x[1].length).length>WS.filter(w=>w.x[0].length).length?1:0,
+HA=Math.sign(DW(Math.cos(ry),-Math.sin(ry))[0])*(HP*2-1)/* that hand's side along the row */,
 WX=WS.map(({c,n,X,x})=>{const [tx,tz,CL,id]=CLs[n],al=DW(c[0]-tx,c[1]-tz)[0],Q=rng(o.sd+n*31+8),r0=RVT;RVT=id;
-for(const d of [.025,.04,.01,.055]){if(x[HP].length)break;fruitOn(CL,[['p',al+(HP?-d:d),.108,-1]],FC,.016,tx,tz,Q,AP[n]);x=X()}RVT=r0;return x[HP].length&&[c,x[HP].map(PK.hold)]}).filter(Boolean),one=WX.length===1;
+for(const d of [.025,.04,.01,.055]){if(x[HP].length)break;fruitOn(CL,[['p',al+HA*d,.108,-1]],FC,.016,tx,tz,Q,AP[n]);x=X()}RVT=r0;return x[HP].length&&[c,x[HP].map(PK.hold)]}).filter(Boolean),one=WX.length===1;
 if(PK){if(one)[A,B].forEach(S=>S.splice(0,2,WX[0][0][0],WX[0][0][1]));if(WX.length){PK.st(...WX[0][0]);PK.pose(0,0,0,0);PK.rest(HP)}else V.bk.visible=false}
 const [nx,nz]=DW(0,k%2?-.06:.06),len="""))
 WALK_SWING = ("V.sh[0].rotation.x=-.6*th;if(!autumn)V.sh[1].rotation.x=.6*th;", "V.sh[HP].rotation.x=(HP?.6:-.6)*th;if(!autumn)V.sh[1].rotation.x=.6*th;")
