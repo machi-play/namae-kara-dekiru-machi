@@ -6393,7 +6393,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
             const l1=SP.length(),l2=G1.distanceTo(SP),b1=Math.atan2(SP.y,SP.x),b2=Math.atan2(G1.y-SP.y,G1.x-SP.x);
             sk.userData.swing=th=>{hg.forEach(h=>{h.rotation.z=th});lg.position.set(LH*Math.sin(th),-LH*Math.cos(th),0);const tx=G1.x+lg.position.x,ty=G1.y+lg.position.y+LH,D=Math.hypot(tx,ty),a=Math.atan2(ty,tx)-Math.acos((l1*l1+D*D-l2*l2)/(2*l1*D));
               ag.rotation.z=Math.atan2(ty-l1*Math.sin(a),tx-l1*Math.cos(a))-(a-b1)-b2;ag.position.copy(SP).sub(SP.clone().applyEuler(ag.rotation));return a-b1};sk.userData.pull();
-            sk.userData.shumoku=1;sk.userData.ringer=rg;bg.userData.sk=sk}}
+            sk.userData.shumoku=1;sk.userData.ringer=rg;bg.userData.sk=sk;/* [monktap] */rg.userData.bellOf=bg}}
         /* Japanese black pines: a leaning trunk carrying flat cloud-pruned pads; in winter the pads stay pine green and the snow lies on them */
         /* in winter a thick rounded cap of snow (綿帽子) on each pad, the pad's green underside showing */
         const SNC='#f4f7fa',cap=([x,y,z,R])=>add(SPH(R,10,6).scale(1.04,.3,1.04),SNC,x,y+.21*R,z,{flatShading:true});const pineSnow=PD=>PD.forEach(cap);
@@ -10070,6 +10070,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       lamp:{t:'街灯',l:[]},
       bench:{t:'ベンチ',l:[]},
       person_swim:{t:'海水浴の人',l:['夏の浜で、海水浴を楽しんでいる人です。',['!dusk','泳いだり、砂で遊んだり、タオルの上でひと休みしたり、みんな思い思いにすごしています。'],['dusk','日がかたむいてきました。波打ちぎわで、もう少しだけ海をながめています。']]},
+      person_monk:{t:'鐘つきのお坊さん',l:['お寺の鐘をつく、お坊さんです。','太い綱を引いて、長い丸太で鐘をつきます。','鐘の音が、まちじゅうにゆっくりひびいていきます。']},
       person:{t:'まちの人',l:['この町でくらしている人です。','どこへ行くところなのでしょう。今日の晩ごはんは何でしょう。','あなたの名前からできた町で、もう、だれかの毎日がはじまっています。']},
       car_sedan:{t:'車',l:[]},
       car_hatchback:{t:'車',l:[]},
@@ -10275,7 +10276,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       {const q=C[Math.min(N-1,Math.max(0,ii))][Math.min(N-1,Math.max(0,jj))];if(Math.max(Math.abs(p.x),Math.abs(p.z))>N/2-.03&&p.y<(q.t==='sea'||q.t==='river'||q.pond?-.05:q.e*.3-.03))return 'earth'}
       /* a person (standing, or sitting), a car by its model; the train at the platform stays the station's */
       const up=[];if(o.isObject3D)for(let q=o;q&&q!==world;q=q.parent)up.push(q);
-      {const pp=up.find(q=>q.userData.person);if(pp){fol(pp);return pp.userData.swim?'person_swim':'person'}}
+      {const pp=up.find(q=>q.userData.person);if(pp){fol(pp);return pp.userData.swim?'person_swim':pp.userData.bellOf?/* [monktap] the monk has a card of his own */'person_monk':'person'}}
       if(up.length){const cr=up.find(q=>q.userData.rvCar),k=carKey(cr||o);if(k){if(cr)fol(cr);return k}}
       /* a signal at a crossroads; on a fireworks night the launch barge (台船) and the yakatabune on the water (they bob: the card follows) */
       if(up.some(q=>q.userData.signal))return 'signal';if(up.some(q=>q.userData.banner))return 'banners';
@@ -10762,6 +10763,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       if(k==='fireworks'){const b=rxShell();return b?{bb:rxFW(b)}:null}
       const i=f.i;if(!i)return null;const up=[];for(let q=i.object;q&&q!==world;q=q.parent)up.push(q);const top=up[up.length-1],lp=rxWL(i.point);
       const b=up.find(q=>q.userData.boat||q.userData.yakata||q.userData.barge);if(b){rxBoat(b);if(b.userData.yakata)rxLanterns(b);if(b.userData.barge&&night)rxShell();return {bb:b.userData.barge&&night?rxFW(b):rxBB([b])}}
+      /* [monktap] a tap on the bell's monk rings the bell */const mo=up.find(q=>q.userData.bellOf);if(mo){const bg=mo.userData.bellOf;rxBell(bg);return {bb:rxBB([bg,bg.userData.sk,mo])}}
       const A=up.find(q=>q.userData.sp);if(A&&rxAnimal(A))return {bb:rxBB([A])};
       const tr=up.find(q=>q.userData.train);if(tr){rxLamps(tr);return {bb:rxBB([tr])}}
       const car=up.find(q=>q.userData.rvCar);if(car||/^car_/.test(k)&&k!=='car_ambulance'){return null/* [nocartap] a car gets no tap reaction (later_list 484) */}
