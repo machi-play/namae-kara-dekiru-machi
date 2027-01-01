@@ -63,14 +63,14 @@ DOC = {
 PLATE = {
     '1': "if(tt.top){const [col,y1,y2]=tt.top,g=c.createLinearGradient(0,0,0,y2);g.addColorStop(0,`rgba(${col},1)`);g.addColorStop(y1/y2,`rgba(${col},.86)`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(0,0,W,y2)}",
     '2': "if(tt.oval){const [y,rx,ry,a]=tt.oval,g=c.createRadialGradient(0,0,0,0,0,1);[[0,a],[.5,a*.88],[.78,a*.36],[1,0]].forEach(([s,k])=>g.addColorStop(s,`rgba(255,255,255,${k})`));c.save();c.translate(W/2,y);c.scale(rx,ry);c.fillStyle=g;c.beginPath();c.arc(0,0,1,0,7);c.fill();c.restore()}",
-    '3': "if(tt.band){const [y0,y1,a]=tt.band,x=S6L.cardSide,p=()=>{c.beginPath();c.roundRect(x,y0,W-2*x,y1-y0,S6L.cardR)};c.save();p();c.clip();/* the shadow only below the band, not under its glass */c.restore();"
+    '3': "if(tt.band){const [y0,y1,a]=tt.band,x=S6L.cardSide,p=()=>{c.beginPath();c.roundRect(x,y0,W-2*x,y1-y0,S6L.cardR)};/* its shadow only outside it, not under its glass */"
          "c.save();c.beginPath();c.rect(0,0,W,c.canvas.height);c.roundRect(x,y0,W-2*x,y1-y0,S6L.cardR);c.clip('evenodd');c.shadowColor='rgba(40,90,140,.22)';c.shadowBlur=30;c.shadowOffsetY=10;c.fillStyle='#fff';p();c.fill();c.restore();"
          "c.fillStyle=`rgba(255,255,255,${a})`;p();c.fill();c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=3;p();c.stroke()}",
 }
 # the words (the name, whose town): the look's ink, or the title's own; its shadow / its stroke
 WORD = {
-    '1': "c.save();c.fillStyle=tt.ink||th.ink;if(tt.sh)[c.shadowColor,c.shadowBlur,c.shadowOffsetY]=tt.sh;c.fillText(s,x,y);c.restore()",
-    '2': "c.save();c.fillStyle=c.strokeStyle=th.ink;if(tt.sw){c.lineWidth=px*tt.sw;c.lineJoin='round';c.strokeText(s,x,y)}c.fillText(s,x,y);c.restore()",
+    '1': "(c,th,tt,s,x,y)=>{c.save();c.fillStyle=tt.ink||th.ink;if(tt.sh)[c.shadowColor,c.shadowBlur,c.shadowOffsetY]=tt.sh;c.fillText(s,x,y);c.restore()}",
+    '2': "(c,th,tt,s,x,y,px)=>{c.save();c.fillStyle=c.strokeStyle=th.ink;if(tt.sw){c.lineWidth=px*tt.sw;c.lineJoin='round';c.strokeText(s,x,y)}c.fillText(s,x,y);c.restore()}",
 }
 WORD['3'] = WORD['2']
 RULEINK = {'1': "tt.ink||th.ink", '2': "th.ink", '3': "th.ink"}
@@ -96,12 +96,13 @@ def patch(t, v):
             + "; who: 「〜のまち」 [size, its rules' height]; cloud: the clouds this much lower */\n" + A_TH)
     t = rep(t, A_SKYL, "const s6Sky=(c,W,H,T,th,I,ix,iy,iw,ih,cy)=>{const L=/* [sharetitle] */th.tt?{...S6L,cloudY:S6L.cloudY+th.tt.cloud}:S6L,fx=T.fx,")
     t = rep(t, A_CARD, "/* [sharetitle] what lies behind the title, over the sky's things; and the title's words */\n"
-            "const s6Plate=(c,W,tt)=>{" + PLATE[v] + "},\n  s6Word=(c,th,tt,s,x,y,px)=>{" + WORD[v] + "};\n" + A_CARD + "const tt=(S6TH[S.T.time]||S6TH.昼).tt||{};")
+            "const s6Plate=(c,W,tt)=>{" + PLATE[v] + "},\n  s6Word=" + WORD[v] + ";\n" + A_CARD + "const tt=(S6TH[S.T.time]||S6TH.昼).tt||{};")
     t = rep(t, A_SKY, A_SKY + "  s6Plate(c,W,tt);\n")
-    t = rep(t, A_NAME, "s6Word(c,th,tt,nt,W/2,L.nameY+nf*.36,nf);")
+    px = v != '1'   # the stroke goes by the words' size
+    t = rep(t, A_NAME, "s6Word(c,th,tt,nt,W/2,L.nameY+nf*.36%s);" % (',nf' if px else ''))
     t = rep(t, A_MARK, MARK[v])
-    t = rep(t, A_WHOF, "s6Fit(c,wt,900,/* [sharetitle] */tt.who?tt.who[0]:50,W-380)")
-    t = rep(t, A_WHO, "s6Word(c,th,tt,wt,W/2+3,L.whoY,c.measureText('ま').width-6);")
+    t = rep(t, A_WHOF, ("const wf=" if px else "") + "s6Fit(c,wt,900,/* [sharetitle] */tt.who?tt.who[0]:50,W-380)")
+    t = rep(t, A_WHO, "s6Word(c,th,tt,wt,W/2+3,L.whoY%s);" % (',wf' if px else ''))
     t = rep(t, A_RULE, "if(ll>24){const rh=tt.who?tt.who[1]:3;c.fillStyle=%s;c.fillRect(W/2-ww/2-26-ll,L.whoY-17-(rh-3),ll,rh);c.fillRect(W/2+ww/2+26,L.whoY-17-(rh-3),ll,rh)}" % RULEINK[v])
     return t
 
