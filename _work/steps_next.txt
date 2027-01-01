@@ -142,3 +142,5 @@ stagemic stagemic/fix_stagemic.py
 fieldtrim sunflower/fix_fieldtrim.py --variant 2
 globelamp globelamp/fix_globelamp.py --hall
 stagekeys stagekeys/fix_stagekeys.py
+parknight parknight/fix_parknight.py
+pathedge pathedge/fix_pathedge.py --variant 2

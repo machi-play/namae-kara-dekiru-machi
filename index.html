@@ -9169,7 +9169,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
           if(cuts(r,d[2]?d[1]-zr:d[0]-xr))SG.push({p:[d[0],d[1]],q:d[2]?[xr-d[2]*PL,d[1]]:[d[0],zr-d[3]*PL],k:'d',c:r,y0:topY(c)+.06})});
         APR.forEach(a=>{if(a.fp===undefined)return;const uc=(a.sp2[0]+a.sp2[1])/2,[x,z]=a.W(uc,a.vr+.5-PL),r=cOf(x,z),al=Math.abs(a.sf)<.5;if(!ok(r)||r.dir!==(al?'i':'j'))return;
           /* (one that meets the street within 6 cm of a cell's end joins the pavement there) */
-          const u=al?x-WX(r.i)-.5:z-WX(r.j)-.5,end=Math.abs(u)>.44,e=end?Math.sign(u)*.5-u:0;if(end||cuts(r,u))SG.push({p:al?[x+e,z]:[x,z+e],q:a.W(uc,a.fp),k:'l',c:r,lot:a})});
+          const u=al?x-WX(r.i)-.5:z-WX(r.j)-.5,end=Math.abs(u)>.44,e=end?Math.sign(u)*.5-u:0;if(end||cuts(r,u))SG.push({p:al?[x+e,z]:[x,z+e],q:a.W(uc,a.fp),k:'l',c:r,lot:a,/* [parknight] shut: nobody goes into a park at night */shut:night&&a.R.lm==='park'})});
         /* the pavement runs: a straight cell's two sides (split where a crossing leaves them), a junction's corners and its footways */
         L.all.forEach(c=>{if(!ok(c))return;const x0=WX(c.i)+.5,z0=WX(c.j)+.5,P=(a,b)=>[x0+a,z0+b];
           if(c.dir!=='x'){const al=c.dir==='i',us=[-.5,...(cut.get(c)||[]).sort((p,q)=>p-q),.5];[-1,1].forEach(s=>{for(let k=0;k+1<us.length;k++)SG.push({p:al?P(us[k],s*PL):P(s*PL,us[k]),q:al?P(us[k+1],s*PL):P(s*PL,us[k+1]),k:'p',o:al?[0,s]:[s,0],c})});return}
@@ -9358,7 +9358,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
         WS.filter(s=>s.k==='d').slice(0,3).forEach(h=>{const o=dress();const w=add(h,0,1,fig(CC[Math.floor(R()*CC.length)],.76+R()*.08,o),(.1275+R()*.0375)/1000);
           w.home=h;w.m='in';w.tin=R()*6000;w.g.visible=false;w.wide=o.hat||o.umb;});
         /* and a visitor on the way up each landmark's footpath (up to two) */
-        WS.filter(s=>s.k==='l').slice(0,2).forEach(l=>{const o=dress();const w=add(l,l.len*.3,1,fig(o.coat?CW[Math.floor(R()*CW.length)]:CC[Math.floor(R()*CC.length)],.76+R()*.08,o),(.1275+R()*.0375)/1000);w.wide=o.hat||o.umb;});
+        WS.filter(s=>s.k==='l').slice(0,2).forEach(l=>{const o=dress();const w=add(l,l.len*.3,1,fig(o.coat?CW[Math.floor(R()*CW.length)]:CC[Math.floor(R()*CC.length)],.76+R()*.08,o),(.1275+R()*.0375)/1000);w.wide=o.hat||o.umb;/* [parknight] (made with the same draws; where the footpath is shut it starts away, and comes back into the streets at a door or a corner as the others do) */if(l.shut){w.m='gone';w.g.visible=false;w.tin=0}});
         /* on a morning: three or four schoolchildren in a line, the first one leading */
         const SCH=[];if(T.time==='朝'){const ps=pv.filter(s=>s.len>.3);for(let tries=0;tries<30&&ps.length;tries++){const s=ps[Math.floor(R()*ps.length)],d=R()<.5?1:-1,n=3+Math.floor(R()*2);
           const us=Array.from({length:n},(_,k)=>(d>0?s.len-.02:.02)-d*k*.085);if(us.some(u=>u<0||u>s.len)||!us.every(u=>room(pos(s,u,[0,0,0]),.15)))continue;
@@ -9414,7 +9414,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
             /* never back over the crossing it came over (in the last 20 s), nor over a crossing to a kerb with no way on for it but a pavement that only ends (de): unless there is no other way; one with a hat or a parasol with no wide way on takes a narrow pavement rather than turn back */
             let o=o0.filter(s=>!(s===w.lxs&&w.lxc>0)&&(s.k!=='x'||(f=>f.e.some(e=>e!==s&&e.k!=='x'&&ok(e,f)&&!de(e,f)))(s.A===n?s.B:s.A)));if(!o.length)o=o0;if(!o.length&&w.wide)o=n.e.filter(s=>s!==w.s&&s.k==='p'&&!s.tw);if(!o.length)return null;
             const x=o.filter(s=>s.k==='x');
-            const p0=o.filter(s=>s.k!=='x'&&(s.k!=='l'||!w.home&&R()<.4)),
+            const p0=o.filter(s=>s.k!=='x'&&(s.k!=='l'||!w.home&&R()<.4&&!s.shut/* [parknight] (asked after the draw, so the draws are as they were) */)),
               /* (a pavement with two on it already is passed over if there is another) */busy=s=>P.filter(q=>q!==w&&q.s===s&&q.g.visible).length,p=p0.some(s=>busy(s)<2)?p0.filter(s=>busy(s)<2):p0;
             if(x.length&&(!p.length||R()<.5))return x[Math.floor(R()*x.length)];
             return p.length?p[Math.floor(R()*p.length)]:null},
