@@ -4,7 +4,7 @@ and alt text) and the large-picture card. The picture is a file beside the page 
 full address, as link cards need. Run after title.
 Usage: fix_og.py --src IN (--check | -o OUT)"""
 import argparse, os, sys
-U = 'https://yuta557.github.io/namae-kara-dekiru-machi/'
+U = 'https://machi-play.github.io/namae-kara-dekiru-machi/'
 N = '名前からできる、世界に一つのまち'
 D = '名前を入れるだけで、世界に一つのまちができるゲーム。漢字の意味によって、できるまちが変わります。'
 A = '<title>%s</title>\n' % N
