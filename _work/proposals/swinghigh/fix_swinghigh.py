@@ -14,7 +14,10 @@ pumping and sat still on it for a while. Now a tap on that swing (its seat, its 
   - the higher it is pushed the less the child leans back on the way forward (at 60 degrees the seat itself tips it back), so it never lies flat.
 With no push every angle and pose is exactly what fix_kidsplay2.py gives. A tap on the child still opens the person's card as before; it now also pushes.
 The cap is 60 degrees, not more, for the back fence: the child's tucked feet come within 20 cm of it there (measured; see the report).
-Untouched: the empty seat beside it (its tap push, up to 1.2 rad, as before), the landmark park's swing set, the children's hours (by day, not at
+At night no swing moves by itself: the landmark park's swing set (公園: one empty seat swinging 0.35 rad, 20 degrees, the other rocking 0.02 rad, at all
+hours until now) hangs still when the town's time is 夜 (dusk 夕方 and the morning stay as the day: the app's night flag is 夜 only). The 児童公園's swings
+already move only under the child, who is not there at night. A tap's push works at night as by day and dies down as before.
+Untouched: the empty seat beside it (its tap push, up to 1.2 rad, as before), the children's hours (by day, not at
 night, not while it snows), every random draw. No sound, no text.
 Each anchor must be found exactly once, or the script stops and names it.
 usage: fix_swinghigh.py --check --src IN  |  fix_swinghigh.py --src IN -o OUT   (OUT never under /home/user/name-town)"""
@@ -50,6 +53,9 @@ EDITS = [
     # a tap that lands on the ridden swing itself: on the child (its card opens as before, and the swing is pushed) or on the seat or a chain
     ("const b=up.find(q=>q.userData.boat||q.userData.yakata||q.userData.barge);",
      "/* [swinghigh] a tap on the swing a child rides, or on the child on it (whose card opens all the same), pushes that swing */{const ws=up.find(q=>q.userData.kick);if(ws){ws.userData.kick();if(k!=='person')return {bb:rxBB([ws])}}}\n      const b=up.find(q=>q.userData.boat||q.userData.yakata||q.userData.barge);"),
+    # the landmark park's swing set: its seats swing by themselves (one 0.35 rad, the other 0.02 rad); not at night
+    ("seat.position.y=-.38;seat.castShadow=true;sw.add(seat);anim.push(q?t=>{sw.rotation.x=Math.sin(t*.0022+1.9)*.35}:t=>{sw.rotation.x=Math.sin(t*.0022+.33)*.02})})}",
+     "seat.position.y=-.38;seat.castShadow=true;sw.add(seat);/* [swinghigh] at night the seats hang still (nobody is in the park then); a tap's push still swings one */if(!night)anim.push(q?t=>{sw.rotation.x=Math.sin(t*.0022+1.9)*.35}:t=>{sw.rotation.x=Math.sin(t*.0022+.33)*.02})})}"),
 ]
 def apply(t):
     if '[swinghigh]' in t:
