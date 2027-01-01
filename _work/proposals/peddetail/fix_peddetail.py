@@ -16,7 +16,7 @@ M = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mas
 V = {1: dict(house='#c9cccd', visor='#17181b', fr=M['br'], fg=M['bg'], r=['#5e1c14', '#8f7460', '#e8432a', '#f7dba4'], g=['#274f55', '#7f9da0', '#8fdcea', '#ffffff']),
      2: dict(house='#c9cccd', visor='#17181b', fr=M['lr'], fg=M['lg'], r=['#121314', '#3a2a28', '#121314', '#f4623c'], g=['#121314', '#28362f', '#121314', '#86f0b8'])}
 D = "const phG=new THREE.BoxGeometry(.042,.088,.028),lampG=new THREE.BoxGeometry(.03,.034,.004),"
-D_NEW = "const phG=new THREE.BoxGeometry(.042,.088,.028),lampG=new THREE.BoxGeometry(.036,.037,.004)/* [peddetail] nearly square lamps, as the real ones */,"
+D_NEW = "const phG=new THREE.BoxGeometry(.042,.088,.028),lampG=new THREE.PlaneGeometry(.036,.037)/* [peddetail] nearly square lamps, as the real ones: the face is a plane on the front of a black hood box, so the figure shows on the front only (never squeezed along the box's sides) */,hoodBG=new THREE.BoxGeometry(.036,.037,.004),"
 def tex(v):
     return ("/* [peddetail] the lamps' faces, 144 x 148 px: per colour [unlit, lit, glow]; the glow is the lit face at .6 with black round it. The figures are 96 x 96 bit masks traced from the reference picture */"
             "LMAT.pfT=(()=>{const V=%s,"
@@ -27,7 +27,7 @@ def tex(v):
             "return {r:[mk(V.r[0],V.r[1],V.fr),mk(V.r[2],V.r[3],V.fr),mk(V.r[2],V.r[3],V.fr,1)],g:[mk(V.g[0],V.g[1],V.fg),mk(V.g[2],V.g[3],V.fg),mk(V.g[2],V.g[3],V.fg,1)],house:V.house,visor:V.visor}})();"
             ) % json.dumps(v)
 A_NEW = "LMAT['p'+a+k]=new THREE.MeshStandardMaterial({color:'#ffffff',map:LMAT.pfT[k][0],emissive:'#ffffff',emissiveMap:LMAT.pfT[k][2],emissiveIntensity:0,roughness:.4})}));"
-B_NEW = ("M3(phG,phM,0,0,0,ph);[['r',.021],['g',-.021]].forEach(([k,yy])=>{M3(lampG,LMAT['p'+pa+k],0,yy,.015,ph);"
+B_NEW = ("M3(phG,phM,0,0,0,ph);[['r',.021],['g',-.021]].forEach(([k,yy])=>{M3(hoodBG,visM,0,yy,.015,ph);M3(lampG,LMAT['p'+pa+k],0,yy,.0173,ph);"
          "/* [peddetail] the black visor over each lamp, out 9 mm from the face */M3(visG,visM,0,yy+.0202,.0185,ph)});return ph},"
          "/* [peddetail] the head's own housing colour */phM=mat(LMAT.pfT.house,{roughness:.6}),visM=mat(LMAT.pfT.visor,{roughness:.6}),visG=new THREE.BoxGeometry(.038,.003,.009),")
 C_NEW = ("{const G=LMAT['p'+a+'g'],Rd=LMAT['p'+a+'r'],ro=PS[a]==='r';G.emissiveIntensity=on?1.1:0;Rd.emissiveIntensity=ro?1.1:0;"
