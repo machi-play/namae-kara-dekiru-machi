@@ -116,3 +116,4 @@ tournull tournull/fix_tournull.py
 shopmat shopmat/fix_shopmat.py --variant 1
 stationstair stationstair/fix_stationstair.py
 introspin introspin/fix_introspin.py
+balconynarrow balconynarrow/fix_balconynarrow.py --variant 2
