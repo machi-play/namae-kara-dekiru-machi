@@ -9,7 +9,12 @@ place; it starts 3 cm under the surface it stands on, exactly as the shared lamp
 before .490 / .498; library .502, before .466. Light as before at each place: the globe's emissive material and one
 additive glow sprite per lamp, no real light. No random draw is touched. Both private builders and the park's
 now-unused lamp colour are removed.
-Usage: fix_globelamp.py --src IN (--check | -o OUT)"""
+ --hall  the city hall's four lamps too (a small round foot, a slim post, a smooth bare globe r .03, top .43): they
+         are built in the other landmark function, so the lamp's body moves out into one function (globeLamp) that
+         both call. Same x/z; foot 3 cm under the forecourt's surface (.02); top .475; glow sprite .5 as the shared
+         lamp's (was .4). The lamp at x .983 stands on a strip only .036 wide between the car park's kerb (.964) and
+         the plot's edge: the flared foot (r .028 at the surface) reaches 9 mm into that kerb and 1 cm past the edge.
+Usage: fix_globelamp.py --src IN [--hall] (--check | -o OUT)"""
 import argparse, os, sys
 R = [
  # the shared lamp: every height measured from y0
@@ -29,13 +34,28 @@ R = [
   "        glamp(.26,.5);",
   "        /* [globelamp] the town's shared globe lamp on the forecourt's paving (top .047) */lamp(.26,.5,.017);"),
 ]
+HEAD = "const lamp=(px,pz,y0=0)=>{"
+H_LM2 = "    function landmark2(k,x,y,z,face,S=2){"
+H_DEF = ("          const glamp=(px,pz,py=.02)=>{CY(.016,.018,.012,8,'#24272d',px,py,pz);CY(.008,.01,.355,12,'#24272d',px,py+.012,pz);add(new THREE.SphereGeometry(.03,14,10),lit?winLit:'#f6f6f3',px,py+.38,pz,lit?emis:{flatShading:false},false);\n"
+         "            if(lit){const sp=new THREE.Sprite(glowMat);sp.position.set(px,py+.38,pz);sp.scale.setScalar(.4);g.add(eyeGlow(sp))}};\n")
+H_USE = "glamp(L1-.02,.36);glamp(L1-.02,.78);glamp(-.93,.32);glamp(.983,.62)/* [walkmat] past the car park's kerb */}"
+H_NEW = "[[L1-.02,.36],[L1-.02,.78],[-.93,.32],[.983,.62]/* [walkmat] past the car park's kerb */].forEach(([px,pz])=>globeLamp(add,CY,g,px,pz,-.01))/* [globelamp] the town's shared globe lamp, its foot 3 cm under the forecourt's surface (.02) */}"
+def hall(t):
+    # the shared lamp's body becomes a function both landmark functions can reach; landmark2's lamp calls it
+    new0 = R[0][1]; tail = "sp.scale.setScalar(.5);g.add(eyeGlow(sp))}};"
+    a = t.index(new0); b = t.index(tail, a) + len(tail); body = t[a + len(HEAD):b - 1]
+    if t.count(H_LM2) != 1 or t.count(H_DEF) != 1 or t.count(H_USE) != 1: sys.exit('hall anchors x%d x%d x%d' % (t.count(H_LM2), t.count(H_DEF), t.count(H_USE)))
+    t = t[:a] + "const lamp=(px,pz,y0=0)=>globeLamp(add,CY,g,px,pz,y0);" + t[b:]
+    t = t.replace(H_LM2, "    /* [globelamp] the one globe lamp of both landmark functions, built with the caller's add, CY and group */\n    function globeLamp(add,CY,g,px,pz,y0){" + body + "\n" + H_LM2)
+    return t.replace(H_DEF, '').replace(H_USE, H_NEW)
 def main():
     p = argparse.ArgumentParser(); p.add_argument('--src', required=True)
-    p.add_argument('--check', action='store_true'); p.add_argument('-o')
+    p.add_argument('--check', action='store_true'); p.add_argument('-o'); p.add_argument('--hall', action='store_true')
     a = p.parse_args(); t = open(a.src, encoding='utf-8').read()
     for old, new in R:
         if t.count(old) != 1: sys.exit('anchor x%d: %s' % (t.count(old), old[:70]))
         t = t.replace(old, new)
+    if a.hall: t = hall(t)
     if a.check: print('ok'); return
     if not a.o or os.path.abspath(a.o).startswith('/home/user/name-town'): sys.exit('give -o outside the main folder')
     open(a.o, 'w', encoding='utf-8').write(t); print('ok')
