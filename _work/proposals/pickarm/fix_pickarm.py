@@ -99,11 +99,11 @@ OLD_PICK_TAIL = "V.hd.rotation.x=(-.16+.34*e)*(1-gl)-.02*gl;V.hd.rotation.y=sg*(
 
 PICK = """
 if(autumn&&k!==1){/* [pickarm %(tag)s] %(what)s */
-const SW=%(sw)s,TP=4.8,B0=V.g.position.clone(),CLt=CLs[ti][2]||[],APt=AP[ti]||[],V3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),
+let RY=ry;/* where it stands may be changed below, and with it the way it faces */const SW=%(sw)s,TP=4.8,B0=V.g.position.clone(),CLt=CLs[ti][2]||[],APt=AP[ti]||[],V3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),
 TM=new THREE.Matrix4(),IM=new THREE.Matrix4(),HM=new THREE.Matrix4(),WV=V3(),
 /* pose(a,s,px,py): leaning a from the hips and s forward from the ankles (both feet stay put, the legs slope back), the head pitched px (up < 0)
  and turned py; returns the town <- body matrix */
-pose=(a,s,px,py)=>{const th=Math.asin(Math.min(.3,s/.052));V.g.position.set(B0.x+Math.sin(ry)*s,B0.y-.052*(1-Math.cos(th)),B0.z+Math.cos(ry)*s);
+pose=(a,s,px,py)=>{const th=Math.asin(Math.min(.3,s/.052));V.g.position.set(B0.x+Math.sin(RY)*s,B0.y-.052*(1-Math.cos(th)),B0.z+Math.cos(RY)*s);
 V.lg.forEach(l=>l.rotation.x=th);V.tq.rotation.x=a;V.hd.rotation.x=px;V.hd.rotation.y=py;V.g.updateMatrix();V.tq.updateMatrix();V.hd.updateMatrix();return TM.multiplyMatrices(V.g.matrix,V.tq.matrix)},
 /* hand i to P (body frame); gp, wp: a town point in the body frame, and back */vik2=(i,P,tw=0)=>{WV.copy(P).applyMatrix4(IM.copy(V.tq.matrix).invert()).sub(V.sh[i].position);return vik(V.am[i],WV,VPL(i*2-1),tw)},
 gp=P=>P.clone().applyMatrix4(IM.copy(V.g.matrix).invert()),wp=P=>P.clone().applyMatrix4(V.g.matrix),
@@ -118,7 +118,12 @@ fit=(a,i)=>{pose(0,0,0,0);const h0=Math.min(0,hatIn([]))-.003;for(const [ln,s] o
 const S=V.sh[i].position.clone().applyMatrix4(TM),T=a.p.clone().sub(S),d=T.length()-.9*a.r;T.setLength(d).add(S);
 if(d>V.am[i].L[0]+V.am[i].L[1]-.002||hatIn(undefined,[])<.003||hatIn([])<h0)continue;vik2(i,gp(T));const E=VE.clone().add(V.sh[i].position).applyMatrix4(TM),Hc=V3(0,.023,0).applyMatrix4(HM),AS=[...Array(15)].map((_,k)=>k<5?S.clone().lerp(E,.6+k*.1):E.clone().lerp(T,(k-5)/9));
 IM.copy(TM).invert();if(AS.every(p=>{const b=p.clone().applyMatrix4(IM),f=Math.atan2(b.x,b.z),m=((f%%1.0472)+1.0472)%%1.0472-.5236;return p.distanceTo(Hc)>=.0305&&(b.y>.07||Math.hypot(b.x,b.z)>=(.024-.005*b.y/.066)*.866/Math.cos(m)+.0065)})&&hatIn(AS.map(p=>[p,.0065]),[])>=.002)return {a,i,ln,s,T,e:d+ln*.1+s,m:null}}return null},
-TG=[0,1].map(i=>APt.map(a=>fit(a,i)).filter(Boolean).sort((x,y)=>x.e-y.e).slice(0,2));
+tg=()=>[0,1].map(i=>APt.map(a=>fit(a,i)).filter(Boolean).sort((x,y)=>x.e-y.e).slice(0,2));
+/* a picker that can reach no apple from where it stands (that side of its tree bare) would only stand and look: it goes round the trunk, at the same distance
+ and facing it, to the nearest place with an apple in reach (a little to either side first, then the tree's other side); if there is none it stays */
+let TG=tg();if(!(TG[0].length+TG[1].length)){const [tx0,tz0]=CLs[ti],R0=Math.hypot(B0.x-tx0,B0.z-tz0),a0=Math.atan2(B0.x-tx0,B0.z-tz0),keep=[B0.x,B0.z,RY];
+for(const da of [.5,-.5,1,-1,Math.PI,Math.PI+.5,Math.PI-.5]){B0.x=tx0+Math.sin(a0+da)*R0;B0.z=tz0+Math.cos(a0+da)*R0;RY=a0+da+Math.PI;V.g.rotation.y=RY;TG=tg();if(TG[0].length+TG[1].length)break}
+if(!(TG[0].length+TG[1].length)){[B0.x,B0.z,RY]=keep;V.g.rotation.y=RY}}
 /* the round: twelve picks (each: its hand h, the apple x, its start t, whether the basket is passed first, the pause w after it), then again;
  the first pick passes the basket if the round ends with the other hand picking, so each round starts as the last one ended */
 const h0=TG[1].length&&(!TG[0].length||TG[1][0].e<=TG[0][0].e)?1:0,CY=[],LP=new Map(),w0=1+r()*4;
