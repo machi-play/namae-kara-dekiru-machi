@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
 """「まちを送る」: the town's own sky in the picture that is sent, for the sky things the picture did not show yet.
 
-  python3 fix_sharesky.py --src IN --check [--variant 1|2]     verify that every anchor occurs exactly once (prints ok)
-  python3 fix_sharesky.py --src IN -o OUT [--variant 1|2]      write the patched app
+  python3 fix_sharesky.py --src IN --check [--variant 0|1|2] [--comet 1|2]    verify that every anchor occurs exactly once (prints ok)
+  python3 fix_sharesky.py --src IN -o OUT [--variant 0|1|2] [--comet 1|2]     write the patched app
+
+  --variant 0   the comet alone (the base change: everything else in the picture stays as it is now)
+  --variant 1   the comet, and the modest clouds for a 雲 town (default)
+  --variant 2   the comet, the bolder clouds for a 雲 town, and a dusk town's setting sun
+  --comet 1|2   the comet's size, whatever the variant: 1 small and whole inside the picture, 2 up to about twice as long and brighter
+                (default: 2 with --variant 2, else 1)
 
 What was missing (the picture already shows fireworks, the starry sky, the Milky Way, the shooting star, the Big Dipper, the moon's
 shape, the first star, snow, the rainbow and cloudless / broken-cloud skies):
@@ -25,13 +31,13 @@ import argparse, os, sys
 
 FORBIDDEN = '/home/user/name-town'
 
-# per variant: comet lengths tried (px, longest first), its brightness, its tails' width, how far left it may reach (variant 2: its
-# fading tail may run off the picture's left edge); the clouds added for a 雲 town
+# the comet's sizes: lengths tried (px, longest first), its brightness, its tails' width, how far left it may reach (size 2: its
+# fading tail may run off the picture's left edge). Per variant: the clouds added for a 雲 town
+COMETS = {'1': dict(len='[230,190,150]', a='.8', w='.13', x0='24'), '2': dict(len='[430,360,300,240,180]', a='1', w='.17', x0='-400')}
 V = {
-    '1': dict(len='[230,190,150]', a='.8', w='.13', x0='24',
-              cloud="[84,318,.3*L.cloudS],[W-78,296,.28*L.cloudS]", big='1'),
-    '2': dict(len='[430,360,300,240,180]', a='1', w='.17', x0='-400',
-              cloud="[84,318,.36*L.cloudS],[W-78,296,.32*L.cloudS],[330,L.cloudY-40,.34*L.cloudS],[W-350,L.cloudY-52,.3*L.cloudS]", big='1.18'),
+    '0': None,
+    '1': dict(cloud="[84,318,.3*L.cloudS],[W-78,296,.28*L.cloudS]", big='1'),
+    '2': dict(cloud="[84,318,.36*L.cloudS],[W-78,296,.32*L.cloudS],[330,L.cloudY-40,.34*L.cloudS],[W-350,L.cloudY-52,.3*L.cloudS]", big='1.18'),
 }
 
 A_CLS = ":[[120,L.cloudY,L.cloudS],[W-110,L.cloudY+20,.82*L.cloudS]],"
@@ -64,13 +70,15 @@ def rep(t, old, new):
     return t.replace(old, new)
 
 
-def patch(t, variant):
-    p = V[variant]
+def patch(t, variant, comet):
+    p, k = V[variant], COMETS[comet or ('2' if variant == '2' else '1')]
+    comet = COMET.replace('@LEN@', k['len']).replace('@A@', k['a']).replace('@W@', k['w']).replace('@X0@', k['x0'])
+    if not p:
+        return rep(t, A_DRAW, comet + A_DRAW)
     # a 雲 town: more clouds (variant 2: its two clouds larger too); other towns: the list as before
     cls = (":(k=>[[120,L.cloudY,L.cloudS*k],[W-110,L.cloudY+20,.82*L.cloudS*k],.../* [sharesky] 雲の流れる空 (雲): more clouds */(k>0?[%s]:[])])(T.hits.some(q=>q.src==='雲')?%s:0),"
            % (p['cloud'], p['big'])).replace('L.cloudS*k]', 'L.cloudS*(k||1)]')
     t = rep(t, A_CLS, cls)
-    comet = COMET.replace('@LEN@', p['len']).replace('@A@', p['a']).replace('@W@', p['w']).replace('@X0@', p['x0'])
     return rep(t, A_DRAW, comet + (SUN if variant == '2' else '') + A_DRAW)
 
 
@@ -80,8 +88,9 @@ def main():
     ap.add_argument('-o', '--out')
     ap.add_argument('--check', action='store_true')
     ap.add_argument('--variant', choices=sorted(V), default='1')
+    ap.add_argument('--comet', choices=sorted(COMETS))
     a = ap.parse_args()
-    t = patch(open(a.src, encoding='utf8').read(), a.variant)
+    t = patch(open(a.src, encoding='utf8').read(), a.variant, a.comet)
     if a.check:
         print('ok')
         return
