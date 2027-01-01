@@ -801,8 +801,11 @@ function wfPlan(C,N,fall){
   [...best,n].forEach(q=>{if(q.o?.k==='t')delete q.o;delete q.flw;q.clear=true;q.fallc=1;q.wet=1});
   return {pond:best}}
 /* ----- layout (computed once per town) ----- */
-function layout(T){const PV=1;
-  const R=rng(T.seed^0x9e3779b9),N=(T.fx.has('big')?16:T.fx.has('small')?10:13)+(T.two?1:0);
+/* [temple32] a landmark's site in plots along i and along j: S x S, but the wide temple's (Si x Sj, three along its front) */
+const lmSz=r=>[r.Si||r.S||2,r.Sj||r.S||2];
+function layout(T,sq32){const PV=1;
+  /* [temple32] the town's random stream, counted (nR): a town with the wide temple gives each plot the place in the stream it had with the square temple (seek); sq32: lay that town, as far as those places */
+  let R0=rng(T.seed^0x9e3779b9),nR=0,W32=0;const R=()=>{nR++;return R0()},seek=n=>{if(n<nR){R0=rng(T.seed^0x9e3779b9);nR=0}while(nR<n)R()},N=(T.fx.has('big')?16:T.fx.has('small')?10:13)+(T.two?1:0);
   const g=[];for(let a=0;a<6;a++){g.push([]);for(let b=0;b<6;b++)g[a].push(R())}
   const sm=t=>t*t*(3-2*t),nz=(i,j)=>{const u=i/N*4,v=j/N*4,a=Math.floor(u),b=Math.floor(v),fu=sm(u-a),fv=sm(v-b),A=g[a][b],B=g[a+1][b],C=g[a][b+1],D=g[a+1][b+1];return A+(B-A)*fu+(C-A)*fv+(A-B-C+D)*fu*fv};
   const C=[];for(let i=0;i<N;i++){C.push([]);for(let j=0;j<N;j++)C[i].push({i,j,t:'grass',e:1,o:null})}
@@ -846,7 +849,18 @@ function layout(T){const PV=1;
   const sq=S=>Array.from({length:S*S},(_,k)=>[k%S,Math.floor(k/S)]);
   const ok=(i,j,S=2)=>i<N-S+1&&j<N-S+1&&sq(S).every(([a,b])=>free(C[i+a]?.[j+b]));
   /* the site must touch a street, or be one level cell away from it (that cell becomes the forecourt path): never across a slope, water or a second row of lots */
-  const sides=(i0,j0,S,d)=>{const L=Array.from({length:S},(_,k)=>k);return [[0,1,L.map(k=>[i0+k,j0+S-1+d])],[1,0,L.map(k=>[i0+S-1+d,j0+k])],[-1,0,L.map(k=>[i0-d,j0+k])],[0,-1,L.map(k=>[i0+k,j0-d])]]};
+  /* [temple32] Z: a wide site's size [Si,Sj]; it has its two long sides only */
+  const sides=(i0,j0,S,d,Z)=>{const [Si,Sj]=Z||[S,S],Li=Array.from({length:Si},(_,k)=>k),Lj=Array.from({length:Sj},(_,k)=>k);return [[0,1,Li.map(k=>[i0+k,j0+Sj-1+d])],[1,0,Lj.map(k=>[i0+Si-1+d,j0+k])],[-1,0,Lj.map(k=>[i0-d,j0+k])],[0,-1,Li.map(k=>[i0+k,j0-d])]].filter(([dx])=>!Z||(Si>Sj)===!dx)};
+  /* [temple32] the temple's 2x2 site (i,j, level ez) widened to three plots along its front: one more column of open plots at its level on either side, none by the sea, such that a long side
+     fronts a level street: right on it, or (alt) one plot back with nothing but level open lawn between on every long side that has a street there (the forecourt). null: it stays 2x2 */
+  const wide32=(i,j,ez)=>{const rd=(a,b)=>C[a]?.[b]?.t==='road',lvl=(a,b)=>C[a][b].e===ez;let alt=null;
+    for(const [i1,j1,Si,Sj] of [[i-1,j,3,2],[i,j,3,2],[i,j-1,2,3],[i,j,2,3]]){let fit=true;
+      for(let a=-1;a<=Si;a++)for(let b=-1;b<=Sj;b++){const q=C[i1+a]?.[j1+b];if(a>=0&&a<Si&&b>=0&&b<Sj?!(free(q)&&q.e===ez):q?.t==='sea')fit=false}
+      if(!fit)continue;const s1=sides(i1,j1,2,1,[Si,Sj]),s2=sides(i1,j1,2,2,[Si,Sj]);
+      if(s1.some(([,,cs])=>cs.some(([a,b])=>rd(a,b)))){if(s1.some(([,,cs])=>cs.some(([a,b])=>rd(a,b)&&lvl(a,b))))return [i1,j1,Si,Sj];continue}
+      const far=s2.map(([,,cs],n)=>[cs,s1[n][2]]).filter(([cs])=>cs.some(([a,b])=>rd(a,b)));
+      if(!alt&&far.length&&far.every(([cs,gap])=>cs.every(([a,b])=>!rd(a,b)||lvl(a,b))&&gap.every(([a,b])=>{const q=C[a]?.[b];return !!q&&(q.t==='grass'||q.t==='sand')&&q.e===ez&&!q.o})))alt=[i1,j1,Si,Sj]}
+    return alt};
   const reach=(i0,j0,ez,S=2)=>{for(let d=1;d<=2;d++)for(const [dx,dz,cs] of sides(i0,j0,S,d)){
       if(!cs.some(([a,b])=>C[a]?.[b]?.t==='road'))continue;
       if(cs.every(([a,b])=>{for(let k=1;k<d;k++){const q=C[a-dx*k]?.[b-dz*k];if(!q||isW(q)||q.t==='road'||q.e!==ez)return false}return true}))return true}
@@ -885,12 +899,13 @@ function layout(T){const PV=1;
       if(SQ.some(([a,b])=>C[c.i+a][c.j+b].e!==1))d+=1e8;
       if(d<bd){bd=d;best=c}});
     if(!best)return null;
-    const {i,j}=best,ez=Math.max(...SQ.map(([a,b])=>C[i+a][j+b].e));
-    SQ.forEach(([a,b])=>{const c=C[i+a][j+b];c.g0=c.t;c.t='plaza';c.e=ez;c.clear=true});
-    for(let a=-1;a<=S;a++)for(let b=-1;b<=S;b++){const c=C[i+a]?.[j+b];if(c&&c.t!=='road'&&c.t!=='bridge')c.clear=true}
-    const ref={lm:k,gi:i+1,gj:j+1,n:0,S,i0:i,j0:j};SQ.forEach(([a,b])=>C[i+a][j+b].o={k:'lm',ref});
+    const ez=Math.max(...SQ.map(([a,b])=>C[best.i+a][best.j+b].e)),/* [temple32] the site's plots (RQ) from its corner i,j: Si x Sj for the wide temple (Z) */Z=k==='temple'&&!sq32?wide32(best.i,best.j,ez):null,
+      [i,j,Si,Sj]=Z||[best.i,best.j,S,S],RQ=Z?Array.from({length:Si*Sj},(_,q)=>[q%Si,Math.floor(q/Si)]):SQ;if(Z)W32=1;
+    RQ.forEach(([a,b])=>{const c=C[i+a][j+b];c.g0=c.t;c.t='plaza';c.e=ez;c.clear=true});
+    for(let a=-1;a<=Si;a++)for(let b=-1;b<=Sj;b++){const c=C[i+a]?.[j+b];if(c&&c.t!=='road'&&c.t!=='bridge')c.clear=true}
+    const ref={lm:k,gi:i+1,gj:j+1,n:0,S,i0:i,j0:j,...(Z&&{Si,Sj})};RQ.forEach(([a,b])=>C[i+a][j+b].o={k:'lm',ref});
     /* a site one cell back from its street gets that cell paved as a forecourt, so the entrance always runs straight onto the road (grass only: no change to the random draws) */
-    {const sd=sides(i,j,S,1),isRd=q=>q&&q.t==='road';
+    {const sd=sides(i,j,S,1,Z&&[Si,Sj]),isRd=q=>q&&q.t==='road';
       if(!sd.some(([dx,dz,cs])=>cs.some(([a,b])=>isRd(C[a]?.[b]))))for(const [dx,dz,cs] of sd){const far=cs.map(([a,b])=>C[a+dx]?.[b+dz]),gap=cs.map(([a,b])=>C[a]?.[b]);
         if(far.some(isRd)&&gap.every(q=>q&&(q.t==='grass'||q.t==='sand')&&q.e===ez&&!q.o)/* sand too: the lighthouse stands on the beach */){/* when that street lies lower than the site, the cell between is not a stretched-out forecourt: it becomes one broad flight of steps climbing from the pavement straight up to the entrance */const re=Math.min(...far.filter(isRd).map(q=>q.e));gap.forEach(q=>{if(q.t==='sand')q.sandFore=1/* keeps its summer umbrella draw, so the rest of the town is unchanged */;q.g0=q.t;q.t='plaza';q.fore=1;q.fref=ref;if(re<ez){q.e=re;q.fst=[dx,dz]}});break}}}
     /* a station's line runs on beyond its plot along the back row: into the town until it meets the island's edge, a hill (it enters a tunnel), the sea, another landmark or a road running alongside (a buffer stop); it crosses streets at level crossings and the river on a girder bridge. The cells it takes hold nothing else */
@@ -919,7 +934,9 @@ function layout(T){const PV=1;
   /* 滝: before anything is built, keep a spot clear at the hilltop's edge, on a face turned toward the starting view, with open lawn below it for the plunge pool */
   let fallRes=null;if(T.cv.has('fall')){let bs=-1;all.forEach(c=>{if(c.t!=='grass'||c.clear||c.o)return;[[1,0],[0,1]].forEach(([a,b])=>{const n=C[c.i+a]?.[c.j+b],n2=C[c.i+2*a]?.[c.j+2*b];if(!n||n.t!=='grass'||n.clear||n.o)return;const d=c.e-n.e;if(d<2)return;const sc=d*10-Math.abs(c.i-N/2)-Math.abs(c.j-N/2)+(n2&&n2.t==='grass'?3:0);if(sc>bs){bs=sc;fallRes={c,n,a,b}}})});if(fallRes){const {c,n,a,b}=fallRes;c.clear=n.clear=true;/* keep the view to the fall open from the usual camera: no building on the ground in front of the pool or beside it */[[a,b],[b,a],[-b,-a]].forEach(([u,v])=>{const q=C[n.i+u]?.[n.j+v];if(q&&q.t==='grass'&&!q.o&&Math.abs(q.e-n.e)<=1)q.clear=true})}}
   const lv=T.fx.has('lights');
-  all.forEach(c=>{
+  /* [temple32] D32: where the stream stood at each plot (and after the last) in this town with the square temple; N32: those places, noted when laying that town */
+  const D32=W32?layout({...T},1):null,N32=[];
+  all.forEach((c,ci)=>{if(sq32)N32.push(nR);else if(D32)seek(D32[ci]);
     if(c.t==='road'&&(c.i+c.j)%3===0&&c.dir!=='x'&&!c.o&&!c.rail){c.o={k:'lamp'};return}
     if(c.t==='sea'){if(T.fx.has('boats')&&R()<.1)c.o={k:'boat',ph:R()*6,sail:R()<.5?'#ff5a3c':'#ffffff'};return}
     if(c.t==='sand'||c.sandFore){if(T.season==='夏'&&R()<.15&&!c.clear&&c.t==='sand'){const col=pick(R,['#ff5a3c','#2b6fff','#ffb400']);/* the parasols are up by day only: put away by evening and not yet out at dawn (海水浴場は夕方にパラソルを片づける); the colour is drawn all the same, so the rest of the town is unchanged */if(T.time==='昼')c.o={k:'umb',col}}return}
@@ -937,7 +954,7 @@ function layout(T){const PV=1;
     if(R()<pt){const n=R()<.45?2:1,tr=[];for(let k=0;k<n;k++)tr.push({u:.3+R()*.4,v:.3+R()*.4,s:.75+R()*.5,con:c.e>2||R()<(T.season==='冬'?.5:.22),col:pick(R,LEAF[T.season])});tr.sort((a,b)=>a.u+a.v-b.u-b.v);c.o={k:'t',tr};return}
     if(T.fx.has('fields')&&d>=2&&R()<.65){c.t='field';return}
     if(T.fx.has('flowers')&&R()<1){const f=[];for(let k=0;k<7;k++)f.push([R(),R(),pick(R,['#ff6b9a','#ffd43b','#ffffff','#ff922b','#cc5de8'])]);c.flw=f}
-  });
+  });if(sq32){N32.push(nR);return N32}if(D32)seek(D32[all.length]);
   /* one real 一面 field: the flower plot with the most flower plots around it, and those around it, are planted thick with one kind (own random stream, so the layout above is unchanged) */
   if(T.fx.has('flowers')){const q=rng(T.seed^0xf1e1d),fc=all.filter(c=>c.flw);let best=null,bs=-1;
     fc.forEach(c=>{let n=0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(C[c.i+a]?.[c.j+b]?.flw)n++;const sc=n+q()*.5;if(sc>bs){bs=sc;best=c}});
@@ -2239,7 +2256,7 @@ vec4 sdf(vec2 p){return texture2D(uSDF,(p+uHN)/(2.*uHN));}
     /* landmark grounds: each landmark's way in (its footpath or driveway), the stretch of pavement it crosses, and the dropped kerbs of a driveway */
     const APR=[],KC=new Map();
     if(LGV){const seen=new Set();L.all.forEach(c=>{const R=c.o?.k==='lm'&&c.o.ref;if(!R||R.lm==='station'||seen.has(R))return;seen.add(R);
-      const S=R.S||2,fo=faceOf(R.gi,R.gj,false,S),sp=LMG[R.lm==='zoo'&&T.fx.has('small')?'farm':R.lm]||{},f=fo.r,cf=Math.round(Math.cos(f)),sf=Math.round(Math.sin(f)),cx=WX(R.gi-1)+S/2,cz=WX(R.gj-1)+S/2,
+      const S=R.S||2,[Si,Sj]=lmSz(R),FW=Math.max(Si,Sj)/* [temple32] the plots along its front (the wide temple's depth is S) */,fo=faceOf(R.gi,R.gj,false,S),sp=LMG[R.lm==='zoo'&&T.fx.has('small')?'farm':R.lm]||{},f=fo.r,cf=Math.round(Math.cos(f)),sf=Math.round(Math.sin(f)),cx=WX(R.gi-1)+Si/2,cz=WX(R.gj-1)+Sj/2,
         W=(u,v)=>[cx+u*cf+v*sf,cz-u*sf+v*cf],d=Math.max(1,fo.d||1),flat=d===1||!!fo.flat,vr=S/2+d-1,
         sp2=sp.rs?[Math.min(...sp.rs.map(q=>q[0])),Math.max(...sp.rs.map(q=>q[1]))]:sp.r?[sp.r[0],sp.r[1]]:[(sp.u||0)-(sp.w||.36)/2,(sp.u||0)+(sp.w||.36)/2];
       const a={R,fo,S,f,cf,sf,W,d,flat,vr,sp,sp2,y:topY(C[R.gi-1][R.gj-1])};APR.push(a);
@@ -2256,7 +2273,7 @@ vec4 sdf(vec2 p){return texture2D(uSDF,(p+uHN)/(2.*uHN));}
       /* the crossing: the stretch of the near pavement the way in meets (no lamp post stands in it) */
       const p0=W(sp2[0]-.1,vr-.12),p1=W(sp2[1]+.1,vr+.25);a.box=[Math.min(p0[0],p1[0]),Math.max(p0[0],p1[0]),Math.min(p0[1],p1[1]),Math.max(p0[1],p1[1])];
       /* a driveway drops the kerb of each straight street cell it crosses */
-      [...(sp.rs||(sp.r?[sp2]:[])),...(sp.wk||[]).filter(w=>w[5]).map(w=>[w[0],w[1],w[2],1,w[4]/* [seams] its colour */])].forEach(sp3=>{for(let k=0;k<S;k++){const [X,Z]=W(-S/2+k+.5,vr+.5),q=C[Math.floor(X+N/2)]?.[Math.floor(Z+N/2)];if(!q||q.t!=='road'||q.dir==='x'||(q.dir==='i')!==(sf===0))continue;
+      [...(sp.rs||(sp.r?[sp2]:[])),...(sp.wk||[]).filter(w=>w[5]).map(w=>[w[0],w[1],w[2],1,w[4]/* [seams] its colour */])].forEach(sp3=>{for(let k=0;k<FW;k++){const [X,Z]=W(-FW/2+k+.5,vr+.5),q=C[Math.floor(X+N/2)]?.[Math.floor(Z+N/2)];if(!q||q.t!=='road'||q.dir==='x'||(q.dir==='i')!==(sf===0))continue;
         const al=q.dir==='i',x0=WX(q.i)+.5,z0=WX(q.j)+.5,s=al?-cf:-sf,e=sp3.slice(0,2).map(u=>al?cx+u*cf-x0:cz-u*sf-z0);if(!KC.has(q))KC.set(q,[]);if(sp3[3])KC.get(q).push({s,a0:Math.min(...e),a1:Math.max(...e),h:sp3[2],col:sp3[4]})/* a footpath's own width, at its height */;else if(sp.lv){const m=u=>al?cx+u*cf-x0:cz-u*sf-z0;[[sp3[0],sp3[1],0],[sp3[0]-.04,sp3[0],.02],[sp3[1],vr>S/2+.5&&S/2-sp3[1]<.085?S/2/* [seams] out to the plot's line, as the kerb across the forecourt there */:sp3[1]+.04,.02]].forEach(([p,r,h])=>KC.get(q).push({s,a0:Math.min(m(p),m(r)),a1:Math.max(m(p),m(r)),h,lv:1,col:'#dcdcd8'/* [seams] the landmark's kerbs' colour */}))}/* a level way in: the kerb cut right down across exactly its width, and lowered to its edge kerbs' height (2 cm) across their width on either side (切り下げ), in line with them */else KC.get(q).push({s,a0:Math.min(...e)-.006,a1:Math.max(...e)+.006,h:0}/* the dropped kerb a little wider than the drive, so their ends lie in no common plane; it is cut right down, level with the street, under the driveway's ramp */)}})})}
     const lgBlock=(x,z)=>APR.some(a=>a.box&&x>a.box[0]&&x<a.box[1]&&z>a.box[2]&&z<a.box[3]);
     /* a pavement along a street cell, its kerb dropped (a low ramp-topped strip) where a driveway crosses */
@@ -2344,9 +2361,9 @@ vec4 sdf(vec2 p){return texture2D(uSDF,(p+uHN)/(2.*uHN));}
       if(!sp.r){/* a footpath of paving stones from the way in to the street's pavement */
         a.fp=sp.v0!==undefined?sp.v0:R.lm==='wheel'?Math.abs(a.cf)*.45+Math.abs(a.sf)*.8-.02:S/2-.06;FP(sp2[0],sp2[1],a.fp,vEnd,sp.h||.012,sp.c||'#dedad2');return}
       drive(sp2[0],sp2[1],sp.top)};
-    yield;const STAIRS=new Map();L.all.forEach(c=>{const R=c.o?.k==='lm'&&c.o.ref;if(!R||R.lm==='lookout'/* [lookoutway] (later_list 286) its way in is found with the town's flights, below: no notch is cut into its site */||STAIRS.has('r'+R.gi+','+R.gj))return;STAIRS.set('r'+R.gi+','+R.gj,1);const S=R.S||2,fo=faceOf(R.gi,R.gj,false,S),a=Math.round(Math.sin(fo.r)),b=Math.round(Math.cos(fo.r)),k=Math.max(0,(fo.d||1)-1),i0=R.gi-1,j0=R.gj-1,L=Array.from({length:S},(_,q)=>q),e1=S-1;
-      const base=a===1?L.map(q=>[i0+e1,j0+q]):a===-1?L.map(q=>[i0,j0+q]):b===1?L.map(q=>[i0+q,j0+e1]):L.map(q=>[i0+q,j0]);
-      base.forEach(([i,j])=>{const q=C[i+a*k]?.[j+b*k];if(q)STAIRS.set(q,{a,b,c:[WX(i0)+S/2,WX(j0)+S/2]})})});
+    yield;const STAIRS=new Map();L.all.forEach(c=>{const R=c.o?.k==='lm'&&c.o.ref;if(!R||R.lm==='lookout'/* [lookoutway] (later_list 286) its way in is found with the town's flights, below: no notch is cut into its site */||STAIRS.has('r'+R.gi+','+R.gj))return;STAIRS.set('r'+R.gi+','+R.gj,1);const S=R.S||2,[Si,Sj]=lmSz(R)/* [temple32] */,fo=faceOf(R.gi,R.gj,false,S),a=Math.round(Math.sin(fo.r)),b=Math.round(Math.cos(fo.r)),k=Math.max(0,(fo.d||1)-1),i0=R.gi-1,j0=R.gj-1,L=Array.from({length:a?Sj:Si},(_,q)=>q);
+      const base=a===1?L.map(q=>[i0+Si-1,j0+q]):a===-1?L.map(q=>[i0,j0+q]):b===1?L.map(q=>[i0+q,j0+Sj-1]):L.map(q=>[i0+q,j0]);
+      base.forEach(([i,j])=>{const q=C[i+a*k]?.[j+b*k];if(q)STAIRS.set(q,{a,b,c:[WX(i0)+Si/2,WX(j0)+Sj/2]})})});
     const stairAt=(c,a,b)=>{const e=STAIRS.get(c);return e&&typeof e==='object'&&e.a===a&&e.b===b?e:null};
     /* the flight of steps along house or terrace c's wall on side (a,b), down to the street n: sg the way it climbs along the wall, uTop where its top step ends, Lr its run,
        uF the landing's far end (all along the wall, from c's middle); far: it climbs back from beyond the door (its landing then ends at uF); skip: no flight here */
@@ -3183,7 +3200,7 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
       else if(o.k==='lamp'){const hi=q=>q&&!isW(q)&&topY(q)>ty+.05,du=lampDu(c),lx=x0-.4+(hi(C[c.i-1]?.[c.j])?.07:0)+(c.dir==='i'?du:0),lz=z0-.4+(hi(C[c.i]?.[c.j-1])?.07:0)+(c.dir==='j'?du:0);cyl(.016,.022,.58,6,lx,ty,lz,'#3b404b');box(.08,.06,.08,lx,ty+.58,lz,'#3b404b');
         put(TR(SPH(.04,20,14),lx,ty+.56,lz),lit?winLit:'#eef1f5',Object.assign({},lit?emis:{},{flatShading:false}));glow(lx,ty+.56,lz,.7);pool(lx,ty,lz,1.5)}
       else if(o.k==='umb'){cyl(.012,.012,.36,5,x0,ty,z0,'#666');cone(.24,.12,8,x0,ty+.3,z0,o.col)}
-      else if(o.k==='lm'&&++o.ref.n===(o.ref.S||2)**2){const n0=world.children.length,S=o.ref.S||2;curRef=o.ref;landmark(o.ref.lm,WX(o.ref.gi-1)+S/2,topY(c)-(LFL[o.ref.lm]||0),WX(o.ref.gj-1)+S/2,(LGV&&lgSea(o.ref)||faceOf(o.ref.gi,o.ref.gj,false,S)),S);lgDraw(o.ref);world.children.slice(n0).forEach(r=>{if(r.isGroup)r.userData.rvLm=1});
+      else if(o.k==='lm'&&++o.ref.n===lmSz(o.ref)[0]*lmSz(o.ref)[1]){const n0=world.children.length,S=o.ref.S||2,[Si,Sj]=lmSz(o.ref)/* [temple32] */;curRef=o.ref;landmark(o.ref.lm,WX(o.ref.gi-1)+Si/2,topY(c)-(LFL[o.ref.lm]||0),WX(o.ref.gj-1)+Sj/2,(LGV&&lgSea(o.ref)||faceOf(o.ref.gi,o.ref.gj,false,S)),S);lgDraw(o.ref);world.children.slice(n0).forEach(r=>{if(r.isGroup)r.userData.rvLm=1});
         /* every figure stands on whatever surface is under its feet (a path, a platform, a stand's step), never sunk into it */
         {const roots=world.children.slice(n0),ps=[],ms=[],inP=o=>{for(let q=o;q;q=q.parent)if(q.userData.person)return true;return false};roots.forEach(r=>{r.updateMatrixWorld(true);r.traverse(o=>{if(o.userData.person)ps.push(o);else if(o.isMesh&&o.visible&&!(o.material&&o.material.transparent)&&!inP(o))ms.push(o)})});
           const rc=new THREE.Raycaster(),w=new THREE.Vector3(),sv=new THREE.Vector3(),dn=new THREE.Vector3(0,-1,0);rc.far=.3;
@@ -5052,12 +5069,12 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
       }
 
     /* ---- landmarks ---- */
-    function faceOf(gi,gj,loose,S=2){{const R=C[gi-1]?.[gj-1]?.o?.ref;if(R&&R.lm==='lookout')return {r:R.lf,d:0}}/* [lookout] it faces its way in ([lookoutway]) */const i0=gi-1,j0=gj-1,L=Array.from({length:S},(_,k)=>k),lv=topY(C[gi][gj]),isR=c=>c&&c.t==='road'&&(loose||Math.abs(topY(c)-lv)<.05);let any=null;/* face a street at the site's own level first */
-      for(let d=1;d<=3;d++)for(const [r,cs] of [[0,L.map(k=>[i0+k,j0+S-1+d])],[Math.PI/2,L.map(k=>[i0+S-1+d,j0+k])],[-Math.PI/2,L.map(k=>[i0-d,j0+k])],[Math.PI,L.map(k=>[i0+k,j0-d])]]){
+    function faceOf(gi,gj,loose,S=2){{const R=C[gi-1]?.[gj-1]?.o?.ref;if(R&&R.lm==='lookout')return {r:R.lf,d:0}}/* [lookout] it faces its way in ([lookoutway]) */const i0=gi-1,j0=gj-1,[Si,Sj]=lmSz(C[i0]?.[j0]?.o?.ref||{S})/* [temple32] a wide site faces one of its two long sides */,Li=Array.from({length:Si},(_,k)=>k),Lj=Array.from({length:Sj},(_,k)=>k),lv=topY(C[gi][gj]),isR=c=>c&&c.t==='road'&&(loose||Math.abs(topY(c)-lv)<.05);let any=null;/* face a street at the site's own level first */
+      for(let d=1;d<=3;d++)for(const [r,cs] of [[0,Li.map(k=>[i0+k,j0+Sj-1+d])],[Math.PI/2,Lj.map(k=>[i0+Si-1+d,j0+k])],[-Math.PI/2,Lj.map(k=>[i0-d,j0+k])],[Math.PI,Li.map(k=>[i0+k,j0-d])]].filter(([r])=>Si===Sj||(Si>Sj)===(r===0||r===Math.PI))){
         if(!cs.some(([a,b])=>isR(C[a]?.[b])))continue;const dx=Math.round(Math.sin(r)),dz=Math.round(Math.cos(r));
         const gap=cs.flatMap(([a,b])=>Array.from({length:d-1},(_,k)=>C[a-dx*(d-1-k)]?.[b-dz*(d-1-k)]));
         const land=gap.every(c=>c&&!isW(c)),fo={r,d,flat:land&&gap.every(c=>!c.o&&c.e===C[gi][gj].e)};if(land)return fo;any=any||fo}
-      return any||(loose?{r:0,d:0}:faceOf(gi,gj,true,S))}
+      return any||(loose?{r:Si<Sj?Math.PI/2:0,d:0}:faceOf(gi,gj,true,S))}
     /* landmarks reached through meanings: park, open-air stage, stadium, observation tower, fountain square. 2×2 cells, local +z faces the street */
     function landmark2(k,x,y,z,face,S=2){const g=new THREE.Group();g.userData.S=S;g.position.set(x,y,z);g.rotation.y=face;world.add(g);
       const add=(geo,c,px,py,pz,o,sh=true)=>{const m=new THREE.Mesh(geo,c&&c.isMaterial?c:mat(c,o));m.position.set(px,py,pz);m.castShadow=sh;m.receiveShadow=true;g.add(m);return m};
@@ -6270,15 +6287,17 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
         [[-.95,-1.33,.5,0],[.95,-1.33,.5,0],[-1.33,-.8,.5,1],[1.33,-.8,.5,1],[-1.33,.65,.4,1],[1.33,.65,.4,1],[-.85,1.32,.34,0],[1.05,1.32,.4,0]].forEach(([x,z,Lh,r])=>{const hm=hedgeM(Lh,.09,.08);if(hm){hm.position.set(x,.03,z);hm.rotation.y=r*Math.PI/2;g.add(hm)}});
         tree(-1.25,1.2,.38);tree(1.28,1.2,.36);}
       else if(k==='temple'){/* temple (after a reference sheet): a precinct paved in pale stone, level with the ground round it, entered through a strong roofed gate with vermilion pillars and a black name plaque, between short white walls with tiled caps; a main hall on a stone podium with a central flight, vermilion posts, white walls and wooden doors, under a great roof with deep eaves and swept-up corners, gold ornaments at the ridge ends; a five-storey pagoda whose five roofs share one shape, stepping in as it rises, under a gold finial; a bell pavilion; stone lanterns flanking the hall's steps; a pruned pine with rocks, cherry trees and low clipped hedges. Faces are kept apart so nothing flickers */
-        const wd='#c8402a',wd2='#6b3f26',tile='#474c57',stone='#d3cec4',stone2='#bdb7ab',gold='#e0b43a',wall='#f5f1e8',TOP=.03;
+        const wd='#c8402a',wd2='#6b3f26',tile='#474c57',stone='#d3cec4',stone2='#bdb7ab',gold='#e0b43a',wall='#f5f1e8',TOP=.03,
+          /* [temple32] on its wide site (three plots along the front): HX the site's and PX the paving's half width; the pagoda's corner moves XL, the belfry's XR, what stands at the sides EX */
+          W3=lmSz(curRef)[0]!==lmSz(curRef)[1],HX=W3?1.5:1,PX=HX-.12,XL=W3?-.32:0,XR=W3?.36:0,EX=HX-1;
         /* the precinct, level with the ground round it: a lawn border in the ground's own colour (lawnSlab, as the castle's) round the paving, which is drawn on one plane
            at the ground's height, filling the border's opening exactly (pale slabs, a lighter walk from the gate to the hall) */
         {/* per plot cell along each side: where a river runs past, the border stops 2 cm short, against the inner face of the bank's coping stone, which reaches that far into the plot */
-          const P=.88,cf=Math.round(Math.cos(face)),sf=Math.round(Math.sin(face)),rv=(u,v)=>{const q=C[Math.floor(x+u*cf+v*sf+N/2)]?.[Math.floor(z-u*sf+v*cf+N/2)];return !!q&&q.t==='river'},lm=(u,v)=>rv(u,v)?.98:1;
-          [-1,1].forEach(s=>{[-1,1].forEach(h=>{const a=h<0?-lm(-1.02,s*.5):0,b=h<0?0:lm(1.02,s*.5),e=lm(h*.5,s*1.02);lawnSlab(x,y,z,face,a,b,s<0?-e:P,s<0?-P:e,TOP);
-            const f=lm(s*1.02,h*.5);lawnSlab(x,y,z,face,s<0?-f:P,s<0?-P:f,h<0?-P:0,h<0?0:P,TOP)})})}
-        {const c=document.createElement('canvas');c.width=512;c.height=512;const t=c.getContext('2d');t.fillStyle='#e6e2d9';t.fillRect(0,0,512,512);t.fillStyle='#efece5';t.fillRect(212,150,88,362);t.strokeStyle='#cfc9bd';t.lineWidth=2;for(let q=0;q<=24;q++){t.beginPath();t.moveTo(0,q*21.3);t.lineTo(512,q*21.3);t.stroke()}for(let r=0;r<24;r++)for(let q=0;q<=12;q++){const x=q*42.6+(r%2)*21.3;t.beginPath();t.moveTo(x,r*21.3);t.lineTo(x,(r+1)*21.3);t.stroke()}
-          const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.76,1.76).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:tx,roughness:.95}));pl.position.set(0,TOP,0);pl.receiveShadow=true;/* winter: the stone walk from the gate to the hall's steps is swept (the lighter band of the paving, |x|<.151): the paving is laid in four pieces instead of one, the walk's piece keeping no snow, with low rounded banks of the swept snow along both its sides from the steps to the gate's stone */if(winter){const pc=(x0,x1,z0,z1,ns)=>{const G=new THREE.PlaneGeometry(x1-x0,z1-z0).rotateX(-Math.PI/2).translate((x0+x1)/2,0,(z0+z1)/2),P=G.attributes.position,U=G.attributes.uv;for(let i=0;i<P.count;i++)U.setXY(i,(P.getX(i)+.88)/1.76,(.88-P.getZ(i))/1.76);const q=new THREE.Mesh(G,ns?wm:pl.material);q.position.y=TOP;q.receiveShadow=true;if(ns)q.userData.nosnow=1;g.add(q)},WK=.151;/* the swept stone is damp, a shade darker */const wm=new THREE.MeshStandardMaterial({map:tx,color:'#c9c5bd',roughness:.95});pc(-.88,-WK,-.88,.88);pc(WK,.88,-.88,.88);pc(-WK,WK,-.88,-.12);pc(-WK,WK,-.12,.88,1);const BK=[];[-1,1].forEach(s=>{const z0=.035+.02,z1=.505-.02,b=new THREE.CapsuleGeometry(.02,z1-z0,4,10).rotateX(Math.PI/2).scale(1,.5,1);BK.push(b.translate(s*(WK+.02*.6),TOP,(z0+z1)/2))});const bk=new THREE.Mesh(BGU.mergeGeometries(BK,false),new THREE.MeshStandardMaterial({color:'#f2f5f9',roughness:1}));bk.receiveShadow=true;bk.userData.nosnow=1;g.add(bk)}else g.add(pl)}
+          const P=.88,cf=Math.round(Math.cos(face)),sf=Math.round(Math.sin(face)),rv=(u,v)=>{const q=C[Math.floor(x+u*cf+v*sf+N/2)]?.[Math.floor(z-u*sf+v*cf+N/2)];return !!q&&q.t==='river'},lm=(u,v)=>rv(u,v)?.98:1,lx=v=>HX-1+lm(HX+.02,v);
+          [-1,1].forEach(s=>{for(let u=-HX;u<HX;u++){/* [temple32] plot by plot along the front and the back */const e=lm(u+.5,s*1.02);lawnSlab(x,y,z,face,u>-HX?u:-(HX-1+lm(-HX-.02,s*.5)),u+1<HX?u+1:lx(s*.5),s<0?-e:P,s<0?-P:e,TOP)}
+            [-1,1].forEach(h=>{const f=HX-1+lm(s*(HX+.02),h*.5);lawnSlab(x,y,z,face,s<0?-f:PX,s<0?-PX:f,h<0?-P:0,h<0?0:P,TOP)})})}
+        {const c=document.createElement('canvas'),CW=Math.round(512*PX/.88)/* [temple32] the same stones on the wider paving */;c.width=CW;c.height=512;const t=c.getContext('2d');t.fillStyle='#e6e2d9';t.fillRect(0,0,CW,512);t.fillStyle='#efece5';t.fillRect(CW/2-44,150,88,362);t.strokeStyle='#cfc9bd';t.lineWidth=2;for(let q=0;q<=24;q++){t.beginPath();t.moveTo(0,q*21.3);t.lineTo(CW,q*21.3);t.stroke()}for(let r=0;r<24;r++)for(let q=0;q<=CW/42.6;q++){const x=q*42.6+(r%2)*21.3;t.beginPath();t.moveTo(x,r*21.3);t.lineTo(x,(r+1)*21.3);t.stroke()}
+          const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const pl=new THREE.Mesh(new THREE.PlaneGeometry(2*PX,1.76).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:tx,roughness:.95}));pl.position.set(0,TOP,0);pl.receiveShadow=true;/* winter: the stone walk from the gate to the hall's steps is swept (the lighter band of the paving, |x|<.151): the paving is laid in four pieces instead of one, the walk's piece keeping no snow, with low rounded banks of the swept snow along both its sides from the steps to the gate's stone */if(winter){const pc=(x0,x1,z0,z1,ns)=>{const G=new THREE.PlaneGeometry(x1-x0,z1-z0).rotateX(-Math.PI/2).translate((x0+x1)/2,0,(z0+z1)/2),P=G.attributes.position,U=G.attributes.uv;for(let i=0;i<P.count;i++)U.setXY(i,(P.getX(i)+PX)/(2*PX),(.88-P.getZ(i))/1.76);const q=new THREE.Mesh(G,ns?wm:pl.material);q.position.y=TOP;q.receiveShadow=true;if(ns)q.userData.nosnow=1;g.add(q)},WK=.151;/* the swept stone is damp, a shade darker */const wm=new THREE.MeshStandardMaterial({map:tx,color:'#c9c5bd',roughness:.95});pc(-PX,-WK,-.88,.88);pc(WK,PX,-.88,.88);pc(-WK,WK,-.88,-.12);pc(-WK,WK,-.12,.88,1);const BK=[];[-1,1].forEach(s=>{const z0=.035+.02,z1=.505-.02,b=new THREE.CapsuleGeometry(.02,z1-z0,4,10).rotateX(Math.PI/2).scale(1,.5,1);BK.push(b.translate(s*(WK+.02*.6),TOP,(z0+z1)/2))});const bk=new THREE.Mesh(BGU.mergeGeometries(BK,false),new THREE.MeshStandardMaterial({color:'#f2f5f9',roughness:1}));bk.receiveShadow=true;bk.userData.nosnow=1;g.add(bk)}else g.add(pl)}
         /* a Japanese roof: four surfaces from the eaves up to a ridge (a point when rl is 0), each surface concave, its eave line sagging a little and its corners swept up.
            sk=[j,colour,y,X,Z]: a closing board (面戸) from the roof's j-th row of vertices (a ring round all four surfaces) down to y, straight down or to a rectangle of half-sizes X,Z, so the roof meets what carries it with no gap */
         /* winter: a roof's own snow (the town's snow shader is not used on it): per vertex aSn = distance from the nearest hip line, from the eave, from the ridge (each over the roof's size, so a small roof's lines are as fine), and the position along the eave; white where the slope faces up, nothing on the underside of the eaves, dark lines at the eave's edge, the ridge and the hips, the swept-up corners dark, thinner where it steepens */const SNR=new Map(),snowRoof=c=>{let m=SNR.get(c);if(!m){const tl=c===tile;m=new THREE.MeshStandardMaterial({color:c,flatShading:true,roughness:.85,metalness:0,side:THREE.DoubleSide});m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aSn;varying vec4 vSn;varying float vSy;').replace('#include <project_vertex>','#include <project_vertex>\nvSn=aSn;vSy=inverseTransformDirection(transformedNormal,viewMatrix).y;');sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vSn;varying float vSy;').replace('#include <color_fragment>','#include <color_fragment>\n{float n=gl_FrontFacing?vSy:0.,f=smoothstep(.55,.8,n),s=smoothstep(.25,.5,n)*mix(.6,1.,f);'+(tl?'s*=1.-.45*(1.-f)*smoothstep(.9,1.,abs(cos(3.1416*vSn.w/.03)));':'')+'s*=smoothstep(.009,.009+.004,vSn.y)*smoothstep(.006,.006+.004,vSn.z)*smoothstep(.004,.004+.003,vSn.x)*(1.-(1.-smoothstep(.015,.05,vSn.y))*(1.-smoothstep(.015,.05,vSn.x)));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.95,.966,.985),s);}')};m.customProgramCacheKey=()=>'templeSnow'+tl;SNR.set(c,m)}return m};
@@ -6294,7 +6313,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
         /* ---- the gate: four vermilion pillars, tie beams, a big roof, the name plaque; short white walls either side ---- */
         {const gz=.66;B(.6,.008,.3,stone,0,T6,gz);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>CY(.026,.028,.372,10,wd,a*.21,T6+.008,gz+b*.09,{flatShading:false}));[-1,1].forEach(b=>B(.5,.035,.03,wd,0,T6+.34,gz+b*.09));B(.5,.03,.21,wd2,0,T6+.375,gz);
           jroof(.58,.38,.13,.26,.045,tile,0,T6+.405,gz,0,[4,'#3e2a20',-.01]);/* the name plaque hangs on the front beam's centre, narrower than the gap between the pillars and in front of their faces, on two short brackets */B(.15,.07,.012,'#1f1a17',0,T6+.262,gz+.126);[-1,1].forEach(e=>B(.012,.012,.026,'#1f1a17',e*.05,T6+.328,gz+.113,{},false));sign((T.A.first&&T.A.first!=='寺'?T.A.first:'大')+'寺','#1f1a17',gold,.13,.055,0,T6+.297,gz+.1325);
-          [-1,1].forEach(s=>{/* the footing stone stands 4 mm proud of the wall's outer end and faces (its inner end 4 mm short of the gate's stone), so no faces coincide */B(.36,.19,.05,wall,s*.48,T6,gz);B(.36,.012,.058,stone2,s*.484,T6,gz);B(.4,.03,.1,tile,s*.48,T6+.19,gz);B(.4,.02,.05,shade(tile,.15),s*.48,T6+.22,gz)})}
+          [-1,1].forEach(s=>{/* the footing stone stands 4 mm proud of the wall's outer end and faces (its inner end 4 mm short of the gate's stone), so no faces coincide */const WL=W3?.74:.36,WC=.3+WL/2;/* [temple32] longer walls on the wide site */B(WL,.19,.05,wall,s*WC,T6,gz);B(WL,.012,.058,stone2,s*(WC+.004),T6,gz);B(WL+.04,.03,.1,tile,s*WC,T6+.19,gz);B(WL+.04,.02,.05,shade(tile,.15),s*WC,T6+.22,gz)})}
         /* ---- the main hall ---- */
         {const hz=-.44,W=.8,D=.44,PZ=hz+D/2;B(1.02,.1,.64,stone,0,T6,hz);B(1.04,.012,.66,stone2,0,T6+.1,hz);
           /* a central flight down the podium's front */for(let q=0;q<4;q++){const sm=B(.32,.1-q*.025,.035,stone,0,T6,hz+.32+.0175+q*.035);/* swept in winter */if(winter)sm.userData.nosnow=1}
@@ -6309,7 +6328,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
           /* stone lanterns flanking the flight */[-1,1].forEach(s=>{const px=s*.28,pz=hz+.42;{const lp=[B(.07,.025,.07,stone,px,T6,pz),CY(.016,.016,.11,8,stone,px,T6+.025,pz),B(.065,.03,.065,stone,px,T6+.135,pz),B(.05,.05,.05,lit?winLit:'#e9e3d6',px,T6+.165,pz,lit?lampE:{})];jroof(.12,.12,.04,0,.015,stone2,px,T6+.215,pz,0,[5,stone2,-.005]);lp.push(add(SPH(.012,8,6),stone,px,T6+.26,pz));/* winter: the snow stays only as a round cap (綿帽子) on the hat, over the finial, its rim sunk a little into the hat; the base, post, firebox and its shelf keep none */if(winter){lp.forEach(m=>m.userData.nosnow=1);const R=.058,hf=r=>.04*Math.pow(Math.max(0,1-r/.06),1.7),cp=[new THREE.Vector2(R,hf(R)-.004)];for(let i=8;i>=0;i--){const r=R*i/8;cp.push(new THREE.Vector2(r,hf(r)+1.0*(.018*Math.sqrt(1-(r/R)**2)+.006)))}add(new THREE.LatheGeometry(cp,16),'#f4f7fa',px,T6+.215,pz,{flatShading:false,roughness:1,side:THREE.DoubleSide}).userData.nosnow=1}}
             if(lit){const sp=new THREE.Sprite(glowMat);sp.position.set(px,T6+.19,pz);sp.scale.setScalar(.3);g.add(eyeGlow(sp))}})}
         /* ---- the five-storey pagoda: five roofs of one shape, stepping in as it rises ---- */
-        {/* set out beyond the main hall's eaves, so its storeys stand clear of that roof */const px=-.66,pz=-.38,st=[];B(.42,.06,.42,stone,px,T6,pz);let y=T6+.06;
+        {/* set out beyond the main hall's eaves, so its storeys stand clear of that roof */const px=-.66+XL,pz=-.38,st=[];B(.42,.06,.42,stone,px,T6,pz);let y=T6+.06;
           /* [pagoda] one connected tower (after the vermilion five-storey pagodas of 浅草寺 and 日光東照宮: vermilion pillars, beams, brackets and railings, white plaster walls, dark doors): each storey's walls between pillars, a head beam, a bracket layer (組物) and rafters (垂木) under its roof, so the roof grows out of the wall;
              each upper storey stands on a floor (縁) laid on the roof below, with a railing (高欄) round it; the storeys narrow evenly (逓減). PG: colours and sizes */
           const PG={w0:.2,w4:.13,h:[.108,.094,.09,.086,.08],wall:'#f5f1e8',pil:wd,beam:wd,br1:wd,br2:'#efe6cf',b2:.09,raft:'#8f3326',floor:'#6b3f26',rail:wd,door:'#5a321e',dline:'#3e2a20',win:'#3a2a20',slat:wd,rs:.022,rr:.003},RH=.065,RL=.04,PM=new Map(),pb=(geo,c)=>{if(!PM.has(c))PM.set(c,[]);PM.get(c).push(geo)},bx=(w,h,d,c,x,y0,z,ry=0)=>pb(new THREE.BoxGeometry(w,h,d).rotateY(ry).translate(x,y0+h/2,z),c),
@@ -6365,7 +6384,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
           if(lit&&night){const O=[];st.forEach(([w,yb,rb],k)=>{const yt=k<st.length-1?st[k+1][1]:rb+.065,hh=yt-yb,yc=yb+hh/2,w2=Math.min(w,(st[k+1]||[w])[0])-.024;O.push(new THREE.BoxGeometry(w2,hh,w2).translate(px,yc,pz),new THREE.BoxGeometry(w+.2,hh,.008).translate(px,yc,pz-w/2-.025))});
             const oc=new THREE.Mesh(BGU.mergeGeometries(O,false),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));oc.castShadow=true;oc.userData.pgCore=1;g.add(oc)}}
         /* ---- the bell pavilion ---- */
-        {const bx=.6,bz=.12;B(.32,.06,.32,stone,bx,T6,bz);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>CY(.016,.018,.3,8,wd,bx+a*.12,T6+.06,bz+b*.12,{flatShading:false}));[-1,1].forEach(b=>B(.28,.025,.025,wd,bx,T6+.35,bz+b*.12));/* side beams and the bell's cross-beam fit between the front and back beams */[-1,0,1].forEach(a=>B(.025,.025,.215,wd,bx+a*.12,T6+.35,bz));
+        {const bx=.6+XR,bz=.12;B(.32,.06,.32,stone,bx,T6,bz);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>CY(.016,.018,.3,8,wd,bx+a*.12,T6+.06,bz+b*.12,{flatShading:false}));[-1,1].forEach(b=>B(.28,.025,.025,wd,bx,T6+.35,bz+b*.12));/* side beams and the bell's cross-beam fit between the front and back beams */[-1,0,1].forEach(a=>B(.025,.025,.215,wd,bx+a*.12,T6+.35,bz));
           jroof(.46,.46,.14,.12,.055,tile,bx,T6+.375,bz,0,[4,'#3e2a20',-.005,.12,.12]);const bg=new THREE.Group();bg.position.set(bx,T6+.33,bz);g.add(bg);/* [bellmat] matte like the rest of the town */const bm=mat('#4a6a57',{flatShading:false});/* the bell's crown (龍頭) up into the cross-beam */add(new THREE.CylinderGeometry(.01,.01,.022,8),bm,bx,T6+.344,bz);
           const bl=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,.12,20),bm);bl.position.y=-.1;bl.castShadow=true;bg.add(bl);const bt=new THREE.Mesh(SPH(.045,16,8,0,Math.PI*2,0,Math.PI/2),bm);bt.position.y=-.04;bg.add(bt);bg.userData.bell=1;/* [bellmat] a 梵鐘's relief, low and in the bell's own colour: 上帯 under the shoulder, a thin line under the 乳の間, 中帯, 下帯 above the lip, the 縦帯 down the four sides, a grid of 乳 in the four upper panels and two 撞座 (low round seats) on the 中帯 ([bellstrike] level with the log), facing the striker and away from it; on those two sides the 縦帯 go on only below the striker's reach. R(y): the body's radius at y; the bands stand straight (not along the taper), at most 2 mm proud */{const R=y=>.045+(-.04-y)/.12*.01,TL=Math.atan(.01/.12),G=[],ring=(y,h,d)=>G.push(new THREE.CylinderGeometry(R(y-h/2)+d,R(y-h/2)+d,h,20).translate(0,y,0)),on=(g,y,d,a)=>G.push(g.rotateX(-TL).translate(0,y,R(y)+d).rotateY(a)),band=(y0,y1,a)=>on(new THREE.BoxGeometry(.005,y0-y1,.003),(y0+y1)/2,0,a);ring(-.045,.006,.0015);ring(-.075,.003,.001);ring(-.0895,.004,.0015);ring(-.153,.008,.002);for(let k=0;k<4;k++){const a=k*Math.PI/2;band(-.048,-.0875,a);band(k%2?-.1075:-.0915,-.149,a);for(let r=0;r<3;r++)for(let c=-1;c<=1;c++)on(SPH(.0028,6,4),-.052-r*.0075,.0002,a+Math.PI/4+c*.3)}[1,3].forEach(k=>on(new THREE.CylinderGeometry(.004,.008,.003,12).rotateX(Math.PI/2),-.0895,.001,k*Math.PI/2));const rl=new THREE.Mesh(BGU.mergeGeometries(G,false),bm);rl.castShadow=true;bg.add(rl)}
           {/* [bellstrike] the striker (撞木) as at a real belfry: a long level log, two iron bands at its striking end, hung on two upright ropes (each in a loop round the log) from an arm beam under the side beam
@@ -6401,11 +6420,11 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
         const SNC='#f4f7fa',cap=([x,y,z,R])=>add(SPH(R,10,6).scale(1.04,.3,1.04),SNC,x,y+.21*R,z,{flatShading:true});const pineSnow=PD=>PD.forEach(cap);
         const pine=(px,pz,s,lean)=>{const tc='#5a4636',nc='#2f5f3a',top=.3*s,ax=y=>px+lean*.12*s*(y-.03)/(top-.03);rod(px,.03,pz,ax(top),top,pz,.018*s,tc);const PD=[];[[.12,.24,.13,0],[.2,.34,.11,1],[.06,.4,.09,-1],[.16,.47,.07,0]].forEach(([dx,y,r,dz])=>{const x=px+lean*dx*s,z=pz+dz*.06*s,ys=Math.min(y*s*.8,top-.02*s);/* each branch starts on the trunk's axis (the pads and their snow caps stay where they were) */rod(ax(ys),ys,pz,x,y*s,z,.008*s,tc);PD.push([x,y*s+.01,z,r*s,add(SPH(r*s,10,6).scale(1,.38,1),nc,x,y*s+.01,z,{flatShading:true})])});if(winter)pineSnow(PD)};
 
-        pine(-.7,.4,1.15,1);[[-.52,.5,.05],[-.6,.55,.035],[-.82,.62,.04]].forEach(([x,z,r])=>add(new THREE.DodecahedronGeometry(r,0).scale(1.3,.7,1),'#a9a39a',x,T6+r*.3,z,{flatShading:true}));
+        pine(-.7+XL,.4,1.15,1);[[-.52,.5,.05],[-.6,.55,.035],[-.82,.62,.04]].forEach(([x,z,r])=>add(new THREE.DodecahedronGeometry(r,0).scale(1.3,.7,1),'#a9a39a',x+XL,T6+r*.3,z,{flatShading:true}));
         const cher=T.season==='秋'?'#d9452b':T.season==='春'||winter?'#f38db3':'#5aa35a';
-        [[.85,.6,.42],[.78,-.3,.4]].forEach(([x,z,h])=>{const tm=treeM(cher,Math.abs(Math.round(x*97+z*31)),h);if(tm){tm.position.set(x,T6,z);g.add(tm)}});
-        [[-.84,-.82,.36],[.82,-.82,.36]].forEach(([x,z,h])=>{const tm=treeM('#5aa35a',Math.abs(Math.round(x*53+z*71)),h);if(tm){tm.position.set(x,T6,z);g.add(tm)}});
-        /* low clipped hedges along the front and sides */[[-.6,.82,.34,0],[.42,.82,.2,0],[-.84,.1,.4,1],[.84,.4,.3,1],[.375,-.07,.1,0],[-.375,-.07,.1,0]].forEach(([x,z,L,r])=>{const hm=hedgeM(L,.08,.08,false,'round');if(hm){hm.position.set(x,T6,z);hm.rotation.y=r*Math.PI/2;g.add(hm)}});
+        [[.85,.6,.42],[.78,-.3,.4]].forEach(([x,z,h])=>{const tm=treeM(cher,Math.abs(Math.round(x*97+z*31)),h);if(tm){tm.position.set(x+EX,T6,z);g.add(tm)}});
+        [[-.84,-.82,.36],[.82,-.82,.36]].forEach(([x,z,h])=>{const tm=treeM('#5aa35a',Math.abs(Math.round(x*53+z*71)),h);if(tm){tm.position.set(x+Math.sign(x)*EX,T6,z);g.add(tm)}});
+        /* low clipped hedges along the front and sides */[...(W3?[[-.78,.82,.56,0],[.62,.82,.36,0]]/* [temple32] along the longer walls */:[[-.6,.82,.34,0],[.42,.82,.2,0]]),[-.84-EX,.1,.4,1],[.84+EX,.4,.3,1],[.375,-.07,.1,0],[-.375,-.07,.1,0]].forEach(([x,z,L,r])=>{const hm=hedgeM(L,.08,.08,false,'round');if(hm){hm.position.set(x,T6,z);hm.rotation.y=r*Math.PI/2;g.add(hm)}});
                 /* at night the floodlights are the only lights that cast shadows: nothing in the precinct but the pagoda's core casts into them */if(lit&&night)g.traverse(m=>{if(m.isMesh&&!m.userData.pgCore)m.castShadow=false})}
       else if(k==='station'){/* railway station (after Japanese local stations): a ballasted line running right across the plot under overhead wires on steel masts; a side platform with tactile paving (点字ブロック) and a canopy on posts, benches, drink vending machines (自動販売機), the station-name board and a clock; a station house with a tiled gable roof, a clock over its glass entrance and the station's name; a forecourt with a bus stop and a bicycle rack; and a three-car electric train with window bands, doors and a pantograph that runs in, stops and runs on (cut off at the island's edges) */
         B(1.92,.03,1.92,grass,0,0,0,{},false);const TZ=-.5,stc=T.pal.r[1]||'#2b6fff',stl='#7d858f',SM={flatShading:false,roughness:.5,metalness:.3};
@@ -9916,7 +9935,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
     /* a part a pin may stand on: solid, still (no part of MOVES), not see-through, not an instanced plant or lamp, not thin (a pole, a mast, a finial: under 6 cm across) */
     const still=o=>{if(!solid(o)||o.isInstancedMesh||o.material&&o.material.transparent&&o.material.opacity<.3)return false;for(let q=o;q&&q!==world;q=q.parent)if(MOVES.some(k=>q.userData[k]))return false;
       let s=SZ.get(o);if(!s){s=new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()).divide(world.getWorldScale(V));SZ.set(o,s)}return s.x>=.06||s.z>=.06};
-    const lmPin=c=>{let q=null;return ()=>{if(!q){const r=c.o.ref,S=r.S||2,N=town.lay.N,cx=r.gi-1-N/2+S/2,cz=r.gj-1-N/2+S/2,s=AMAIN[r.lm==='zoo'&&town.fx.has('small')?'farm':r.lm]||[0,0];world.updateMatrixWorld(true);
+    const lmPin=c=>{let q=null;return ()=>{if(!q){const r=c.o.ref,[Si,Sj]=lmSz(r)/* [temple32] */,N=town.lay.N,cx=r.gi-1-N/2+Si/2,cz=r.gj-1-N/2+Sj/2,s=AMAIN[r.lm==='zoo'&&town.fx.has('small')?'farm':r.lm]||[0,0];world.updateMatrixWorld(true);
         const g=world.children.find(o=>o.userData.rvLm&&Math.abs(o.position.x-cx)<.01&&Math.abs(o.position.z-cz)<.01);let wh=null;if(r.lm==='wheel'&&g)g.traverse(o=>{if(o.userData.gond)wh=o});
         if(wh){let R=0;wh.traverse(m=>{const p=m.geometry&&m.geometry.type==='TorusGeometry'&&m.geometry.parameters;if(p)R=Math.max(R,p.radius+p.tube)});q=world.worldToLocal(wh.getWorldPosition(new THREE.Vector3())).add(F.set(0,R+.01,0))}
         else{q=new THREE.Vector3(s[0],s[2]||0,s[1]);if(g)q.applyMatrix4(g.matrix);else q.set(cx+s[0],0,cz+s[1]);
@@ -10232,7 +10251,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       const f=()=>lw(W.copy(p));f.bb=()=>wbox(B);return f}
     const inXZ=(e,x,z,m=0)=>x>e.b.min.x-m&&x<e.b.max.x+m&&z>e.b.min.z-m&&z<e.b.max.z+m;
     /* the landmark cell whose plot holds a point of the island (x, z), or undefined */
-    const lmCellAt=(T,p)=>{const N=T.lay.N,ii=Math.floor(p.x+N/2),jj=Math.floor(p.z+N/2);return T.lay.all.find(q=>q.o&&q.o.k==='lm'&&q.o.ref&&(()=>{const r=q.o.ref,S=r.S||2;return ii>=r.gi-1&&ii<r.gi-1+S&&jj>=r.gj-1&&jj<r.gj-1+S})())};
+    const lmCellAt=(T,p)=>{const N=T.lay.N,ii=Math.floor(p.x+N/2),jj=Math.floor(p.z+N/2);return T.lay.all.find(q=>q.o&&q.o.k==='lm'&&q.o.ref&&(()=>{const r=q.o.ref,[Si,Sj]=lmSz(r)/* [temple32] */;return ii>=r.gi-1&&ii<r.gi-1+Si&&jj>=r.gj-1&&jj<r.gj-1+Sj})())};
     function aimHit(T,i,k,fo,lp){const up=[];for(let q=i.object;q&&q!==world;q=q.parent)up.push(q);const top=up[up.length-1];let f=null;
       if(fo){fo.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(fo),c=b.getCenter(new THREE.Vector3()),off=fo.worldToLocal(new THREE.Vector3(c.x,b.max.y,c.z));
         f=()=>fo.localToWorld(W.copy(off));f.bb=()=>new THREE.Box3().setFromObject(fo);return {k,pt:f}}
@@ -10360,8 +10379,8 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
     /* the thing's rectangles on the stage now (of its box or boxes, else a little square round its point), with a margin; none out of view */
     function fxRects(){const w=cvs.clientWidth,h=cvs.clientHeight,b=card.bb&&card.bb();let rs=b?[].concat(b).map(scrRect).filter(Boolean).map(R=>[R.l,R.t,R.r,R.b]):[];
       /* a 名所, or a thing on its plot, whether it reacts or not (「名所が隠れないようにカードは出す」): the card keeps clear of the whole of it (the middle of its plot, .22 of it in from each edge, from its ground up to its top), so it never stands over the landmark it tells of */
-      if(card.pt&&TT){if(card.lb===undefined){const lc=lmCellAt(TT,world.worldToLocal(card.pt().clone()));card.lb=lc?(()=>{const r=lc.o.ref,S=r.S||2,n=TT.lay.N,x0=r.gi-1-n/2,z0=r.gj-1-n/2,m=S*.22;
-          return new THREE.Box3().setFromPoints([[x0+m,lc.e*.3,z0+m],[x0+S-m,lmPin(lc)().y,z0+S-m]].map(([a,b,c])=>world.localToWorld(new THREE.Vector3(a,b,c))))})():null}
+      if(card.pt&&TT){if(card.lb===undefined){const lc=lmCellAt(TT,world.worldToLocal(card.pt().clone()));card.lb=lc?(()=>{const r=lc.o.ref,S=r.S||2,[Si,Sj]=lmSz(r)/* [temple32] */,n=TT.lay.N,x0=r.gi-1-n/2,z0=r.gj-1-n/2,m=S*.22;
+          return new THREE.Box3().setFromPoints([[x0+m,lc.e*.3,z0+m],[x0+Si-m,lmPin(lc)().y,z0+Sj-m]].map(([a,b,c])=>world.localToWorld(new THREE.Vector3(a,b,c))))})():null}
         if(card.lb){const R=scrRect(card.lb);if(R)rs.push([R.l,R.t,R.r,R.b])}}
       if(!rs.length){const p=card.pt&&card.pt(),q=p&&proj(p,0);if(q)rs=[[q.x-16,q.y-16,q.x+16,q.y+16]]}
       return rs.filter(r=>r[2]>0&&r[0]<w&&r[3]>0&&r[1]<h).map(r=>[r[0]-6,r[1]-6,r[2]+6,r[3]+6])}
@@ -10820,9 +10839,9 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
        (its outline on the stage is theirs, near enough). A part that has moved since 「できました」 (pose: each part's own matrix then; a windmill's sails, a wheel)
        is taken as all it sweeps: the ball round the highest moving part above it (its pivot), as far out as its corners reach */
     let pose0=new Map();const D=[];for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)for(let k=-2;k<=2;k++)if(i||j||k)D.push(new THREE.Vector3(i,j,k));
-    const lmPts=c=>{const r=c.o.ref,S=r.S||2,x0=r.gi-1-town.lay.N/2,z0=r.gj-1-town.lay.N/2,b=new THREE.Box3(),P=[],mv=new Map();world.updateMatrixWorld(true);
+    const lmPts=c=>{const r=c.o.ref,S=r.S||2,[Si,Sj]=lmSz(r)/* [temple32] */,x0=r.gi-1-town.lay.N/2,z0=r.gj-1-town.lay.N/2,b=new THREE.Box3(),P=[],mv=new Map();world.updateMatrixWorld(true);
       world.traverse(o=>{if(!solid(o)||o.isInstancedMesh)return;b.setFromObject(o);if(b.isEmpty()||b.getSize(C).length()>S*4)return;const l=world.worldToLocal(b.getCenter(C)),y=world.worldToLocal(E.copy(b.max)).y;
-        if(!(l.x>x0&&l.x<x0+S&&l.z>z0&&l.z<z0+S&&y>c.e*.3+.06))return;let pv=null;for(let q=o;q&&q!==world;q=q.parent){const m=pose0.get(q);if(!m||q.matrix.elements.some((v,i)=>Math.abs(v-m[i])>1e-6))pv=q}
+        if(!(l.x>x0&&l.x<x0+Si&&l.z>z0&&l.z<z0+Sj&&y>c.e*.3+.06))return;let pv=null;for(let q=o;q&&q!==world;q=q.parent){const m=pose0.get(q);if(!m||q.matrix.elements.some((v,i)=>Math.abs(v-m[i])>1e-6))pv=q}
         const a=o.geometry.attributes.position,to=pv?(mv.get(pv)||mv.set(pv,[]).get(pv)):P;for(let i=0;i<a.count;i++)to.push(new THREE.Vector3().fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld))});
       mv.forEach((V,pv)=>{const ct=pv.getWorldPosition(new THREE.Vector3());let rd=0;for(const p of V)rd=Math.max(rd,p.distanceTo(ct));for(const d of D)P.push(d.clone().setLength(rd).add(ct))});
       const out=new Set();if(P.length)for(const d of D){let m=-1e9,q=null;for(const p of P){const v=d.dot(p);if(v>m){m=v;q=p}}out.add(q)}return [...out]};
@@ -10859,7 +10878,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
     function go(T,hits,lab,alive){const u=userIn;stop();live=alive;if(!hits.length)return;const its=tgo(T,hits,lab);if(u)return;pose0=new Map();world.updateMatrixWorld(true);world.traverse(o=>pose0.set(o,o.matrix.elements.slice()));
       later(()=>{const rm=reduce.matches,ks=new Set(),P0=here(),inV=it=>{const p=it.pt();return !!p&&(proj(p)||{}).in},
           /* the town's own landmarks, each with its card's kind */
-          n=T.lay.N,refs=new Set(),all=T.lay.all.filter(c=>c.o&&c.o.k==='lm'&&c.o.ref&&!refs.has(c.o.ref)&&refs.add(c.o.ref)).map(c=>{const r=c.o.ref,S=r.S||2,x=r.gi-1-n/2+S/2,z=r.gj-1-n/2+S/2,pt=lmPin(c),q=pt();
+          n=T.lay.N,refs=new Set(),all=T.lay.all.filter(c=>c.o&&c.o.k==='lm'&&c.o.ref&&!refs.has(c.o.ref)&&refs.add(c.o.ref)).map(c=>{const r=c.o.ref,[Si,Sj]=lmSz(r)/* [temple32] */,x=r.gi-1-n/2+Si/2,z=r.gj-1-n/2+Sj/2,pt=lmPin(c),q=pt();
             return {k:cellKind(T,new THREE.Vector3(x,0,z),{}),c,pt,d:Math.hypot(x,z),x:q.x,z:q.z}}),L=new Map(all.map(it=>[it.k,it.c]).reverse()),
           st=its.filter(it=>it.k&&!ks.has(it.k)&&(it.sky||!rm&&!it.mv||inV(it))&&ks.add(it.k)).map(it=>at(it,P0,rm,L));
         /* then the landmarks that no stop has shown (no character made them, so their cards have none): at most 3, those nearest the middle,

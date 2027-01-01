@@ -126,3 +126,4 @@ rvshadow rvshadow/fix_rvshadow.py --small --half
 sharemt sharemt/fix_sharemt.py
 popcount popcount/fix_popcount.py
 cabglow cabglow/fix_cabglow.py --variant 1
+temple32 temple32/fix_temple32.py

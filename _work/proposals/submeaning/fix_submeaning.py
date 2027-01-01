@@ -19,17 +19,17 @@ E = [("const kata=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(
       "function meanings(n){"),
      ("  const seen=new Set();\n  const srt=hits.sort((a,b)=>a.pos-b.pos),out=srt.filter(h=>!seen.has(h.e)&&seen.add(h.e));",
       "  /* [submeaning] a row hit by two or more characters: those with a second meaning bring it instead (one of them keeps the main one), unless the name brings that thing already.\n"
-      "     Such a hit's entry is weak (e[5]) and remembers its row (e[6]) */\n"
+      "     Such a hit's entry is weak (e[5]) and remembers the row it left (e[6]) */\n"
       "  {const by=new Map();hits.forEach(h=>by.set(h.e,(by.get(h.e)||[]).concat(h)));\n"
       "    by.forEach(g=>{if(g.length<2)return;g.sort((a,b)=>a.pos-b.pos);let c=g.filter(h=>SUBM.some(s=>s[0].includes(h.src)));if(c.length===g.length)c=c.slice(1);\n"
-      "      c.forEach(h=>{const s=SUBM.find(s=>s[0].includes(h.src)),e=MEAN.find(e=>e[3]===s[1]);if(!hits.some(q=>(q.e[6]||q.e)[3]===e[3]))h.e=[h.src,'','',s[2]||s[1],e[4],true,e]})})}\n"
+      "      c.forEach(h=>{const s=SUBM.find(s=>s[0].includes(h.src)),e=MEAN.find(e=>e[3]===s[1]);if(!hits.some(q=>q.e[4]===e[4]||q.e[3]===e[3]))h.e=[h.src,'','',s[2]||s[1],e[4],true,h.e]})})}\n"
       "  const seen=new Set();\n  const srt=hits.sort((a,b)=>a.pos-b.pos),out=srt.filter(h=>!seen.has(h.e)&&seen.add(h.e));"),
      ("const lms=[...new Set(hits.map(h=>h.e[4].lm).filter(k=>k!==undefined))],lm2k=lms.find(k=>k!==lmk);",
       "const lms=[...new Set(/* [submeaning] second meanings last */[...hits.filter(h=>!h.e[6]),...hits.filter(h=>h.e[6])].map(h=>h.e[4].lm).filter(k=>k!==undefined))],lm2k=lms.find(k=>k!==lmk);"),
      ("T.A=sw(T.A);T.B=sw(T.B);if(T.lm2&&T.lm2.k==='lookout')T.lm2=T.A.lm.k==='tower'?null:TW}\n",
       "T.A=sw(T.A);T.B=sw(T.B);if(T.lm2&&T.lm2.k==='lookout')T.lm2=T.A.lm.k==='tower'?null:TW}\n"
-      "  /* [submeaning] a second meaning's landmark that the town did not build (no room; a town for two builds no second landmarks): the character is back to its main meaning */\n"
-      "  [T.A,T.B].forEach(p=>p&&p.hits.show.forEach(h=>{if(h.e[6]&&h.e[4].lm&&!lms.includes(h.e[4].lm))h.e=h.e[6]}));\n")]
+      "  /* [submeaning] a second meaning's landmark that the town did not build (no room; a town for two builds no second landmarks; the other person's landmark does not count): the character is back to its main meaning */\n"
+      "  [T.A,T.B].forEach(p=>p&&p.hits.show.forEach(h=>{const k=h.e[4].lm;if(h.e[6]&&k&&!(lms.includes(k)&&(k===p.lm.k||T.lm2&&k===T.lm2.k)))h.e=h.e[6]}));\n")]
 def main():
     p = argparse.ArgumentParser(); p.add_argument('--src', required=True); p.add_argument('--check', action='store_true'); p.add_argument('-o')
     a = p.parse_args(); t = open(a.src, encoding='utf-8').read()
