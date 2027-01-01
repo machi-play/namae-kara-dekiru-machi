@@ -8,6 +8,7 @@ makeTown keeps popR (no random draw is added, removed or moved); popOf(T) reads 
 reads the population (the profile row, the two story sentences; the share picture reads the profile row).
 [not in proportion] the count d of dwellings is raised to the power 3.4 (times .00192): 45 dwellings about 800 people, 75 about 4,500,
 107 about 15,000, 170 about 74,000, so a village reads as a village and a big town as a city.
+A town that is neither a small village nor one with a deep forest has 3,000 more (user: an ordinary town has about 3,000 at least).
 usage: fix_popcount.py --src IN (--check | -o OUT)"""
 import argparse, os, sys
 ap = argparse.ArgumentParser(); ap.add_argument('--src', required=True); ap.add_argument('--check', action='store_true'); ap.add_argument('-o')
@@ -19,7 +20,7 @@ E = [
   "    bridge:two?(B.first+A.first+'橋'):'',riverPh:r()*6};\n}\n"
   "/* [popcount] the population, from the buildings of the layout: 100 people for each dwelling (a house is one; an apartment block has two on\n"
   "   each floor, none on a shop's ground floor), spread by up to 8 % either way with the town's own draw popR, rounded to 10 */\n"
-  "const popOf=T=>Math.round(T.lay.all.reduce((s,c)=>{const o=c.o;return o&&o.k==='b'?s+(o.apt?2*(o.fl-(o.shop?1:0)):1):s},0)**3.4*.00192*(.92+.16*T.popR)/10)*10;\n"),
+  "const popOf=T=>Math.round((T.lay.all.reduce((s,c)=>{const o=c.o;return o&&o.k==='b'?s+(o.apt?2*(o.fl-(o.shop?1:0)):1):s},0)**3.4*.00192+(T.fx.has('small')||T.fx.has('forest')?0:3000))*(.92+.16*T.popR)/10)*10;\n"),
  ("['人口',T.pop.toLocaleString(", "['人口',popOf(T).toLocaleString("),
  ("つながり、${T.pop.toLocaleString(", "つながり、${popOf(T).toLocaleString("),
  ("この町には${T.pop.toLocaleString(", "この町には${popOf(T).toLocaleString("),
