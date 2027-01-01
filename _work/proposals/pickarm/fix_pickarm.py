@@ -98,10 +98,10 @@ OLD_PICK_HEAD = "if(autumn&&k!==1){/* [appletree] it reaches for the two real ap
 OLD_PICK_TAIL = "V.hd.rotation.x=(-.16+.34*e)*(1-gl)-.02*gl;V.hd.rotation.y=sg*(n%2?.32:-.32)*gl})}"
 
 PICK = """
-const PK=autumn?(()=>{/* [pickarm] what a figure needs to pick an apple: V standing at a place beside a tree, set by st(x,z,ry,n) (as built: where it stands, at its tree) */
+const PK=autumn?(()=>{/* [pickarm] what a figure needs to pick an apple: V standing at a place beside a tree and facing ry, set by st(x,z,ry,n) (as built: where it stands, at its tree) */
 let RY=ry,CLt=CLs[ti][2]||[],APt=AP[ti]||[];const TP=4.8,B0=V.g.position.clone(),V3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),
 TM=new THREE.Matrix4(),IM=new THREE.Matrix4(),HM=new THREE.Matrix4(),WV=V3(),
-st=(x,z,y,n)=>{B0.x=x;B0.z=z;RY=y;CLt=CLs[n][2]||[];APt=AP[n]||[]},
+st=(x,z,y,n)=>{B0.x=x;B0.z=z;V.g.rotation.y=RY=y;CLt=CLs[n][2]||[];APt=AP[n]||[]},
 /* pose(a,s,px,py): leaning a from the hips and s forward from the ankles (both feet stay put, the legs slope back), the head pitched px (up < 0)
  and turned py; returns the town <- body matrix */
 pose=(a,s,px,py)=>{const th=Math.asin(Math.min(.3,s/.052));V.g.position.set(B0.x+Math.sin(RY)*s,B0.y-.052*(1-Math.cos(th)),B0.z+Math.cos(RY)*s);
@@ -154,7 +154,7 @@ NO=PS.concat([0,1].map(e=>{const c=CLs[((2+ord)%%CLs.length)^e];return [c[0]+wx,
 ord2=CLs.map((_,n)=>n).filter(n=>n===ti||!busy.has(n)&&CLs[n]).sort((a,b)=>Math.hypot(CLs[a][0]-tx0,CLs[a][1]-tz0)-Math.hypot(CLs[b][0]-tx0,CLs[b][1]-tz0));
 out:for(const n of ord2)for(const da of n===ti?[.5,-.5,1,-1,Math.PI,Math.PI+.5,Math.PI-.5]:[0,Math.PI,.5,-.5,Math.PI+.5,Math.PI-.5]){
 const c=[CLs[n][0]+Math.sin(a0+da)*R0,CLs[n][1]+Math.cos(a0+da)*R0,a0+da+Math.PI,n];if(NO.some(([x,z,d])=>Math.hypot(c[0]-x,c[1]-z)<d))continue;st(...c);TG=tg();if(ok()){at=c;break out}}
-st(...at);V.g.rotation.y=at[2]}PS.push([at[0],at[1],.08]);
+st(...at)}PS.push([at[0],at[1],.08]);
 /* the round: twelve picks (each: its hand h, the apple x, its start t, whether the basket is passed first, the pause w after it), then again;
  the first pick passes the basket if the round ends with the other hand picking, so each round starts as the last one ended */
 const h0=TG[1].length&&(!TG[0].length||TG[1][0].e<=TG[0][0].e)?1:0,CY=[],LP=new Map(),w0=1+r()*4;
@@ -180,11 +180,11 @@ PLACES = ("const WK=[]/* [applewalk 案2] points along the walkers' lanes */,", 
 WALK_PLAN = ("B=[N2[0]+dx,N2[1]+dz],[nx,nz]=DW(0,k%2?-.06:.06),len=",
              js("""
 B=[N2[0]+dx,N2[1]+dz],/* [pickarm] in autumn the walker picks too: at each of its two trees one hand (HP: the one that reaches an apple at more of them as they are; the basket is
- in the other, and the free arm is the one that swings) takes an apple on its own side of the row that no picker takes, and every stop ends with a pick. Where none
+ in the other, and the free arm is the one that swings) takes an apple on its own side of the row (.06 or more out from it) that no picker takes, and every stop ends with a pick. Where none
  is in reach from its place, the tree gets one there (a little to that hand's side), hanging under the leaves as those on the pickers' side do (its draws from a stream of its own; part of the tree
  for the town's making). A tree where it still reaches none it does not walk to: it stays at the other one; with none at either it carries no basket, a visitor
  strolling as in the other seasons. WX: its stops (the place, the apples) */
-WS=PK?[[A,ti],[B,ti^1]].map(([S,n])=>{const c=[S[0],S[1],ry,n],[tx,tz]=CLs[n],X=()=>{PK.st(...c);return PK.tg(a=>DW(a.p.x-tx,a.p.z-tz)[1]>0)};return {c,n,X,x:X()}}):[],
+WS=PK?[[A,ti],[B,ti^1]].map(([S,n])=>{const c=[S[0],S[1],ry,n],[tx,tz]=CLs[n],X=()=>{PK.st(...c);return PK.tg(a=>DW(a.p.x-tx,a.p.z-tz)[1]>.06)};return {c,n,X,x:X()}}):[],
 HP=WS.filter(w=>w.x[1].length).length>WS.filter(w=>w.x[0].length).length?1:0,
 HA=Math.sign(DW(Math.cos(ry),-Math.sin(ry))[0])*(HP*2-1)/* that hand's side along the row */,
 WX=WS.map(({c,n,X,x})=>{const [tx,tz,CL,id]=CLs[n],al=DW(c[0]-tx,c[1]-tz)[0],Q=rng(o.sd+n*31+8),r0=RVT;RVT=id;
