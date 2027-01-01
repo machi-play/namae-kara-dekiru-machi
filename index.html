@@ -4344,10 +4344,10 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
           const bal=o.apt&&isD&&f>0;
           if(bal){/* balcony: a glazed door down to the slab so it can be stepped out on, and an opaque panel parapet with a handrail */
             const on=r()<(o.lv?.5:night?.2:.45),fb=y0+f*fh+.03,dh=Math.min(.3,fh*.82);WS.door(at,n,u,fb,dh,on);
-            /* [balconyjoin] the slab runs from .003 inside the wall out to .15 */let [px,pz]=at(u,.0735);box(.3,.03,.153,px,y0+f*fh,pz,mix(stone,'#ffffff',.35),{},ry);
-            [px,pz]=at(u,.145);box(.3,.1,.012,px,y0+f*fh+.03,pz,mix(o.wall,'#dfe7ee',.6),{},ry,false);
-            [px,pz]=at(u,.145);box(.31,.012,.02,px,y0+f*fh+.13,pz,'#8a929c',{},ry,false);
-            /* [balconyjoin] the side panels too: from .003 inside the wall out to .145, into the front panel */[-1,1].forEach(e=>{[px,pz]=at(u+e*.145,.071);box(.012,.1,.148,px,y0+f*fh+.03,pz,mix(o.wall,'#dfe7ee',.6),{},ry,false)});return}
+            /* [balconyjoin] the slab runs from .003 inside the wall out to .15 *//* [balconynarrow] on a narrow wall each balcony is narrower (still centred on its door), so 2 cm stay clear between the two */const bw=Math.min(.3,.96*hw-.022);let [px,pz]=at(u,.0735);box(bw,.03,.153,px,y0+f*fh,pz,mix(stone,'#ffffff',.35),{},ry);
+            [px,pz]=at(u,.145);box(bw,.1,.012,px,y0+f*fh+.03,pz,mix(o.wall,'#dfe7ee',.6),{},ry,false);
+            [px,pz]=at(u,.145);box(bw+.01,.012,.02,px,y0+f*fh+.13,pz,'#8a929c',{},ry,false);
+            /* [balconyjoin] the side panels too: from .003 inside the wall out to .145, into the front panel */[-1,1].forEach(e=>{[px,pz]=at(u+e*(bw/2-.005),.071);box(.012,.1,.148,px,y0+f*fh+.03,pz,mix(o.wall,'#dfe7ee',.6),{},ry,false)});return}
           {const on=r()<(o.lv?.5:night?.2:.45);/* [shopside] a shop's ground floor is the shop on every side: its windows are lit while the shop is open and lit (dusk) and dark when its shutter is down (night), whatever the floors above do (they keep their own random light; the draw is made as before, so nothing else moves) */
             WS.win(at,n,u,y0+f*fh+fh*.3,o.shop&&f===0?!night:on,o.shop&&f===0?SLC:null)}
 });
