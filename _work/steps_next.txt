@@ -119,3 +119,5 @@ introspin introspin/fix_introspin.py
 balconynarrow balconynarrow/fix_balconynarrow.py --variant 2
 arcadeslab arcadeslab/fix_arcadeslab.py
 standdetail standdetail/fix_standdetail.py --variant 1
+bellstrike bellstrike/fix_bellstrike.py --variant 1
+monktap monktap/fix_monktap.py
