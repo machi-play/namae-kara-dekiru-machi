@@ -25,8 +25,15 @@ Also (both alternatives carry the same three edits; the body's, at either end of
     foot: the coping's face now stands 4 mm beyond any plinth that reaches it (copeOut) and the wall's face follows 5 mm behind the coping's;
   - the coping's corner at a notch's end beside a plot at this height: the piece beside the next block's coping ended 2.1 cm beyond the
     set-back wall's coping's end (a jog on the next lawn); both now end in one plane, 6 mm into the next block.
+--fill lawn (default stone: the above): no wide stone top beyond the porch. "Elsewhere" becomes the plot's own ground as well: the earth body and
+  the plot's top slab level with the garden, from 3 mm inside the landing's end to the plot's edge (its end closed, in the plane of the plot's
+  side), out to 2.5 mm inside an ordinary retaining wall on the street's line (4 mm back along the landing's face, .5 mm into it) under its
+  ordinary coping (6 mm back), which butt the next plot's wall and coping where it has one (else run on 3 and 6 mm, as any wall's end); the
+  stone return across the strip's end and the coping's corner over it are left out there, and the notch's back wall ends 5 mm inside the
+  plot's edge, under the turf. Stone stays where the next plot has a stair notch of its own on this side: carried on (the set-back block
+  between two flights) or at another floor (the block in the wall's line): raw earth would stand open over the neighbour's steps there.
 An alternative to sidestep2/fix_sidestep2.py for the same end of the landing: whichever goes second stops at an anchor.
-usage: fix_landing2.py --src IN (--check | -o OUT)   (never writes under /home/user/name-town)"""
+usage: fix_landing2.py --src IN [--fill stone|lawn] (--check | -o OUT)   (never writes under /home/user/name-town)"""
 import argparse, os, sys
 
 EDITS = [
@@ -74,8 +81,25 @@ EDITS = [
 ]
 
 
-def apply(t):
-    for a, b in EDITS:
+# --fill lawn: after EDITS, on their text
+LAWN = [
+    ("else{/* a stone block in the retaining wall's line, standing down in the paving as the walls do */",
+     "else if(!(ef&&nbOf(m,a,b))){/* [landing2] (fill lawn) a stone return or level ground beyond, the next plot without a notch of its own here: the plot's own ground again, level with the garden,"
+     " out to an ordinary wall on the street's line under its ordinary coping, so the lawn runs straight up to the coping's back; they butt the next plot's wall and coping (ww) or end as any wall's does */"
+     "const ww=wallAt(m,a,b),yb=Math.max(tn,ty-.08);if(yb>tn)Bx(uF-.003*sg,sg*.5,w0,.4975,tn,yb,c.e>=3&&T.ter==='山あい'?mtnSide(c):'#8d603f');Bx(uF-.003*sg,sg*.5,w0,.4975,yb,ty,capTone(c,capC(c)),GO(c));"
+     "Bx(uF-.004*sg,sg*(ww?.497:.503),.4925,.54,tn-.035,ty-.01,'#bdb5a8');cp(uF-.006*sg,sg*(ww?.494:.506),.468,.545)}"
+     "else{/* a stone block in the retaining wall's line, standing down in the paving as the walls do */"),
+    ("eT=eS&&eS.pf&&lo(eS.sg)&&!on(eS.sg,NB)&&!endFace(C[c.i+(a?0:eS.sg)]?.[c.j+(a?eS.sg:0)],a,b,tn+pvAt(n,a,b))?eS.sg:0,",
+     "/* [landing2] (fill lawn) and wherever else the fill is the plot's ground: all but beside a notch of the next plot's */"
+     "eT=eS&&eS.pf&&(M=>!(endFace(M,a,b,tn+pvAt(n,a,b))?nbOf(M,a,b):on(eS.sg,NB)))(C[c.i+(a?0:eS.sg)]?.[c.j+(a?eS.sg:0)])?eS.sg:0,"),
+    ("if(!endFace(m,na,nb,tn))return;const hh=",
+     "if(!endFace(m,na,nb,tn)||/* [landing2] (fill lawn) not beyond a house porch, where the strip is the plot's ground again out to an ordinary wall: no return across it, no coping's corner on the lawn */"
+     "(Z=>Z&&(Z=flight(c,na,nb,Z)).pf&&Z.sg===sg)(stairAt(c,na,nb))&&!nbOf(m,na,nb))return;const hh="),
+]
+
+
+def apply(t, fill='stone'):
+    for a, b in EDITS + (LAWN if fill == 'lawn' else []):
         n = t.count(a)
         if n != 1:
             sys.exit('anchor x%d: %s' % (n, a[:70]))
@@ -88,8 +112,9 @@ if __name__ == '__main__':
     p.add_argument('--src', required=True)
     p.add_argument('-o')
     p.add_argument('--check', action='store_true')
+    p.add_argument('--fill', choices=['stone', 'lawn'], default='stone')
     a = p.parse_args()
-    t = apply(open(a.src, encoding='utf8').read())
+    t = apply(open(a.src, encoding='utf8').read(), a.fill)
     if a.check:
         print('ok')
         sys.exit()
