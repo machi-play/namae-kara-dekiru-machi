@@ -10,7 +10,7 @@
   --dipper 0|1|2|3  where 北斗七星 (斗) stands: 0 as now (default: the largest figure that fits in open sky, which is beside the island);
                 1 a little higher: beside the name on the right when it fits there; 2 as high as it goes: beside the label in the top
                 right corner; 3 between 0 and 1: as 1, but the figure may shrink only to three quarters of the largest
-                that fits (so it stays large, and stays as in 0 where nothing higher is free at that size). With 1, 2 and 3 a smaller figure is taken only when it stands at least 40 px higher than a larger one (down to
+                that fits, and it may stand in the sky right beside a short 「〜のまち」 line (so it stays large; it stays as in 0 where nothing higher is free at that size, as under a long line). With 1, 2 and 3 a smaller figure is taken only when it stands at least 40 px higher than a larger one (down to
                 a figure of 200 where nothing larger is free); the shape and the Pole Star's place in it stay. It then also keeps clear of the
                 fireworks and further from the marks beside the name, and the comet keeps clear of the figure's own box instead of the whole right half
   --comet 1|2  the comet's size, whatever the variant: 1 small, 2 up to about twice as long and
@@ -105,6 +105,8 @@ def patch(t, variant, comet, dipper, head='1'):
                 "for(let y=%s;y<iy+ih*.45&&!F;y+=10)for(let x=W-30-.45*u;x>=30&&!F;x-=10)if(R.every(([a,b])=>ok(x+a*u,y+b*u)))F=[x,y,u];if(F&&(!P||F[1]<P[1]-40))P=F}" % (('let m=0;', "/* no smaller than three quarters of the largest that fits */if(u<m*.75)break;", DIPPER[dipper]) if dipper == '3' else ('', '', DIPPER[dipper])))
         if dipper == '3':
             t = rep(t, "if(F&&(!P||F[1]<P[1]-40))P=F}", "if(F){m=m||u;if(!P||F[1]<P[1]-40)P=F}}")
+            # the sky beside a short 「〜のまち」 line is free for the figure: the line's own width (from its length, generously) instead of the full-width box
+            t = rep(t, A_DOK, A_DOK.replace("!inb(x,y,16)", "!box.slice(0,2).some(b=>x>b[0]-16&&x<b[2]+16&&y>b[1]-16&&y<b[3]+16)&&/* [sharesky] whose town: only as wide as the line is */!(Math.abs(x-W/2)<Math.min(390,[...(T.two?T.A.n+'＆'+T.B.n:T.A.n)].length*28+248)+16&&y>L.whoY-68&&y<L.whoY+34)"))
         t = rep(t, A_DFB, A_DFB + "dq.push(P[0],P[1],P[0]+.45*P[2],P[1]+.36*P[2]);")
     if not p:
         return rep(t, A_DRAW, comet + A_DRAW)
