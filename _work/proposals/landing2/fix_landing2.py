@@ -22,7 +22,13 @@ After (a 玄関 porch):
         the return's own coping.
 Also (both alternatives carry the same three edits; the body's, at either end of any house's notch):
   - a deep house's plinth (its face up to 2 cm beyond the notch wall's coping, 2.5 cm beyond the wall) hung over the notch beside the flight's
-    foot: the coping's face now stands 4 mm beyond any plinth that reaches it (copeOut) and the wall's face follows 5 mm behind the coping's;
+    foot: it now stands on a pier under the house only (the coping's face 4 mm beyond the plinth and at least 5 mm beyond the coping's own, the
+    wall's face 5 mm behind that; from 3 cm past one corner of the plinth to 3 cm past the other, under a porch's landing to inside the landing).
+    The wall and its coping keep the one face every wall has from end to end (copeOut gives .545 again), so two plots' notch walls and copings
+    meet in one plane. (Before: the whole wall and coping of that plot stepped out, a 1.35 cm jog at the plot's edge, a 2.5 mm sliver of it
+    showing beside a fill block's end, and the block's coping's end in the plane of that wall's end: flicker.);
+  - a fill block beside a notch that carries on: its coping butts the next plot's coping (whose end lies 2.5 mm this side of the edge at one
+    end of a plot, 2.5 mm beyond it at the other: it stopped 5 mm short at that other end, a slit over the wall's top), the block 4 mm inside;
   - the coping's corner at a notch's end beside a plot at this height: the piece beside the next block's coping ended 2.1 cm beyond the
     set-back wall's coping's end (a jog on the next lawn); both now end in one plane, 6 mm into the next block.
 --fill lawn (default stone: the above): no wide stone top beyond the porch. "Elsewhere" becomes the plot's own ground as well: the earth body and

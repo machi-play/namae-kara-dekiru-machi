@@ -20,7 +20,7 @@ The sheet (both variants)
 
 The clip: 720×900 (4:5, the picture's shape), recorded from a 2D canvas that each frame takes the app's own render of the town (its real
 sky, lights, snow, fireworks; drawn at 720×900, pixel ratio 1) and draws the words over it, so the words are in the file. No sound.
-Type at run time: the first the browser records of mp4 (H.264) / webm (VP9, VP8). 3 Mbit/s.
+Type at run time: the first the browser records of mp4 (H.264) / webm (VP9, VP8). 4 Mbit/s (about 0.5 MB a second: 5 to 6 MB for variant 1, 3.3 MB for variant 2, when recorded in real time).
 The clock: the clip's time goes on by the real time of each frame, at most 1/10 s a frame (as the app's own coming-down does with 1/20):
 a device that draws 10 frames a second or more records in real time (the wait is the clip's length); a slower one records a slower clip
 rather than a clip with holes. MediaRecorder records in real time: it cannot be made faster than the clip is long.
@@ -125,13 +125,13 @@ HEAD = {
    comes down by the app's own making animation; up to 4 close-ups of what the name's characters made and of the landmarks, each with its tag, cut with a short white
    flash (reduced motion: plain cuts); then the whole town, turning a little, under the title. ---- */
 /* b0: the title's time; w: the wait once the town stands; fd: one close-up; e: the end; bps: the file's bit rate */
-const SV={b0:1.3,w:.35,fd:.8,e:2.3,bps:3e6};
+const SV={b0:1.3,w:.35,fd:.8,e:2.3,bps:4e6};
 """,
     '2': r"""/* ---- [sharevideo] 「まちを送る」 動画 (fix_sharevideo.py --variant 2): a clip of 720×900, about 6 to 8 s: the town comes down by the app's own making animation, then one
    slow half turn round the whole town (a mountain town: a swing, the mountain staying at the back), with the name, whose town and the picture's tags on a cream band
    at the foot. No cuts. ---- */
 /* o0: when the turn starts (the town is still coming down); od: the turn's time; e: the end, standing still; bps: the file's bit rate */
-const SV={o0:1.6,od:4.4,e:.5,bps:3e6};
+const SV={o0:1.6,od:4.4,e:.5,bps:4e6};
 """,
 }
 COMMON1 = r"""const svE=x=>x<=0?0:x>=1?1:(1-Math.cos(x*Math.PI))/2;
