@@ -87,6 +87,8 @@ def rep(t, old, new):
 
 
 def patch(t, variant, comet, dipper):
+    if '[sharefire]' in t:
+        sys.exit('apply fix_sharesky.py before fix_sharefire.py (the illustrated fireworks take the comet\'s place from this script\'s code)')
     p, k = V[variant], COMETS[comet or ('2' if variant == '2' else '1')]
     defs, pts, draw = STYLE[k['style']]
     comet = COMET.replace('@DEFS@', defs).replace('@PTS@', pts).replace('@DRAW@', draw).replace('@LEN@', k['len']).replace('@A@', k['a']).replace('@W@', k['w']).replace('@X0@', k['x0'])
