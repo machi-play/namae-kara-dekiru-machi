@@ -51,7 +51,12 @@ EDITS = [
     (",wl=1+e0+e1,ws=(e1-e0)/2,",
      ",eZ=stairAt(c,a,b),eS=eZ&&flight(c,a,b,eZ),/* [landing2] eT: the end (its sign) where the notch beyond a house porch is filled with the plot's own ground, beside a lower plot:"
      " the wall ends 5 mm inside the plot's edge there, inside the earth */eT=eS&&eS.pf&&lo(eS.sg)&&!on(eS.sg,NB)&&!endFace(C[c.i+(a?0:eS.sg)]?.[c.j+(a?eS.sg:0)],a,b,tn+pvAt(n,a,b))?eS.sg:0,"
-     "g0=eT<0?-.005:e0,g1=eT>0?-.005:e1,wl=1+g0+g1,ws=(g1-g0)/2,"),
+     "g0=eT<0?-.005:e0,g1=eT>0?-.005:e1,wl=1+g0+g1,ws=(g1-g0)/2,"
+     "/* [landing2] a deep house's plinth (its face within 4 mm of the coping's, or beyond it: up to 2 cm) hung over the notch beside the flight's foot. It stands on a pier: the wall's face and the coping stepped out"
+     " (pc: the pier's coping's face, 4 mm beyond the plinth and at least 5 mm beyond the coping's; its wall 5 mm behind) from 3 cm past one corner of the plinth to 3 cm past the other (pr, along the wall;"
+     " under a porch's landing to where the coping stops, inside the landing). The wall itself keeps its face from end to end, in one plane with the next plot's */"
+     "pq=copeOut(c,a,b,NB,1),pc=Math.max(pq,.55),pr=pq>.545?(()=>{const o=c.o,hw=Math.abs(b?o.a:o.b)+.055,dr=doorOf(c),us=lsAt(c,dr[0],dr[1])?-(dr[0]*(b?1:0)+dr[1]*(a?1:0))*.11:0,r=[Math.max(-.49,us-hw),Math.min(.49,us+hw)];"
+     "if(eS&&eS.pf){if(eS.sg>0)r[1]=Math.min(r[1],eS.uF-.013);else r[0]=Math.max(r[0],eS.uF+.013)}return r[1]-r[0]>.03?r:null})():null,"),
     ("(cut?[[-.5-f0,cut[0]],[cut[1],.5+f1]]:[[-.5-f0,.5+f1]])",
      "(cut?[[-.5-f0,cut[0]],[cut[1],.5+f1]]:eS&&eS.pf?/* [landing2] beyond a house porch the notch is filled out again: the coping stops 3 mm inside the plinth's corner (1.3 cm short of the landing's end), so no grey strip lies on the lawn behind the landing's end */"
      "(eS.sg>0?[[-.5-f0,eS.uF-.013]]:[[eS.uF+.013,.5+f1]]):[[-.5-f0,.5+f1]])"),
@@ -59,19 +64,24 @@ EDITS = [
     ("if(SR.zp)SR.ul=[Math.min(uTop,ue),Math.max(uTop,ue)]",
      "/* [landing2] beyond the porch the notch is filled out again (pf), from the landing's end to the strip's end. ef: a stone return there (the next plot at full height); on: the next plot's notch"
      " carries on. Bx: a box by its ends along the wall (u), across it (v) and in height; cp: a coping over a stone fill's whole top */"
-     "if(pf){const m=C[c.i+tx*sg]?.[c.j+tz*sg],ef=endFace(m,a,b,tn),on=!ef&&wallAt(m,a,b)&&nbOf(m,a,b)===NB,fe=sg*(ef?.47:on?.495:.503),ce=sg*(ef?(wallAt(m,a,b)?.465:.4675):on?.4975:.506),w0=.5-NB,wf=.493,kc=b?.005:0,"
+     "if(pf){const m=C[c.i+tx*sg]?.[c.j+tz*sg],ef=endFace(m,a,b,tn),on=!ef&&wallAt(m,a,b)&&nbOf(m,a,b)===NB,fe=sg*(ef?.47:on?.496-.0025*sg:.503),ce=sg*(ef?(wallAt(m,a,b)?.465:.4675):on?.5-.0025*sg:.506),/* on: the coping butts the next plot's, whose end is 2.5 mm this side of the edge at one end of a plot and 2.5 mm beyond it at the other (as every wall's coping); the block ends 4 mm inside the coping's end */w0=.5-NB,wf=.493,kc=b?.005:0,"
      "Bx=(u0,u1,v0,v1,y0,y1,col,o)=>box(tx?Math.abs(u1-u0):v1-v0,y1-y0,tz?Math.abs(u1-u0):v1-v0,x0+a*(v0+v1)/2+tx*(u0+u1)/2,y0,z0+b*(v0+v1)/2+tz*(u0+u1)/2,col,o),cp=(u0,u1,v0,v1)=>Bx(u0,u1,v0,v1,ty-.03-kc,ty+.01+kc,'#9d958a');"
      "if(on){/* set back into the porch's plane, so it lines up with the next flight and landing */Bx(uF,fe,w0,wf-.003,tn-.035,ty,'#bdb5a8');cp(uF-.002*sg,ce,w0-.032,wf+.002)}"
      "else if(!ef&&!!m&&topY(m)<ty-.05){/* beside a lower plot: the plot's own ground carried on (土手のまま), its end in the plane of the plot's side bank */"
      "const yb=Math.max(tn,ty-.08);if(yb>tn)Bx(uF-.003*sg,sg*.5,w0,wf-.003,tn,yb,c.e>=3&&T.ter==='山あい'?mtnSide(c):'#8d603f');Bx(uF-.003*sg,sg*.5,w0,wf-.003,yb,ty,capTone(c,capC(c)),GO(c))}"
-     "else{/* a stone block in the retaining wall's line, standing down in the paving as the walls do */Bx(uF,fe,w0,.54,tn-.035,ty,'#bdb5a8');cp(uF-.002*sg,ce,w0-.032,.545);if(ef&&topY(m)>=ty-.001)cp(ce,sg*.506,w0-.032,copeOut(c,a,b,NB)-NB/* out to the notch wall's coping's face, where the return's own coping begins */)}}"
+     "else{/* a stone block in the retaining wall's line, standing down in the paving as the walls do */Bx(uF,fe,w0,.54,tn-.035,ty,'#bdb5a8');cp(uF-.002*sg,ce,w0-.032,.545);if(ef&&topY(m)>=ty-.001)cp(ce,wallAt(m,a,b)&&nbOf(m,a,b)===NB?sg*.5-.0025/* a notch of the next plot's at another floor: its coping butts this one there */:sg*.506,w0-.032,copeOut(c,a,b,NB)-NB/* out to the notch wall's coping's face, where the return's own coping begins */)}}"
      "if(SR.zp)SR.ul=[Math.min(uTop,ue),Math.max(uTop,ue)]"),
     # the notch's wall and coping carry the whole of the house's plinth
+    ("copeOut=(c,a,b,NB)=>{let co=.545;", "copeOut=(c,a,b,NB,P)=>{let co=.545;"),
     ("if(Math.abs(co-ph)<.004)co=ph+.004}return co}",
-     "if(ph>co-.004)/* [landing2] a plinth that stands further out than the coping (a deep house) is carried too: the coping's face 4 mm beyond it, so no corner of the house hangs over the notch */co=ph+.004}return co}"),
-    ("{const wi=.495,wo=.54,ce=b?.005:0,ci=.468,on=",
-     "{const co=copeOut(c,a,b,NB),wi=.495,wo=Math.max(.54,co-.005)/* [landing2] the wall's face follows its coping out, so the plinth stands on solid stone */,ce=b?.005:0,ci=.468,on="),
-    ("cs=(f1-f0)/2;const co=copeOut(c,a,b,NB);RVT=1;", "cs=(f1-f0)/2;RVT=1;"),
+     "if(ph>co-.004)/* [landing2] a plinth that comes within 4 mm of the coping's face or stands beyond it (a deep house): P asks how far out a coping must stand to carry it (4 mm beyond the plinth)."
+     " The wall and its coping themselves keep the one face every wall has, so two plots' walls and copings meet in one plane; the plinth gets a pier of its own under the house (below) */co=ph+.004}return P?co:.545}"),
+    # the pier under a deep house's plinth: the wall's face and the coping stepped out along the house only
+    (".forEach(([u0,u1])=>box(a?co-ci:u1-u0,.04+2*ce,a?u1-u0:co-ci,x0+a*((ci+co)/2-NB)+(a?0:(u0+u1)/2),ty-.03-ce,z0+b*((ci+co)/2-NB)+(a?(u0+u1)/2:0),cope))}",
+     ".forEach(([u0,u1])=>{box(a?co-ci:u1-u0,.04+2*ce,a?u1-u0:co-ci,x0+a*((ci+co)/2-NB)+(a?0:(u0+u1)/2),ty-.03-ce,z0+b*((ci+co)/2-NB)+(a?(u0+u1)/2:0),cope);"
+     "/* [landing2] the pier's coping: butted on the coping's face, 5 mm past the pier's ends, only where the coping itself lies */if(pr){const p0=Math.max(u0,pr[0]-.005),p1=Math.min(u1,pr[1]+.005);"
+     "if(p1-p0>.02)box(a?pc-co:p1-p0,.04+2*ce,a?p1-p0:pc-co,x0+a*((co+pc)/2-NB)+(a?0:(p0+p1)/2),ty-.03-ce,z0+b*((co+pc)/2-NB)+(a?(p0+p1)/2:0),cope)}});"
+     "if(pr)box(a?pc-.005-wo:pr[1]-pr[0],ty-tn+.025,a?pr[1]-pr[0]:pc-.005-wo,x0+a*((wo+pc-.005)/2-NB)+(a?0:(pr[0]+pr[1])/2),tn-.035,z0+b*((wo+pc-.005)/2-NB)+(a?(pr[0]+pr[1])/2:0),stone)}"),
     # the coping's corner at a notch's end: one straight end
     ("K(k0,.468,.494,.527)}else",
      "K(k0,.468,.494,.506)/* [landing2] the piece beside the next block's coping ends in the plane of the set-back wall's coping's end (6 mm into the next block), not 2 cm further on: the corner has one straight end */}else"),

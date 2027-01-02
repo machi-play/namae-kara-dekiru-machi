@@ -126,3 +126,8 @@
 - Closed: the temple's monk and the heart square's bench sitters stay at night (user: as they are).
 - In the body, not yet on main: lookout path edging removed, lone raised empty plot lowered, raised ground cut off by a street lowered (houses too).
 - Sub meanings: the 20 added characters accepted; 博 → library as main (in work); lookout as a sub makes the town a hill town unless the name's main meanings fix another terrain (in work).
+
+- サブの意味のための小さな新しい要素（風鈴、つるしたあかり、ハートの花だんなど）は作らない（ユーザー決定）
+- 夜のまちを明るく：2 明るく（ユーザー決定、検査後に本体へ）
+- 雪の結晶：2 大小2つずつ（ユーザー決定）
+- 夜の図書館と工事中のビル：1 歩く人だけ（本体・mainに入った）

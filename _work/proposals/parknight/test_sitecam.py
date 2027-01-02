@@ -15,7 +15,7 @@ SNIP = ("/* [test_sitecam] TEST PAGE ONLY: open close on the footpath of the bui
         "{const sg=WS.find(s=>s.k==='l'&&['newtown','library'].includes(s.lot.R.lm)),W0=world;window.__SITECAM={P,WS,sg,t0:0};"
         "if(sg){const iv=setInterval(()=>{if(world!==W0){clearInterval(iv);return}const mk=document.getElementById('mk');if(R3.busy||!(mk.hidden||mk.classList.contains('out')))return;clearInterval(iv);"
         "setTimeout(()=>{if(world!==W0)return;R3.spin(false);document.getElementById('rotA').setAttribute('aria-pressed','false');"
-        "const a=Math.atan2(sg.A.x-sg.B.x,sg.A.z-sg.B.z)+.7,ph=.87,d=Math.max(controls.minDistance*1.05,2.6),t=world.localToWorld(new THREE.Vector3((sg.A.x+sg.B.x*2)/3,sg.B.y,(sg.A.z+sg.B.z*2)/3));"
+        "const a=Math.atan2(sg.A.x-sg.B.x,sg.A.z-sg.B.z)+.7,ph=.87,d=Math.max(controls.minDistance*1.05,4.6),t=world.localToWorld(new THREE.Vector3((sg.A.x+sg.B.x*2)/3,sg.B.y,(sg.A.z+sg.B.z*2)/3));"
         "controls.target.copy(t);camera.position.set(t.x+d*Math.sin(ph)*Math.sin(a),t.y+d*Math.cos(ph),t.z+d*Math.sin(ph)*Math.cos(a));controls.update();window.__SITECAM.t0=performance.now()},700)},200)}}")
 
 

@@ -25,12 +25,12 @@ The clock: the clip's time goes on by the real time of each frame, at most 1/10 
 a device that draws 10 frames a second or more records in real time (the wait is the clip's length); a slower one records a slower clip
 rather than a clip with holes. MediaRecorder records in real time: it cannot be made faster than the clip is long.
 
-  variant 1  (about 10..12 s) the picture's title (coral label, the name, whose town) on the picture's sky for 1.4 s; it lifts and the town
+  variant 1  (about 10..12 s) the picture's title (coral label, the name, whose town) on the picture's sky for 1.3 s; it lifts and the town
              comes down by the app's own making animation, at its own pace; then up to 4 close-ups of 0.8 s each, cut with a short white
              flash: the things the name's characters made (their tags as in the picture: the character and what it made, pink / light blue),
-             then the town's landmarks (green tag, the symbol first); then the whole town, turning a little, with the title over it.
+             then the town's landmarks (green tag, the symbol first), then the lie of the land (the profile's 地形: the sea, the river, the summit); then the whole town, turning a little, with the title over it.
              With reduced motion: no flashes (plain cuts) and no coming-down (as in the app).
-  variant 2  (about 6..8 s) the town comes down, then one slow half turn round the whole town (ending on the side the picture shows),
+  variant 2  (6.5 s) the town comes down and, from 1.6 s on, one slow half turn round the whole town (ending on the side the picture shows),
              with the name, whose town and the picture's tags on a cream band at the foot (the picture's card). No flashes, no cuts.
 A mountain town starts and ends on its starting side, the mountain at the back, as the picture does (variant 2: it swings 50 degrees
 instead of turning half round, so the mountain never comes to the front).
@@ -110,7 +110,7 @@ CO_A = "    return {go,stop,place:tplace,tick,list,glides:"
 CO_B = ("    return {go,stop,place:tplace,tick,list,/* [sharevideo] the town's landmarks, each once: its kind and its pin's point */"
         "lms:T=>{const s=new Set();return T.lay.all.filter(c=>c.o&&c.o.k==='lm'&&c.o.ref&&!s.has(c.o.ref)&&s.add(c.o.ref)).map(c=>({k:c.o.ref.lm,pt:lmPin(c)}))},glides:")
 
-BUILD_A = "T.s6={hits,lab,n1:v.n1,b1:v.b1};$('s6b').disabled=true;"
+BUILD_A = "n1:v.n1,b1:v.b1};$('s6b').disabled=true;"
 BUILD_B = BUILD_A + "/* [sharevideo] the last town's clip is dropped */svDrop();"
 CAN_A = "let can=false;try{can=!!navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.png',{type:'image/png'})]})}catch(e){}$('s6go').hidden=!can;$('s6sv').hidden=can;"
 CAN_B = "/* [sharevideo] 絵 / 動画 where a clip can be recorded; the sheet opens on the picture (送る or 保存 by what the system takes: svCan) */$('svt').hidden=!svMime();svTab(false);"
@@ -125,25 +125,27 @@ HEAD = {
    comes down by the app's own making animation; up to 4 close-ups of what the name's characters made and of the landmarks, each with its tag, cut with a short white
    flash (reduced motion: plain cuts); then the whole town, turning a little, under the title. ---- */
 /* b0: the title's time; w: the wait once the town stands; fd: one close-up; e: the end; bps: the file's bit rate */
-const SV={b0:1.4,w:.35,fd:.8,e:2.5,bps:3e6};
+const SV={b0:1.3,w:.35,fd:.8,e:2.3,bps:3e6};
 """,
     '2': r"""/* ---- [sharevideo] 「まちを送る」 動画 (fix_sharevideo.py --variant 2): a clip of 720×900, about 6 to 8 s: the town comes down by the app's own making animation, then one
    slow half turn round the whole town (a mountain town: a swing, the mountain staying at the back), with the name, whose town and the picture's tags on a cream band
    at the foot. No cuts. ---- */
-/* od: the turn's time (it starts .8 s before the town stands); e: the end, standing still; bps: the file's bit rate */
-const SV={od:4.4,e:.5,bps:3e6};
+/* o0: when the turn starts (the town is still coming down); od: the turn's time; e: the end, standing still; bps: the file's bit rate */
+const SV={o0:1.6,od:4.4,e:.5,bps:3e6};
 """,
 }
 COMMON1 = r"""const svE=x=>x<=0?0:x>=1?1:(1-Math.cos(x*Math.PI))/2;
 /* [sharevideo] the type a clip is recorded in: the first this browser records of mp4 (H.264) and webm; '' where a canvas cannot be recorded (then there is no 動画) */
 const svMime=()=>window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream?['video/mp4;codecs=avc1.42E01F','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'':'';
 """
-TITLE = r"""/* [sharevideo] the picture's title in the picture's own measures (1080 wide): the coral label, the name, whose town between two thin lines */
-const svTitle=(c,S,th)=>{const L=S6L,X=540,lk=L.labelH/82,lt='名前からできたまち',nt=`「${S.T.name}」`,wt=`${S.who} のまち`;c.textAlign='center';
+TITLE = r"""/* [sharevideo] the picture's title in the picture's own measures (1080 wide): the coral label, the name, whose town between two thin lines; where the time's look has
+   a title of its own (th.tt, [sharetitle]): in its ink, with its shadow, 「〜のまち」 and its lines in its size */
+const svTitle=(c,S,th)=>{const L=S6L,X=540,tt=th.tt||{},lk=L.labelH/82,lt='名前からできたまち',nt=`「${S.T.name}」`,wt=`${S.who} のまち`,rh=tt.who?tt.who[1]:3;c.textAlign='center';
   c.letterSpacing=5*lk+'px';s6Font(c,900,40*lk);const lw=c.measureText(lt).width+86*lk;c.fillStyle=th.lb[0];c.beginPath();c.roundRect(X-lw/2,L.labelY,lw,L.labelH,L.labelH/2);c.fill();
-  c.fillStyle=th.lb[1];c.textBaseline='middle';c.fillText(lt,X+2.5*lk,L.labelY+L.labelH/2+2*lk);c.letterSpacing='0px';c.textBaseline='alphabetic';c.fillStyle=th.ink;
-  const nf=s6Fit(c,nt,900,L.nameMax,820);c.fillText(nt,X,L.nameY+nf*.36);c.letterSpacing='6px';s6Fit(c,wt,900,50,700);const hw=c.measureText(wt).width/2,rl=Math.min(110,X-hw-60);c.fillText(wt,X+3,L.whoY);
-  c.letterSpacing='0px';if(rl>24){c.fillRect(X-hw-26-rl,L.whoY-17,rl,3);c.fillRect(X+hw+26,L.whoY-17,rl,3)}};
+  c.fillStyle=th.lb[1];c.textBaseline='middle';c.fillText(lt,X+2.5*lk,L.labelY+L.labelH/2+2*lk);c.letterSpacing='0px';c.textBaseline='alphabetic';c.fillStyle=tt.ink||th.ink;
+  c.save();if(tt.sh)[c.shadowColor,c.shadowBlur,c.shadowOffsetY]=tt.sh;const nf=s6Fit(c,nt,900,L.nameMax,820);c.fillText(nt,X,L.nameY+nf*.36);
+  c.letterSpacing='6px';s6Fit(c,wt,900,tt.who?tt.who[0]:50,700);const hw=c.measureText(wt).width/2,rl=Math.min(110,X-hw-60);c.fillText(wt,X+3,L.whoY);c.restore();
+  c.letterSpacing='0px';if(rl>24){c.fillRect(X-hw-26-rl,L.whoY-14-rh,rl,rh);c.fillRect(X+hw+26,L.whoY-14-rh,rl,rh)}};
 """
 FRAME = {
     '1': TITLE + r"""/* [sharevideo] what the close-ups show, read on the standing town: the picture's tags whose thing has a place in the town (not a thing of the sky, not one that moves), then the
@@ -160,23 +162,25 @@ const svFrame=(c,W,H,S,L,F,s,now)=>{const th=S6TH[S.T.time]||S6TH.昼,K=W/1080,{
   /* the town (under the title it is not drawn): whole, in the frame's middle and slowly nearer, while it comes down; a close-up; whole again, turning on to the picture's side, lower in the frame under the title */
   if(s>=b0-.1){L.step(s-b0);if(s<h0)L.whole(c,1.04-.08*svE((s-b0)/(h0-b0)),-.3,now,-.1);else if(s<e0)L.at(c,...F[i].cam((s-h0-i*fd)/fd),now);else L.whole(c,1-.05*svE((s-e0)/(e-.4)),-.3*(1-svE((s-e0)/(e-.4))),now,-.13)}
   c.save();c.scale(K,K);
+  /* the ground the title's ink reads on, fading out at y: the title's own deeper sky where the look has one, else the picture's sky colour */
+  const col=th.tt&&th.tt.top?th.tt.top[0]:[1,3,5].map(j=>parseInt(th.sky[0].slice(j,j+2),16)).join(','),veil=y=>{const g=c.createLinearGradient(0,0,0,y);
+    g.addColorStop(0,`rgba(${col},.96)`);g.addColorStop(.72,`rgba(${col},.8)`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(0,0,1080,y)};
   /* a close-up's tag, low in the middle on the card's cream, popping in; one too long for the frame is made smaller */
   if(s>=h0&&s<e0){const [bg,parts,g]=F[i].pill,k=svE((s-h0-i*fd)/.14),pw=s6Pill(c,0,0,0,bg,parts,g,46,false),z=Math.min(1,940/pw)*(.86+.14*k);
     c.globalAlpha=k;c.translate(540,1350-200);c.scale(z,z);c.save();c.shadowColor='rgba(20,30,60,.3)';c.shadowBlur=26;c.shadowOffsetY=8;c.fillStyle=S6.cream;c.beginPath();c.roundRect(-pw/2-14,-72,pw+28,144,72);c.fill();c.restore();
     s6Pill(c,-pw/2,-58,116,bg,parts,g,46);c.setTransform(K,0,0,K,0,0);c.globalAlpha=1}
   /* the end: the title over the town's sky, on the picture's own sky colour fading out below it */
-  if(s>=e0){const a=svE((s-e0-.1)/.35),col=[1,3,5].map(j=>parseInt(th.sky[0].slice(j,j+2),16)).join(','),g=c.createLinearGradient(0,0,0,560);
-    g.addColorStop(0,`rgba(${col},.96)`);g.addColorStop(.72,`rgba(${col},.8)`);g.addColorStop(1,`rgba(${col},0)`);c.globalAlpha=a;c.fillStyle=g;c.fillRect(0,0,1080,560);svTitle(c,S,th);c.globalAlpha=1}
+  if(s>=e0){c.globalAlpha=svE((s-e0-.1)/.35);veil(560);svTitle(c,S,th);c.globalAlpha=1}
   /* the white flash at each cut: into each close-up and back to the whole town */
   if(F.length&&!reduce.matches&&s>=h0&&s<e0+.2){const k=1-(s-h0-Math.round((s-h0)/fd)*fd)/.2;if(k>0&&k<=1){c.globalAlpha=.88*k*k;c.fillStyle='#fff';c.fillRect(0,0,1080,1350);c.globalAlpha=1}}
   /* the title's screen over everything at first: the picture's sky and clouds, the title in the middle; it lifts away like the app's curtain */
-  const u=svE((s-b0+.1)/.45);if(u<1){c.translate(0,-1350*u);const bg=c.createLinearGradient(0,0,0,1350);th.sky.forEach((x,j)=>bg.addColorStop([0,.55,1][j],x));c.fillStyle=bg;c.fillRect(0,0,1080,1350);
+  const u=svE((s-b0+.1)/.45);if(u<1){c.translate(0,-1350*u);const bg=c.createLinearGradient(0,0,0,1350);th.sky.forEach((x,j)=>bg.addColorStop([0,.55,1][j],x));c.fillStyle=bg;c.fillRect(0,0,1080,1350);if(th.tt&&th.tt.top)veil(1350);
     s6Cloud(c,190,1010,1,th.cl);s6Cloud(c,900,1150,.8,th.cl);s6Cloud(c,820,250,.55,th.cl);c.translate(0,400);svTitle(c,S,th)}
   c.restore()};
 """,
-    '2': r"""const svLen=L=>Math.max(0,L.dur-.8)+SV.od+SV.e;
+    '2': r"""const svLen=L=>Math.max(L.dur+.8,SV.o0+SV.od+SV.e);
 /* [sharevideo] the clip's frame at s seconds (now: the real clock, for the town's own motions) */
-const svFrame=(c,W,H,S,L,s,now)=>{const th=S6TH[S.T.time]||S6TH.昼,K=W/1080,u=svE((s-Math.max(0,L.dur-.8))/SV.od);S6=th.pal;
+const svFrame=(c,W,H,S,L,s,now)=>{const th=S6TH[S.T.time]||S6TH.昼,K=W/1080,u=svE((s-SV.o0)/SV.od);S6=th.pal;
   /* the town whole, a little above the middle (the band is below it), coming down and then turning to the side the picture shows */
   L.step(s);L.whole(c,1.02-.06*u,(L.peak?-.9:-Math.PI)*(1-u),now,.1);
   /* the band, as the picture's card: the name, whose town, the picture's tags in their rows; it comes up in the first half second */

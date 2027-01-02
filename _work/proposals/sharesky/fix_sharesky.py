@@ -9,8 +9,8 @@
   --variant 2   the comet, the bolder clouds for a 雲 town, and a dusk town's setting sun
   --dipper 0|1|2  where 北斗七星 (斗) stands: 0 as now (default: the largest figure that fits in open sky, which is beside the island);
                 1 a little higher: beside the name on the right when it fits there; 2 as high as it goes: beside the label in the top
-                right corner. With 1 and 2 a smaller figure is taken only when it stands at least 40 px higher than a larger one (2 may go
-                down to a figure of 200 for a long name); the shape and the Pole Star's place in it stay. It then also keeps clear of the
+                right corner. With 1 and 2 a smaller figure is taken only when it stands at least 40 px higher than a larger one (down to
+                a figure of 200 where nothing larger is free); the shape and the Pole Star's place in it stay. It then also keeps clear of the
                 fireworks and further from the marks beside the name, and the comet keeps clear of the figure's own box instead of the whole right half
   --comet 1|2|3|4  the comet's look and size, whatever the variant: 1 small and whole inside the picture, 2 up to about twice as long and
                 brighter (default: 2 with --variant 2, else 1); 3 and 4: the same two sizes drawn flat, as an illustration (a round head:
@@ -24,7 +24,8 @@ shape, the first star, snow, the rainbow and cloudless / broken-cloud skies):
   * (variant 2 only) the setting sun of a dusk town: the app's sky has the sun's disc low in its glow, the picture only the warm colours.
 
 Variant 1 (modest): a small comet, whole inside the picture (bright head, a thin straight bluish tail and a short curved cream tail, as the app's comet has them:
-  tails up and to the left) in open sky; two more small clouds for a 雲 town.
+  tails up and to the left) in open sky; two more small clouds for a 雲 town (placed from the
+  two clouds' own height, so they go down with them where the picture's title look lowers the clouds).
 Variant 2 (bolder): the comet up to about twice as long and brighter (its fading tail may run off the left edge); a 雲 town's two clouds larger with four small ones round them;
   and a dusk town's sun, a pale orange disc in its glow low on the left, behind the island.
 
@@ -44,8 +45,8 @@ COMETS = {'1': dict(len='[230,190,150]', a='.8', w='.13', x0='24', style='soft')
           '3': dict(len='[230,190,150]', a='', w='', x0='24', style='flat'), '4': dict(len='[430,360,300,240,180]', a='', w='', x0='-400', style='flat')}
 V = {
     '0': None,
-    '1': dict(cloud="[84,318,.3*L.cloudS],[W-78,296,.28*L.cloudS]", big='1'),
-    '2': dict(cloud="[84,318,.36*L.cloudS],[W-78,296,.32*L.cloudS],[330,L.cloudY-40,.34*L.cloudS],[W-350,L.cloudY-52,.3*L.cloudS]", big='1.18'),
+    '1': dict(cloud="[84,L.cloudY-152,.3*L.cloudS],[W-78,L.cloudY-174,.28*L.cloudS]", big='1'),
+    '2': dict(cloud="[84,L.cloudY-152,.36*L.cloudS],[W-78,L.cloudY-174,.32*L.cloudS],[330,L.cloudY-40,.34*L.cloudS],[W-350,L.cloudY-52,.3*L.cloudS]", big='1.18'),
 }
 
 A_CLS = ":[[120,L.cloudY,L.cloudS],[W-110,L.cloudY+20,.82*L.cloudS]],"
@@ -67,7 +68,7 @@ A_DIP = "let P=null;for(const u of [430,380,330,280,240]){for(let y=L.labelY+L.l
 A_DOK = "ok=(x,y)=>x>24&&x<W-24&&y>24&&y<cy-20&&!inb(x,y,16)&&Math.hypot(x-104,y-306)>80"
 A_DFB = "if(!P)P=[W-150,36,240];"
 A_DVAR = "dip=n&&cv.has('dipper');"
-DIPPER = {'1': ("L.nameY-60", "[430,380,330,280,240]"), '2': ("24", "[430,380,330,280,240,200]")}
+DIPPER = {'1': "L.nameY-60", '2': "24"}
 
 # the comet's two looks: what the search needs (helpers, the points kept clear) and the drawing
 STYLE = {'soft': ('mid=s=>.3*s*s,', "/* checked along the straight tail and the curved tail's outer edge */pts=[...Array(11)].flatMap((_,i)=>[[i/10,0],[i/10,mid(i/10)+@W@*i/10]])", "    if(P){const [x,y,l]=P,e=at(x,y,l,1,0),fade=(col,a)=>{const g=c.createLinearGradient(x,y,e[0],e[1]);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);return g};\n      /* the curved tail: eight fans, each narrower, so that it is soft at its edges and brightest along its middle */[1,.88,.76,.64,.52,.4,.28,.16].forEach(k=>{c.fillStyle=fade('255,240,204',.13*@A@);c.beginPath();c.moveTo(x,y);\n        for(let i=1;i<=12;i++)c.lineTo(...at(x,y,l,i/12,mid(i/12)+@W@*k*i/12));for(let i=12;i>=1;i--)c.lineTo(...at(x,y,l,i/12,mid(i/12)-@W@*.45*k*i/12));c.fill()});\n      c.strokeStyle=fade('176,204,255',.75*@A@);c.lineWidth=l*.016;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(e[0],e[1]);c.stroke();\n      dot(x,y,l*.15,'255,246,220',@A@);c.fillStyle='#fffdf6';c.beginPath();c.arc(x,y,l*.022,0,7);c.fill()}}\n"),
@@ -92,12 +93,11 @@ def patch(t, variant, comet, dipper):
     if dipper == '0':
         comet = comet.replace('@FW@', ',' + FW).replace('@DIPZ@', 'dip&&x>W/2&&y<iy+ih*.45')
     else:
-        y0, sizes = DIPPER[dipper]
         comet = comet.replace('@FW@', '').replace('@DIPZ@', 'dip&&x>dq[0]-30&&x<dq[2]+30&&y>dq[1]-30&&y<dq[3]+30')
         t = rep(t, A_DVAR, A_DVAR[:-1] + ",/* [sharesky] the fireworks' circles; the Dipper's box once it is placed */" + FW + ",dq=[];")
         t = rep(t, A_DOK, A_DOK + "&&!fw.some(([a,b,r])=>Math.hypot(x-a,y-b)<r)&&/* the whole of the marks beside the name */!mk.some(m=>Math.abs(x-m)<112&&Math.abs(y-L.nameY+60)<92)")
-        t = rep(t, A_DIP, "let P=null;/* [sharesky] higher: searched from further up; a smaller figure only if it stands 40 px higher than a larger one */for(const u of %s){let F=null;"
-                "for(let y=%s;y<iy+ih*.45&&!F;y+=10)for(let x=W-30-.45*u;x>=30&&!F;x-=10)if(R.every(([a,b])=>ok(x+a*u,y+b*u)))F=[x,y,u];if(F&&(!P||F[1]<P[1]-40))P=F}" % (sizes, y0))
+        t = rep(t, A_DIP, "let P=null;/* [sharesky] higher: searched from further up; a smaller figure only if it stands 40 px higher than a larger one */for(const u of [430,380,330,280,240,200]){let F=null;"
+                "for(let y=%s;y<iy+ih*.45&&!F;y+=10)for(let x=W-30-.45*u;x>=30&&!F;x-=10)if(R.every(([a,b])=>ok(x+a*u,y+b*u)))F=[x,y,u];if(F&&(!P||F[1]<P[1]-40))P=F}" % DIPPER[dipper])
         t = rep(t, A_DFB, A_DFB + "dq.push(P[0],P[1],P[0]+.45*P[2],P[1]+.36*P[2]);")
     if not p:
         return rep(t, A_DRAW, comet + A_DRAW)
