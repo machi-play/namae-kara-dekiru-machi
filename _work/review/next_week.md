@@ -123,3 +123,6 @@
 - Decided, in check: lookout path timber edging removed (pathedge --variant 2).
 - People look: round + shoe in the leg's colour; children's shoes stay white in summer only (user: OK). Not yet approved for the body.
 - Wanted by the user, in work: no walkers into temple / castle / fountain square / zoo at night; comet (彗) in the share picture; day share title easier to read (blue family and yellow marks stay).
+- Closed: the temple's monk and the heart square's bench sitters stay at night (user: as they are).
+- In the body, not yet on main: lookout path edging removed, lone raised empty plot lowered, raised ground cut off by a street lowered (houses too).
+- Sub meanings: the 20 added characters accepted; 博 → library as main (in work); lookout as a sub makes the town a hill town unless the name's main meanings fix another terrain (in work).
