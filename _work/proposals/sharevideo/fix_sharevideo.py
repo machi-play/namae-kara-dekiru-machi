@@ -147,22 +147,23 @@ const svTitle=(c,S,th)=>{const L=S6L,X=540,lk=L.labelH/82,lt='名前からでき
 """
 FRAME = {
     '1': TITLE + r"""/* [sharevideo] what the close-ups show, read on the standing town: the picture's tags whose thing has a place in the town (not a thing of the sky, not one that moves), then the
-   landmarks (the symbols first); at most 4, no two at one place. Each: its tag (s6Pill's ground, parts and gap) and cam(u), the eye and the point it looks at */
-const svFeat=(S,L)=>{const T=S.T,its=R3.co.list(T,T.s6.hits,T.s6.lab).filter(it=>it.pt&&!it.mv),out=[],sym=l=>[T.A,T.B].some(P=>P&&P.lm&&P.lm.k===l.k)?0:1,
+   landmarks (the symbols first), then the lie of the land (the sea, the river, the summit: the profile's 地形; two people's town: the river between them); at most 4, no two at
+   one place. Each: its tag (s6Pill's ground, parts and gap) and cam(u), the eye and the point it looks at */
+const svFeat=(S,L)=>{const T=S.T,its=R3.co.list(T,T.s6.hits,T.s6.lab).filter(it=>it.pt&&!it.mv),out=[],land=R3.co.list(T,[{src:'',e:[,,,,{ter:T.two?'川沿い':T.ter}]}],()=>'')[0],green=n=>[S6.green,[['●',900,32,S6.pin],[n,900,54]],18],sym=l=>[T.A,T.B].some(P=>P&&P.lm&&P.lm.k===l.k)?0:1,
     add=(pill,p)=>{if(p&&out.length<4&&!out.some(f=>f.p.distanceTo(p)<.8))out.push({pill,p:p.clone(),cam:L.near(p)})};
-  S.ks.forEach(q=>{const it=its.find(it=>it.lab===q.lab&&q.src.includes(it.src));if(it)add([q.who?S6.blue:S6.pink,[[q.src,900,58],[S6SHORT[q.lab]||q.lab,700,38]],26],it.pt())});
-  R3.co.lms(T).sort((a,b)=>sym(a)-sym(b)).forEach(l=>{const n=(CLM.find(x=>x.k===(l.k==='zoo'&&T.fx.has('small')?'farm':l.k))||{}).n;if(n)add([S6.green,[['●',900,26,S6.pin],[n,900,42]],14],l.pt())});
-  return out};
+  S.ks.forEach(q=>{const it=its.find(it=>it.lab===q.lab&&q.src.includes(it.src));if(it)add([q.who?S6.blue:S6.pink,[[q.src,900,72],[S6SHORT[q.lab]||q.lab,700,46]],30],it.pt())});
+  R3.co.lms(T).sort((a,b)=>sym(a)-sym(b)).forEach(l=>{const n=(CLM.find(x=>x.k===(l.k==='zoo'&&T.fx.has('small')?'farm':l.k))||{}).n;if(n)add(green(n),l.pt())});
+  if(land.pt&&s6Val('地形'))add(green(s6Val('地形')),land.pt());return out};
 const svLen=(L,F)=>SV.b0+L.dur+SV.w+F.length*SV.fd+SV.e;
 /* [sharevideo] the clip's frame at s seconds (now: the real clock, for the town's own motions) */
 const svFrame=(c,W,H,S,L,F,s,now)=>{const th=S6TH[S.T.time]||S6TH.昼,K=W/1080,{b0,w,fd,e}=SV,h0=b0+L.dur+w,e0=h0+F.length*fd,i=Math.floor((s-h0)/fd);S6=th.pal;
-  /* the town (under the title it is not drawn): whole and slowly nearer while it comes down; a close-up; whole again, turning on to the picture's side, lower in the frame under the title */
-  if(s>=b0-.1){L.step(s-b0);if(s<h0)L.whole(c,1.04-.08*svE((s-b0)/(h0-b0)),-.3,now);else if(s<e0)L.at(c,...F[i].cam((s-h0-i*fd)/fd),now);else L.whole(c,1-.05*svE((s-e0)/(e-.4)),-.3*(1-svE((s-e0)/(e-.4))),now,-.09)}
+  /* the town (under the title it is not drawn): whole, in the frame's middle and slowly nearer, while it comes down; a close-up; whole again, turning on to the picture's side, lower in the frame under the title */
+  if(s>=b0-.1){L.step(s-b0);if(s<h0)L.whole(c,1.04-.08*svE((s-b0)/(h0-b0)),-.3,now,-.1);else if(s<e0)L.at(c,...F[i].cam((s-h0-i*fd)/fd),now);else L.whole(c,1-.05*svE((s-e0)/(e-.4)),-.3*(1-svE((s-e0)/(e-.4))),now,-.13)}
   c.save();c.scale(K,K);
   /* a close-up's tag, low in the middle on the card's cream, popping in; one too long for the frame is made smaller */
-  if(s>=h0&&s<e0){const [bg,parts,g]=F[i].pill,k=svE((s-h0-i*fd)/.14),pw=s6Pill(c,0,0,0,bg,parts,g,38,false),z=Math.min(1,960/pw)*(.86+.14*k);
-    c.globalAlpha=k;c.translate(540,1350-190);c.scale(z,z);c.save();c.shadowColor='rgba(20,30,60,.3)';c.shadowBlur=26;c.shadowOffsetY=8;c.fillStyle=S6.cream;c.beginPath();c.roundRect(-pw/2-12,-58,pw+24,116,58);c.fill();c.restore();
-    s6Pill(c,-pw/2,-46,92,bg,parts,g,38);c.setTransform(K,0,0,K,0,0);c.globalAlpha=1}
+  if(s>=h0&&s<e0){const [bg,parts,g]=F[i].pill,k=svE((s-h0-i*fd)/.14),pw=s6Pill(c,0,0,0,bg,parts,g,46,false),z=Math.min(1,940/pw)*(.86+.14*k);
+    c.globalAlpha=k;c.translate(540,1350-200);c.scale(z,z);c.save();c.shadowColor='rgba(20,30,60,.3)';c.shadowBlur=26;c.shadowOffsetY=8;c.fillStyle=S6.cream;c.beginPath();c.roundRect(-pw/2-14,-72,pw+28,144,72);c.fill();c.restore();
+    s6Pill(c,-pw/2,-58,116,bg,parts,g,46);c.setTransform(K,0,0,K,0,0);c.globalAlpha=1}
   /* the end: the title over the town's sky, on the picture's own sky colour fading out below it */
   if(s>=e0){const a=svE((s-e0-.1)/.35),col=[1,3,5].map(j=>parseInt(th.sky[0].slice(j,j+2),16)).join(','),g=c.createLinearGradient(0,0,0,560);
     g.addColorStop(0,`rgba(${col},.96)`);g.addColorStop(.72,`rgba(${col},.8)`);g.addColorStop(1,`rgba(${col},0)`);c.globalAlpha=a;c.fillStyle=g;c.fillRect(0,0,1080,560);svTitle(c,S,th);c.globalAlpha=1}
