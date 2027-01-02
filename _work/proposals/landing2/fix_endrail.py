@@ -14,10 +14,9 @@ Also:
   - beside a notch of the next plot's that carries on (same floor, that plot no lower): the landing runs on 3.2 to 3.7 cm, to 1.5 mm past the
     copings' joint, its turned-back rail and posts with it. This plot's coping (whose face can stand a few mm off the next plot's) ends
     inside the landing; the next plot's wall and coping butt the landing's end face: no stub of coping at the corner;
-  - a stone return beside higher ground (either end of the notch: the mountain's foot, a higher block): it stopped at this plot's height, a
+  - a stone return beside higher ground (the mountain's foot, a higher block) that no landing runs over (the flight's foot end): it stopped at this plot's height, a
     ledge under the wall above. It now rises to that ground's line (1 cm under it, sloping with the mountain's edge), its piece in the
     street wall's line to that wall's top, with a coping's end that meets the wall's coping: one face from the pavement to the coping.
-    The rail's end post of a landing closed by such ground stands before the return (2.9 cm earlier).
 Unchanged: an end over a lower plot, a flight that climbs back past the door and ends mid-strip.
 Applies before or after landing2/fix_landing2.py (either fill) and fix_notchalign.py: with landing2 a door's landing ends at the house's
 corner, not at the strip's end, so it and its turned-back rail stay as they are there.
@@ -37,7 +36,7 @@ EDITS = [
      "/* [endrail] beside higher ground (T1: its height at the street's corner, T0 at the notch's back) the return does not stop at this plot's height, a ledge under the wall above: it rises to 1 cm under that ground's line"
      " (sloping with the mountain's edge), its piece in the wall's line to the next wall's top, under a coping's end that meets that wall's coping. SQ: a block from v0 to v1 out from the plot's middle, uw wide about uc along the wall,"
      " from y0 up to ta at v0 and tb at v1 */"
-     "{const T0=endTop(m,na,nb,sg,.5-NOTD),T1=endTop(m,na,nb,sg,.5);if(T1>ty+.02){const SQ=(uc,uw,v0,v1,y0,ta,tb,col)=>{const g=new THREE.BoxGeometry(na?v1-v0:uw,1,na?uw:v1-v0),p=g.attributes.position;"
+     "{const T0=endTop(m,na,nb,sg,.5-NOTD),T1=endTop(m,na,nb,sg,.5);if(T1>ty+.02&&!(Z=>!!Z&&!!Z.mid&&(Z=flight(c,na,nb,Z)).sg===sg&&Math.abs(Z.uF)>.46)(stairAt(c,na,nb))/* not under a door landing's closed end: the landing itself runs on to that ground there */){const SQ=(uc,uw,v0,v1,y0,ta,tb,col)=>{const g=new THREE.BoxGeometry(na?v1-v0:uw,1,na?uw:v1-v0),p=g.attributes.position;"
      "for(let i=0;i<p.count;i++){const f=(na?p.getX(i)*na:p.getZ(i)*nb)>0;p.setY(i,p.getY(i)>0?(f?tb:ta):y0)}g.computeVertexNormals();put(TR(g,x0+(na?na*(v0+v1)/2:uc),0,z0+(na?uc:nb*(v0+v1)/2)),col)},ce=nb?.005:0;"
      "SQ(fu,fw,.5-NOTD,.5-d,ty,Math.max(ty+.001,T0-.01),T1-.01,'#bdb5a8');if(ww){SQ(fu,fw,.5-d,.54,ty,T1-.01,T1-.01,'#bdb5a8');SQ(sg*.4795,.029,MSET.has(m)?.497:.468,.545,T1-.03-ce,T1+.01+ce,T1+.01+ce,'#9d958a')}}}"),
     ("uA=uTop,uB=uF-.012*sg,",
@@ -48,7 +47,7 @@ EDITS = [
     ("pts=[P(uA,wR),P(uB,wR),P(uB,wI)];rl(pts[0],pts[1]);rl(pts[1],pts[2]);",
      "eM=C[c.i+tx*sg]?.[c.j+tz*sg],/* [endrail] cl: the landing's end is closed: it runs to the strip's end (uF there), against ground at full height (a stone return) no lower than this plot's."
      " The rail toward the street runs on with the landing to its end post; no rail across that end, no post at the wall */cl=Math.abs(uF)>.46&&endFace(eM,a,b,tn)&&topY(eM)>=ty-.005,"
-     "pts=[P(uA,wR),P(cl?(endTop(eM,a,b,sg,.5)>ty+.02?.461/* before the return that rises beside higher ground */:.4895)*sg:uB,wR)].concat(cl?[]:[P(uB,wI)]);rl(pts[0],pts[1]);if(!cl)rl(pts[1],pts[2]);"),
+     "pts=[P(uA,wR),P(cl?.4895*sg:uB,wR)].concat(cl?[]:[P(uB,wI)]);rl(pts[0],pts[1]);if(!cl)rl(pts[1],pts[2]);"),
 ]
 
 
