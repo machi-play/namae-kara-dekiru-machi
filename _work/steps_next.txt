@@ -205,4 +205,5 @@ pinright pinright/fix_pinright.py
 firstskip firstskip/fix_firstskip.py
 sharefire sharesky/fix_sharefire.py --variant 9
 gorgecorner gorgecorner/fix_gorgecorner.py --variant 2
+personcards personcards/fix_personcards.py
 sharevideo sharevideo/fix_sharevideo_smooth.py --variant 1
