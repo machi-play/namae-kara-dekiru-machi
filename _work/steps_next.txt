@@ -166,3 +166,4 @@ zoogate zoosign/fix_zoogate.py
 zoopool zoosign/fix_zoopool.py
 zoobench zoosign/fix_zoobench.py
 zooladder zoosign/fix_zooladder.py
+libhedge parknight/fix_libhedge.py
