@@ -9214,7 +9214,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
           if(cuts(r,d[2]?d[1]-zr:d[0]-xr))SG.push({p:[d[0],d[1]],q:d[2]?[xr-d[2]*PL,d[1]]:[d[0],zr-d[3]*PL],k:'d',c:r,y0:topY(c)+.06})});
         APR.forEach(a=>{if(a.fp===undefined)return;const uc=(a.sp2[0]+a.sp2[1])/2,[x,z]=a.W(uc,a.vr+.5-PL),r=cOf(x,z),al=Math.abs(a.sf)<.5;if(!ok(r)||r.dir!==(al?'i':'j'))return;
           /* (one that meets the street within 6 cm of a cell's end joins the pavement there) */
-          const u=al?x-WX(r.i)-.5:z-WX(r.j)-.5,end=Math.abs(u)>.44,e=end?Math.sign(u)*.5-u:0;if(end||cuts(r,u))SG.push({p:al?[x+e,z]:[x,z+e],q:a.W(uc,a.fp),k:'l',c:r,lot:a,/* [parknight] shut: nobody goes into a park at night */shut:night&&a.R.lm==='park'})});
+          const u=al?x-WX(r.i)-.5:z-WX(r.j)-.5,end=Math.abs(u)>.44,e=end?Math.sign(u)*.5-u:0;if(end||cuts(r,u))SG.push({p:al?[x+e,z]:[x,z+e],q:a.W(uc,a.fp),k:'l',c:r,lot:a,/* [parknight] shut: nobody goes into a park at night; [landnight] nor up to the temple, the castle or the fountain square */shut:night&&['park','temple','castle','fountain'].includes(a.R.lm)})});
         /* the pavement runs: a straight cell's two sides (split where a crossing leaves them), a junction's corners and its footways */
         L.all.forEach(c=>{if(!ok(c))return;const x0=WX(c.i)+.5,z0=WX(c.j)+.5,P=(a,b)=>[x0+a,z0+b];
           if(c.dir!=='x'){const al=c.dir==='i',us=[-.5,...(cut.get(c)||[]).sort((p,q)=>p-q),.5];[-1,1].forEach(s=>{for(let k=0;k+1<us.length;k++)SG.push({p:al?P(us[k],s*PL):P(s*PL,us[k]),q:al?P(us[k+1],s*PL):P(s*PL,us[k+1]),k:'p',o:al?[0,s]:[s,0],c})});return}

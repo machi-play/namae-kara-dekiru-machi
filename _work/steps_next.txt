@@ -150,3 +150,4 @@ peoplelook peoplelook/fix_peoplelook.py
 heartlawn heartlawn/fix_heartlawn.py --variant 2
 submeaning submeaning/fix_submeaning.py
 landnight parknight/fix_landnight.py
+pickarm pickarm/fix_pickarm.py --variant 1

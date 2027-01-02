@@ -12,9 +12,9 @@ So that white shows on every sky: by day and in the morning a deeper-blue edge a
 a warm brown shadow; at night plain white.
 
   --variant 1   one crystal each side, where the marks were (116 px across): arms, one pair of branches, the hexagon.
-  --variant 2   a large and a small crystal each side (112 and 52 px; the small one below the large one), the large one richer (two pairs
+  --variant 2   a large and a small crystal each side (112 and 52 px; the small one above the large one, further out: below it the night's moon stands), the large one richer (two pairs
                 of branches) and both turned a little, mirrored left and right.
-  --variant 3   variant 2, and three tiny crystals in the upper sky (top left, top right of the label, right edge); the round flakes
+  --variant 3   variant 2, and three tiny crystals in the upper sky (left edge, right of the label, right edge); the round flakes
                 above the foot of 「〜のまち」 are halved, so the title's sky is calmer.
 In all three the round flakes keep off the crystals (as they already keep off the words).
 
@@ -30,9 +30,9 @@ FORBIDDEN = '/home/user/name-town'
 # the crystals [x, y, radius, turn (rad), and with more than one design: rich] from the picture's width W and the name's width nw; l, r: the marks' corners moved out
 AT = {
     '1': "[[l,y,58,0],[r,y,58,0]]",
-    '2': "[[l,y,56,.16,1],[l-14,y+98,26,-.2,0],[r,y,56,-.16,1],[r+14,y+98,26,.2,0]]",
+    '2': "[[l,y,56,.16,1],[l-40,y-84,26,-.2,0],[r,y,56,-.16,1],[r+40,y-84,26,.2,0]]",
 }
-AT['3'] = AT['2'][:-1] + ",[70,58,17,.2,0],[W-236,50,13,-.1,0],[W-40,330,13,.3,0]]"
+AT['3'] = AT['2'][:-1] + ",[40,262,15,.2,0],[W-236,50,13,-.1,0],[W-40,330,13,.3,0]]"
 # the branches along an arm [place, length] as shares of the radius
 BR = {'1': "[[.64,.27]]", '2': "(rich?[[.5,.3],[.76,.19]]:[[.64,.27]])"}
 BR['3'] = BR['2']
