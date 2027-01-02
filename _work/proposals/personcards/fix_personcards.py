@@ -42,7 +42,7 @@ E = [
  ("wait=(px,pz,yp,c)=>{const p=person(px,pz,c,.75);if(p)p.position.y+=yp-.03};", "wait=(px,pz,yp,c)=>{const p=person(px,pz,c,.75);if(p){p.position.y+=yp-.03;p.userData.pk='bus'}};"),
  # the tap: the card's kind; a child on its swing is pushed as before; the card names the landmark's character
  ("'person_monk':'person'}}", "'person_monk':/* [personcards] */pp.userData.pk?'person_'+pp.userData.pk:'person'}}"),
- ("f.bb=()=>new THREE.Box3().setFromObject(fo);return {k,pt:f}}", "f.bb=()=>new THREE.Box3().setFromObject(fo);return {k:/* [personcards] (one found near a tap on a street or a lawn) */k==='person'&&fo.userData.pk?'person_'+fo.userData.pk:k,pt:f}}"),
+ ("return aimHit(T,i,k,fo,lp)}", "return aimHit(T,i,/* [personcards] (one found near a tap on a street or a lawn) */k==='person'&&fo&&fo.userData.pk?'person_'+fo.userData.pk:k,fo,lp)}"),
  ("ws.userData.kick();if(k!=='person')return {bb:rxBB([ws])}", "ws.userData.kick();if(!/^person/.test(k))return {bb:rxBB([ws])}"),
  ("const srcOf=k=>HL.get(k)||HL.get(/^an_/.test(k)", "const PKL={band:'stage',crowd:'stage',stall:'stage',wait:'station',bus:'station',shop:'arcade',work:'newtown',bench:'heart',bath:'onsen',read:'library',pick:'apple',row:'lake',rose:'flowers'},srcOf=k=>HL.get(k)||HL.get(/^person_/.test(k)?PKL[k.slice(7)]:/^an_/.test(k)"),
  ("      person:{t:'まちの人',", "".join("      person_%s:{t:'%s',l:%s},\n" % c for c in CARDS) + "      person:{t:'まちの人',"),
