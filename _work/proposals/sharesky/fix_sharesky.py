@@ -11,7 +11,7 @@
                 1 a little higher: beside the name on the right when it fits there; 2 as high as it goes: beside the label in the top
                 right corner. With 1 and 2 a smaller figure is taken only when it stands at least 40 px higher than a larger one (2 may go
                 down to a figure of 200 for a long name); the shape and the Pole Star's place in it stay. It then also keeps clear of the
-                fireworks, and the comet keeps clear of the figure's own box instead of the whole right half
+                fireworks and further from the marks beside the name, and the comet keeps clear of the figure's own box instead of the whole right half
   --comet 1|2   the comet's size, whatever the variant: 1 small and whole inside the picture, 2 up to about twice as long and brighter
                 (default: 2 with --variant 2, else 1)
 
@@ -92,7 +92,7 @@ def patch(t, variant, comet, dipper):
         y0, sizes = DIPPER[dipper]
         comet = comet.replace('@FW@', '').replace('@DIPZ@', 'dip&&x>dq[0]-30&&x<dq[2]+30&&y>dq[1]-30&&y<dq[3]+30')
         t = rep(t, A_DVAR, A_DVAR[:-1] + ",/* [sharesky] the fireworks' circles; the Dipper's box once it is placed */" + FW + ",dq=[];")
-        t = rep(t, A_DOK, A_DOK + "&&!fw.some(([a,b,r])=>Math.hypot(x-a,y-b)<r)")
+        t = rep(t, A_DOK, A_DOK + "&&!fw.some(([a,b,r])=>Math.hypot(x-a,y-b)<r)&&/* the whole of the marks beside the name */!mk.some(m=>Math.abs(x-m)<112&&Math.abs(y-L.nameY+60)<92)")
         t = rep(t, A_DIP, "let P=null;/* [sharesky] higher: searched from further up; a smaller figure only if it stands 40 px higher than a larger one */for(const u of %s){let F=null;"
                 "for(let y=%s;y<iy+ih*.45&&!F;y+=10)for(let x=W-30-.45*u;x>=30&&!F;x-=10)if(R.every(([a,b])=>ok(x+a*u,y+b*u)))F=[x,y,u];if(F&&(!P||F[1]<P[1]-40))P=F}" % (sizes, y0))
         t = rep(t, A_DFB, A_DFB + "dq.push(P[0],P[1],P[0]+.45*P[2],P[1]+.36*P[2]);")
