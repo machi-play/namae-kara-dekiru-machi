@@ -34,7 +34,7 @@ HEAD = r"""  if(n&&fx.has('fireworks')){/* [sharefire] 花火, as an illustratio
       drop=(x,y,a,r0,r1,w,cl)=>{const u=Math.cos(a),v=Math.sin(a),tx=x+u*(r1-w),ty=y+v*(r1-w);c.fillStyle=cl;c.beginPath();c.moveTo(x+u*r0,y+v*r0);c.lineTo(tx-v*w,ty+u*w);c.arc(tx,ty,w,a+Math.PI/2,a-Math.PI/2,true);c.closePath();c.fill()},
       rays=(x,y,R,m,r0,r1,w,cl,ph)=>{for(let k=0;k<m;k++)drop(x,y,(k+ph)*2*Math.PI/m-Math.PI/2,r0*R,r1*R,w*R,cl)},
       ring=(x,y,r,m,d,cl,ph)=>{c.fillStyle=cl;for(let k=0;k<m;k++){const a=(k+ph)*2*Math.PI/m-Math.PI/2;c.beginPath();c.arc(x+Math.cos(a)*r,y+Math.sin(a)*r,d,0,7);c.fill()}},
-      /* a ray burst: long rays, short ones between them, dots outside */burst=(x,y,R,m,b)=>{rays(x,y,R,m,.2,.88,.042,col(b),0);rays(x,y,R,m,.3,.6,.034,col(b+1),.5);ring(x,y,R*1.04,m,R*.038,col(b+2),.5)},
+      /* a ray burst: long rays, short ones between them, dots outside */burst=(x,y,R,m,b)=>{rays(x,y,R,m,.2,.88,.056,col(b),0);rays(x,y,R,m,.3,.62,.046,col(b+1),.5);ring(x,y,R*1.04,m,R*.042,col(b+2),.5)},
       S=[[150,L.whoY+150,128],[W-150,L.whoY+190,118],[W-100,far?78:92,far?54:66]];
 """
 BODY = {
@@ -44,7 +44,7 @@ BODY = {
     {const [x,y,R]=S[2];/* a star burst: straight rays with round ends, long and short in turn, a dot beyond each short one */c.lineCap='round';c.lineWidth=R*.06;for(let k=0;k<16;k++){const a=k*Math.PI/8,u=Math.cos(a),v=Math.sin(a),r1=R*(k%2?.58:1);
         c.strokeStyle=col(k%2?3:2);c.beginPath();c.moveTo(x+u*R*.16,y+v*R*.16);c.lineTo(x+u*r1,y+v*r1);c.stroke()}ring(x,y,R*.82,8,R*.05,col(4),.5)}}
 """,
-    '3': r"""    S.forEach(([x,y,R],b)=>{/* the launch trail: a thin wavy line under the shell (short under the small one, above the moon) */const y0=y+R*1.2,len=b<2?120:44;c.strokeStyle=col(b+2);c.lineWidth=3.5;c.lineCap='round';c.beginPath();
+    '3': r"""    S.forEach(([x,y,R],b)=>{/* the launch trail: a thin wavy line under the shell (short under the small one, above the moon) */const y0=y+R*1.14,len=b<2?110:44;c.strokeStyle=col(b+2);c.lineWidth=3.5;c.lineCap='round';c.beginPath();
       for(let i=0;i<=24;i++)c.lineTo(x+Math.sin(i/24*9)*5,y0+len*i/24);c.stroke();burst(x,y,R,b?12:14,b);
       /* tiny sparks round it */c.fillStyle=FW[4];for(let i=0;i<9;i++){const a=h(i,40+b)*2*Math.PI,r=R*(1.09+.04*h(i,50+b));c.beginPath();c.arc(x+Math.cos(a)*r,y+Math.sin(a)*r,2.2+2*h(i,60+b),0,7);c.fill()}})}
 """,
