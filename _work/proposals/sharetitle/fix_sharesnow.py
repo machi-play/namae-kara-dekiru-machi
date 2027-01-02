@@ -30,7 +30,7 @@ FORBIDDEN = '/home/user/name-town'
 # the crystals [x, y, radius, turn (rad), and with more than one design: rich] from the picture's width W and the name's width nw; l, r: the marks' corners moved out
 AT = {
     '1': "[[l,y,58,0],[r,y,58,0]]",
-    '2': "[[l,y,56,.16,1],[l-6,y+88,26,-.2,0],[r,y,56,-.16,1],[r+6,y+88,26,.2,0]]",
+    '2': "[[l,y,56,.16,1],[l-14,y+98,26,-.2,0],[r,y,56,-.16,1],[r+14,y+98,26,.2,0]]",
 }
 AT['3'] = AT['2'][:-1] + ",[70,58,17,.2,0],[W-236,50,13,-.1,0],[W-40,286,13,.3,0]]"
 # the branches along an arm [place, length] as shares of the radius
