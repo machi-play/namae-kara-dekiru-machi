@@ -153,3 +153,4 @@ landnight parknight/fix_landnight.py
 pickarm pickarm/fix_pickarm.py --variant 1
 shareres shareres/fix_shareres.py --variant 1
 sharetags sharetags/fix_sharetags.py
+sharetitle sharetune/fix_sharetitle_tuned.py
