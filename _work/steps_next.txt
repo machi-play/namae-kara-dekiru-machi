@@ -156,3 +156,4 @@ sharetags sharetags/fix_sharetags.py
 sharetitle sharetune/fix_sharetitle_tuned.py
 landnight2 parknight/fix_landnight2.py --variant 1
 nightlight nightlight/fix_nightlight.py --variant 2
+sharesnow sharetitle/fix_sharesnow.py --variant 2

@@ -1831,7 +1831,7 @@ const WBH=new Map(),wBlossom=m=>{const geo=m.geometry;let G=WBH.get(geo);
     const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
 
   const LIGHT={'朝':{gnd:'#e6d8bc',sk:'#e3f1ff',hi:1.75,sun:'#ffe2bc',si:2.35,el:22,az:-40},'冬の朝':{gnd:'#e8d6b8',sk:'#dfeaf8',hi:1.6,sun:'#ffd6a0',si:2.5,el:12,az:-15},'昼':{gnd:'#e2dccb',sk:'#f2f8ff',hi:1.95,sun:'#fff8ec',si:2.5,az:30},
-    '夕方':{gnd:'#8a6a64',sk:'#ffd2b0',hi:1.35,sun:'#ff9a5c',si:2.8,el:13,az:115},'夜':{gnd:'#2a3a5a',sk:'#8aa4ec',hi:.85,sun:'#a9bcff',si:1.9,el:42,az:60}};
+    '夕方':{gnd:'#8a6a64',sk:'#ffd2b0',hi:1.35,sun:'#ff9a5c',si:2.8,el:13,az:115},'夜':/* [nightlight] brighter */{gnd:'#3d5180',sk:'#8aa4ec',hi:1.25,sun:'#a9bcff',si:2.2,el:42,az:60}};
   /* the direction to the sun. The midday sun climbs with the season: by the month, from 31° in December to 78° in June; by the season when a character set it (夏 75°, 春・秋 55°, 冬 32°). A rainbow needs the sun below 42°: on a rainbow day it stands low (25°), morning or late-afternoon light */
   const sunDir=T=>{const Li=LIGHT[tkey(T)],el=THREE.MathUtils.degToRad(T.fx.has('rainbow')&&T.time==='昼'?25:T.time!=='昼'?Li.el:T.mon?54.5-23.5*Math.cos(T.mon*Math.PI/6):{夏:75,春:55,秋:55,冬:32}[T.season]),az=THREE.MathUtils.degToRad(Li.az);return new THREE.Vector3(Math.cos(el)*Math.cos(az),Math.sin(el),Math.cos(el)*Math.sin(az))};
 
@@ -9712,7 +9712,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       if(moon){/* the compass: by day the starting view looks north (the sun rises on its right, stands behind it at noon and sets on its left). With the Dipper in the sky the moon is in the south, behind the starting view; without it the starting view looks south, at the moon */
         const mw=T.cv.has('dipper')?(()=>{const h=new THREE.Vector3(-d.x,0,-d.z).normalize(),e=THREE.MathUtils.degToRad(8);return h.multiplyScalar(Math.cos(e)).setY(Math.sin(e))})():lift(.5,.72,9);
         moonLit(mw);/* [skyfixed] on the moonlight's bearing, 13° up seen from the town's centre, hung a little outside the island (frame); the same size as before in the first view */{const e=THREE.MathUtils.degToRad(13),h=Math.hypot(mw.x,mw.z);moon.userData.dir=new THREE.Vector3(mw.x/h*Math.cos(e),Math.sin(e),mw.z/h*Math.cos(e))}moon.userData.ang=N*.42/(fitD*1.7)}}
-    /* a bright, soft daylight look: shadows stay light and colours stay clear */renderer.toneMappingExposure=night?1.0:T.time==='夕方'?1.1:1.18;
+    /* a bright, soft daylight look: shadows stay light and colours stay clear */renderer.toneMappingExposure=night?1.04:T.time==='夕方'?1.1:1.18;
     if(reduce.matches||R3.still)anim.forEach(f=>f(0));
   };
   /* [openperf] the demo town under the opening is built a slice at a time while the opening moves (the rest at once when it stands still or is gone),
