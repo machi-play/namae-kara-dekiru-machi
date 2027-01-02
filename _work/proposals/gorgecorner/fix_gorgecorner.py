@@ -22,7 +22,6 @@ V2 = [
  ("return !s?-1:d&&d.t==='bridge'&&d.dir===(a?'i':'j')?3/*",
   "return !s?-1:d&&d.t==='bridge'&&d.dir===(a?'i':'j')?topY(s)<ty-.05?4/* [gorgecorner] a bank that stands above the bridge's approach keeps its whole wall, to the street's retaining wall (the newel stands clear of it, nearer the middle of the span); its coping stops 1 mm short of the wall's end, so their end faces share no plane */:3/*"),
  ("cE=k=>.5+(k<0?-.006:k===3?-.081:a?", "cE=k=>.5+(k<0?-.006:k===3?-.081:k===4?-.001:a?"),
- ("wE=k=>.5+(k<0?-.006:k===3?-.081:a?(k===1?.04:k===2?-.04:0):0)", "wE=k=>.5+(k<0?-.006:k===3?-.081:a&&k<3?(k===1?.04:k===2?-.04:0):0)"),
  ("/* [bridgefit] the abutments and wing walls belong to the banks: they stay while the span fits into them */RVT=1;ends.forEach(e=>{",
   "/* [gorgecorner] hiB: at this corner (end e, side s) the bank stands above the approach: the bank's tall river wall runs through to the street's wall, so the newel, its footing and the kerb under it stand 5 cm nearer the middle of the span, over the channel */"
   "const hiB=(e,s)=>{const A=C[c.i+(al?e:0)]?.[c.j+(al?0:e)],B=al?C[c.i+e]?.[c.j+s]:C[c.i-s]?.[c.j+e];return !!A&&!!B&&!isW(A)&&!isW(B)&&topY(B)>topY(A)+.05};"
