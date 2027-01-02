@@ -159,7 +159,9 @@ const svOpen=(c,S,s)=>{const W=1080,H=1350,m=W,X=W/2,why=svWhy(S),n=why.length,c
 FONT_A = "S6T+S.who+S.T.name+F.map("
 FONT_B = "S6T+S.who+S.T.name+'る'+svWhy(S).join('')+F.map("
 TAB_A = "$('svt').hidden=!svMime();"
-TAB_B = "$('svt').hidden=!svOk;"
+TAB_A += "svTab(false);"
+# nothing of the video's set-up may keep the sheet from opening: without it the sheet is the picture's, as before
+TAB_B = "try{$('svt').hidden=!svOk;svTab(false)}catch(e){$('svt').hidden=true}"
 CLK_A = "/* [sharevideo] the clip's frame at s seconds (now: the real clock, for the town's own motions) */"
 CLK_B = "/* [sharevideo] the clip's frame at s seconds (now: that moment on the town's clock, for its own motions) */"
 
