@@ -179,3 +179,4 @@ sharemorning sharetune/fix_sharetitle_morning.py --variant 2
 lmpeople lmpeople/fix_lmpeople.py
 endrail landing2/fix_endrail.py
 notchalign landing2/fix_notchalign.py
+nobeach nobeach/fix_nobeach.py

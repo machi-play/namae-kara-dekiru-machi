@@ -1,18 +1,17 @@
 #!/usr/bin/env python3
 """「まちを送る」: the town's own sky in the picture that is sent, for the sky things the picture did not show yet.
 
-  python3 fix_sharesky.py --src IN --check [--variant 0|1|2] [--comet 1|2] [--comethead 1|2|3] [--dipper 0|1|2|3]    verify that every anchor occurs exactly once (prints ok)
-  python3 fix_sharesky.py --src IN -o OUT [--variant 0|1|2] [--comet 1|2] [--comethead 1|2|3] [--dipper 0|1|2|3]     write the patched app
+  python3 fix_sharesky.py --src IN --check [--variant 0|1|2] [--comet 1|2] [--comethead 1|2|3]    verify that every anchor occurs exactly once (prints ok)
+  python3 fix_sharesky.py --src IN -o OUT [--variant 0|1|2] [--comet 1|2] [--comethead 1|2|3]     write the patched app
 
   --variant 0   the comet alone (the base change: everything else in the picture stays as it is now)
   --variant 1   the comet, and the modest clouds for a 雲 town (default)
   --variant 2   the comet, the bolder clouds for a 雲 town, and a dusk town's setting sun
-  --dipper 0|1|2|3  where 北斗七星 (斗) stands: 0 as now (default: the largest figure that fits in open sky, which is beside the island);
-                1 a little higher: beside the name on the right when it fits there; 2 as high as it goes: beside the label in the top
-                right corner; 3 between 0 and 1: as 1, but the figure may shrink only to three quarters of the largest
-                that fits, and it may stand in the sky right beside a short 「〜のまち」 line (so it stays large; it stays as in 0 where nothing higher is free at that size, as under a long line). With 1, 2 and 3 a smaller figure is taken only when it stands at least 40 px higher than a larger one (down to
-                a figure of 200 where nothing larger is free); the shape and the Pole Star's place in it stay. It then also keeps clear of the
-                fireworks and further from the marks beside the name, and the comet keeps clear of the figure's own box instead of the whole right half
+  北斗七星 (斗) stands where it was chosen for each kind of picture (figure [x, y, size] in the 1080-wide picture), instead of being
+                searched: alone [856.3,346.2,394.2] (right, beside 「〜のまち」); with a comet [856.9,374.9,429.8]; with 満天の星
+                [116.1,407.3,429.8] (left); a two-person town [864.5,401.9,429.8]. A picture of another kind takes the first of
+                two-person / comet / 満天の星 / alone that applies (fireworks or a moon name do not change it). It is moved, by as little
+                as clears them, only where one of its stars would lie on the label, the name or the island (a wide or tall town).
   --comet 1|2  the comet's size, whatever the variant: 1 small, 2 up to about twice as long and
                 brighter (default: 2 with --variant 2, else 1). Same search for its place
   --comethead 1|2|3  the round head at the comet's tip: 1 as it was (default), 2 its core 1.5 times as large, 3 twice (its glow 1.3 and
@@ -24,8 +23,7 @@
   The moon (every variant): a night picture showed it unless the name asked for none (朔) or for 満天の星 without a moon. Now it is also
   left out when the sky holds a comet (彗) or the Big Dipper (斗) and the name does not bring the moon itself (三 = 三日月の夜, or
   anything that makes 月の夜: 月夜宵朧闇暗夢憂…); fix_sharefire.py adds the fireworks to that. A plain night keeps its moon. The
-  comet keeps clear of the moon only when it is drawn; the Dipper still leaves the moon's corner on the left free, so that it stays
-  on the right as before and the left sky is the comet's.
+  comet keeps clear of the moon only when it is drawn; the Dipper stands at its chosen place.
 
   The shooting star of 満天の星 (every variant) leaves the top left corner, where it ran into the marks beside the label: it is
   placed like the other sky things, in open sky beside the island's right shoulder just under 「〜のまち」 (left when the Dipper or the
@@ -44,7 +42,7 @@ Variant 2 (bolder): the comet up to about twice as long and brighter ; a 雲 tow
   and a dusk town's sun, a pale orange disc in its glow low on the left, behind the island.
 
 Everything is drawn before the words and the island, and the comet is only put where it is clear of the words, the marks beside the
-name, the island, the moon, the fireworks and (with 斗) the right half where the Dipper stands (with --dipper 1|2: the Dipper's own box); if no such place exists it is left out.
+name, the island, the moon, the fireworks and the Dipper's own box; if no such place exists it is left out.
 Places follow from fixed formulas: no random number is drawn, the town itself is untouched. Towns without these sky things get the
 same picture as before. Inserted code is marked /* [sharesky] ... */. Every anchor must occur exactly once in IN.
 It refuses to write under /home/user/name-town.
@@ -67,27 +65,31 @@ A_CLS = ":[[120,L.cloudY,L.cloudS],[W-110,L.cloudY+20,.82*L.cloudS]],"
 A_DRAW = "  cls.forEach(([x,y,s])=>s6Cloud(c,x,y,s,th.cl));\n"
 
 COMET = r"""  if(n&&cv.has('comet')){/* [sharesky] ほうき星 (彗): its head and its tail up and to the left, as in the app; as long as fits in open sky, its tail cut by the picture's edge if need be
-      (clear of the words, the marks beside the name, the island, the moon, the fireworks, and with 斗 the right half, the Dipper's), nearest the upper left (with 斗: the lower right); none if nothing fits */
+      (clear of the words, the marks beside the name, the island, the moon, the fireworks, the Dipper), nearest the upper left (the upper right when the Dipper is on the left); none if nothing fits */
     const u=[-.82,-.57],v=[-.57,.82],at=(x,y,l,s,w)=>[x+(u[0]*s+v[0]*w)*l,y+(u[1]*s+v[1]*w)*l],@DEFS@
       mk=[Math.max(128,W/2-nw/2+24),Math.min(W-128,W/2+nw/2-24)],
       /* a point off the picture's left or top edge is free: the tail may be cut there */ok=(x,y)=>x<0||y<0||x<W-24&&y<cy-20&&!inb(x,y,14)&&!(moon&&Math.hypot(x-(dip?104:W-104),y-306)<=110)&&!mk.some(m=>Math.abs(x-m)<90&&Math.abs(y-L.nameY+50)<80)&&!fw.some(([a,b,r])=>Math.hypot(x-a,y-b)<r)
-        &&!(@DIPZ@)&&![[0,0],[14,0],[-14,0],[0,14],[0,-14]].some(([a,b])=>isle(x+a,y+b)),tg=dip?[W*.75,470]:[W*.24,400],@PTS@;
+        &&!sq.some(b=>x>b[0]-30&&x<b[2]+30&&y>b[1]-30&&y<b[3]+30)&&![[0,0],[14,0],[-14,0],[0,14],[0,-14]].some(([a,b])=>isle(x+a,y+b)),tg=sq.some(b=>b[0]+b[2]<W)?[W*.76,400]:[W*.24,400],@PTS@;
     let P=null;for(const l of @LEN@){for(let y=60;y<iy+ih*.55;y+=10)for(let x=40;x<W-40;x+=10){if(!far(x,y,l)||!pts.every(([s,w])=>ok(...at(x,y,l,s,w))))continue;
         const d=Math.hypot(x+u[0]*l*.5-tg[0],y+u[1]*l*.5-tg[1]);if(!P||d<P[3])P=[x,y,l,d]}if(P)break}
 @DRAW@"""
 
-# the Dipper's own search (replaced with --dipper 1|2), its clearance test, its fallback place, and the line before it
-A_DIP = "let P=null;for(const u of [430,380,330,280,240]){for(let y=L.labelY+L.labelH+24;y<iy+ih*.45&&!P;y+=10)for(let x=W-30-.45*u;x>=30&&!P;x-=10)if(R.every(([a,b])=>ok(x+a*u,y+b*u)))P=[x,y,u];if(P)break}"
-A_DOK = "ok=(x,y)=>x>24&&x<W-24&&y>24&&y<cy-20&&!inb(x,y,16)&&Math.hypot(x-104,y-306)>80"
-A_DFB = "if(!P)P=[W-150,36,240];"
-A_DVAR = "dip=n&&cv.has('dipper');"
+# the Dipper's own search with its clearance test and its fallback place (replaced by the chosen places)
+A_DIP = ("      mk=[Math.max(128,W/2-nw/2+24),Math.min(W-128,W/2+nw/2-24)],ok=(x,y)=>x>24&&x<W-24&&y>24&&y<cy-20&&!inb(x,y,16)&&Math.hypot(x-104,y-306)>80&&!mk.some(m=>Math.abs(x-m)<70&&Math.abs(y-L.nameY+50)<70)&&![[0,0],[14,0],[-14,0],[0,14],[0,-14]].some(([a,b])=>isle(x+a,y+b))&&!cls.some(([a,b,s])=>Math.abs(x-a)<150*s&&y>b-160*s&&y<b+12);\n"
+         "    let P=null;for(const u of [430,380,330,280,240]){for(let y=L.labelY+L.labelH+24;y<iy+ih*.45&&!P;y+=10)for(let x=W-30-.45*u;x>=30&&!P;x-=10)if(R.every(([a,b])=>ok(x+a*u,y+b*u)))P=[x,y,u];if(P)break}\n"
+         "    if(!P)P=[W-150,36,240];")
+DIP = ("      /* [sharesky] where the figure stands [x,y,size], chosen for each kind of picture: a two-person town, with a comet, with 満天の星 (on the left), alone */"
+       "D=T.two?[864.5,401.9,429.8]:cv.has('comet')?[856.9,374.9,429.8]:fx.has('stars')?[116.1,407.3,429.8]:[856.3,346.2,394.2],\n"
+       "      fit=(x,y)=>R.every(([a,b])=>(([p,q])=>!isle(p,q)&&!box.slice(0,2).some(b=>p>b[0]&&p<b[2]&&q>b[1]&&q<b[3]))([x+a*D[2],y+b*D[2]]));\n"
+       "    let P=D;/* moved, by as little as clears them, only where a star would lie on the label, the name or the island */if(!fit(D[0],D[1])){let d=1e9;for(let j=-30;j<=30;j++)for(let i=-30;i<=30;i++){const e=Math.hypot(i,j);"
+       "if(e<d&&fit(D[0]+i*8,D[1]+j*8)){d=e;P=[D[0]+i*8,D[1]+j*8,D[2]]}}}\n"
+       "    sq.push([P[0],P[1],P[0]+.45*P[2],P[1]+.36*P[2]]);")
 FW = "fw=fx.has('fireworks')?[[150,L.whoY+150,150],[W-150,L.whoY+190,140],[W-100,92,90]]:[]"
 # the moon: its condition where it is drawn, and the one condition that replaces it
 A_MOON = "  if(n&&!cv.has('nomoon')&&(!fx.has('stars')||cv.has('crescent')||T.hits.some(q=>/^月の夜/.test(q.e[3])))){/* the moon, cut"
 MOON = ("dip=n&&cv.has('dipper'),/* [sharesky] the moon is drawn as before when the name brings it (三, 月の夜); otherwise only when the sky holds nothing else of its own (no 満天の星 as before, and now no comet, no Dipper) */"
         "moon=n&&!cv.has('nomoon')&&(cv.has('crescent')||T.hits.some(q=>/^月の夜/.test(q.e[3]))||!fx.has('stars')&&!cv.has('comet')&&!dip),"
         "/* [sharesky] the fireworks' circles; what has been placed in the sky, as boxes (the Dipper, the comet); the shooting star's box */" + FW + ",sq=[],ss=[]")
-DIPPER = {'1': "L.nameY-60", '2': "24", '3': "L.nameY-60"}
 
 # the comet: what the search needs (helper, the points kept clear) and the drawing
 # the shooting star of 満天の星: the old one in the top left corner (taken out; the stars' block is closed in its place), and the new one
@@ -119,26 +121,13 @@ def rep(t, old, new):
     return t.replace(old, new)
 
 
-def patch(t, variant, comet, dipper, head='1'):
+def patch(t, variant, comet, head='1'):
     if '[sharefire]' in t:
         sys.exit('apply fix_sharesky.py before fix_sharefire.py (the illustrated fireworks take the comet\'s place from this script\'s code)')
     p, k = V[variant], COMETS[comet or ('2' if variant == '2' else '1')]
     defs, pts, draw = STYLE
     comet = COMET.replace('@DEFS@', defs).replace('@PTS@', pts).replace('@DRAW@', draw).replace('@LEN@', k['len']).replace('@A@', k['a']).replace('@W@', k['w']).replace('@HC@', HEADS[head][0]).replace('@HG@', HEADS[head][1])
-    if dipper == '0':
-        comet = comet.replace('@DIPZ@', 'dip&&x>W/2&&y<iy+ih*.45')
-    else:
-        comet = comet.replace('@DIPZ@', 'dip&&x>dq[0]-30&&x<dq[2]+30&&y>dq[1]-30&&y<dq[3]+30')
-        t = rep(t, A_DVAR, A_DVAR[:-1] + ",/* [sharesky] the Dipper's box once it is placed */dq=[];")
-        t = rep(t, A_DOK, A_DOK + "&&!fw.some(([a,b,r])=>Math.hypot(x-a,y-b)<r)&&/* the whole of the marks beside the name */!mk.some(m=>Math.abs(x-m)<112&&Math.abs(y-L.nameY+60)<92)")
-        t = rep(t, A_DIP, "let P=null;/* [sharesky] higher: searched from further up; a smaller figure only if it stands 40 px higher than a larger one */%sfor(const u of [430,380,330,280,240,200]){%slet F=null;"
-                "for(let y=%s;y<iy+ih*.45&&!F;y+=10)for(let x=W-30-.45*u;x>=30&&!F;x-=10)if(R.every(([a,b])=>ok(x+a*u,y+b*u)))F=[x,y,u];if(F&&(!P||F[1]<P[1]-40))P=F}" % (('let m=0;', "/* no smaller than three quarters of the largest that fits */if(u<m*.75)break;", DIPPER[dipper]) if dipper == '3' else ('', '', DIPPER[dipper])))
-        if dipper == '3':
-            t = rep(t, "if(F&&(!P||F[1]<P[1]-40))P=F}", "if(F){m=m||u;if(!P||F[1]<P[1]-40)P=F}}")
-            # the sky beside a short 「〜のまち」 line is free for the figure: the line's own width (from its length, generously) instead of the full-width box
-            t = rep(t, A_DOK, A_DOK.replace("!inb(x,y,16)", "!box.slice(0,2).some(b=>x>b[0]-16&&x<b[2]+16&&y>b[1]-16&&y<b[3]+16)&&/* [sharesky] whose town: only as wide as the line is */!(Math.abs(x-W/2)<Math.min(390,[...(T.two?T.A.n+'＆'+T.B.n:T.A.n)].length*28+248)+16&&y>L.whoY-68&&y<L.whoY+34)"))
-        t = rep(t, A_DFB, A_DFB + "dq.push(P[0],P[1],P[0]+.45*P[2],P[1]+.36*P[2]);")
-    t = rep(rep(t, A_DFB, A_DFB + "sq.push([P[0],P[1],P[0]+.45*P[2],P[1]+.36*P[2]]);"), A_STAR, "  }\n")
+    t = rep(rep(t, A_DIP, DIP), A_STAR, "  }\n")
     comet += STAR
     t = rep(rep(t, "dip=n&&cv.has('dipper')", MOON), A_MOON, "  if(moon){/* the moon, cut")
     if not p:
@@ -158,9 +147,8 @@ def main():
     ap.add_argument('--variant', choices=sorted(V), default='1')
     ap.add_argument('--comet', choices=sorted(COMETS))
     ap.add_argument('--comethead', choices=sorted(HEADS), default='1')
-    ap.add_argument('--dipper', choices=['0', '1', '2', '3'], default='0')
     a = ap.parse_args()
-    t = patch(open(a.src, encoding='utf8').read(), a.variant, a.comet, a.dipper, a.comethead)
+    t = patch(open(a.src, encoding='utf8').read(), a.variant, a.comet, a.comethead)
     if a.check:
         print('ok')
         return
