@@ -2827,7 +2827,7 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
     /* the backstop (バックネット): posts in an L in the far corner, the net a lattice of wires (the uprights 8.5 mm inside the rails and the top bar, so they never share a face) */
     const P3=[[-.88,-.48],[-.88,-.88],[-.48,-.88]];P3.forEach(([s,t])=>GC(.011,.6,s,y1,t,'#7d858d'));
     [[[-.88,-.88],[-.88,-.48]],[[-.88,-.88],[-.48,-.88]]].forEach(([a,b],i)=>{const along=a[0]===b[0],L=.4,m=[(a[0]+b[0])/2,(a[1]+b[1])/2];/* the two sides' rails and top bars at different heights, so they never meet in the corner */
-      for(let k=0;k<9;k++)GB(along?.003:L,.003,along?L:.003,m[0],y1+.06+k*.06-i*.03,m[1],'#9aa1a8');for(let k=1;k<10;k++){const v=-.2+k*.04;GB(.003,.55,.003,along?m[0]+.0085:m[0]+v,y1+.03,along?m[1]+v:m[1]+.0085,'#9aa1a8')}
+      for(let k=0;k<9;k++)GB(along?.003:L,.003,along?L:.003,m[0],y1+.06+k*.06-i*.03,m[1],'#9aa1a8');for(let k=1;k<10;k++){const v=-.2+k*.04;GB(.003,.55-i*.01,.003,along?m[0]+.002:m[0]+v,y1+.03,along?m[1]+v:m[1]+.002,'#9aa1a8')}
       GB(along?.008:L,.008,along?L:.008,m[0],y1+.58-i*.01,m[1],'#7d858d')});
     /* the low fence: posts and one rail round the ground, a 50 cm opening in the middle of the street side */
     const FC='#4c8a5c',FY=y1+.055;GB(1.84,.008,.008,0,FY,-.92,FC);[-1,1].forEach(e=>{GB(.67,.008,.008,e*.585,FY,.92,FC);GB(.008,.008,1.832,e*.92,FY,0,FC)});
@@ -3739,7 +3739,7 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
           if(prev&&ok&&prev.ok){const y=gy+.003;pv.push(prev.a[0],y,prev.a[1],a[0],y,a[1],prev.b[0],y,prev.b[1],prev.b[0],y,prev.b[1],a[0],y,a[1],b[0],y,b[1])}prev={a,b,ok}}
         if(pv.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pv,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Array(pv.length/3).fill([0,1,0]).flat(),3));put(g,pc,{side:THREE.DoubleSide},false)}
         [tp+2.2,tp-2.0].forEach(t=>{const [x,z]=shoreP(t,BW+.21+PB);if(!inR(x,z,.08)||hAt(x,z)<gy-.001)return;const a=Math.atan2(cz-z,cx-x),ry2=Math.atan2(-Math.cos(a),-Math.sin(a));
-          /* meshes of their own (not the world's colour batches) so the bench can keep no snow */const b=benchG(world),bx=(w,h,d,px,py,pz,c)=>{const m=new THREE.Mesh(TR(new THREE.BoxGeometry(w,h,d),px,py+h/2,pz,ry2),mat(c));m.castShadow=m.receiveShadow=true;b.add(m)};bx(.15,.012,.05,x,gy+.04,z,'#a47e54');bx(.15,.04,.01,x-Math.cos(a)*.025,gy+.055,z-Math.sin(a)*.025,'#a47e54');[-1,1].forEach(e=>bx(.012,.04,.045,x-Math.sin(a)*e*.06,gy,z+Math.cos(a)*e*.06,'#5b4a3c'))})}
+          /* meshes of their own (not the world's colour batches) so the bench can keep no snow */const b=benchG(world),bx=(w,h,d,px,py,pz,c)=>{const m=new THREE.Mesh(TR(new THREE.BoxGeometry(w,h,d),px,py+h/2,pz,ry2),mat(c));m.castShadow=m.receiveShadow=true;b.add(m)};bx(.15,.012,.05,x,gy+.04,z,'#a47e54');bx(.15,.045,.01,x-Math.cos(a)*.025,gy+.05,z-Math.sin(a)*.025,'#a47e54');[-1,1].forEach(e=>bx(.012,.04,.045,x-Math.sin(a)*e*.06,gy,z+Math.cos(a)*e*.06,'#5b4a3c'))})}
       };
     yield;if(L.pond)BASIN(L.pond);
     /* ---- 滝: a pond on the summit pours over a stone lip as a glassy sheet into a deep pool on the lawn below; frozen in winter ---- */
@@ -4412,7 +4412,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
       Bx(w*.72,h*.3,.012,0,.02,y+h*.5,gl,ge);Bx(.007,h*.3,.016,0,.024,y+h*.5,dc);Bx(w*.72,.007,.016,0,.024,y+h*.65,dc);
       Bx(.011,.011,.02,w*.45,.03,y+.0145+h*.4,'#d8b45a',{metalness:.6,roughness:.3});/* [doorknob] on the stile (w*.4 to w*.5), in the middle of the lock rail between the lower panel's ledge (top .04+h*.3) and the light (h*.5) */
       Bx(w+.14,.025,.11,0,.055,y+h+.05,trim,{},true);Bx(w+.15,.012,.115,0,.057,y+h+.075,o.hood||shade(dc,.1));
-      [-1,1].forEach(e=>{Bx(.028,.045,.028,e*(w/2+.075),.02,y+h*.62,'#34343a');Bx(.02,.032,.022,e*(w/2+.075),.03,y+h*.62+.007,lit?winLit:'#f3e7c4',lit?lampE:{})});
+      [-1,1].forEach(e=>{Bx(.028,.045,.028,e*(w/2+.075),.013,y+h*.62,'#34343a');Bx(.02,.032,.022,e*(w/2+.075),.023,y+h*.62+.007,lit?winLit:'#f3e7c4',lit?lampE:{})});
       const st=o.steps||0,so=o.so||.02,n=Math.max(1,Math.round(st/.04)),sc=o.stone||'#d8d2c6';
       if(st>.001)for(let i=0;i<n;i++){const hh=st*(n-i)/n;Bx(w+.14,hh,.065,0,so+.065*(i+.5),y-st,mix(sc,'#ffffff',i%2?.12:0),{},true)}
       else Bx(w+.14,.02,.08,0,.05,y-.005,sc,{},true)}
@@ -4589,7 +4589,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
             B(.011,.011,.02,u+.0735,.03,y0+.1465,'#d8b45a',{metalness:.6,roughness:.3});/* [doorknob] on the stile (.0645 to .0825 out from the middle), on the lock rail between the lower panel's ledge (top .142) and the light's frame (.162) */
             if(!(o.apt&&o.fl>1)&&h>.42){B(.32,.025,.12,u,.06,y0+.385,mix(stone,'#ffffff',.25),{},true);B(.33,.012,.125,u,.062,y0+.41,shade(o.roof,.1));if(winter){/* snow lies on the hood: a soft white cushion, slightly rounded, a touch short of the edges */const [px,pz]=at(u,.062);const sg=new THREE.CapsuleGeometry(.022,.27,4,10).rotateZ(Math.PI/2).scale(1,.62,2.3).rotateY(ry);put(sg.translate(px,y0+.418,pz),'#f6f9fc',{flatShading:false,roughness:.95})}
             [-1,1].forEach(e=>B(.018,.05,.09,u+e*.135,.05,y0+.335,trim))}/* an apartment's first-floor balcony slab sits right above the door and is its canopy */
-            {const lu=u+(u>0?-.19:.19);B(.03,.05,.03,lu,.02,y0+.22,'#3a3a40');B(.022,.035,.026,lu,.03,y0+.228,lit?winLit:'#f3e7c4',lit?lampE:{})}
+            {const lu=u+(u>0?-.19:.19);B(.03,.05,.03,lu,.014,y0+.22,'#3a3a40');B(.022,.035,.026,lu,.024,y0+.228,lit?winLit:'#f3e7c4',lit?lampE:{})}
             if(!landDoor(c)){/* the upper step stops .005 under the plinth top, so the two tops never share a plane; the lower one ends .005 inside the plot, never out on the pavement */const sd=Math.min(.16,.495-hd+(lsAt(c,door[0],door[1])?.11:0));B(.32,.03,sd,u,sd/2,ty,mix(stone,'#ffffff',.3),{},true);B(.27,.025,.1,u,.05,ty+.03,mix(stone,'#ffffff',.4),{},true)}return}
           const bal=o.apt&&isD&&f>0;
           if(bal){/* balcony: a glazed door down to the slab so it can be stepped out on, and an opaque panel parapet with a handrail */
@@ -4616,7 +4616,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
             [-1,1].forEach(e=>SB(.008,.09,.012,e*.022,.04,y0+.09,'#c9ccd1',{metalness:.7,roughness:.3}));
             /* [shopmat] a stone step on the ground under the door; no mat */SB(.26,.03,.08,0,.06,ty,stone)}
           /* striped shop awning: one sloped canopy (stripes share its plane, so no steps), a scalloped valance in front, fabric cheeks at the sides */
-          {const W=w*.86,st=7,sw=W/st,D=.17,tl=.26,yT=y0+.31,th=Math.atan2(n[0],n[1]),[wx,wz]=at(0,.02),cy=D*Math.cos(tl),dy=-D*Math.sin(tl),
+          {const W=w*.86,st=7,sw=W/st,D=.19,tl=.26,yT=y0+.31,th=Math.atan2(n[0],n[1]),[wx,wz]=at(0,0),cy=D*Math.cos(tl),dy=-D*Math.sin(tl),
             place=g=>g.rotateY(th).translate(wx,yT,wz),cols=[o.aw,'#fbf7ef'];
             for(let m=0;m<st;m++){const xc=-W/2+(m+.5)*sw,c=cols[m%2];
               put(place(new THREE.BoxGeometry(sw,.012,D).translate(xc,0,D/2).rotateX(tl)),c);
@@ -5416,7 +5416,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
         /* [globelamp] the town's shared globe lamp, two on the lawn and one on the paved square */lamp(-.7,-.06,GL-.03);lamp(-.02,.24,GP-.03);lamp(.74,.14,GL-.03);
         /* wooden benches: slatted seat and back on dark legs */
         const bench=(x,z,ry,y0)=>{const bg=benchG(g,x,y0,z,ry);const pt=(w,h,d,c,px,py,pz)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(px,py+h/2,pz);m.castShadow=true;m.receiveShadow=true;bg.add(m)};
-          [-1,1].forEach(e=>{pt(.016,.06,.05,PC.woodLeg,e*.095,0,.002);pt(.014,.07,.012,PC.wood,e*.095,.072,-.044)});
+          [-1,1].forEach(e=>{pt(.016,.06,.078,PC.woodLeg,e*.095,0,-.012);pt(.014,.084,.012,PC.wood,e*.095,.058,-.044)});
           [0,1].forEach(r=>pt(.25,.016,.031,PC.wood,0,.06,-.0145+r*.035));[0,1].forEach(r=>pt(.25,.03,.012,PC.wood,0,.08+r*.034,-.032))};
         bench(-.6,.4,0,GL);bench(.18,.02,0,GP);bench(.54,.46,0,GS);
         /* round low-poly trees */
@@ -5688,14 +5688,14 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
         /* upper lattice: two bays, red corner posts, white bracing, a red frame on top */
         const U0=DY+.335;for(let s=0;s<2;s++){const r0=.13-.02*s,r1=.13-.02*(s+1),ya=U0+s*.22,yb=ya+.22;
           LG.forEach(([a,b],e)=>{const [c2,d2]=LG[(e+1)%4];sq(a*r0,ya,b*r0,a*r1,yb,b*r1,.03,red);sq(a*(r0-.01),ya,b*(r0-.01),c2*(r1-.01),yb,d2*(r1-.01),.01,wht);sq(c2*(r0-.01),ya,d2*(r0-.01),a*(r1-.01),yb,b*(r1-.01),.01,wht);sq(a*r1,yb,b*r1,c2*r1,yb,d2*r1,.022,s?red:wht)})}
-        const ay=U0+.44;CY(.014,.016,.42,8,wht,0,ay,0);
+        const ay=U0+.44;B(.19,.011,.19,red,0,ay-.005,0,{},false);CY(.014,.016,.42,8,wht,0,ay,0);
         const bl=add(SPH(.034,12,10),new THREE.MeshStandardMaterial({color:'#ff3b30',emissive:'#ff3b30',emissiveIntensity:1}),0,ay+.44,0);anim.push(t=>{bl.material.emissiveIntensity=lit?((Math.floor(t/700)%2)?2.5:.3):.4});
         /* lantern lamps and benches on the plaza */
         const lant=(px,pz)=>{CY(.011,.016,.34,8,'#33373d',px,.064,pz);B(.05,.012,.05,'#33373d',px,.4,pz);B(.04,.05,.04,lit?winLit:'#f1ead8',px,.41,pz,lit?lampE:{});B(.056,.012,.056,'#33373d',px,.46,pz);/* a 宝形 cap lined up with the square lantern (a 4-segment cylinder turned 45 deg), a small eave past the plate, a 宝珠 on top */add(new THREE.CylinderGeometry(.007,.047,.024,4).rotateY(Math.PI/4),'#33373d',px,.471+.012,pz);add(new THREE.SphereGeometry(.008,12,8),'#33373d',px,.5,pz,{flatShading:false});
           if(lit){const sp=new THREE.Sprite(glowMat);sp.position.set(px,.44,pz);sp.scale.setScalar(.4);g.add(eyeGlow(sp))}};
         lant(-.42,.62);lant(.42,.62);lant(-.55,-.2);lant(.55,-.2);
         const bench=(px,pz,ry)=>{const b=benchG(g,px,.064,pz,ry);const M=(w,h,d,c,x2,y2,z2)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x2,y2+h/2,z2);m.castShadow=true;b.add(m)};
-          M(.2,.014,.055,'#b5824e',0,.05,0);M(.2,.04,.012,'#b5824e',0,.07,-.026);[-1,1].forEach(e=>M(.014,.05,.05,'#3a3d42',e*.08,0,0))};
+          M(.2,.014,.055,'#b5824e',0,.05,0);M(.2,.048,.012,'#b5824e',0,.062,-.026);[-1,1].forEach(e=>M(.014,.05,.05,'#3a3d42',e*.08,0,0))};
         bench(-.65,.43,Math.PI/2);bench(.65,.43,-Math.PI/2)/* beside the side beds, facing the tower; its feet clear of the paving's joint lines */;}
       else if(k==='lookout'){/* [lookout] 展望台・見晴らし公園: a hilltop park on the town's top level. The site is paved; its gate is on the +z side, where the town's walk comes up to it ([lookoutway]),
            at u = R.lgu; the view is the side with the most open drop round the site (R.lv, never the gate's side). Everything that looks out stands in the view's frame (vg: +z toward the view, x across it),
@@ -5715,7 +5715,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
           B(.13,.06,.012,'#f3eee2',bx+sd*.11,.12,.91,{},false);sign('見晴らし公園','#3f5d3a','#ffffff',.12,.05,bx+sd*.11,.15,.921)}
         /* a bench of slats on two iron ends, its back to py's -z, facing +z */
         const bench=(px,pz,ry,py=.02)=>{const b=benchG(vg,px,py,pz,ry);const M=(w,h,d,c,x2,y2,z2)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x2,y2+h/2,z2);m.castShadow=true;b.add(m)};
-          M(.2,.014,.055,wood,0,.05,0);M(.2,.04,.012,wood,0,.07,-.026);[-1,1].forEach(e=>M(.014,.05,.05,iron,e*.08,0,0))};
+          M(.2,.014,.055,wood,0,.05,0);M(.2,.048,.012,wood,0,.062,-.026);[-1,1].forEach(e=>M(.014,.05,.05,iron,e*.08,0,0))};
         /* a railing: posts and two rails between two points of the view's frame, at height y; a run that meets another at a corner leaves that post to it (first/last: false),
            and the rails stop inside the end posts, so where runs meet nothing lies on anything else */
         const rail=(x0,z0,x1,z1,y,h=.12,col=iron,first=true,last=true)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L/.18)),ry=Math.atan2(x1-x0,z1-z0);
@@ -7493,7 +7493,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
           for(let q=0;q<7;q++){const fz=-.9+q*.3,a=new THREE.ExtrudeGeometry(arc(rr-.01,rr+.012,24),{depth:.014,bevelEnabled:false,curveSegments:2});a.translate(0,cy,fz-.007);add(a,'#c9ced4',0,0,0,{flatShading:false,roughness:.5,metalness:.2})}
           for(let i=1;i<6;i++){const a=-a0+2*a0*i/6,px=Math.sin(a)*(rr+.012),py=cy+Math.cos(a)*(rr+.012);add(new THREE.BoxGeometry(.01,.01,1.86),'#c9ced4',px,py+.005,0,{flatShading:false,roughness:.5,metalness:.2},false)}
           /* the two big yellow arches over the ends */[-.93,.93].forEach(gz=>add(new THREE.TorusGeometry(.3,.026,10,36,Math.PI),'#f2c230',0,y0+.02,gz,{flatShading:false,roughness:.45,metalness:.1}))}
-        /* bunting under the roof */for(let q=0;q<6;q++){const z=-.75+q*.3,n=7;rod(-.24,.55,z,.24,.55,z,.0015,'#ffffff');for(let i=0;i<n;i++){const x=-.2+i*.4/(n-1);const tg=add(new THREE.ConeGeometry(.014,.04,3).rotateX(Math.PI).scale(1,1,.3),['#e0453c','#ffd43b','#3fbf7f','#ff7aa2','#f29b38'][(i+q)%5],x,.53-.012*Math.sin(Math.PI*i/(n-1)),z,{},false);tg.rotation.y=Math.PI/2}}
+        /* bunting under the roof */for(let q=0;q<6;q++){const z=-.75+q*.3,n=7;rod(-.24,.55,z,.24,.55,z,.0015,'#ffffff');for(let i=0;i<n;i++){const x=-.2+i*.4/(n-1);const tg=add(new THREE.ConeGeometry(.014,.04,3).rotateX(Math.PI).scale(1,1,.3),['#e0453c','#ffd43b','#3fbf7f','#ff7aa2','#f29b38'][(i+q)%5],x,.53,z,{},false);tg.rotation.y=Math.PI/2}}
         /* the gates: black posts with red balls, a big red banner with the street's name on both faces */
         const nm0=(['商','店','街'].includes(T.A.first)||!T.A.first?'中央':T.A.first)+'商店街';
         [-.95,.95].forEach(gz=>{[-1,1].forEach(s=>{CY(.026,.03,.66,12,'#2b2e33',s*.34,.03,gz,{flatShading:false,roughness:.5});add(SPH(.042,14,10),'#e0475a',s*.34,.73,gz,{flatShading:false,roughness:.4})});
@@ -7836,7 +7836,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
           {const [px,py,pz]=F(0,cx,h);put(TR(new THREE.CylinderGeometry(w/2+.006,w/2+.006,L+.006,16,1,false,-Math.PI/2,Math.PI),px,py,pz,ry,-Math.PI/2),st)}
           B(.14,.12,.012,0,doorO,0,'#cfc7b8');half(.07,.012,doorO,.12,'#cfc7b8');B(.11,.12,.012,0,doorO+.005,0,'#5a3b2c');half(.055,.012,doorO+.005,.12,'#5a3b2c');
           B(.004,.17,.014,0,doorO+.006,0,shade('#5a3b2c',.25));B(.008,.022,.008,.025,doorO+.014,.085,'#c9a650',{metalness:.6,roughness:.3});
-          B(.024,.034,.024,.1,doorO+.008,.15,'#34343a');B(.016,.024,.016,.1,doorO+.02,.154,lampC,lampO);glow(...F(.1,doorO+.04,.165),.25);
+          B(.024,.034,.024,.1,doorO+.005,.15,'#34343a');B(.016,.024,.016,.1,doorO+.017,.154,lampC,lampO);glow(...F(.1,doorO+.04,.165),.25);
           /* steps from the plinth top down to the ground, each a block under its own tread (the top one starts inside the plinth), so no two sides share a plane */
           RVT=1;[1,2,3].forEach(i=>{const top=.14-.035*i,f=.5+.065*i,b=i>1?f-.065:.44;box(.18,top,f-b,x+fn[0]*(b+f)/2,y,z+fn[1]*(b+f)/2,mix(stone,'#ffffff',i%2?.12:0),{},ry)});RVT=0}
         const gy=y+.14+H;for(let q=0;q<10;q++){const a=q/10*Math.PI*2;cyl(.008,.008,.14,4,x+Math.cos(a)*.3,gy+.06,z+Math.sin(a)*.3,'#3e3832')}
@@ -8123,7 +8123,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
             for(let i=0;i<=n;i++)B(.012,h,.014,'#eef2f4',CX+i*pw,y,tf-.022,{},false)}
           for(let f=1;f<=NF;f++)B(GW+.05,.038,TD+.08,slab,gc+.02,.02+f*FH-.004,TZ);
           /* lobby floor: white wall with tall windows either side of the entrance */
-          B(GW,FH,TD-.04,wall,gc,.02,TZ);[-.6,-.22,-.12].forEach(px=>{pane(.08,.13,px,.07,tf-.006)});
+          B(GW,FH,TD-.04,wall,gc,.02,TZ);[-.6,-.22,-.12].forEach(px=>{pane(.08,.13,px,.07,tf-.016)});
           autoDoor(B,.24,.19,-.42,.02,tf-.01);
           /* roof: parapet, plant room, helipad with corner lights and a windsock */
           B(TX1-TX0+.04,.04,TD+.04,'#dfe3e6',(TX0+TX1)/2,TH+.06,TZ);
@@ -8202,9 +8202,9 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
             const fr=rng(hash(k+x0*7+z0*13));const n=Math.round((x1-x0)*(z1-z0)*900);for(let i=0;i<n;i++){const px=x0+.02+fr()*(x1-x0-.04),pz=z0+.02+fr()*(z1-z0-.04);
               if(fl&&!winter)add(new THREE.SphereGeometry(.011,6,4),pick(fr,['#ff8fb1','#ffffff','#b48ee0','#ffd43b','#ff6b6b']),px,.068,pz,{flatShading:false},false);else add(new THREE.SphereGeometry(.024,8,6).scale(1,.75,1),fr()<.5?hedgeC:hedgeT,px,.07,pz,{flatShading:false},false)}};
           const box=(x0,x1,pz,fl)=>{const m=hedgeM(x1-x0,.075,.085,fl);m.position.set((x0+x1)/2,.02,pz);g.add(m)};
-          const ptree=(px,pz,col,nb)=>{if(!nb){B(.2,.035,.2,'#dedad2',px,.02,pz);B(.16,.037,.16,winter?'#eef2f6':'#8cc463',px,.02,pz,{},false)}const tm=treeM(col||(T.season==='秋'?'#d9883a':'#5fae5a'),hash(k+px+pz)%997,.36);if(tm){tm.position.set(px,.05,pz);g.add(tm)}};
+          const ptree=(px,pz,col,nb)=>{if(!nb){B(.2,.035,.2,'#dedad2',px,.02,pz);B(.16,.037,.16,winter?'#eef2f6':'#8cc463',px,.02,pz,{},false)}const tm=treeM(col||(T.season==='秋'?'#d9883a':'#5fae5a'),hash(k+px+pz)%997,.36);if(tm){tm.position.set(px,nb?.02:.05,pz);g.add(tm)}};
           const bench=(px,pz,ry)=>{const b=benchG(g,px,0,pz,ry);const M=(w,h,d,c,x2,y2,z2)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x2,y2+h/2,z2);m.castShadow=true;b.add(m)};
-            M(.2,.014,.055,'#b5824e',0,.055,0);M(.2,.04,.012,'#b5824e',0,.07,-.026);[-1,1].forEach(e=>M(.012,.05,.05,'#5b6066',e*.08,.02,0))};
+            M(.2,.014,.055,'#b5824e',0,.055,0);M(.2,.043,.012,'#b5824e',0,.067,-.026);[-1,1].forEach(e=>M(.012,.048,.05,'#5b6066',e*.08,.02,0))};
           const lampP=(px,pz,b=.02)=>{CYL(.008,.01,.38-b,'#4a4f57',px,b,pz);B(.06,.012,.025,'#4a4f57',px+.025,.37,pz,{},false);B(.04,.01,.02,lit?winLit:'#eef1f5',px+.03,.362,pz,lit?lampE:{},false)/* [hospfix] the lens under the head, 5 mm inside its end (it stuck out past it) */;if(lit){gl2(px+.03,.35,pz,.35);pl2(px+.03,pz,1)}};
           {/* the garden on the left; the plaza in front of the tower behind the full front hedge: a tree, lamps and a bench beside the walk */
             plant(-.938,-.688,.3,.52,1);plant(-.938,-.708,-.08,.2,1)/* [flickerfix] the beds 12 mm right: their rim (2 mm wider than the bed) is 1 cm clear of the low wall (it lay over the wall's top, as high) */;box(-.95,-.25,.97)/* the front hedge at its full length (later_list 31) */;ptree(-.52,.86,T.season==='春'?'#f38db3':null,1);
