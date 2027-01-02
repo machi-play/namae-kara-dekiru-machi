@@ -12,8 +12,8 @@ Also at the library the gap in the front hedge was centred on the entrance door 
 the left hedge's end stood 2 cm into the footpath's width.
 
 What the fix does:
-  - in the walkers' net every hedge (hedgeM, hedgeR; in winter too), every bench and every flower bed (bedM) is an obstacle, never ground: its triangles are listed no lower than 10 cm over
-    its own foot, so nothing of it is within a step of the ground beside it and the walkers' own clearance test keeps them off it. This holds for every landmark and
+  - in the walkers' net every hedge (hedgeM, hedgeR; in winter too), every bench and every flower bed (bedM) is an obstacle, never ground: its triangles are listed as a block from 10 cm to 30 cm
+    and more over its own foot, so nothing of it is within a step of the ground beside it and the walkers' own clearance test keeps them off it. This holds for every landmark and
     every street, not only the library. Nothing of the drawing changes: only the list the walkers read.
   - the library's front hedges are cut to the footpath: the gap is x -.2 to .2, the footpath's width and 2 cm either side (a walker comes in on the footpath's
     middle, 20 cm clear of each hedge end), and the paved strip through the gap is the same width.
@@ -31,8 +31,8 @@ REPL = [
     # in the walkers' net a hedge, a bench or a flower bed is an obstacle, never ground
     ("V[v*3+2]=e[2]*x+e[6]*y+e[10]*z+e[14]}",
      "V[v*3+2]=e[2]*x+e[6]*y+e[10]*z+e[14]}"
-     "/* [libhedge] nobody climbs onto a hedge, a bench or a flower bed: a low one (under a step high, 5.6 cm) would be ground to step up onto, so it is listed no lower than 10 cm over its own foot, an obstacle like a tall one */"
-     "{let ns=false;for(let q=o;q;q=q.parent)if(q.userData.hedge||q.userData.nostep||q.userData.bench||q.userData.bed)ns=true;if(ns){const y0=bb.min.y+.1;for(let v=0;v<pa.count;v++)if(V[v*3+1]<y0)V[v*3+1]=y0}}"),
+     "/* [libhedge] nobody climbs onto a hedge, a bench or a flower bed: a low one (under a step high, 5.6 cm) would be ground to step up onto, so it is listed as a block from 10 cm to 30 cm and more over its own foot, an obstacle like a tall one */"
+     "{let ns=false;for(let q=o;q;q=q.parent)if(q.userData.hedge||q.userData.nostep||q.userData.bench||q.userData.bed)ns=true;if(ns){const y0=bb.min.y;for(let v=0;v<pa.count;v++)V[v*3+1]=V[v*3+1]<y0+.004?y0+.1:Math.max(V[v*3+1],y0+.1)+.2}}"),
     # the library: the gap in the front hedge, and the paving through it, are the footpath's width and 2 cm either side
     ("pv(-.7,.76,FZ,.81);pv(-.16,.24,.81,.92)}",
      "pv(-.7,.76,FZ,.81);pv(-.2,.2,.81,.92)/* [libhedge] the footpath's width (.36) and 2 cm either side */}"),

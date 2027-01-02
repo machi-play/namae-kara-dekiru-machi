@@ -162,7 +162,7 @@ window.__detect=function(opts){opts=opts||{};
   /* is p inside a closed part (other than those in ex) */
   const insideAny=(px,py,pz,ex)=>{const chk=I=>{if(ex.includes(I)||I.proxy||I.n>6000||MESH[I.mi].fx)return false;const b=I.bb;if(px<b[0]||px>b[3]||py<b[1]||py>b[4]||pz<b[2]||pz>b[5])return false;return rayHits(I,px,py,pz)%2===1};
     for(const Bg of big)if(chk(Bg))return true;const L=BG.get(bkey(Math.floor(px/BC),Math.floor(py/BC),Math.floor(pz/BC)));if(L)for(const S of L)if(chk(S))return true;return false};
-  const zf=[];let zSame=0,zHidden=0;const tZ0=performance.now();
+  const zf=[],zSameM=new Map();let zSame=0,zHidden=0;const tZ0=performance.now();
   if(opts.zf!==false){const PD=opts.zfD||.0003,QD=.0008,AMIN=opts.zfA||3e-6,BK=new Map(),triN=new Float32Array(nT*4);
     for(const I of ISL){if(I.proxy||MESH[I.mi].fx)continue;const mo=MESH[I.mi].o,mm=Array.isArray(mo.material)?mo.material[0]:mo.material;if(mm.depthTest===false)continue;
       for(let t=I.t0;t<I.t0+I.n;t++){const o=t*9,ux=TP[o+3]-TP[o],uy=TP[o+4]-TP[o+1],uz=TP[o+5]-TP[o+2],wx=TP[o+6]-TP[o],wy=TP[o+7]-TP[o+1],wz=TP[o+8]-TP[o+2];let nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx;const l=Math.hypot(nx,ny,nz);if(l<1e-9)continue;nx/=l;ny/=l;nz/=l;
@@ -188,7 +188,7 @@ window.__detect=function(opts){opts=opts||{};
           for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const k=(x+4096)*8192+(y+4096);let q=G.get(k);if(!q){q=[];G.set(k,q)}for(const j of q)test(j,i);q.push(i)}}}});
     pairs.forEach(e=>{if(e.area<AMIN)return;const A=e.a,B=e.b,mA=MESH[A.mi],mB=MESH[B.mi],oa=mA.o,ob=mB.o,ma=Array.isArray(oa.material)?oa.material[0]:oa.material,mb=Array.isArray(ob.material)?ob.material[0]:ob.material;
       const dsA=ma.side===THREE.DoubleSide,dsB=mb.side===THREE.DoubleSide;if(!e.same&&!dsA&&!dsB)return;/* back to back: neither shows through the other */
-      if(ma===mb||(mA.col===mB.col&&mA.col!=='vc'&&!ma.map&&!mb.map&&!ma.emissiveIntensity===!mb.emissiveIntensity)){zSame++;return}
+      if(ma===mb||(mA.col===mB.col&&mA.col!=='vc'&&!ma.map&&!mb.map&&!ma.emissiveIntensity===!mb.emissiveIntensity)){zSame++;/* same look: nothing to see, but counted by maker so that a change can be traced */const f=s=>String(s||'').split('<').slice(0,3).join('<'),k=[f(SKS(A)),f(SKS(B))].sort().join(' | ')+' '+mA.col;zSameM.set(k,(zSameM.get(k)||0)+1);return}
       /* can the shared patch be seen: a point just off it, on the side the faces look to */
       const ta=e.ta,nx=triN[ta*4],ny=triN[ta*4+1],nz=triN[ta*4+2],c=e.c;
       /* a third face lying on the patch, looking the other way (the ground over a footing's underside, a wall against a back) covers it from that side */
@@ -250,4 +250,4 @@ window.__detect=function(opts){opts=opts||{};
           for(const sg of [1,-1]){const pr=sg>0?a[d+3]-b[d+3]:b[d]-a[d],inn=sg>0?b[d+3]-a[d]:a[d+3]-b[d];if(pr>.00012&&pr<=.0012&&inn>.002){const pk=A.i*4194304+B.i+d*.1+(sg>0?.05:0);if(seenR.has(pk))continue;seenR.add(pk);
             pierce.push({kind:'ridge',depth:r4(pr),ax:'xyz'[d]+(sg>0?'+':'-'),at:[r4((a[0]+a[3])/2),r4((a[1]+a[4])/2),r4((a[2]+a[5])/2)],obj:{sk:SKS(A),col:MESH[A.mi].col,ud:MESH[A.mi].ud,size:[r4(a[3]-a[0]),r4(a[4]-a[1]),r4(a[5]-a[2])]},box:{sk:SKS(B),col:MESH[B.mi].col,ud:MESH[B.mi].ud,size:[r4(b[3]-b[0]),r4(b[4]-b[1]),r4(b[5]-b[2])]},lm:lmAt(a[0],a[2]),cell:cellAt(a[0],a[2])})}}}}})}
   const tP1=performance.now();
-  return {zf,zSame,zHidden,pierce,sink,bench,stats:{msZ:Math.round(tZ1-tZ0),msP:Math.round(tP1-tP0),tris:nT,islands:nI,big:big.length,meshes:MESH.length,skip,comps:comp.size,roots:nRoot,rootTris,narrow:nNarrow,ms:[Math.round(tCollect-t00),Math.round(tGraph-tCollect),Math.round(performance.now()-tGraph)]},findings,near:nearL}};
+  return {zf,zSame,zSameBy:[...zSameM],zHidden,pierce,sink,bench,stats:{msZ:Math.round(tZ1-tZ0),msP:Math.round(tP1-tP0),tris:nT,islands:nI,big:big.length,meshes:MESH.length,skip,comps:comp.size,roots:nRoot,rootTris,narrow:nNarrow,ms:[Math.round(tCollect-t00),Math.round(tGraph-tCollect),Math.round(performance.now()-tGraph)]},findings,near:nearL}};

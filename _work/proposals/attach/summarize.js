@@ -13,11 +13,11 @@ const P=console.log,W=A.what,med=a=>{a=a.slice().sort((x,y)=>x-y);return a[a.len
 P('towns',towns.length,'errors',towns.filter(t=>t.err).map(t=>t.id).join(', ')||'none');
 const group=(rows,key)=>{const M=new Map();rows.forEach(r=>{const k=key(r);let e=M.get(k);if(!e){e={k,L:[],T:new Set()};M.set(k,e)}e.L.push(r);e.T.add(r.town)});return [...M.values()]};
 if(W==='float'||W==='all'){const rows=[];towns.forEach(t=>(t.findings||[]).forEach(f=>rows.push(Object.assign({town:t.id},f))));
-  const G=group(rows,r=>[r.fx?'FX:'+r.fx:'',r.dyn?'DYN':'',r.proxy?'PROXY':'',site(r.sk[0]),r.cols.split(' ')[0],r.ud.split(' | ')[0].slice(0,50)].join(' · '));
+  const G=group(rows,r=>[r.fx?'FX:'+r.fx:'',r.dyn?'DYN':'',r.proxy?'PROXY':'',site(r.sk[0]),r.ud.split(' | ')[0].slice(0,50)].join(' · '));
   G.sort((a,b)=>b.T.size-a.T.size||b.L.length-a.L.length);P('\n===== FLOATING: '+rows.length+' findings in '+G.length+' groups =====');
   G.filter(g=>g.L.length>=+(A.min||1)).forEach(g=>{const gaps=g.L.filter(r=>r.gap!=null).map(r=>r.gap),r=g.L.reduce((a,b)=>(b.gap||9)<(a.gap||9)?a:b),x=g.L[0];
     P(`\n[${g.L.length} in ${g.T.size} towns] ${g.k}\n   gap ${gaps.length?Math.min(...gaps)+' / '+med(gaps)+' / '+Math.max(...gaps):'none near'}${gaps.length<g.L.length?' ('+(g.L.length-gaps.length)+' with nothing within .25)':''}  size ${x.size.join('x')} isl ${x.isl} tris ${x.tris} cols ${x.cols}\n   e.g. ${x.town} at ${x.bb.slice(0,3).join(',')} gv ${JSON.stringify(x.gv)} lm ${x.lm||'-'} cell ${x.cell.slice(0,70)}\n   to ${x.to?x.to.col+' '+(x.to.gnd?'GROUND ':'')+x.to.ud.slice(0,40)+' @'+site(x.to.sk):'-'}\n   towns ${[...g.T].slice(0,6).join(' ; ')}`);
-    fr(x.sk[0]).slice(0,3).forEach(f=>P('   '+f+'  '+code(f)));if(x.to&&x.to.sk)P('   TO '+fr(x.to.sk)[0]+'  '+code(fr(x.to.sk)[0],90))})}
+    fr(x.sk[0]).slice(0,A.frames?+A.frames:3).forEach(f=>P('   '+f+'  '+code(f)));if(x.to&&x.to.sk&&!A.frames)P('   TO '+fr(x.to.sk)[0]+'  '+code(fr(x.to.sk)[0],90))})}
 const pairs=(name,field,val,fmt,keyx)=>{const rows=[];towns.forEach(t=>(t[field]||[]).forEach(f=>rows.push(Object.assign({town:t.id},f))));
   const G=group(rows,r=>[r.kind||'',site((r.a||r.obj).sk),(r.obj&&r.obj.ud||'').slice(0,40),'→',site((r.b||r.box||r.on).sk),keyx?keyx(r):''].join(' · '));
   G.sort((a,b)=>b.T.size-a.T.size||b.L.length-a.L.length);P('\n===== '+name+': '+rows.length+' rows in '+G.length+' groups =====');
