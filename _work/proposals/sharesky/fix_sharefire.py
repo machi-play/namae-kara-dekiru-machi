@@ -61,7 +61,7 @@ HEAD = r"""  if(n&&fx.has('fireworks')){/* [sharefire] 花火, as an illustratio
       /* open: inside the picture above the card, off the words, the marks beside the name, the moon when it is drawn, the shooting star, the clouds, what the sky already holds; free: open, and off the island with 12 px round it */
       mkx=[Math.max(128,W/2-nw/2+24),Math.min(W-128,W/2+nw/2-24)],open=(x,y)=>x>16&&x<W-16&&y>16&&y<cy-16&&!inb(x,y,12)&&!mkx.some(m=>Math.abs(x-m)<112&&Math.abs(y-L.nameY+60)<92)&&!(moon&&Math.hypot(x-(dip?104:W-104),y-306)<=72)@SSTAR@
         &&!cls.some(([a,b,s])=>Math.abs(x-a)<150*s&&y>b-160*s&&y<b+12)&&!@SKQ@.some(([a,b,e,f])=>x>a-16&&x<e+16&&y>b-16&&y<f+16),free=(x,y)=>open(x,y)&&![[0,0],[12,0],[-12,0],[0,12],[0,-12]].some(([a,b])=>isle(x+a,y+b)),
-@PLACE@    S.forEach(([x,y,R],b)=>shell(x,y,R,b))}
+@PLACE@    S.forEach(([x,y,R],b)=>{shell(x,y,R,b);/* no snow on them */sq.push([x-R*1.1,y-R*1.1,x+R*1.1,y+R*1.1])})}
 """
 # the five colours of variants 1 to 6, turning with the town's seed
 COL = "o=T.seed%5,FW=['#ffd766','#ff8f70','#ffb3c7','#a9dcff','#fff3d6'],col=i=>FW[(i+o)%5],"

@@ -37,6 +37,10 @@ A_SN = "/* the small ones above and further out (below, the night's moon stands)
 B_SN = "/* the small ones above and further out (below, the night's moon stands) */e=40,f=-84;return [[l,y,56,.16,1],[l-e,y+f,26,-.2,0],.../* [firststar] the right side is the first star's */(T.time==='夕方'&&T.cv.has('estar')?[]:[[r,y,56,-.16,1],[r+e,y+f,26,.2,0]])]},"
 
 
+A_FL = "if(inb(x,y,r+4)||sn.some("
+B_FL = "if(/* [firststar] nor over the first star, its glow and its trail */T.time==='夕方'&&cv.has('estar')&&[[0,0,215],[-80,110,80],[-130,160,80],[-180,200,80]].some(([a,b,R])=>Math.hypot(x-W+104-a,y-120-b)<R+r)||inb(x,y,r+4)||sn.some("
+
+
 def rep(t, a, b):
     if t.count(a) != 1:
         sys.exit('anchor occurs %d times: %s' % (t.count(a), a[:70]))
@@ -44,7 +48,7 @@ def rep(t, a, b):
 
 
 def patch(t):
-    return rep(rep(rep(t, OLD, NEW), A_MK, B_MK), A_SN, B_SN)
+    return rep(rep(rep(rep(t, OLD, NEW), A_MK, B_MK), A_SN, B_SN), A_FL, B_FL)
 
 
 def main():

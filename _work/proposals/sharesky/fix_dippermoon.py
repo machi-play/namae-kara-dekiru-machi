@@ -4,7 +4,7 @@
   python3 fix_dippermoon.py --src IN --check     verify that every anchor occurs exactly once (prints ok)
   python3 fix_dippermoon.py --src IN -o OUT      write the patched app
 
-The Dipper's night has no clouds in the picture (in a snow town they covered the stars).
+A night with the Dipper, the comet or 満天の星 has no clouds in the picture (in a snow town they covered the stars).
 After fix_sharesky.py the moon is left out when the sky draws another feature and the name does not bring the moon, so 斗 alone
 has the seven stars and nothing else. Here the Dipper no longer counts as such a feature: a Dipper town has the moon unless the
 sky also has 満天の星 (fx stars: the Milky Way and the shooting star), the comet or the fireworks. The moon is the picture's usual
@@ -30,7 +30,7 @@ def rep(t, a, b):
 
 def patch(t):
     t = rep(t, A_COND, "&&!cv.has('comet')),")
-    t = rep(t, "cls=fx.has('nocloud')?[]:", "cls=fx.has('nocloud')||/* [dippermoon] clouds would cover the Dipper */cv.has('dipper')&&T.time==='夜'?[]:")
+    t = rep(t, "cls=fx.has('nocloud')?[]:", "cls=fx.has('nocloud')||/* [dippermoon] clouds would cover the Dipper, the comet, the shooting star */T.time==='夜'&&(cv.has('dipper')||cv.has('comet')||fx.has('stars'))?[]:")
     return rep(t, A_NOTE, "no comet; [dippermoon] the Dipper alone keeps the moon) */moon=")
 
 
