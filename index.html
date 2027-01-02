@@ -250,6 +250,8 @@ select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (orientation:landscape) and (max-height:500px){.s6d{width:min(720px,calc(100vw - 24px))}.s6in{display:grid;grid-template:1fr/minmax(0,1fr) 15em;height:calc(100dvh - 24px)}.s6d .btns{align-self:start}}
 .s6d .btns{margin:0}.s6d .btn{background:#fff;color:#26231e;border-color:#26231e}.s6d .btn.main{background:#d65f1c;border-color:#d65f1c;color:#fff;font-size:17px}
 .s6d [hidden]{display:none}
+/* [sharevideo] 絵 / 動画: two of the sheet's buttons side by side over the others, the chosen one filled; the clip's box is the picture's */
+.svt{flex:0 0 100%;display:flex;gap:10px}.svt .btn{flex:1}.s6d .svt .btn[aria-pressed=true]{background:#26231e;color:#fff}.s6d .btn:disabled{opacity:.45;cursor:default;filter:none;transform:none}
 </style>
 </head>
 <body>
@@ -334,7 +336,8 @@ select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </div>
 <!-- [share6] the sheet of 「まちを送る」 --><dialog class="s6d" id="s6d" aria-label="まちを送る"><form method="dialog" class="s6in">
   <div class="s6p" id="s6p"></div>
-  <div class="btns"><button type="button" class="btn main" id="s6go">送る</button><button type="button" class="btn main" id="s6sv">保存</button><button type="button" class="btn" id="s6ln">文とリンクをコピー</button><button class="btn" value="close">閉じる</button></div>
+  <!-- [sharevideo] the clip, while it is recorded and when it plays --><div class="s6p" id="svp" hidden></div>
+  <div class="btns"><!-- [sharevideo] --><div class="svt" id="svt" hidden><button type="button" class="btn" data-v="0" aria-pressed="true">絵</button><button type="button" class="btn" data-v="1" aria-pressed="false" disabled>動画</button></div><button type="button" class="btn main" id="s6go">送る</button><button type="button" class="btn main" id="s6sv">保存</button><button type="button" class="btn" id="s6ln">文とリンクをコピー</button><button class="btn" value="close">閉じる</button></div>
 </form></dialog>
 <p class="foot">漢字データ：<a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project" target="_blank" rel="noopener">KANJIDIC2</a>（EDRDG、CC BY-SA 4.0）</p>
 </div>
@@ -4108,7 +4111,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,mix(uShal,uCrest,.5),wSl*.45);diffuseColor
           fragmentShader:'uniform vec3 uC;varying float vA;void main(){float r=length(gl_PointCoord-.5)*2.,a=vA*(1.-smoothstep(.25,1.,r));if(a<.01)discard;gl_FragColor=vec4(uC,a);}'});
         const spray=new THREE.Points(pg,pm),db=new THREE.Vector2();spray.frustumCulled=false;spray.renderOrder=4;spray.onBeforeRender=(r,s,cam)=>{r.getDrawingBufferSize(db);PU.uPx.value=db.y*cam.projectionMatrix.elements[5]*.5};world.add(spray);
         const wind=new THREE.Vector3(T.wind[0]*.036,0,T.wind[1]*.036);/* the spray drifts downwind */
-        anim.push(t=>{const tt=t*.001,P=Math.floor(tt/Tp),τ=tt-P*Tp,on=[],last=[[P,τ],[P-1,τ+Tp]].filter(([Q])=>Q>=0).map(([Q,dt])=>[Q,dt,kind(Q)]);WHU.wm.uT.value=tt;
+        anim.push(world.userData.whf=(t,ts=t)=>{const tt=t*.001,P=Math.floor(tt/Tp),τ=tt-P*Tp,on=[],last=[[P,τ],[P-1,τ+Tp]].filter(([Q])=>Q>=0).map(([Q,dt])=>[Q,dt,kind(Q)]);WHU.wm.uT.value=ts*.001;
           last.forEach(([Q,dt,Pk])=>Pk.mk.forEach(([t0,t1,s,r0,r1,a0,k])=>{const a=a0*SS(dt,t0,t0+.4)*(1-SS(dt,t0+(t1-t0)*.45,t1));if(a>=.01){at(Pk,Q,t0,s,0);on.push([c.x,c.z,r0+(r1-r0)*SS(dt,t0,t1),a,k])}}));
           on.sort((a,b)=>b[3]-a[3]);for(let i=0;i<4;i++){const m=on[i];WHU.sea.uWM.value[i].set(...(m?m.slice(0,4):[0,0,1,0]));WHU.sea.uWK.value[i]=m?m[4]:0}
           for(const g in GR){let E=null;last.forEach(([Q,dt,Pk])=>Pk.ev.forEach(([eg,te,s])=>{if(eg===g&&dt>=te&&dt-te<=ML[g]&&(!E||dt-te<E[0]))E=[dt-te,Q,Pk,te,s]}));
@@ -4117,8 +4120,8 @@ diffuseColor.rgb=mix(diffuseColor.rgb,mix(uShal,uCrest,.5),wSl*.45);diffuseColor
               if(pt.k){o.copy(pt.v).multiplyScalar(a).add(pt.o).add(c);o.y-=.35*a*a;ps[i]=pt.s0;pl[i]=o.y<WY-.01&&a>.08?0:pt.a0*(1-a/pt.life)}
               else{o.copy(pt.v).multiplyScalar((1-Math.exp(-2.6*a))/2.6).add(pt.o).add(c).addScaledVector(wind,a);ps[i]=pt.s0+(pt.s1-pt.s0)*(1-Math.exp(-1.8*a));pl[i]=pt.a0*Math.min(1,a*6)*(1-a/pt.life)**1.5}
               pa[i*3]=o.x;pa[i*3+1]=o.y;pa[i*3+2]=o.z}}
-          W.set(put(P,τ),kind(P).po(τ),tt);
-          pg.attributes.position.needsUpdate=pg.attributes.aS.needsUpdate=pg.attributes.aA.needsUpdate=true})}}
+          W.set(put(P,τ),kind(P).po(τ),ts*.001);
+          pg.attributes.position.needsUpdate=pg.attributes.aS.needsUpdate=pg.attributes.aA.needsUpdate=true});/* [sharevideo] for its close-up: its motion, its passes and where it is t s into one */world.userData.wh={f:world.userData.whf,mesh:W.mesh,Tp,n:NL,kind,at:(P,t)=>LEGS[P%NL].at(t/Tp)}}}
     /* ---- where roads meet slopes, hills, the sea or the island edge ---- */
     const MTW=[];/* [mtportal] the mountain walls, drawn once every portal is built */yield;{const isRoad=q=>q&&(q.t==='road'||q.t==='bridge'),stone='#bdb5a8',cope='#9d958a';
       L.all.forEach(c=>{const x0=WX(c.i)+.5,z0=WX(c.j)+.5,ty=topY(c);
@@ -4293,7 +4296,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
       const merge=(P,par,o={})=>{Object.entries(P).forEach(([c,a])=>{const m=new THREE.Mesh(BGU.mergeGeometries(a.map(clean)),mat(c,o));m.castShadow=true;par.add(m)})},
         line=(par,...p)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p.flat(),3));par.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:'#7a7f88'})))};
       /* one boat: the hull and its fittings in g (merged by colour), the boom with the main in bm, the jib in jb (turning about the forestay); sails set or furled */
-      const mkBoat=(hc,sc,set)=>{const g=Object.assign(new THREE.Group(),{userData:{boat:1}}),P={},add=(c,geo)=>(P[c]||(P[c]=[])).push(geo),bx=(c,w,h,d,x,y,z,rz=0)=>add(c,TR(new THREE.BoxGeometry(w,h,d),x,y,z,0,0,rz));
+      const mkBoat=(hc,sc,set)=>{const g=Object.assign(new THREE.Group(),{userData:{boat:1,sail:set}}),P={},add=(c,geo)=>(P[c]||(P[c]=[])).push(geo),bx=(c,w,h,d,x,y,z,rz=0)=>add(c,TR(new THREE.BoxGeometry(w,h,d),x,y,z,0,0,rz));
         const [hg,dg]=hullGeo(hc);g.add(new THREE.Mesh(hg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.45,metalness:0})),new THREE.Mesh(dg,mat('#d8c7a4')));
         /* the trunk cabin: sloped front, a little narrower at the roof; windows along each side and a companionway in its after end */
         const cx0=-.08,cx1=.1,ra=deckY(cx0)+.042,rf=deckY(.065)+.038,cab=new THREE.BoxGeometry(1,1,1),cp=cab.attributes.position;
@@ -10073,6 +10076,9 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!on()||R3.busy)return;if(reduce.matches){done();return}
         const W=world;R3.busy=W;slices(lift(),()=>on()&&R3.busy===W,M=>{move(M,0);PRE=M;R3.busy=null;done()})}))}))};
   /* done() runs once the town is fully there (at once with reduced motion) */
+  /* [sharevideo] the standing town taken apart again as at the start of its coming-down (in slices, as R3.make does); go gets {dur: how long the coming-down takes (a bridge's own drop after it is left out),
+     step(r): the town as it is r s into it, land(): everything back exactly as built} */
+  R3.svApart=go=>slices(lift(),()=>true,M=>{move(M,0);/* the bridge joining a two-person town's districts stands from the start, without its own drop */M.br.forEach(g=>place(M,g,new THREE.Matrix4()));R3.brShut=false;go({dur:DUR,step:r=>move(M,r),land:()=>land(M)})});
   R3.reveal=done=>{const M=PRE;PRE=null;R3.rvStop();if(!M||reduce.matches){if(M)land(M);upAt=performance.now();done&&done();return}
     RV={M,t:0,t0:performance.now(),done,sd:1/60,first:true}};
   /* each frame: the frame the curtain lifts on does not count; after that each step is the recent frame time, eased, at most 1/20 s (a slow phone still
@@ -10098,6 +10104,17 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       cx=Math.round(D.dot(shB.setFromMatrixColumn(shM,0))/tx)*tx;cy=Math.round(D.dot(shB.setFromMatrixColumn(shM,1))/tx)*tx}
     if(nc.left!==cx-s||nc.right!==cx+s||nc.bottom!==cy-s||nc.top!==cy+s){nc.left=cx-s;nc.right=cx+s;nc.bottom=cy-s;nc.top=cy+s;nc.updateProjectionMatrix()}
     /* [shadowzoom] */const q=Math.max(.63,Math.min(1,d/s)),b=1.1*q*s/S;sunN.shadow.radius=5*q+8*(32-Math.round(32*Math.min(1,Math.max(0,(.63*S-d)/(.13*S)))));sunN.shadow.bias=sun.shadow.bias*b;sunN.shadow.normalBias=sun.shadow.normalBias*b};
+  /* [sharevideo] the eye's planes, the shadows' fit and the sky's things fitted to the eye as it is (ph: its slant from straight above): for the stage's frame and for a clip's */
+  function view(ph){
+    /* near and far planes follow the eye's distance, so depth precision stays the same at every zoom */
+    {const d=camera.position.distanceTo(controls.target);camera.near=Math.max(.02,d*.02);camera.far=d*4+N*3;camera.updateProjectionMatrix()}shFit();
+    if(skyDome){skyDome.position.copy(camera.position);skyDome.scale.setScalar(camera.far*.9);/* [starhorizon] the sky's lower edge: looking down on the island (polar up to 62 deg, the starting view's 56 included) it is the eye's own horizon, so no star shows beside the island; lowered toward the side view it slides smoothly down to the town's horizon, the island's ground (y 0) at its far side as the eye sees it (reached at polar 76 deg) */const c=camera.position,D=Math.hypot(c.x,c.z)+N/2,t=THREE.MathUtils.smoothstep(ph,THREE.MathUtils.degToRad(62),THREE.MathUtils.degToRad(76));skyDome.userData.hu.uH.value=t*Math.min(0,-c.y/Math.hypot(D,c.y))}
+    /* [skyfixed] the sun, the first star and the moon hang at fixed places, 3 island-widths from the town's centre along their direction, like the lamps of a diorama:
+       zoom in and they come nearer and grow, turn or pan the town and they shift against it. Their size is set so that the first view shows them as before.
+       Seen from their own side of the town (no farther off than its centre) they fade out instead of hanging in front of it */
+    for(const s of [sunSpr,estar,moon])if(s&&s.userData.dir){const R=N*3,D=s.position.copy(s.userData.dir).multiplyScalar(R).distanceTo(camera.position);s.scale.setScalar(s.userData.ang*(fitD+R)*(s.userData.k||1));s.material.opacity=s.userData.op*THREE.MathUtils.smoothstep((D-camera.position.length())/R,0,.3)}
+    /* [starhorizon] the moon always stands above the horizon as the eye sees it, at least 3 deg up: seen from high above it is lifted (never below the horizon beside the island) */if(moon&&moon.userData.dir){const p=moon.position,c=camera.position,y=c.y+Math.hypot(p.x-c.x,p.z-c.z)*Math.tan(THREE.MathUtils.degToRad(3));if(p.y<y)p.y=y}
+  }
   function draw(t){
     if(Math.abs(rotLeft)>1e-4){const st=reduce.matches?rotLeft:rotLeft*.14;rotLeft-=st;camera.position.sub(controls.target).applyAxisAngle(up,st).add(controls.target)}
     if(zoomTo!==null){const d=camera.position.distanceTo(controls.target),nd=reduce.matches?zoomTo:d+(zoomTo-d)*.16;camera.position.sub(controls.target).setLength(nd).add(controls.target);if(Math.abs(nd-zoomTo)<.01)zoomTo=null}
@@ -10117,14 +10134,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
        floor (+.12); moved, it is turned to the target again, so it rises and sinks as smoothly as it moves (never while the town is still coming down) */
     if(!RV){const moved=!(R3.co&&R3.co.glides())&&clearSight(),lift=floorAt(camera.position.x,camera.position.z)+.12-camera.position.y;if(lift>0)camera.position.y+=lift;
       if(moved||lift>0){camera.lookAt(controls.target);const lo=THREE.MathUtils.smoothstep(controls.getPolarAngle(),THREE.MathUtils.degToRad(66),controls.maxPolarAngle);if(lo>0)camera.rotateX(lo*.15)}}
-    /* near and far planes follow the eye's distance, so depth precision stays the same at every zoom */
-    {const d=camera.position.distanceTo(controls.target);camera.near=Math.max(.02,d*.02);camera.far=d*4+N*3;camera.updateProjectionMatrix()}shFit();
-    if(skyDome){skyDome.position.copy(camera.position);skyDome.scale.setScalar(camera.far*.9);/* [starhorizon] the sky's lower edge: looking down on the island (polar up to 62 deg, the starting view's 56 included) it is the eye's own horizon, so no star shows beside the island; lowered toward the side view it slides smoothly down to the town's horizon, the island's ground (y 0) at its far side as the eye sees it (reached at polar 76 deg) */const c=camera.position,D=Math.hypot(c.x,c.z)+N/2,t=THREE.MathUtils.smoothstep(controls.getPolarAngle(),THREE.MathUtils.degToRad(62),THREE.MathUtils.degToRad(76));skyDome.userData.hu.uH.value=t*Math.min(0,-c.y/Math.hypot(D,c.y))}
-    /* [skyfixed] the sun, the first star and the moon hang at fixed places, 3 island-widths from the town's centre along their direction, like the lamps of a diorama:
-       zoom in and they come nearer and grow, turn or pan the town and they shift against it. Their size is set so that the first view shows them as before.
-       Seen from their own side of the town (no farther off than its centre) they fade out instead of hanging in front of it */
-    for(const s of [sunSpr,estar,moon])if(s&&s.userData.dir){const R=N*3,D=s.position.copy(s.userData.dir).multiplyScalar(R).distanceTo(camera.position);s.scale.setScalar(s.userData.ang*(fitD+R)*(s.userData.k||1));s.material.opacity=s.userData.op*THREE.MathUtils.smoothstep((D-camera.position.length())/R,0,.3)}
-    /* [starhorizon] the moon always stands above the horizon as the eye sees it, at least 3 deg up: seen from high above it is lifted (never below the horizon beside the island) */if(moon&&moon.userData.dir){const p=moon.position,c=camera.position,y=c.y+Math.hypot(p.x-c.x,p.z-c.z)*Math.tan(THREE.MathUtils.degToRad(3));if(p.y<y)p.y=y}
+    /* [sharevideo] */view(controls.getPolarAngle());
     /* [openperf] while the opening covers the page the town is not drawn as long as the opening moves; it is drawn once when the opening stands still
        (its uploads and shadows done behind the last scene), and from then on only once the opening is gone; everything else in the frame still runs.
        The demo picture's still image (another island) is only a stand-in until the live town has been drawn */
@@ -10181,6 +10191,71 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
      without, an edge stays crisp whatever the backdrop). L.done() puts everything back exactly as it was (the eye, the
      sizes, the fog, the lights, the lamps' glow, the bloom, the exposure, the shadows' fit, what was hidden) and draws the stage once; the turn's clock restarts, so nothing jumps. No animation is stepped meanwhile.
      R3.s6ok(): the town stands (not being built, not coming down), so a picture can be made without cutting its arrival short */
+  /* [sharevideo] the town for the share video: W×H pixels (720 wide at pixel ratio W/720, so what is measured in pixels keeps its share), drawn with its sky as on the stage. While it is open the stage is not drawn and its canvas is hidden.
+     L.at(c,e,p,now,oy): one frame into the 2D context c, from the eye e looking at p, the town's own motions at the moment now, the picture shifted up by oy of its height;
+     the eye and the point the controls look at are put back after each frame. L.whole(c,k,az,now,oy): the whole town from k times the starting view's distance for that shape
+     (a little further for a mountain's summit), turned az from the side the view faces now (a mountain town: from the starting side, the mountain at the back).
+     L.take(go): the town taken apart for its coming-down (not with reduced motion), then go(); L.dur: how long the coming-down takes; L.step(r): the town r s into it
+     (landed, it is put back exactly as built). L.done(): the town whole again, the sizes, the eye's shape, the fog and the shadows' fit as before, and the stage drawn
+     once (given up while the town is being taken apart: as soon as that is through) */
+  R3.svlens=(W,H)=>{const V=THREE.Vector3,pr=renderer.getPixelRatio(),sz=renderer.getSize(new THREE.Vector2()),vw=camera.view&&camera.view.enabled?{...camera.view}:null,
+      was={a:camera.aspect,n:camera.near,f:camera.far,k:sun.userData.k,fn:scene.fog&&scene.fog.near,ff:scene.fog&&scene.fog.far,v:cvs.style.visibility},
+      t=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),pk=!!world.userData.peak,need=Math.max(N*1.08/(2*t),N*1.5/(2*t*W/H))*(pk?1.15:1),tg=new V(0,-N*.22+mtDY,0),
+      az0=pk?Math.PI/4:Math.atan2(camera.position.x-controls.target.x,camera.position.z-controls.target.z),kp=new V(),kq=new THREE.Quaternion(),kt=new V(),E=new V(),L={peak:pk,dur:0};
+    let M=null,st=0/* 0: the town stands; 1: being taken apart; 2: apart; 3: given up while 1 */;R3.busy=L;cvs.style.visibility='hidden';
+    if(scene.fog){scene.fog.near*=need/fitD;scene.fog.far*=need/fitD}{const q=W/720;renderer.setPixelRatio(q);renderer.setSize(720,H/q,false);composer.setPixelRatio(q);composer.setSize(720,H/q)}camera.aspect=W/H;
+    L.at=(c,e,p,now,oy=0,g)=>{kp.copy(camera.position);kq.copy(camera.quaternion);kt.copy(controls.target);camera.position.copy(e);controls.target.copy(p);camera.lookAt(p);
+      if(oy)camera.setViewOffset(W,H,0,oy*H,W,H);else camera.clearViewOffset();if(!reduce.matches)anim.forEach(f=>f(now));if(g)g(now);fade.forEach(f=>f());
+      view(Math.acos((e.y-p.y)/e.distanceTo(p)));camera.updateMatrixWorld();bloom.enabled?composer.render():renderer.render(scene,camera);c.drawImage(cvs,0,0);
+      camera.position.copy(kp);camera.quaternion.copy(kq);controls.target.copy(kt)};
+    L.whole=(c,k,az,now,oy)=>L.at(c,E.setFromSphericalCoords(need*k,POLAR,az0+az).add(tg),tg,now,oy);
+    /* a close-up of the point p (k: from that many times its usual distance; under 1: p stands on one small thing, a tree or a flag, whatever plot it is on; h: the heading of a boat or the whale at p: seen from the side): from the front of what stands there and with it in sight. u of the way through, the eye comes a little nearer and
+       turns a little. Gives u => [the eye, the point it looks at], or null where the thing can not be seen well from anywhere allowed */
+    L.near=(p,k,h)=>{const i=Math.floor(p.x+N/2),j=Math.floor(p.z+N/2),q=town.lay.C[i]?.[j],r=k>=1&&q?.o?.k==='lm'?q.o.ref:null,mid=k>=1&&Math.hypot(p.x-i+N/2-.5,p.z-j+N/2-.5)<.01,
+        /* the thing's ground: a landmark's plot, the whole cell where p is its middle, else (a small thing, a bed by a house) a little round p */
+        [x0,z0,x1,z1]=r?[r.gi-1-N/2,r.gj-1-N/2,r.gi-1-N/2+lmSz(r)[0],r.gj-1-N/2+lmSz(r)[1]]:mid?[i-N/2,j-N/2,i-N/2+1,j-N/2+1]:[p.x-.25,p.z-.25,p.x+.25,p.z+.25],y0=(q?q.e*.3:0)+.06;
+      /* its front: a landmark's own +z, a house's door side; null: it has none */
+      let fr=null;if(r){const g=world.children.find(o=>o.userData.rvLm&&Math.abs(o.position.x-(x0+x1)/2)<.01&&Math.abs(o.position.z-(z0+z1)/2)<.01);
+        if(g&&!['light','tower','fountain','heart','stadium','park'].includes(r.lm))fr=Math.atan2(g.matrix.elements[8],g.matrix.elements[10])}else if(mid&&q?.o?.k==='b'&&q.door)fr=Math.atan2(...q.door.d);
+      /* its points: the middles of its own triangles, one a .4 cube, at most 24; a flat thing (fewer than 4): a grid of 3×3 round p */
+      const {F,O,G}=tris(),own=new Set(),B=new Map();for(let a=Math.floor(x0*2);a<x1*2;a++)for(let b=Math.floor(z0*2);b<z1*2;b++)for(const id of G.get(a+','+b)||[]){const f=id*9,m=[0,1,2].map(n=>(F[f+n]+F[f+n+3]+F[f+n+6])/3);
+        if(m[0]>x0&&m[0]<x1&&m[2]>z0&&m[2]<z1&&m[1]>y0&&sVis(O[id])){own.add(id);const key=m.map(v=>Math.floor(v/.4)).join();if(!B.has(key))B.set(key,m)}}
+      /* what sails or swims is not where tris() has it: it hides nothing, and the grid stands for it */if(h!==undefined){B.clear();own.clear();const mv=new Map(),is=o=>{if(!mv.has(o))mv.set(o,o===world.userData.wh?.mesh||!!o.userData.boat||!!o.parent&&is(o.parent));return mv.get(o)};O.forEach((o,id)=>{if(is(o))own.add(id)})}
+      let P=[...B.values()];if(P.length<4)P=[-1,0,1].flatMap(a=>[-1,0,1].map(b=>[p.x+a*(x1-x0)*.35,p.y,p.z+b*(z1-z0)*.35]));if(P.length>24){const s=P.length/24;P=Array.from({length:24},(_,n)=>P[Math.floor(n*s)])}
+      /* nothing of the town between the point a and the eye e: along the line a quarter unit at a time, the triangles of each half-unit square (Möller and Trumbore) */
+      const sees=(a,e)=>{const d=[e.x-a[0],e.y-a[1],e.z-a[2]],n=Math.ceil(Math.hypot(d[0],d[2])*4);let last='';for(let s=0;s<=n;s++){const t=s/n,key=Math.floor((a[0]+d[0]*t)*2)+','+Math.floor((a[2]+d[2]*t)*2);if(key===last)continue;last=key;
+          const lo=a[1]+Math.min(d[1]*Math.max(0,t-1/n),d[1]*Math.min(1,t+3/n));
+          for(const id of G.get(key)||[]){const f=id*9;if(F[f+1]<lo&&F[f+4]<lo&&F[f+7]<lo||own.has(id))continue;
+            const ux=F[f+3]-F[f],uy=F[f+4]-F[f+1],uz=F[f+5]-F[f+2],vx=F[f+6]-F[f],vy=F[f+7]-F[f+1],vz=F[f+8]-F[f+2],hx=d[1]*vz-d[2]*vy,hy=d[2]*vx-d[0]*vz,hz=d[0]*vy-d[1]*vx,D=ux*hx+uy*hy+uz*hz;if(Math.abs(D)<1e-9)continue;
+            const wx=a[0]-F[f],wy=a[1]-F[f+1],wz=a[2]-F[f+2],g=(wx*hx+wy*hy+wz*hz)/D;if(g<0||g>1)continue;const cx=wy*uz-wz*uy,cy=wz*ux-wx*uz,cz=wx*uy-wy*ux,h=(d[0]*cx+d[1]*cy+d[2]*cz)/D;if(h<0||g+h>1)continue;
+            const l=(vx*cx+vy*cy+vz*cz)/D;if(l>.01&&l<1&&sVis(O[id]))return false}}return true};
+      const c=new V(p.x,Math.max(0,p.y*.6),p.z),d=(Math.max(2.6,N*.26)+p.y*1.2)*k,eye=(u,th,ph)=>new V().setFromSphericalCoords(d*(1.08-.14*u),ph,th+(u-.5)*.25).add(c),
+        share=(u,th,ph)=>{const e=eye(u,th,ph);return P.filter(a=>sees(a,e)).length/P.length},side=Math.atan2(p.x,p.z),th0=h!==undefined?[h,h+Math.PI].reduce((a,b)=>Math.cos(b-(pk?az0:side))>Math.cos(a-(pk?az0:side))?b:a):fr??(Math.hypot(p.x,p.z)<=1||pk&&Math.cos(side-az0)<Math.cos(.66)?az0:side);
+      /* the bearings from the front outward (no front: from p's side of the town, where the mountain allows it, all round), a mountain town's within the town's side of it; higher only where too little is seen */
+      let best=null;for(const ph of [.95,.72,.5]){for(let n=0;n<(fr===null?28:9);n++){const a=Math.ceil(n/2)*.23,th=th0+(n&1?a:-a),s0=-.08*a-(.95-ph)*.2;if(best&&1+s0<=best.s)break;if(pk&&Math.cos(th-az0)<Math.cos(.66))continue;
+          const v=Math.min(share(0,th,ph),share(1,th,ph));if(!best||v+s0>best.s)best={s:v+s0,v,th,ph}}if(best&&best.v>=.75)break}
+      return best&&best.v>=.6?u=>[eye(u,best.th,best.ph),c]:null};
+    /* a boat on the sea, one under sail before one at anchor: { p, cam } or null (none, or none in sight). The close-up goes along with it; where it is by then is known only when its first frame is drawn, so the eye's bearing is found again there */
+    L.boat=()=>{const at=o=>new V(o.position.x,/* over the sea's level */.7,o.position.z),near=o=>L.near(at(o),.58,o.rotation.y),b=[];world.updateMatrixWorld(true);
+      world.traverse(o=>{if(o.userData.boat&&sVis(o)&&town.lay.C[Math.floor(o.position.x+N/2)]?.[Math.floor(o.position.z+N/2)]?.t==='sea')b.push(o)});
+      for(const o of b.sort((a,b)=>!!b.userData.sail-!!a.userData.sail)){const c0=near(o);if(!c0)continue;let q={cam:c0,p:at(o)},u0=2;
+        return {p:at(o),cam:u=>{if(u<u0)q={cam:near(o)||q.cam,p:at(o)};u0=u;const d=at(o).sub(q.p);return q.cam(u).map(v=>v.clone().add(d))}}}
+      return null};
+    /* the whale: { p, cam } or null. Its way is a function of the time, so for its close-up alone it is shown at a time when it is out of the water (fd: the close-up's length in s): in the air at a breach, else
+       blowing at a roll, of the first pass where it is in sight; cam gives a third thing, what L.at does after the town's own motions: the whale at that time, on the swell of now. Its next frame is its own time again */
+    L.whale=fd=>{const w=world.userData.wh;if(!w)return null;const n=w.n*3,S=[];
+      for(const g of ['s2','b'])for(let P=0;P<n;P++){const e=w.kind(P).ev.find(e=>e[0]===g);if(e)S.push([P,g==='s2'?e[1]-1.5:e[1]-.1])}
+      for(const [P,t0] of S){const at=t=>{const [x,z,h]=w.at(P,t);return [new V(x,.75,z),h]},[p,h]=at(t0+fd/2),cam=L.near(p,.62,h);
+        if(cam)return {p,cam:u=>{const t=t0+(reduce.matches?.5:u)*fd,d=at(t)[0].sub(p);return [...cam(u).map(v=>v.clone().add(d)),now=>w.f((P*w.Tp+t)*1000,reduce.matches?0:now)]}}}
+      return null};
+    L.take=go=>{if(reduce.matches){go();return}st=1;R3.svApart(m=>{M=m;if(st===3){st=2;L.done();return}st=2;L.dur=M.dur;go()})};
+    L.step=r=>{if(st!==2)return;if(r<L.dur)M.step(Math.max(0,r));else{M.land();st=0}};
+    L.done=()=>{if(st===1){st=3;return}if(st===2){M.land();st=0}/* reduced motion: the town stands at 0, the whale too */if(reduce.matches&&world.userData.wh)world.userData.wh.f(0);if(scene.fog){scene.fog.near=was.fn;scene.fog.far=was.ff}
+      renderer.setPixelRatio(pr);renderer.setSize(sz.x,sz.y,false);composer.setPixelRatio(pr);composer.setSize(sz.x,sz.y);camera.aspect=was.a;
+      if(vw)camera.setViewOffset(vw.fullWidth,vw.fullHeight,vw.offsetX,vw.offsetY,vw.width,vw.height);else camera.clearViewOffset();
+      camera.near=was.n;camera.far=was.f;camera.updateProjectionMatrix();sun.userData.k=was.k;cvs.style.visibility=was.v;
+      if(R3.busy===L)R3.busy=null;lastT=0;if(!document.hidden&&onScreen)draw(performance.now())};
+    return L};
   R3.s6ok=()=>!!world&&!RV&&!PRE&&!R3.busy;
   R3.s6lens=(W,H,o={})=>{const V=THREE.Vector3,pr=renderer.getPixelRatio(),sz=renderer.getSize(new THREE.Vector2()),vw=camera.view&&camera.view.enabled?{...camera.view}:null,
       was={p:camera.position.clone(),q:camera.quaternion.clone(),a:camera.aspect,n:camera.near,f:camera.far,k:sun.userData.k,bg:scene.background,fn:scene.fog&&scene.fog.near,ff:scene.fog&&scene.fog.far,
@@ -11202,7 +11277,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
     const hush=e=>{const h=hold1>0&&hold1===mkTok;if(h&&e.target instanceof Node&&fig.contains(e.target)&&e.key!=='Tab'){e.stopPropagation();if(e.cancelable)e.preventDefault()}return h};
     const quit=e=>{if(hush(e))return;const m=$('mk');if(m.hidden||m.classList.contains('out'))userIn=true;clear();if(tour){tour=null;closeCard()}};
     fig.addEventListener('pointerdown',quit,true);fig.addEventListener('click',hush,true);fig.addEventListener('wheel',quit,{capture:true,passive:false});fig.addEventListener('gesturestart',quit,true);addEventListener('keydown',quit,true);controls.addEventListener('start',quit);
-    return {go,stop,place:tplace,tick,list,glides:()=>!!tour&&!tour.rm&&tour.u<1}})();
+    return {go,stop,place:tplace,tick,list,/* [sharevideo] the town's landmarks, each once: its kind and its pin's point */lms:T=>{const s=new Set();return T.lay.all.filter(c=>c.o&&c.o.k==='lm'&&c.o.ref&&!s.has(c.o.ref)&&s.add(c.o.ref)).map(c=>({k:c.o.ref.lm,pt:lmPin(c)}))},glides:()=>!!tour&&!tour.rm&&tour.u<1}})();
   R3.ready=true;if(R3.pending){R3.make(...R3.pending);R3.pending=null}if(R3.onready)R3.onready()
   requestAnimationFrame(frame);
 })();
@@ -11247,7 +11322,7 @@ function update(){$('go').classList.toggle('wait',!ok());const g=$('gonote');g.t
 function tellMissing(){const v=read(),two=v.mode==='two',miss=[];[['1',v.n1,v.b1],...(two?[['2',v.n2,v.b2]]:[])].forEach(([k,n,b])=>{const who=two?k+'人目の':'';if(!n)miss.push([$('n'+k),who+'名前が入っていません']);if(!b)miss.push([$('b'+k+'m'),who+'誕生月が選ばれていません'])});/* every field of the mode empty: one sentence */const g=$('gonote');g.textContent=miss.length===(two?4:2)?'名前と誕生月を入れてください。':miss.map(m=>m[1]).join('。')+'。';g.classList.add('warn');miss.forEach(m=>m[0].classList.add('need'));miss[0][0].focus()}
 function go(){if(!ok()){tellMissing();return}if(mode==='two')madeTwo=true;const it=$('intro');if($('stage').parentNode!==$('fig')){$('fig').insertBefore($('stage'),$('load'));R3.reobserve&&R3.reobserve();R3.still=false;R3.spin&&R3.spin(false);R3.resetView&&R3.resetView()}if(!it.hidden){it.style.opacity=0;setTimeout(()=>{it.hidden=true},500);$('fig').classList.remove('pre')}clearInterval(introT);$('keep').disabled=false;$('pcard').classList.remove('pre');build();{const f=$('fig').getBoundingClientRect();if(f.top<0||f.bottom>innerHeight)$('fig').scrollIntoView({behavior:'smooth',block:'center'})}}
 function build(){const tok=++mkTok;const v=read();town=makeTown(v.mode,v.n1,v.b1,v.n2,v.b2);town.lay=layout(town);const T=town;
-  const lab=labFor(T),mk=$('mk'),ul=$('mkl'),kc=$('mkc'),seen=new Set(),s6h=(T.hitsShow||T.hits).filter(h=>{if(lab(h)===null)return false;const k=h.src+'|'+lab(h);return !seen.has(k)&&seen.add(k)}),hits=s6h.slice(0,8);/* [share6] for the share picture: the characters the show names, their wording, and who was typed in first; 「まちを送る」 waits until the town stands */T.s6={/* [sharetags] all of them, not only the show's eight */hits:s6h,lab,n1:v.n1,b1:v.b1};$('s6b').disabled=true;
+  const lab=labFor(T),mk=$('mk'),ul=$('mkl'),kc=$('mkc'),seen=new Set(),s6h=(T.hitsShow||T.hits).filter(h=>{if(lab(h)===null)return false;const k=h.src+'|'+lab(h);return !seen.has(k)&&seen.add(k)}),hits=s6h.slice(0,8);/* [share6] for the share picture: the characters the show names, their wording, and who was typed in first; 「まちを送る」 waits until the town stands */T.s6={/* [sharetags] all of them, not only the show's eight */hits:s6h,lab,n1:v.n1,b1:v.b1};$('s6b').disabled=true;/* [sharevideo] the last town's clip is dropped */svDrop();
   /* one character at a time: it pops up large with what it means beneath, then drops into the row of chips below */
   const n=Math.max(1,hits.length),step=Math.min(1.15,3.5/n),t0s=.35,cards=hits.length?hits:[{src:'♪',none:1}];
   kc.innerHTML=cards.map((h,i)=>`<div class="kc" style="--d:${step.toFixed(2)}s;animation-delay:${(t0s+i*step).toFixed(2)}s"><b>${esc(h.src)}</b><span>${h.none?'名前の響きと誕生月から':esc(lab(h))}</span></div>`).join('')+
@@ -11651,10 +11726,157 @@ const s6Show=async()=>{const S=s6S;if(document.fonts)await Promise.all(['700','9
   await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));if(S!==s6S||!$('s6d').open||!R3.s6ok())return;/* [shareres] the picture 1.5 times as large (1620×2025 px): drawn through a scale, so the layout's numbers stay 1080×1350; if that size cannot be made, as before */const put=k=>{const cv=s6Cv(1080*k,1350*k),c=cv.getContext('2d');if(!c){if(k>1)put(1);return}c.scale(k,k);s6Card(c,1080,1350,S);
   cv.toBlob(b=>{if(S!==s6S)return;if(!b){if(k>1)put(1);return}s6B=b;URL.revokeObjectURL(s6U);s6U=URL.createObjectURL(b);const im=new Image();im.alt=`「${S.T.name}」 ${S.who} のまち`;im.src=s6U;$('s6p').replaceChildren(im)},'image/png')};put(1.5)};
 $('s6b').addEventListener('click',()=>{if(!town||!town.s6||$('keep').disabled||!R3.s6ok||!R3.s6ok())return;s6S=s6About();s6B=null;
-  let can=false;try{can=!!navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.png',{type:'image/png'})]})}catch(e){}$('s6go').hidden=!can;$('s6sv').hidden=can;
+  /* [sharevideo] 絵 / 動画 where a clip can be recorded; the sheet opens on the picture (送る or 保存 by what the system takes: svCan) */try{$('svt').hidden=!svK;svTab(false)}catch(e){$('svt').hidden=true}
   $('s6p').replaceChildren();$('s6d').showModal();s6Show()});
-$('s6go').addEventListener('click',()=>{if(!s6B)return;navigator.share({files:[s6File()],text:s6Text(s6S)+'\n'+s6S.link}).catch(()=>{})});
-$('s6sv').addEventListener('click',()=>{if(!s6B)return;const a=document.createElement('a');a.href=s6U;a.download=s6File().name;a.click()});
+$('s6go').addEventListener('click',()=>{/* [sharevideo] the picture or the clip, whichever is shown */const f=svPick();if(!f)return;navigator.share({files:[f[0]],text:s6Text(s6S)+'\n'+s6S.link}).catch(()=>{})});
+$('s6sv').addEventListener('click',()=>{/* [sharevideo] */const f=svPick();if(!f)return;const a=document.createElement('a');a.href=f[1];a.download=f[0].name;a.click()});
+/* ---- [sharevideo] 「まちを送る」 動画 (fix_sharevideo.py --variant 1): a clip of 1080×1350 (720×900 where that is not taken), 9 to 12 s: the picture's title on the picture's sky; it lifts and the town
+   comes down by the app's own making animation; up to 4 close-ups of what the name's characters made and of the landmarks, each with its tag, cut with a short white
+   flash (reduced motion: plain cuts); then the whole town, turning a little, under the title. ---- */
+/* b0: the title's time; w: the wait once the town stands; fd: one close-up; e: the end */
+const SV={b0:2.8,w:.35,fd:.8,e:2.3};
+const svE=x=>x<=0?0:x>=1?1:(1-Math.cos(x*Math.PI))/2;
+/* [sharevideo] the clip's frames a second; the encoder's settings from the best (width, height, H.264 profile and level, bit rate); svK: the first this browser's VideoEncoder takes (asked once; until then, and where it takes none, there is no 動画) */
+const SVF=30;let svK=null;
+(async()=>{if(window.VideoEncoder)for(const [width,height,codec,bitrate] of [[1080,1350,'avc1.640028',8e6],[1080,1350,'avc1.4d0028',8e6],[1080,1350,'avc1.420028',8e6],[720,900,'avc1.42001f',4e6]]){
+  const k={codec,width,height,bitrate,framerate:SVF,avc:{format:'avc'}};try{if((await VideoEncoder.isConfigSupported(k)).supported){svK=k;return}}catch(e){}}})();
+/* [sharevideo] the MP4 file of the encoded frames ch ([bytes, is a key frame]): one H.264 track W×H (desc: the encoder's avcC), every sample 1/SVF s long, the table the players read
+   (sizes, key frames, timing) first, then the frames in one block */
+const svMp4=(W,H,desc,ch)=>{const T=new TextEncoder(),n=ch.length,N=(...v)=>{const a=new Uint8Array(v.length*4),d=new DataView(a.buffer);v.forEach((x,i)=>d.setUint32(i*4,x));return a},
+    box=(t,...p)=>{const a=new Uint8Array(8+p.reduce((s,x)=>s+x.length,0));new DataView(a.buffer).setUint32(0,a.length);a.set(T.encode(t),4);let o=8;p.forEach(x=>{a.set(x,o);o+=x.length});return a},
+    M=N(0x10000,0,0,0,0x10000,0,0,0,0x40000000),ft=box('ftyp',T.encode('isom'),N(512),T.encode('isomiso2avc1mp41')),
+    moov=o=>box('moov',box('mvhd',N(0,0,0,SVF,n,0x10000,0x1000000,0,0),M,N(0,0,0,0,0,0,2)),box('trak',box('tkhd',N(3,0,0,1,0,n,0,0,0,0),M,N(W*65536,H*65536)),
+      box('mdia',box('mdhd',N(0,0,0,SVF,n,0x55c40000)),box('hdlr',N(0,0),T.encode('vide'),N(0,0,0),T.encode('VideoHandler\0')),
+        box('minf',box('vmhd',N(1,0,0)),box('dinf',box('dref',N(0,1),box('url ',N(1)))),
+          box('stbl',box('stsd',N(0,1),box('avc1',N(0,1,0,0,0,0,W*65536+H,0x480000,0x480000,0,0x10000),new Uint8Array(30),N(0x18ffff),box('avcC',desc))),
+            box('stts',N(0,1,n,1)),box('stss',N(0,ch.filter(x=>x[1]).length,...ch.flatMap((x,i)=>x[1]?[i+1]:[]))),box('stsc',N(0,1,1,n,1)),
+            box('stsz',N(0,0,n,...ch.map(x=>x[0].length))),box('stco',N(0,1,o))))))),
+    head=ft.length+moov(0).length+8;return [ft,moov(head),box('mdat',...ch.map(x=>x[0]))]};
+/* [sharevideo] the picture's title in the picture's own measures (1080 wide): the coral label, the name, whose town between two thin lines; where the time's look has
+   a title of its own (th.tt, [sharetitle]): in its ink, with its shadow, 「〜のまち」 and its lines in its size */
+const svTitle=(c,S,th)=>{const L=S6L,X=540,tt=th.tt||{},lk=L.labelH/82,lt='名前からできるまち',nt=`「${S.T.name}」`,wt=`${S.who} のまち`,rh=tt.who?tt.who[1]:3;c.textAlign='center';
+  c.letterSpacing=5*lk+'px';s6Font(c,900,40*lk);const lw=c.measureText(lt).width+86*lk;c.fillStyle=th.lb[0];c.beginPath();c.roundRect(X-lw/2,L.labelY,lw,L.labelH,L.labelH/2);c.fill();
+  c.fillStyle=th.lb[1];c.textBaseline='middle';c.fillText(lt,X+2.5*lk,L.labelY+L.labelH/2+2*lk);c.letterSpacing='0px';c.textBaseline='alphabetic';c.fillStyle=tt.ink||th.ink;
+  c.save();if(tt.sh)[c.shadowColor,c.shadowBlur,c.shadowOffsetY]=tt.sh;const nf=s6Fit(c,nt,900,L.nameMax,820);c.fillText(nt,X,L.nameY+nf*.36);
+  c.letterSpacing='6px';s6Fit(c,wt,900,tt.who?tt.who[0]:50,700);const hw=c.measureText(wt).width/2,rl=Math.min(110,X-hw-60);c.fillText(wt,X+3,L.whoY);c.restore();
+  c.letterSpacing='0px';if(rl>24){c.fillRect(X-hw-26-rl,L.whoY-14-rh,rl,rh);c.fillRect(X+hw+26,L.whoY-14-rh,rl,rh)}};
+/* [sharevideo] whether the thing a character's tag names stands in the town (h: the character): the app's pin for one that does not is a plot in the middle, the top of the land or the open sea.
+   Never for the whole town's size; the whale and a sailing ship have their own (L.whale, L.boat) */
+const svHas=(T,h)=>{const e=h.e[4],f=e.fx||[],any=q=>T.lay.all.some(q),kind=k=>c=>c.o&&c.o.k===k;
+  if(f.includes('big')||f.includes('small'))return false;if(f.includes('boats')||h.src==='鯨')return true;if(h.src==='湖')return any(c=>c.pond);if(e.lm)return true;if(e.season)return e.season===T.season&&any(kind('t'));
+  const q=[['flowers',c=>c.gdB||c.gdn||c.fld||c.flw||T.flk==='lotus'&&c.pond],['fields',c=>c.t==='field'],['orchard',kind('orc')],['bamboo',kind('bam')],['forest',kind('t')],['lake',c=>c.pond],['traffic',c=>c.t==='road']].find(([k])=>f.includes(k));
+  return q?any(q[1]):e.pal!==undefined?any(kind('b')):e.ter==='海辺'?any(c=>c.t==='sea'):e.ter==='川沿い'?any(c=>c.t==='river'):!e.ter||e.ter===T.ter};
+/* [sharevideo] the opening card's chips: the name's characters with what each made, as the picture's tags tell it (S.ks; at most 6 a person, one person's town 11), then the birth
+   month and its season where the town has a month */
+const svWhy=S=>{const w=S.ks.filter((q,j,a)=>a.slice(0,j).filter(x=>x.who===q.who).length<(S.T.two?6:11)).map(q=>[q.src,q.lab]);if(S.T.mon)w.push([S.T.mon+'月',S.T.season]);return w};
+/* [sharevideo] the opening card at s seconds, in the picture's measures (1080×1350): on cream, the app's name in red over a rule with a sparkle; the name big (two people: a line
+   each, ＆ between) with 「の名前から」; the chips, one width, coming in one by one (more than 4: two columns), each character in its pale disc and what it made; a little island
+   where there is room; clouds at the edges. The name and the chips are made smaller together until all of it fits the height. Reduced motion: all there at once, nothing drifts */
+const svOpen=(c,S,s)=>{const W=1080,H=1350,m=W,X=W/2,why=svWhy(S),n=why.length,cols=n>4?2:1,rows=Math.ceil(n/cols),nm=S.T.two?[S.P.n,S.Q.n]:[S.who],TT='名前からできるまち',still=reduce.matches,
+    A=(q,d=.25)=>still?1:Math.min(1,Math.max(0,(s-q)/d)),ink=(t,wt,px)=>{s6Font(c,wt,px);const q=c.measureText(t);return [q.actualBoundingBoxAscent,q.actualBoundingBoxDescent]},
+    line=(t,y,wt,px,col,w)=>{c.textBaseline='alphabetic';c.textAlign='center';c.fillStyle=col;s6Fit(c,t,wt,px,w);c.fillText(t,X,y)},
+    star=(x,y,r)=>{c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,q=i%2?r*.3:r;c.lineTo(x+Math.sin(a)*q,y-Math.cos(a)*q)}c.closePath();c.fill()},
+    cloud=(x,y,w)=>{c.fillStyle='#fff';c.beginPath();c.roundRect(x,y-w*.2,w,w*.2,w*.1);[[.3,.17,.15],[.56,.24,.2],[.8,.14,.13]].forEach(([u,v,r])=>{c.moveTo(x+u*w+r*w,y-v*w);c.arc(x+u*w,y-v*w,r*w,0,7)});c.fill()},
+    isle=(x,y,a)=>{const P=(col,...q)=>{c.fillStyle=col;c.beginPath();q.forEach(([u,v])=>c.lineTo(x+u*a,y+v*a));c.closePath();c.fill()};
+      P('#a07152',[-1,.2],[0,.7],[1,.2],[.32,.95],[0,1.3],[-.36,.9]);P('#86593c',[0,.7],[1,.2],[.32,.95],[0,1.3]);P('#d39e6b',[-1,0],[0,.5],[0,.7],[-1,.2]);P('#b37f52',[0,.5],[1,0],[1,.2],[0,.7]);P('#a6d98a',[-1,0],[0,-.5],[1,0],[0,.5]);
+      [[-.5,-.02,1],[.05,-.3,0],[-.18,.12,1],[.42,-.04,0],[.12,.24,1],[.62,.08,1]].forEach(([u,v,tree])=>{const x1=x+u*a,y1=y+v*a;
+        if(tree){c.fillStyle='#8a6243';c.fillRect(x1-a*.02,y1-a*.08,a*.04,a*.08);c.fillStyle='#5daa5c';c.beginPath();c.arc(x1,y1-a*.14,a*.1,0,7);c.fill()}
+        else{c.fillStyle='#fff6e6';c.fillRect(x1-a*.11,y1-a*.16,a*.22,a*.16);c.fillStyle=u<.2?'#e0674c':'#e8a33d';c.beginPath();c.moveTo(x1-a*.15,y1-a*.15);c.lineTo(x1,y1-a*.3);c.lineTo(x1+a*.15,y1-a*.15);c.fill()}})},
+    tf=s6Fit(c,TT,900,Math.round(m*.085),W*.8),[ta,tb]=ink(TT,900,tf),cg=m*.04,cw=(W*.86-(cols-1)*cg)/cols;
+  /* the sizes at scale k: the name (each line fitted to the width), 「の名前から」, the chips (fitted to their column) and the heights of the blocks */
+  const at=k=>{const nf=Math.min(...nm.map(t=>s6Fit(c,t,900,Math.round(m*(nm.length>1?.19:.3)*k),W*.84))),lf=Math.round(m*.046*Math.min(1,k*1.15)),af=Math.round(nf*.4),
+      L=nm.map(t=>ink(t,900,nf)),[la,lb]=ink('の名前から',700,lf),ag=nf*.16,lg=Math.max(nf*.2,lf*.9),hN=L.reduce((h,[u,v])=>h+u+v,0)+(nm.length-1)*(af+2*ag),pf0=Math.round(m*.05*k),
+      nat=why.map(([a,b])=>{s6Font(c,900,pf0);const sw=c.measureText(a).width;s6Font(c,700,Math.round(pf0*.9));return [sw,c.measureText(b).width]}),
+      dw=Math.max(pf0*1.9-6,...nat.map(([a])=>a+pf0*.8)),need=Math.max(0,...nat.map(([,b])=>b))+dw+pf0*1.6,pf=Math.max(8,Math.floor(pf0*Math.min(1,cw/need))),g=Math.round(pf*.55);
+    return {nf,lf,af,L,la,lb,ag,lg,hN,pf,g,dw:dw*pf/pf0,pw:Math.min(cw,need*pf/pf0),hB:hN+lg+la+lb,hC:n?rows*Math.round(pf*1.9)+(rows-1)*g:0}};
+  const hA=ta+tb+tf*.55+m*.012;let k=1,Z=at(k);while(k>.45&&hA+Z.hB+Z.hC+m*.3>H){k-=.04;Z=at(k)}
+  /* the island where at least a little one fits; the space left as gaps: above the title, title to name, name to chips, chips to island, below */
+  const room=H-hA-Z.hB-Z.hC-m*.28,ia=Math.min(m*.13,room/1.9),isl=ia>=m*.07,hD=isl?ia*1.8:0,w5=isl?[.85,1.15,1,.75,.75]:[1,1.15,1,1.15,0],
+    gp=(H-hA-Z.hB-Z.hC-hD)/w5.reduce((a,b)=>a+b),yA=gp*w5[0],yB=yA+hA+gp*w5[1],yC=yB+Z.hB+gp*w5[2],yD=yC+Z.hC+gp*w5[3],dr=still?0:s*m*.012;
+  const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#fffaf2');bg.addColorStop(1,'#fbe8d6');c.fillStyle=bg;c.fillRect(0,0,W,H);
+  c.globalAlpha=.85;cloud(-m*.06+dr,yA+hA*.2,m*.26);cloud(W-m*.2-dr,yB+Z.hN*.7,m*.24);if(isl){cloud(X-ia*2.4-dr,yD+hD*.82,m*.2);cloud(X+ia*1.15+dr,yD+hD*.62,m*.17)}
+  const a1=A(0,.3),ry=yA+ta+tb+tf*.55;c.globalAlpha=a1;line(TT,yA+ta-(1-a1)*tf*.4,900,tf,'#cf3b1f',W*.8);c.fillStyle='#f2c9b8';
+  c.fillRect(X-tf*1.9,ry-1,tf*1.4,4);c.fillRect(X+tf*.5,ry-1,tf*1.4,4);c.fillStyle='#f5bd45';star(X,ry,tf*.26);
+  const a2=A(.3),sc=.9+.1*a2;let y=yB;c.globalAlpha=a2;c.save();c.translate(X,yB+Z.hB/2);c.scale(sc,sc);c.translate(-X,-yB-Z.hB/2);
+  nm.forEach((t,j)=>{if(j){line('＆',y+Z.ag+Z.af*.85,900,Z.af,'#cf3b1f',W);y+=Z.af+2*Z.ag}line(t,y+Z.L[j][0],900,Z.nf,'#26231e',W*.84);y+=Z.L[j][0]+Z.L[j][1]});
+  line('の名前から',y+Z.lg+Z.la,700,Z.lf,'#4d463c',W);c.restore();
+  s6Font(c,900,Z.nf);const nw=Math.max(...nm.map(t=>c.measureText(t).width)),tw=still?1:.75+.25*Math.sin(s*7),sx=Math.min(nw/2+m*.03,W/2-m*.07),sy=yB-(yB-ry)*.42;
+  c.globalAlpha=a2;c.fillStyle='#f5bd45';star(X-sx,sy,m*.032*tw);c.fillStyle='#f4a3a0';star(X+sx,sy+m*.03,m*.022*(1.75-tw));
+  const ph=Math.round(Z.pf*1.9),rw=cols*Z.pw+(cols-1)*cg;why.forEach(([src,lab],j)=>{const a=A(.5+j*.45/Math.max(1,n),.15),px=X-rw/2+(j%cols)*(Z.pw+cg),py=yC+Math.floor(j/cols)*(ph+Z.g)+(1-a)*Z.pf*.6;
+    c.globalAlpha=a;c.fillStyle='#fff';c.strokeStyle='#f1dcc6';c.lineWidth=2;c.beginPath();c.roundRect(px,py,Z.pw,ph,ph/2);c.fill();c.stroke();
+    c.fillStyle='#fff0e8';c.beginPath();c.roundRect(px+3,py+3,Z.dw,ph-6,(ph-6)/2);c.fill();c.textBaseline='middle';c.textAlign='center';c.fillStyle='#cf3b1f';s6Font(c,900,Z.pf);c.fillText(src,px+3+Z.dw/2,py+ph/2+1);
+    c.fillStyle='#3a2f25';s6Fit(c,lab,700,Math.round(Z.pf*.9),Z.pw-Z.dw-Z.pf*1.2);c.fillText(lab,px+3+Z.dw+(Z.pw-Z.dw-3)/2,py+ph/2+1)});
+  if(isl){const a=A(.15,.35);c.globalAlpha=a;isle(X,yD+ia*.5+(1-a)*m*.04+(still?0:Math.sin(s*4)*m*.006),ia)}c.globalAlpha=1};
+/* [sharevideo] what the close-ups show, read on the standing town: the picture's tags whose thing has a place in the town (not a thing of the sky, not one that moves), then the
+   landmarks (the symbols first), then the lie of the land (the sea, the river, the summit: the profile's 地形; two people's town: the river between them); at most 4, no two at
+   one place, none that can not be seen well (L.near). Each: its tag (s6Pill's ground, parts and gap) and cam(u), the eye and the point it looks at */
+const svFeat=(S,L)=>{const T=S.T,its=R3.co.list(T,T.s6.hits,T.s6.lab).map((it,i)=>({...it,e:T.s6.hits[i].e[4],ok:it.pt&&(!it.mv||(T.s6.hits[i].e[4].fx||[]).includes('boats'))&&svHas(T,T.s6.hits[i])})).filter(it=>it.ok),out=[],land=R3.co.list(T,[{src:'',e:[,,,,{ter:T.two?'川沿い':T.ter}]}],()=>'')[0],green=n=>[S6.green,[['●',900,32,S6.pin],[n,900,54]],18],sym=l=>[T.A,T.B].some(P=>P&&P.lm&&P.lm.k===l.k)?0:1,
+    add=(pill,p,k=1,cm)=>{if(p&&out.length<4&&!out.some(f=>f.p.distanceTo(p)<.8)){const cam=cm||L.near(p,k);if(cam)out.push({pill,p:p.clone(),cam})}};
+  S.ks.forEach(q=>{const it=its.find(it=>it.lab===q.lab&&q.src.includes(it.src));if(it)add([q.who?S6.blue:S6.pink,[[q.src,900,72],[S6SHORT[q.lab]||q.lab,700,46]],30],...(m=>m!==undefined?[m&&m.p,1,m&&m.cam]:[it.pt(),/* a tree or a flag is small: from near; the lie of the land from further off */it.e.season||(it.e.fx||[]).includes('banners')?.4:it.e.ter&&!it.e.lm?2:1])(it.src==='鯨'?L.whale(SV.fd):(it.e.fx||[]).includes('boats')?L.boat():undefined))});
+  R3.co.lms(T).sort((a,b)=>sym(a)-sym(b)).forEach(l=>{const n=(CLM.find(x=>x.k===(l.k==='zoo'&&T.fx.has('small')?'farm':l.k))||{}).n;if(n)add(green(n),l.pt())});
+  if(land.pt&&s6Val('地形'))add(green(s6Val('地形')),land.pt(),/* the land is seen from further off */2);return out};
+const svLen=(L,F)=>SV.b0+L.dur+SV.w+F.length*SV.fd+SV.e;
+/* [sharevideo] the clip's frame at s seconds (now: that moment on the town's clock, for its own motions) */
+const svFrame=(c,W,H,S,L,F,s,now)=>{const th=S6TH[S.T.time]||S6TH.昼,K=W/1080,{b0,w,fd,e}=SV,h0=b0+L.dur+w,e0=h0+F.length*fd,i=Math.floor((s-h0)/fd);S6=th.pal;
+  /* the town (under the title it is not drawn): whole, in the frame's middle and slowly nearer, while it comes down; a close-up; whole again, turning on to the picture's side, lower in the frame under the title */
+  if(s>=b0-.1){L.step(s-b0);if(s<h0)L.whole(c,1.04-.08*svE((s-b0)/(h0-b0)),-.3,now,-.1);else if(s<e0){const [e,p,g]=F[i].cam((s-h0-i*fd)/fd);L.at(c,e,p,now,0,g)}else L.whole(c,1-.05*svE((s-e0)/(e-.4)),-.3*(1-svE((s-e0)/(e-.4))),now,-.13)}
+  c.save();c.scale(K,K);
+  /* the ground the title's ink reads on, fading out at y: the title's own deeper sky where the look has one, else the picture's sky colour */
+  const col=th.tt&&th.tt.top?th.tt.top[0]:[1,3,5].map(j=>parseInt(th.sky[0].slice(j,j+2),16)).join(','),veil=y=>{const g=c.createLinearGradient(0,0,0,y);
+    g.addColorStop(0,`rgba(${col},.96)`);g.addColorStop(.72,`rgba(${col},.8)`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(0,0,1080,y)};
+  /* a close-up's tag, low in the middle on the card's cream, popping in; one too long for the frame is made smaller */
+  if(s>=h0&&s<e0){const [bg,parts,g]=F[i].pill,k=svE((s-h0-i*fd)/.14),pw=s6Pill(c,0,0,0,bg,parts,g,46,false),z=Math.min(1,940/pw)*(.86+.14*k);
+    c.globalAlpha=k;c.translate(540,1350-200);c.scale(z,z);c.save();c.shadowColor='rgba(20,30,60,.3)';c.shadowBlur=26;c.shadowOffsetY=8;c.fillStyle=/* the tag's rim */'#fffaf0';c.beginPath();c.roundRect(-pw/2-14,-72,pw+28,144,72);c.fill();c.restore();
+    s6Pill(c,-pw/2,-58,116,bg,parts,g,46);c.setTransform(K,0,0,K,0,0);c.globalAlpha=1}
+  /* while the town comes down and in the close-ups: the town's name over whose town it is, on a cream card at the top left; it is gone when the end's title comes */
+  if(s<e0){const a=reduce.matches?+(s>=b0):Math.min(1,Math.max(0,(s-b0-.9)/.25));if(a){s6Font(c,900,90);const nw=c.measureText(S.T.name).width,sub=S.who+' のまち';s6Font(c,700,49);
+    const w=Math.min(Math.max(nw,c.measureText(sub).width,270)+116,990);c.globalAlpha=a;c.fillStyle='rgba(255,250,242,.95)';c.beginPath();c.roundRect(45,45,w,216,50);c.fill();c.textAlign='left';c.textBaseline='alphabetic';
+    c.fillStyle='#26231e';s6Fit(c,S.T.name,900,90,w-116);c.fillText(S.T.name,103,147);c.fillStyle='#6b6459';s6Fit(c,sub,700,49,w-116);c.fillText(sub,103,218);c.globalAlpha=1}}
+  /* the end: the title over the town's sky, on the picture's own sky colour fading out below it */
+  if(s>=e0){c.globalAlpha=svE((s-e0-.1)/.35);veil(560);svTitle(c,S,th);c.globalAlpha=1}
+  /* the white flash at each cut: into each close-up and back to the whole town */
+  if(F.length&&!reduce.matches&&s>=h0&&s<e0+.2){const k=1-(s-h0-Math.round((s-h0)/fd)*fd)/.2;if(k>0&&k<=1){c.globalAlpha=.88*k*k;c.fillStyle='#fff';c.fillRect(0,0,1080,1350);c.globalAlpha=1}}
+  /* the opening card over everything at first (svOpen); it lifts away like the app's curtain */
+  const u=svE((s-b0+.1)/.45);if(u<1){c.translate(0,-1350*u);svOpen(c,S,s)}
+  c.restore()};
+/* [sharevideo] the sheet's 動画. svV: 動画 is chosen; svC: the town's finished clip {f: its file, u: its URL}, kept until the next town; svR: stops the recording under way */
+let svV=false,svC=null,svR=null;
+/* 送る where the system's share sheet takes this file, else 保存 */
+const svCan=f=>{let can=false;try{can=!!navigator.canShare&&navigator.canShare({files:[f]})}catch(e){}$('s6go').hidden=!can;$('s6sv').hidden=can};
+/* what 送る / 保存 take now: [the file, its URL] of the clip or of the picture; null while it is not made */
+const svPick=()=>svV?svC&&[svC.f,svC.u]:s6B&&[s6File(),s6U];
+const svDrop=()=>{if(svC)URL.revokeObjectURL(svC.u);svC=null};
+const svWait=on=>{$('s6go').disabled=$('s6sv').disabled=on};
+/* the finished clip in the sheet: looped, muted, inline */
+const svPut=()=>{const v=document.createElement('video');v.muted=v.loop=v.autoplay=v.playsInline=true;v.src=svC.u;$('svp').replaceChildren(v);svCan(svC.f);svWait(false)};
+/* 絵 or 動画: a recording under way is stopped; 動画 shows the town's clip, or records it */
+const svTab=v=>{svV=v;[...$('svt').children].forEach((b,i)=>b.setAttribute('aria-pressed',!!i===v));$('s6p').hidden=v;$('svp').hidden=!v;if(svR)svR();$('svp').replaceChildren();
+  if(!v){svCan(new File(['x'],'a.png',{type:'image/png'}));svWait(false);return}svWait(true);if(svC)svPut();else svRec()};
+/* recording, frame by frame: the fonts for the words first; the clip's canvas goes into the sheet, so what is recorded is seen; the town is taken apart, then frame i is
+   drawn for its own moment i/SVF s (the town's own motions at that moment too) and given to the video encoder stamped with that moment, so the file runs at an even
+   SVF frames a second however long a frame took. A frame is never drawn ahead of the real clock, and the encoder is never more than 3 frames behind. After the last
+   frame the town is put back (L.done) and the file is written; given up before that, the town is put back, the encoder is closed and nothing is kept */
+const svRec=async()=>{const S=s6S,K=svK,W=K.width,H=K.height,again=()=>svV&&!svR&&!svC&&S===s6S&&$('s6d').open;S6=(S6TH[S.T.time]||S6TH.昼).pal;
+  if(!R3.s6ok()){/* a recording just given up is still putting the town back */setTimeout(()=>{if(again())svRec()},200);return}
+  const cv=s6Cv(W,H),c=cv.getContext('2d'),L=R3.svlens(W,H),F=svFeat(S,L),ch=[];let raf=0,i=0,desc=null,enc=null;
+  const end=()=>{cancelAnimationFrame(raf);svR=null;L.done();if(enc&&enc.state!=='closed')enc.close()};
+  svR=end;$('svp').replaceChildren(cv);
+  if(document.fonts)await Promise.all(['700','900'].map(w=>document.fonts.load(`${w} 40px "Zen Maru Gothic"`,S6T+'る'+S.who+S.T.name+svWhy(S).join('')+F.map(f=>f.pill[1].map(p=>p[0]).join('')).join('')))).catch(()=>{});
+  if(svR!==end)return;
+  L.take(()=>{const n=Math.round(svLen(L,F)*SVF),T0=performance.now();
+    enc=new VideoEncoder({output:(k,m)=>{const d=m&&m.decoderConfig&&m.decoderConfig.description;if(d)desc=new Uint8Array(ArrayBuffer.isView(d)?d.buffer.slice(d.byteOffset,d.byteOffset+d.byteLength):d);
+      const b=new Uint8Array(k.byteLength);k.copyTo(b);ch.push([b,k.type==='key'])},error:()=>{if(svR===end)svTab(false)}});enc.configure(K);
+    const one=()=>{if(enc.encodeQueueSize>2||performance.now()<T0+i*1000/SVF){raf=requestAnimationFrame(one);return}
+      svFrame(c,W,H,S,L,F,i/SVF,T0+i*1000/SVF);const f=new VideoFrame(cv,{timestamp:Math.round(i*1e6/SVF),duration:Math.round(1e6/SVF)});enc.encode(f,{keyFrame:i%SVF===0});f.close();
+      if(++i<n){raf=requestAnimationFrame(one);return}
+      svR=null;L.done();enc.flush().then(()=>{enc.close();if(!desc||S!==s6S||S.T!==town)return;const f=new File(svMp4(W,H,desc,ch),`${S.T.name}.mp4`,{type:'video/mp4'});
+        svDrop();svC={f,u:URL.createObjectURL(f)};if(svV&&$('s6d').open)svPut()}).catch(()=>{})};
+    raf=requestAnimationFrame(one)})};
+$('svt').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&(b.dataset.v==='1')!==svV)svTab(b.dataset.v==='1')});
+/* 動画 can be chosen once the picture stands; closing the sheet, or the page going to the background, stops a recording */
+new MutationObserver(()=>{$('svt').lastChild.disabled=!$('s6p').firstChild}).observe($('s6p'),{childList:true});
+$('s6d').addEventListener('close',()=>{if(svR)svR();$('svp').replaceChildren()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&svR)svTab(false)});
 $('s6ln').addEventListener('click',async()=>{const b=$('s6ln');try{await navigator.clipboard.writeText(s6Text(s6S)+'\n'+s6S.link);b.textContent='コピーしました'}catch(e){b.textContent='コピーできませんでした'}setTimeout(()=>b.textContent='文とリンクをコピー',1800)});
 $('copy').addEventListener('click',async()=>{const b=$('copy');try{await navigator.clipboard.writeText(town.name+'\n'+$('story').textContent);b.textContent='コピーしました'}catch(e){b.textContent='コピーできませんでした'}setTimeout(()=>b.textContent='紹介文をコピー',1800)});
 
