@@ -182,3 +182,6 @@ notchalign landing2/fix_notchalign.py
 nobeach nobeach/fix_nobeach.py
 endflush landing2/fix_endflush.py
 nobeach_windmill nobeach/fix_nobeach_windmill.py
+attach_pagoda attach/fix_attach_pagoda.py
+attach_jetty attach/fix_attach_jetty.py
+norock attach/fix_norock.py
