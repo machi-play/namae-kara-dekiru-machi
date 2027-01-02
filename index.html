@@ -826,6 +826,7 @@ function wfPlan(C,N,fall){
 /* ----- layout (computed once per town) ----- */
 /* [temple32] a landmark's site in plots along i and along j: S x S, but the wide temple's (Si x Sj, three along its front) */
 const lmSz=r=>[r.Si||r.S||2,r.Sj||r.S||2];
+/* [nobeach] the landmarks that may stand on the beach */const BEACHLM=['light','torii','mill','clock'];
 function layout(T,sq32){const PV=1;
   /* [temple32] the town's random stream, counted (nR): a town with the wide temple gives each plot the place in the stream it had with the square temple (seek); sq32: lay that town, as far as those places */
   let R0=rng(T.seed^0x9e3779b9),nR=0,W32=0;const R=()=>{nR++;return R0()},seek=n=>{if(n<nR){R0=rng(T.seed^0x9e3779b9);nR=0}while(nR<n)R()},N=(T.fx.has('big')?16:T.fx.has('small')?10:13)+(T.two?1:0);
@@ -878,11 +879,11 @@ function layout(T,sq32){const PV=1;
      fronts a level street: right on it, or (alt) one plot back with nothing but level open lawn between on every long side that has a street there (the forecourt). null: it stays 2x2 */
   const wide32=(i,j,ez)=>{const rd=(a,b)=>C[a]?.[b]?.t==='road',lvl=(a,b)=>C[a][b].e===ez;let alt=null;
     for(const [i1,j1,Si,Sj] of [[i-1,j,3,2],[i,j,3,2],[i,j-1,2,3],[i,j,2,3]]){let fit=true;
-      for(let a=-1;a<=Si;a++)for(let b=-1;b<=Sj;b++){const q=C[i1+a]?.[j1+b];if(a>=0&&a<Si&&b>=0&&b<Sj?!(free(q)&&q.e===ez):q?.t==='sea')fit=false}
+      for(let a=-1;a<=Si;a++)for(let b=-1;b<=Sj;b++){const q=C[i1+a]?.[j1+b];if(a>=0&&a<Si&&b>=0&&b<Sj?!(free(q)&&q.e===ez&&q.t!=='sand'/* [nobeach] */):q?.t==='sea')fit=false}
       if(!fit)continue;const s1=sides(i1,j1,2,1,[Si,Sj]),s2=sides(i1,j1,2,2,[Si,Sj]);
       if(s1.some(([,,cs])=>cs.some(([a,b])=>rd(a,b)))){if(s1.some(([,,cs])=>cs.some(([a,b])=>rd(a,b)&&lvl(a,b))))return [i1,j1,Si,Sj];continue}
       const far=s2.map(([,,cs],n)=>[cs,s1[n][2]]).filter(([cs])=>cs.some(([a,b])=>rd(a,b)));
-      if(!alt&&far.length&&far.every(([cs,gap])=>cs.every(([a,b])=>!rd(a,b)||lvl(a,b))&&gap.every(([a,b])=>{const q=C[a]?.[b];return !!q&&(q.t==='grass'||q.t==='sand')&&q.e===ez&&!q.o})))alt=[i1,j1,Si,Sj]}
+      if(!alt&&far.length&&far.every(([cs,gap])=>cs.every(([a,b])=>!rd(a,b)||lvl(a,b))&&gap.every(([a,b])=>{const q=C[a]?.[b];return !!q&&q.t==='grass'&&q.e===ez&&!q.o})))alt=[i1,j1,Si,Sj]}
     return alt};
   const reach=(i0,j0,ez,S=2)=>{for(let d=1;d<=2;d++)for(const [dx,dz,cs] of sides(i0,j0,S,d)){
       if(!cs.some(([a,b])=>C[a]?.[b]?.t==='road'))continue;
@@ -911,16 +912,25 @@ function layout(T,sq32){const PV=1;
     return null};
   function place(k,pi,pj,side){
     /* [lookout] the lookout goes high, or stands down as the observation tower (never twice) */if(k==='lookout'){const s=lkPlace();if(s)return s;k='tower'}if(lms.includes(k))return null;
-    let best=null,bd=1e9;const S=k==='zoo'&&!T.fx.has('small')?3:2,SQ=sq(S);
-    all.forEach(c=>{if(!ok(c.i,c.j,S))return;if(side&&side(c.i)===false)return;let d=(c.i-pi)**2+(c.j-pj)**2;
+    const S=k==='zoo'&&!T.fx.has('small')?3:2,SQ=sq(S),isRd=q=>q&&q.t==='road',ezOf=c=>Math.max(...SQ.map(([a,b])=>C[c.i+a][c.j+b].e)),
+      /* the forecourt of a site one cell back from its street: [dx,dz,far,gap] (gap: the cells to pave, far: the street cells beyond them), or null when it stands on a street or has none */
+      foreOf=(i,j,ez,Z)=>{const sd=sides(i,j,S,1,Z);if(sd.some(([dx,dz,cs])=>cs.some(([a,b])=>isRd(C[a]?.[b]))))return null;for(const [dx,dz,cs] of sd){const far=cs.map(([a,b])=>C[a+dx]?.[b+dz]),gap=cs.map(([a,b])=>C[a]?.[b]);
+          if(far.some(isRd)&&gap.every(q=>q&&(q.t==='grass'||q.t==='sand')&&q.e===ez&&!q.o)/* sand too: the lighthouse stands on the beach */)return [dx,dz,far,gap]}return null},
+      /* [nobeach] only the landmarks that belong by the sea stand on the beach; for any other a site with sand in its plots or under its forecourt is a last resort */
+      inland=!BEACHLM.includes(k),sandy=c=>SQ.some(([a,b])=>C[c.i+a][c.j+b].t==='sand')||!!foreOf(c.i,c.j,ezOf(c))?.[3].some(q=>q.t==='sand');
+    const score=c=>{let d=(c.i-pi)**2+(c.j-pj)**2;
       if(k==='light'&&T.ter==='海辺')d-=C[c.i][c.j].t==='sand'||C[c.i+1][c.j].t==='sand'?400:0;
       /* the site must reach a street over land: a school or hall facing only the river would have no way in */
       /* only a shrine gate or a lighthouse belongs right on the sea: every other landmark keeps a row back from the water's edge */
       if(k!=='torii'&&k!=='light'){let sea=false;for(let a=-1;a<=S;a++)for(let b=-1;b<=S;b++)if(C[c.i+a]?.[c.j+b]?.t==='sea')sea=true;if(sea)d+=1e5}
-      if(!reach(c.i,c.j,Math.max(...SQ.map(([a,b])=>C[c.i+a][c.j+b].e)),S))d+=1e6;
+      if(!reach(c.i,c.j,ezOf(c),S))d+=1e6;
       /* every landmark stands on the bottom level of the town (a site with any cell above it is a last resort) */
       if(SQ.some(([a,b])=>C[c.i+a][c.j+b].e!==1))d+=1e8;
-      if(d<bd){bd=d;best=c}});
+      if(inland&&sandy(c))d+=8e5;return d},
+      pick=f=>{let best=null,bd=1e9;all.forEach(c=>{if(!ok(c.i,c.j,S)||!f(c))return;const d=score(c);if(d<bd){bd=d;best=c}});return [best,bd]};
+    let [best]=pick(c=>!(side&&side(c.i)===false));
+    /* [nobeach] a town for two: a side that offers such a landmark nothing but the beach sends it across the river, to the nearest level site off the sand that reaches a street */
+    if(best&&side&&inland&&sandy(best)){const [o,od]=pick(c=>side(c.i)===false&&!sandy(c));if(o&&od<5e5)best=o}
     if(!best)return null;
     const ez=Math.max(...SQ.map(([a,b])=>C[best.i+a][best.j+b].e)),/* [temple32] the site's plots (RQ) from its corner i,j: Si x Sj for the wide temple (Z) */Z=k==='temple'&&!sq32?wide32(best.i,best.j,ez):null,
       [i,j,Si,Sj]=Z||[best.i,best.j,S,S],RQ=Z?Array.from({length:Si*Sj},(_,q)=>[q%Si,Math.floor(q/Si)]):SQ;if(Z)W32=1;
@@ -928,9 +938,8 @@ function layout(T,sq32){const PV=1;
     for(let a=-1;a<=Si;a++)for(let b=-1;b<=Sj;b++){const c=C[i+a]?.[j+b];if(c&&c.t!=='road'&&c.t!=='bridge')c.clear=true}
     const ref={lm:k,gi:i+1,gj:j+1,n:0,S,i0:i,j0:j,...(Z&&{Si,Sj})};RQ.forEach(([a,b])=>C[i+a][j+b].o={k:'lm',ref});
     /* a site one cell back from its street gets that cell paved as a forecourt, so the entrance always runs straight onto the road (grass only: no change to the random draws) */
-    {const sd=sides(i,j,S,1,Z&&[Si,Sj]),isRd=q=>q&&q.t==='road';
-      if(!sd.some(([dx,dz,cs])=>cs.some(([a,b])=>isRd(C[a]?.[b]))))for(const [dx,dz,cs] of sd){const far=cs.map(([a,b])=>C[a+dx]?.[b+dz]),gap=cs.map(([a,b])=>C[a]?.[b]);
-        if(far.some(isRd)&&gap.every(q=>q&&(q.t==='grass'||q.t==='sand')&&q.e===ez&&!q.o)/* sand too: the lighthouse stands on the beach */){/* when that street lies lower than the site, the cell between is not a stretched-out forecourt: it becomes one broad flight of steps climbing from the pavement straight up to the entrance */const re=Math.min(...far.filter(isRd).map(q=>q.e));gap.forEach(q=>{if(q.t==='sand')q.sandFore=1/* keeps its summer umbrella draw, so the rest of the town is unchanged */;q.g0=q.t;q.t='plaza';q.fore=1;q.fref=ref;if(re<ez){q.e=re;q.fst=[dx,dz]}});break}}}
+    {const F=foreOf(i,j,ez,Z&&[Si,Sj]);
+      if(F){const [dx,dz,far,gap]=F;{/* when that street lies lower than the site, the cell between is not a stretched-out forecourt: it becomes one broad flight of steps climbing from the pavement straight up to the entrance */const re=Math.min(...far.filter(isRd).map(q=>q.e));gap.forEach(q=>{if(q.t==='sand')q.sandFore=1/* keeps its summer umbrella draw, so the rest of the town is unchanged */;q.g0=q.t;q.t='plaza';q.fore=1;q.fref=ref;if(re<ez){q.e=re;q.fst=[dx,dz]}})}}}
     /* a station's line runs on beyond its plot along the back row: into the town until it meets the island's edge, a hill (it enters a tunnel), the sea, another landmark or a road running alongside (a buffer stop); it crosses streets at level crossings and the river on a girder bridge. The cells it takes hold nothing else */
     if(k==='station'){let r=null;/* the line runs along the back of the side the station will face: the same choice as faceOf (a street at the site's own level with land between first, then one at its level, then any street), so the line beyond the plot always lines up with the station's own track */for(const lv of [1,0])for(const ld of [1,0])for(let d=1;d<=3&&r===null;d++)for(const [rr,dx,dz,cs] of sides(i,j,S,d).map(([dx,dz,cs])=>[dz===1?0:dx===1?Math.PI/2:dx===-1?-Math.PI/2:Math.PI,dx,dz,cs]))if(r===null&&cs.some(([a,b])=>C[a]?.[b]?.t==='road'&&(!lv||C[a][b].e===ez))&&(!ld||cs.every(([a,b])=>Array.from({length:d-1},(_,q)=>C[a-dx*(d-1-q)]?.[b-dz*(d-1-q)]).every(q=>q&&!isW(q)))))r=rr;
       if(r!==null){const ax=[Math.round(Math.cos(r)),Math.round(-Math.sin(r))],az=[Math.round(Math.sin(r)),Math.round(Math.cos(r))],rd=ax[0]?'i':'j';
