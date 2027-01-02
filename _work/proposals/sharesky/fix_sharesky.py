@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """「まちを送る」: the town's own sky in the picture that is sent, for the sky things the picture did not show yet.
 
-  python3 fix_sharesky.py --src IN --check [--variant 0|1|2] [--comet 1|2] [--comethead 1|2|3]    verify that every anchor occurs exactly once (prints ok)
-  python3 fix_sharesky.py --src IN -o OUT [--variant 0|1|2] [--comet 1|2] [--comethead 1|2|3]     write the patched app
+  python3 fix_sharesky.py --src IN --check [--variant 0|1|2] [--comet 1|2] [--comethead 1|2|3] [--firststar 0|1|2]    verify that every anchor occurs exactly once (prints ok)
+  python3 fix_sharesky.py --src IN -o OUT [--variant 0|1|2] [--comet 1|2] [--comethead 1|2|3] [--firststar 0|1|2]     write the patched app
 
   --variant 0   the comet alone (the base change: everything else in the picture stays as it is now)
   --variant 1   the comet, and the modest clouds for a 雲 town (default)
@@ -19,6 +19,12 @@
                 length is unchanged). The place is searched with the head's own extent kept clear
   The comet's head stays inside the picture and well away from the island (60 px of sky between its glow and the island's outline);
   its tail may run off the picture's left or top edge.
+
+  --firststar 0|1|2  一番星 (一・壱, a dusk town): 0 the four-pointed sparkle as now (default); 1 a star mark: a five-pointed star with
+                rounded points, flat, pale warm yellow with a cream heart on a soft halo, no companions; 2 the same a little larger
+                with two short ray ticks. With 1 and 2 it stands where the sparkle stood, 14 px further right and 10 px higher beside
+                a wide name (so that it does not touch the marks beside the name; a snow town's wide name: 84 px left instead of 112,
+                clear of the label).
 
   The moon (every variant): a night picture showed it unless the name asked for none (朔) or for 満天の星 without a moon. Now it is also
   left out when the sky holds a comet (彗) or the Big Dipper (斗) and the name does not bring the moon itself (三 = 三日月の夜, or
@@ -92,6 +98,10 @@ MOON = ("dip=n&&cv.has('dipper'),/* [sharesky] the moon is drawn as before when 
         "/* [sharesky] the fireworks' circles; what has been placed in the sky, as boxes (the Dipper, the comet); the shooting star's box */" + FW + ",sq=[],ss=[]")
 
 # the comet: what the search needs (helper, the points kept clear) and the drawing
+# 一番星: the sparkle's drawing (replaced with --firststar 1|2), and the star mark
+A_FIRST = "/* 一番星, as the app draws it: a four-pointed sparkle with long tapering rays, a short diagonal cross, a warm halo and two tiny companions */\n    const S=512,m=s6Cv(S,S),g=m.getContext('2d'),o=S/2,hg=g.createRadialGradient(o,o,0,o,o,S*.32);hg.addColorStop(0,'rgba(255,244,200,.45)');hg.addColorStop(.25,'rgba(255,226,160,.14)');hg.addColorStop(1,'rgba(255,214,150,0)');g.fillStyle=hg;g.fillRect(0,0,S,S);\n    const spark=(x,y,l,rot,col)=>{g.save();g.translate(x,y);g.rotate(rot);g.fillStyle=col;g.beginPath();for(let k=0;k<4;k++){const a=k*Math.PI/2;g.lineTo(Math.cos(a)*l,Math.sin(a)*l);g.quadraticCurveTo(0,0,Math.cos(a+Math.PI/2)*l,Math.sin(a+Math.PI/2)*l)}g.closePath();g.fill();g.restore()};\n    g.shadowColor='rgba(255,230,160,.9)';g.shadowBlur=18;spark(o,o,S*.44,0,'#fff6d2');spark(o,o,S*.2,Math.PI/4,'#fffaf0');spark(o,o,S*.15,0,'#ffffff');g.shadowBlur=10;spark(o+S*.27,o+S*.2,S*.06,0,'#fff3c8');spark(o-S*.22,o+S*.3,S*.04,0,'#fff3c8');\n    c.drawImage(m,W-96-80+ex,84-80+ey,160,160)}\n"
+FIRST = "/* [sharesky] 一番星 as a star mark: a five-pointed star with rounded points, flat, pale warm yellow with a cream heart, on a soft halo@TICKDOC@; beside a wide name a little further up and right (a snow town: less far left), clear of the marks and the label */\n    const [dx,dy]=ex?[28,0]:W/2+nw/2-24>W-180?[14,-10]:[0,0],x=W-96+ex+dx,y=84+ey+dy,R=@R@,hg=c.createRadialGradient(x,y,0,x,y,R*2.3),star=(r,cl)=>{c.fillStyle=c.strokeStyle=cl;c.lineJoin='round';c.lineWidth=r*.26;c.beginPath();\n      for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2,d=k%2?r*.5:r;c.lineTo(x+Math.cos(a)*d,y+Math.sin(a)*d)}c.closePath();c.fill();c.stroke()};\n    hg.addColorStop(0,'rgba(255,246,208,.6)');hg.addColorStop(.45,'rgba(255,236,180,.2)');hg.addColorStop(1,'rgba(255,226,160,0)');c.fillStyle=hg;c.fillRect(x-R*2.3,y-R*2.3,R*4.6,R*4.6);star(R*.88,'#ffe9a0');star(R*.46,'#fffaf0')@TICK@}\n"
+TICK = ";c.strokeStyle='#fff3c8';c.lineWidth=5;c.lineCap='round';[[-1,-1],[1,1]].forEach(([u,v])=>{c.beginPath();c.moveTo(x+u*R*.95,y+v*R*.95);c.lineTo(x+u*R*1.22,y+v*R*1.22);c.stroke()})"
 # the shooting star of 満天の星: the old one in the top left corner (taken out; the stars' block is closed in its place), and the new one
 A_STAR = ("    /* 流れ星: a thin white streak down the top left corner, its tail fading behind its head */c.save();/* [sharesnow] in a snow town the streak keeps off the crystals: beside a wide name further right and up, beside a short one further left */if(s6Snowy(T))c.translate(...(nw>700?[50,-24]:[-90,0]));const mg=c.createLinearGradient(236,40,112,128);mg.addColorStop(0,'rgba(255,255,255,0)');mg.addColorStop(1,'rgba(255,255,255,.95)');\n"
           "    c.strokeStyle=mg;c.lineWidth=3.2;c.lineCap='round';c.beginPath();c.moveTo(236,40);c.lineTo(112,128);c.stroke();dot(112,128,8,'255,255,255',.95);c.restore()}\n")
@@ -121,7 +131,7 @@ def rep(t, old, new):
     return t.replace(old, new)
 
 
-def patch(t, variant, comet, head='1'):
+def patch(t, variant, comet, head='1', first='0'):
     if '[sharefire]' in t:
         sys.exit('apply fix_sharesky.py before fix_sharefire.py (the illustrated fireworks take the comet\'s place from this script\'s code)')
     p, k = V[variant], COMETS[comet or ('2' if variant == '2' else '1')]
@@ -129,6 +139,8 @@ def patch(t, variant, comet, head='1'):
     comet = COMET.replace('@DEFS@', defs).replace('@PTS@', pts).replace('@DRAW@', draw).replace('@LEN@', k['len']).replace('@A@', k['a']).replace('@W@', k['w']).replace('@HC@', HEADS[head][0]).replace('@HG@', HEADS[head][1])
     t = rep(rep(t, A_DIP, DIP), A_STAR, "  }\n")
     comet += STAR
+    if first != '0':
+        t = rep(t, A_FIRST, FIRST.replace('@R@', '46' if first == '1' else '54').replace('@TICKDOC@', ', two short ray ticks beside it' if first == '2' else '').replace('@TICK@', TICK if first == '2' else ''))
     t = rep(rep(t, "dip=n&&cv.has('dipper')", MOON), A_MOON, "  if(moon){/* the moon, cut")
     if not p:
         return rep(t, A_DRAW, comet + A_DRAW)
@@ -146,9 +158,10 @@ def main():
     ap.add_argument('--check', action='store_true')
     ap.add_argument('--variant', choices=sorted(V), default='1')
     ap.add_argument('--comet', choices=sorted(COMETS))
+    ap.add_argument('--firststar', choices=['0', '1', '2'], default='0')
     ap.add_argument('--comethead', choices=sorted(HEADS), default='1')
     a = ap.parse_args()
-    t = patch(open(a.src, encoding='utf8').read(), a.variant, a.comet, a.comethead)
+    t = patch(open(a.src, encoding='utf8').read(), a.variant, a.comet, a.comethead, a.firststar)
     if a.check:
         print('ok')
         return

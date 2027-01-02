@@ -186,3 +186,4 @@ attach_pagoda attach/fix_attach_pagoda.py
 attach_jetty attach/fix_attach_jetty.py
 norock attach/fix_norock.py
 nobeach_clock nobeach/fix_nobeach_clock.py
+snowname snowname/fix_snowname.py
