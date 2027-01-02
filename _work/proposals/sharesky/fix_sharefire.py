@@ -88,7 +88,7 @@ def patch(t, variant):
     if n > 1:
         sys.exit('anchor occurs %d times (need at most 1): %r' % (n, A_COMET))
     # the comet of fix_sharesky.py, when the app has it: the box round its head and tail
-    return t.replace(A_COMET, "    if(P)skyq.push([P[0]-P[2],P[1]-.8*P[2],P[0]+.12*P[2],P[1]+.3*P[2]]);\n" + A_COMET)
+    return t.replace(A_COMET, "    if(P)skyq.push([P[0]-P[2],P[1]-.8*P[2],P[0]+.2*P[2],P[1]+.3*P[2]]);\n" + A_COMET)
 
 
 def main():

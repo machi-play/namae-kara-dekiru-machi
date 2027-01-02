@@ -153,4 +153,101 @@ window.__detect=function(opts){opts=opts||{};
       const d=narrow(A,B,g*1.02,false);if(!(d<=g*g*1.04))continue;/* only a plain gap between two faces */
       const sa=A.sk>=0?window.__SK.l[A.sk]:(MESH[A.mi].sk>=0?window.__SK.l[MESH[A.mi].sk]:''),sb=B.sk>=0?window.__SK.l[B.sk]:(MESH[B.mi].sk>=0?window.__SK.l[MESH[B.mi].sk]:'');
       nearL.push({ax:'xyz'[ax],g:r4(g),a:{sk:sa,col:MESH[A.mi].col,bb:a.map(r4)},b:{sk:sb,col:MESH[B.mi].col,bb:b.map(r4)},same:find(A.i)===find(B.i)?1:0,lm:lmAt((a[0]+a[3])/2,(a[2]+a[5])/2),cell:cellAt((a[0]+a[3])/2,(a[2]+a[5])/2)})}}})}
-  return {stats:{tris:nT,islands:nI,big:big.length,meshes:MESH.length,skip,comps:comp.size,roots:nRoot,rootTris,narrow:nNarrow,ms:[Math.round(tCollect-t00),Math.round(tGraph-tCollect),Math.round(performance.now()-tGraph)]},findings,near:nearL}};
+  /* ================= flicker: faces lying in one plane, over each other ================= */
+  const SKS=I=>I.sk>=0?window.__SK.l[I.sk]:(MESH[I.mi].sk>=0?window.__SK.l[MESH[I.mi].sk]:'');
+  const rayHits=(I,px,py,pz)=>{/* crossings of a ray from p (a fixed skew direction) with the island's triangles */const dx=.5377,dy=.7071,dz=.4591;let c=0;
+    for(let t=I.t0;t<I.t0+I.n;t++){const o=t*9,ax=TP[o],ay=TP[o+1],az=TP[o+2],e1x=TP[o+3]-ax,e1y=TP[o+4]-ay,e1z=TP[o+5]-az,e2x=TP[o+6]-ax,e2y=TP[o+7]-ay,e2z=TP[o+8]-az;
+      const hx=dy*e2z-dz*e2y,hy=dz*e2x-dx*e2z,hz=dx*e2y-dy*e2x,a=e1x*hx+e1y*hy+e1z*hz;if(a>-1e-16&&a<1e-16)continue;const f=1/a,sx=px-ax,sy=py-ay,sz=pz-az,u=f*(sx*hx+sy*hy+sz*hz);if(u<0||u>1)continue;
+      const qx=sy*e1z-sz*e1y,qy=sz*e1x-sx*e1z,qz=sx*e1y-sy*e1x,w=f*(dx*qx+dy*qy+dz*qz);if(w<0||u+w>1)continue;if(f*(e2x*qx+e2y*qy+e2z*qz)>1e-7)c++}return c};
+  /* is p inside a closed part (other than those in ex) */
+  const insideAny=(px,py,pz,ex)=>{const chk=I=>{if(ex.includes(I)||I.proxy||I.n>6000||MESH[I.mi].fx)return false;const b=I.bb;if(px<b[0]||px>b[3]||py<b[1]||py>b[4]||pz<b[2]||pz>b[5])return false;return rayHits(I,px,py,pz)%2===1};
+    for(const Bg of big)if(chk(Bg))return true;const L=BG.get(bkey(Math.floor(px/BC),Math.floor(py/BC),Math.floor(pz/BC)));if(L)for(const S of L)if(chk(S))return true;return false};
+  const zf=[];let zSame=0,zHidden=0;const tZ0=performance.now();
+  if(opts.zf!==false){const PD=opts.zfD||.0003,QD=.0008,AMIN=opts.zfA||3e-6,BK=new Map(),triN=new Float32Array(nT*4);
+    for(const I of ISL){if(I.proxy||MESH[I.mi].fx)continue;const mo=MESH[I.mi].o,mm=Array.isArray(mo.material)?mo.material[0]:mo.material;if(mm.depthTest===false)continue;
+      for(let t=I.t0;t<I.t0+I.n;t++){const o=t*9,ux=TP[o+3]-TP[o],uy=TP[o+4]-TP[o+1],uz=TP[o+5]-TP[o+2],wx=TP[o+6]-TP[o],wy=TP[o+7]-TP[o+1],wz=TP[o+8]-TP[o+2];let nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx;const l=Math.hypot(nx,ny,nz);if(l<1e-9)continue;nx/=l;ny/=l;nz/=l;
+        triN[t*4]=nx;triN[t*4+1]=ny;triN[t*4+2]=nz;triN[t*4+3]=nx*TP[o]+ny*TP[o+1]+nz*TP[o+2];
+        /* the plane without its facing */let s=1;if(Math.abs(nx)>1e-3?nx<0:Math.abs(ny)>1e-3?ny<0:nz<0)s=-1;const d=triN[t*4+3]*s,nk=((Math.round(nx*s*200)+200)*401+(Math.round(ny*s*200)+200))*401+(Math.round(nz*s*200)+200);
+        for(let g=0;g<2;g++){const k=(nk*2+g)*262144+(Math.floor(d/QD+g*.5)+131072);let L=BK.get(k);if(!L){L=[];BK.set(k,L)}L.push(t,I.i)}}}
+    /* the area two triangles share, in the plane's 2D (axes u,v) */
+    const clipArea=(A,B)=>{let P=A;for(let e=0;e<3&&P.length;e++){const x0=B[e*2],y0=B[e*2+1],x1=B[(e*2+2)%6],y1=B[(e*2+3)%6],Q=[];for(let i=0;i<P.length;i+=2){const ax=P[i],ay=P[i+1],bx=P[(i+2)%P.length],by=P[(i+3)%P.length],sa=(x1-x0)*(ay-y0)-(y1-y0)*(ax-x0),sb=(x1-x0)*(by-y0)-(y1-y0)*(bx-x0);
+        if(sa>=0)Q.push(ax,ay);if((sa>=0)!==(sb>=0)){const r=sa/(sa-sb);Q.push(ax+(bx-ax)*r,ay+(by-ay)*r)}}P=Q}
+      let a=0,cx=0,cy=0;for(let i=0;i<P.length;i+=2){const j=(i+2)%P.length;a+=P[i]*P[j+1]-P[j]*P[i+1];cx+=P[i];cy+=P[i+1]}return [Math.abs(a)/2,P.length?cx/(P.length/2):0,P.length?cy/(P.length/2):0]};
+    const pairs=new Map();
+    BK.forEach(L=>{if(L.length<4)return;let one=true;for(let i=3;i<L.length;i+=2)if(L[i]!==L[1]){one=false;break}if(one)return;
+      const t0=L[0],nx=triN[t0*4],ny=triN[t0*4+1],nz=triN[t0*4+2],ax=Math.abs(nx),ay=Math.abs(ny),az=Math.abs(nz),dm=ax>=ay&&ax>=az?0:ay>=az?1:2,U=(dm+1)%3,V=(dm+2)%3;
+      const n=L.length/2,bbs=new Float32Array(n*4),T2=[];for(let i=0;i<n;i++){const o=L[i*2]*9,q=[TP[o+U],TP[o+V],TP[o+3+U],TP[o+3+V],TP[o+6+U],TP[o+6+V]];if((q[2]-q[0])*(q[5]-q[1])-(q[3]-q[1])*(q[4]-q[0])<0){const a=q[2],b=q[3];q[2]=q[4];q[3]=q[5];q[4]=a;q[5]=b}T2.push(q);
+        bbs[i*4]=Math.min(q[0],q[2],q[4]);bbs[i*4+1]=Math.min(q[1],q[3],q[5]);bbs[i*4+2]=Math.max(q[0],q[2],q[4]);bbs[i*4+3]=Math.max(q[1],q[3],q[5])}
+      const test=(i,j)=>{const ia=L[i*2+1],ib=L[j*2+1];if(ia===ib)return;if(bbs[i*4]>=bbs[j*4+2]||bbs[j*4]>=bbs[i*4+2]||bbs[i*4+1]>=bbs[j*4+3]||bbs[j*4+1]>=bbs[i*4+3])return;
+        const ta=L[i*2],tb=L[j*2],dot=triN[ta*4]*triN[tb*4]+triN[ta*4+1]*triN[tb*4+1]+triN[ta*4+2]*triN[tb*4+2];if(Math.abs(dot)<.99996)return;const dd=Math.abs(triN[ta*4+3]-triN[tb*4+3]*(dot<0?-1:1));if(dd>PD)return;
+        const [ar,cu,cv]=clipArea(T2[i],T2[j]);if(ar<1e-9)return;const lo=Math.min(ia,ib),hi=Math.max(ia,ib),pk=(lo*4194304+hi)+(dot<0?.5:0);let e=pairs.get(pk);
+        if(!e){e={a:ISL[L[i*2+1]],b:ISL[L[j*2+1]],same:dot>0?1:0,area:0,best:0,dd,ta,tb,L,U,V};pairs.set(pk,e)}if(!e.seen)e.seen=new Set();const sk=ta<tb?ta*8388608+tb:tb*8388608+ta;if(e.seen.has(sk))return;e.seen.add(sk);
+        e.area+=ar;if(ar>e.best){e.best=ar;const c=[0,0,0];c[U]=cu;c[V]=cv;const o=ta*9;/* onto the plane */const nd=triN[ta*4+dm];c[dm]=(triN[ta*4+3]-triN[ta*4+U]*cu-triN[ta*4+V]*cv)/nd;e.c=c;e.cu=cu;e.cv=cv;e.ta=ta;e.tb=tb;e.dd=dd}};
+      if(n<=48){for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)test(i,j)}
+      else{const G=new Map(),CS=.12;for(let i=0;i<n;i++){const x0=Math.floor(bbs[i*4]/CS),x1=Math.floor(bbs[i*4+2]/CS),y0=Math.floor(bbs[i*4+1]/CS),y1=Math.floor(bbs[i*4+3]/CS);if((x1-x0+1)*(y1-y0+1)>2500){/* a very large face: against all */for(let j=0;j<n;j++)if(j!==i)test(Math.min(i,j),Math.max(i,j));continue}
+          for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const k=(x+4096)*8192+(y+4096);let q=G.get(k);if(!q){q=[];G.set(k,q)}for(const j of q)test(j,i);q.push(i)}}}});
+    pairs.forEach(e=>{if(e.area<AMIN)return;const A=e.a,B=e.b,mA=MESH[A.mi],mB=MESH[B.mi],oa=mA.o,ob=mB.o,ma=Array.isArray(oa.material)?oa.material[0]:oa.material,mb=Array.isArray(ob.material)?ob.material[0]:ob.material;
+      const dsA=ma.side===THREE.DoubleSide,dsB=mb.side===THREE.DoubleSide;if(!e.same&&!dsA&&!dsB)return;/* back to back: neither shows through the other */
+      if(ma===mb||(mA.col===mB.col&&mA.col!=='vc'&&!ma.map&&!mb.map&&!ma.emissiveIntensity===!mb.emissiveIntensity)){zSame++;return}
+      /* can the shared patch be seen: a point just off it, on the side the faces look to */
+      const ta=e.ta,nx=triN[ta*4],ny=triN[ta*4+1],nz=triN[ta*4+2],c=e.c;
+      /* a third face lying on the patch, looking the other way (the ground over a footing's underside, a wall against a back) covers it from that side */
+      const cover=sg=>{const L=e.L,U=e.U,V=e.V;for(let i=0;i<L.length;i+=2){const t=L[i];if(L[i+1]===A.i||L[i+1]===B.i)continue;if((triN[t*4]*nx+triN[t*4+1]*ny+triN[t*4+2]*nz)*sg>-.9999)continue;const o=t*9,x0=TP[o+U],y0=TP[o+V],x1=TP[o+3+U],y1=TP[o+3+V],x2=TP[o+6+U],y2=TP[o+6+V],d1=(e.cu-x1)*(y0-y1)-(x0-x1)*(e.cv-y1),d2=(e.cu-x2)*(y1-y2)-(x1-x2)*(e.cv-y2),d3=(e.cu-x0)*(y2-y0)-(x2-x0)*(e.cv-y0);if(!((d1<0||d2<0||d3<0)&&(d1>0||d2>0||d3>0)))return true}return false};
+      const seen=sg=>!insideAny(c[0]+nx*sg*.0006,c[1]+ny*sg*.0006,c[2]+nz*sg*.0006,[])&&!cover(sg);
+      let exp=seen(1);if(!exp&&(dsA||dsB)&&e.same)exp=seen(-1);if(!e.same){const own=ta>=A.t0&&ta<A.t0+A.n,dsX=own?dsA:dsB,dsY=own?dsB:dsA;exp=(dsY&&seen(1))||(dsX&&seen(-1))}/* back to back: each is seen only from its own back */
+      if(!exp){zHidden++;return}
+      const pu=m=>m.polygonOffset?(m.polygonOffsetUnits||0)+(m.polygonOffsetFactor||0)*1:0;
+      zf.push({area:+e.area.toExponential(2),dd:r4(e.dd),same:e.same,n:[r4(nx),r4(ny),r4(nz)],at:c.map(r4),du:+Math.abs(pu(ma)-pu(mb)).toFixed(3),ro:(oa.renderOrder||0)-(ob.renderOrder||0),tr:(ma.transparent?1:0)+(mb.transparent?1:0),
+        a:{col:mA.col,sk:SKS(A),ud:mA.ud,dyn:mA.dyn,n:A.n},b:{col:mB.col,sk:SKS(B),ud:mB.ud,dyn:mB.dyn,n:B.n},lm:lmAt(c[0],c[2]),cell:cellAt(c[0],c[2])})})}
+  const tZ1=performance.now();
+  /* ================= piercing ================= */
+  /* box-like parts as oriented boxes: centre, three axes, half sizes */
+  const boxOf=I=>{if(I.box!==undefined)return I.box;I.box=null;if(I.n!==12||I.proxy)return null;const o=I.t0*9;/* the three edge directions from the triangles' right angles */const ax=[];
+    for(let t=I.t0;t<I.t0+I.n&&ax.length<3;t++){const p=t*9;for(let e=0;e<3;e++){const i=p+e*3,j=p+((e+1)%3)*3,k=p+((e+2)%3)*3,ux=TP[j]-TP[i],uy=TP[j+1]-TP[i+1],uz=TP[j+2]-TP[i+2],wx=TP[k]-TP[i],wy=TP[k+1]-TP[i+1],wz=TP[k+2]-TP[i+2];
+      if(Math.abs(ux*wx+uy*wy+uz*wz)<1e-7*Math.hypot(ux,uy,uz)*Math.hypot(wx,wy,wz)+1e-12){for(const d of [[ux,uy,uz],[wx,wy,wz]]){const l=Math.hypot(d[0],d[1],d[2]);if(l<1e-7)continue;const u=[d[0]/l,d[1]/l,d[2]/l];if(!ax.some(a=>Math.abs(a[0]*u[0]+a[1]*u[1]+a[2]*u[2])>.999))ax.push(u)}}}}
+    if(ax.length!==3)return null;if(Math.abs(ax[0][0]*ax[1][0]+ax[0][1]*ax[1][1]+ax[0][2]*ax[1][2])>.01||Math.abs(ax[0][0]*ax[2][0]+ax[0][1]*ax[2][1]+ax[0][2]*ax[2][2])>.01||Math.abs(ax[1][0]*ax[2][0]+ax[1][1]*ax[2][1]+ax[1][2]*ax[2][2])>.01)return null;
+    const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=o;i<o+I.n*9;i+=3)for(let a=0;a<3;a++){const q=TP[i]*ax[a][0]+TP[i+1]*ax[a][1]+TP[i+2]*ax[a][2];if(q<lo[a])lo[a]=q;if(q>hi[a])hi[a]=q}
+    return I.box={ax,lo,hi,h:[(hi[0]-lo[0])/2,(hi[1]-lo[1])/2,(hi[2]-lo[2])/2]}};
+  const depthIn=(bx,x,y,z)=>{let m=1e9;for(let a=0;a<3;a++){const q=x*bx.ax[a][0]+y*bx.ax[a][1]+z*bx.ax[a][2],d=Math.min(q-bx.lo[a],bx.hi[a]-q);if(d<=0)return 0;if(d<m)m=d}return m};
+  /* what stands as a thing of its own: people, benches, vehicles, whatever an animation moves (its topmost moved node), and each instance of a model */
+  const pierce=[],sink=[],bench=[];const tP0=performance.now();
+  if(opts.pierce!==false){const nodes=[];world.traverse(o=>nodes.push(o));const lm0=nodes.map(o=>o.matrix.clone());let moved=new Set();
+    const TS=opts.samples==null?10:opts.samples,base=opts.now||performance.now();
+    if(anim){anim.forEach(f=>{try{f(41234)}catch(e){}});world.updateMatrixWorld(true);nodes.forEach((o,i)=>{if(!o.matrix.equals(lm0[i]))moved.add(o)});anim.forEach(f=>{try{f(base)}catch(e){}});world.updateMatrixWorld(true)}
+    const rootOf=o=>{let r=null;for(let q=o;q&&q!==world;q=q.parent){if(moved.has(q)||q.userData.person||q.userData.bench||q.userData.car||q.userData.rvCar)r=q}return r};
+    const OB=new Map();ISL.forEach(I=>{if(I.proxy||MESH[I.mi].fx||MESH[I.mi].inst>3)return;const r=rootOf(MESH[I.mi].o);if(!r)return;let e=OB.get(r);if(!e){e={r,L:[],dyn:0};OB.set(r,e)}e.L.push(I);I.obj=r});
+    OB.forEach(e=>{for(let q=e.r;q&&q!==world;q=q.parent)if(moved.has(q))e.dyn=1});
+    const boxes=[];ISL.forEach(I=>{if(I.obj||MESH[I.mi].fx||I.gnd||MESH[I.mi].dyn)return;const bx=boxOf(I);if(!bx||Math.min(bx.h[0],bx.h[1],bx.h[2])<.002)return;boxes.push(I)});
+    const XG=new Map(),XC=.25,xk=(x,z)=>(x+512)*1024+(z+512);boxes.forEach(I=>{const b=I.bb;if((b[3]-b[0])*(b[5]-b[2])>40)return;for(let x=Math.floor(b[0]/XC);x<=Math.floor(b[3]/XC);x++)for(let z=Math.floor(b[2]/XC);z<=Math.floor(b[5]/XC);z++){const k=xk(x,z);let L=XG.get(k);if(!L){L=[];XG.set(k,L)}L.push(I)}});
+    /* the ground under a point: the highest big sheet's surface not above y+.15 */
+    const groundY=(x,y,z)=>{let best=-1e9,who=null;for(const Bg of big){if(MESH[Bg.mi].fx||MESH[Bg.mi].dyn)continue;const b=Bg.bb;if(x<b[0]||x>b[3]||z<b[2]||z>b[5])continue;const L=gridOf(Bg).get(gkey(Math.floor(x/GC),Math.floor(z/GC)));if(!L)continue;
+        for(const t of L){const o=t*9,x0=TP[o],z0=TP[o+2],x1=TP[o+3],z1=TP[o+5],x2=TP[o+6],z2=TP[o+8],dn=(z1-z2)*(x0-x2)+(x2-x1)*(z0-z2);if(Math.abs(dn)<1e-12)continue;const u=((z1-z2)*(x-x2)+(x2-x1)*(z-z2))/dn,w=((z2-z0)*(x-x2)+(x0-x2)*(z-z2))/dn;if(u<0||w<0||u+w>1)continue;const yy=u*TP[o+1]+w*TP[o+4]+(1-u-w)*TP[o+7];if(yy<=y+.15&&yy>best){best=yy;who=Bg}}}return [best,who]};
+    const D=new THREE.Matrix4(),M0i=new THREE.Matrix4(),p3=new THREE.Vector3();
+    const runObj=(e,pts,ti)=>{/* pts: flat xyz in the town's frame */let lo=1e9,hi=-1e9,sx=0,sz=0;const n=pts.length/3;for(let i=0;i<n;i++){const y=pts[i*3+1];if(y<lo)lo=y;if(y>hi)hi=y;sx+=pts[i*3];sz+=pts[i*3+2]}sx/=n;sz/=n;
+      const cut=lo+(hi-lo)*.22,hit=new Map();for(let i=0;i<n;i++){const x=pts[i*3],y=pts[i*3+1],z=pts[i*3+2];if(y<cut)continue;const L=XG.get(xk(Math.floor(x/XC),Math.floor(z/XC)));if(!L)continue;
+        for(const I of L){const b=I.bb;if(x<b[0]||x>b[3]||y<b[1]||y>b[4]||z<b[2]||z>b[5])continue;const d=depthIn(I.box,x,y,z);if(d>0){let h=hit.get(I);if(!h){h={d:0,n:0,at:null};hit.set(I,h)}h.n++;if(d>h.d){h.d=d;h.at=[x,y,z]}}}}
+      hit.forEach((h,I)=>{if(h.d<(opts.pierceD||.004))return;pierce.push({kind:e.kind,depth:r4(h.d),npts:h.n,of:n,t:ti,at:h.at.map(r4),obj:{ud:e.ud,sk:e.sk,col:e.col,dyn:e.dyn,size:[r4(hi-lo)]},box:{col:MESH[I.mi].col,sk:SKS(I),ud:MESH[I.mi].ud,size:I.box.h.map(x=>r4(x*2))},lm:lmAt(h.at[0],h.at[2]),cell:cellAt(h.at[0],h.at[2])})});
+      const [gy,who]=groundY(sx,lo,sz);if(who&&Math.abs(gy-lo)>(opts.sinkD||.003))sink.push({kind:e.kind,sink:r4(gy-lo),t:ti,at:[r4(sx),r4(lo),r4(sz)],h:r4(hi-lo),obj:{ud:e.ud,sk:e.sk,col:e.col,dyn:e.dyn},on:{col:MESH[who.mi].col,sk:SKS(who),ud:MESH[who.mi].ud},lm:lmAt(sx,sz),cell:cellAt(sx,sz)})};
+    const objs=[];OB.forEach(e=>{/* sample points: vertices and triangle centres, thinned */const tot=e.L.reduce((a,I)=>a+I.n,0),st=Math.max(1,Math.floor(tot/300)),q=[];let k=0;e.L.forEach(I=>{for(let t=I.t0;t<I.t0+I.n;t++,k++){if(k%st)continue;const o=t*9;q.push(TP[o],TP[o+1],TP[o+2],(TP[o]+TP[o+3]+TP[o+6])/3,(TP[o+1]+TP[o+4]+TP[o+7])/3,(TP[o+2]+TP[o+5]+TP[o+8])/3)}});
+      const I0=e.L.reduce((a,b)=>b.n>a.n?b:a);e.kind=e.r.userData.person?'person':e.r.userData.bench?'bench':(e.r.userData.car||e.r.userData.rvCar)?'car':'moving';e.ud=udOf(e.r);e.sk=SKS(I0);e.col=MESH[I0.mi].col;e.p0=new Float32Array(q);e.m0=new THREE.Matrix4().copy(inv).multiply(e.r.matrixWorld);objs.push(e)});
+    objs.forEach(e=>runObj(e,e.p0,0));
+    /* every bench: its parts, how many groups of touching parts they make, how many of those reach the ground, and its lowest point against the ground sheet under it */
+    objs.forEach(e=>{if(e.kind!=='bench')return;const cs=new Set(e.L.map(I=>find(I.i))),rooted=[...cs].filter(r=>comp.get(r).root).length;let lo=1e9,sx=0,sz=0;e.L.forEach(I=>{if(I.bb[1]<lo)lo=I.bb[1];sx+=(I.bb[0]+I.bb[3])/2/e.L.length;sz+=(I.bb[2]+I.bb[5])/2/e.L.length});const gy=groundY(sx,lo,sz)[0];
+      bench.push({sk:e.sk,parts:e.L.length,groups:cs.size,rooted,lift:gy>-1e8?r4(lo-gy):null,col:e.col,ud:e.ud,lm:lmAt(sx,sz),cell:cellAt(sx,sz),at:[r4(sx),r4(lo),r4(sz)]})});
+    /* models placed as instances: the stem of each (a plumb line from 15% to 40% of its height) */
+    IG.forEach(parts=>{const o=parts[0].o,im=new THREE.Matrix4(),M=new THREE.Matrix4();let lo=1e9,hi=-1e9;parts.forEach(({o})=>{o.geometry.computeBoundingBox();lo=Math.min(lo,o.geometry.boundingBox.min.y);hi=Math.max(hi,o.geometry.boundingBox.max.y)});
+      const e={kind:'model',ud:udOf(o),sk:'',col:MESH[parts[0].mi].col,dyn:0};for(let i=0;i<o.count;i++){o.getMatrixAt(i,im);M.copy(inv).multiply(o.matrixWorld).multiply(im);const q=[];for(let k=0;k<6;k++){p3.set(0,lo+(hi-lo)*(.15+.05*k),0).applyMatrix4(M);q.push(p3.x,p3.y,p3.z)}
+        /* no ground reading from a stem: only what it stands inside */let lo2=1e9;const n=6,hit=new Map();for(let j=0;j<n;j++){const x=q[j*3],y=q[j*3+1],z=q[j*3+2];const L=XG.get(xk(Math.floor(x/XC),Math.floor(z/XC)));if(!L)continue;for(const I of L){const b=I.bb;if(x<b[0]||x>b[3]||y<b[1]||y>b[4]||z<b[2]||z>b[5])continue;const d=depthIn(I.box,x,y,z);if(d>0){let h=hit.get(I);if(!h||d>h.d)hit.set(I,{d,at:[x,y,z]})}}}
+        hit.forEach((h,I)=>{if(h.d<.006)return;pierce.push({kind:'model',depth:r4(h.d),t:0,at:h.at.map(r4),obj:e,box:{col:MESH[I.mi].col,sk:SKS(I),ud:MESH[I.mi].ud,size:I.box.h.map(x=>r4(x*2))},lm:lmAt(h.at[0],h.at[2]),cell:cellAt(h.at[0],h.at[2])})})}});
+    /* what moves, at other moments */
+    if(anim&&TS>1){const dynO=objs.filter(e=>e.dyn);for(let s=1;s<TS;s++){const tt=base+s*(opts.step||7919);anim.forEach(f=>{try{f(tt)}catch(e){}});world.updateMatrixWorld(true);
+        dynO.forEach(e=>{if(!vis(e.r))return;D.copy(inv).multiply(e.r.matrixWorld).multiply(M0i.copy(e.m0).invert());const n=e.p0.length/3,q=new Float32Array(n*3);for(let i=0;i<n;i++){p3.set(e.p0[i*3],e.p0[i*3+1],e.p0[i*3+2]).applyMatrix4(D);q[i*3]=p3.x;q[i*3+1]=p3.y;q[i*3+2]=p3.z}runObj(e,q,s)})}
+      anim.forEach(f=>{try{f(base)}catch(e){}});world.updateMatrixWorld(true)}
+    /* a part standing a hair proud of the face it comes through (both box-like, square to the axes) */
+    const aab=I=>{if(I.aab!==undefined)return I.aab;const bx=boxOf(I);return I.aab=!!bx&&bx.ax.every(a=>Math.max(Math.abs(a[0]),Math.abs(a[1]),Math.abs(a[2]))>.99999)};
+    const seenR=new Set();BG.forEach(L=>{if(L.length>400)return;for(let i=0;i<L.length;i++)for(let j=0;j<L.length;j++){if(i===j)continue;const A=L[i],B=L[j];if(A.n>60||B.n!==12||A.proxy||MESH[A.mi].fx||MESH[B.mi].fx)continue;const a=A.bb,b=B.bb;
+        for(let d=0;d<3;d++){if(d!==1&&!(aab(A)&&aab(B)))continue;if(d===1&&!aab(B))continue;const u=(d+1)%3,w=(d+2)%3;if(!(a[u]>b[u]+.0004&&a[u+3]<b[u+3]-.0004&&a[w]>b[w]+.0004&&a[w+3]<b[w+3]-.0004))continue;
+          for(const sg of [1,-1]){const pr=sg>0?a[d+3]-b[d+3]:b[d]-a[d],inn=sg>0?b[d+3]-a[d]:a[d+3]-b[d];if(pr>.00012&&pr<=.0012&&inn>.002){const pk=A.i*4194304+B.i+d*.1+(sg>0?.05:0);if(seenR.has(pk))continue;seenR.add(pk);
+            pierce.push({kind:'ridge',depth:r4(pr),ax:'xyz'[d]+(sg>0?'+':'-'),at:[r4((a[0]+a[3])/2),r4((a[1]+a[4])/2),r4((a[2]+a[5])/2)],obj:{sk:SKS(A),col:MESH[A.mi].col,ud:MESH[A.mi].ud,size:[r4(a[3]-a[0]),r4(a[4]-a[1]),r4(a[5]-a[2])]},box:{sk:SKS(B),col:MESH[B.mi].col,ud:MESH[B.mi].ud,size:[r4(b[3]-b[0]),r4(b[4]-b[1]),r4(b[5]-b[2])]},lm:lmAt(a[0],a[2]),cell:cellAt(a[0],a[2])})}}}}})}
+  const tP1=performance.now();
+  return {zf,zSame,zHidden,pierce,sink,bench,stats:{msZ:Math.round(tZ1-tZ0),msP:Math.round(tP1-tP0),tris:nT,islands:nI,big:big.length,meshes:MESH.length,skip,comps:comp.size,roots:nRoot,rootTris,narrow:nNarrow,ms:[Math.round(tCollect-t00),Math.round(tGraph-tCollect),Math.round(performance.now()-tGraph)]},findings,near:nearL}};
