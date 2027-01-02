@@ -826,7 +826,7 @@ function wfPlan(C,N,fall){
 /* ----- layout (computed once per town) ----- */
 /* [temple32] a landmark's site in plots along i and along j: S x S, but the wide temple's (Si x Sj, three along its front) */
 const lmSz=r=>[r.Si||r.S||2,r.Sj||r.S||2];
-/* [nobeach] the landmarks that may stand on the beach */const BEACHLM=['light','torii','clock'];
+/* [nobeach] the landmarks that may stand on the beach */const BEACHLM=['light','torii'];
 function layout(T,sq32){const PV=1;
   /* [temple32] the town's random stream, counted (nR): a town with the wide temple gives each plot the place in the stream it had with the square temple (seek); sq32: lay that town, as far as those places */
   let R0=rng(T.seed^0x9e3779b9),nR=0,W32=0;const R=()=>{nR++;return R0()},seek=n=>{if(n<nR){R0=rng(T.seed^0x9e3779b9);nR=0}while(nR<n)R()},N=(T.fx.has('big')?16:T.fx.has('small')?10:13)+(T.two?1:0);
@@ -916,8 +916,8 @@ function layout(T,sq32){const PV=1;
       /* the forecourt of a site one cell back from its street: [dx,dz,far,gap] (gap: the cells to pave, far: the street cells beyond them), or null when it stands on a street or has none */
       foreOf=(i,j,ez,Z)=>{const sd=sides(i,j,S,1,Z);if(sd.some(([dx,dz,cs])=>cs.some(([a,b])=>isRd(C[a]?.[b]))))return null;for(const [dx,dz,cs] of sd){const far=cs.map(([a,b])=>C[a+dx]?.[b+dz]),gap=cs.map(([a,b])=>C[a]?.[b]);
           if(far.some(isRd)&&gap.every(q=>q&&(q.t==='grass'||q.t==='sand')&&q.e===ez&&!q.o)/* sand too: the lighthouse stands on the beach */)return [dx,dz,far,gap]}return null},
-      /* [nobeach] only the landmarks that belong by the sea stand on the beach; for any other a site with sand in its plots or under its forecourt is a last resort */
-      inland=!BEACHLM.includes(k),sandy=c=>SQ.some(([a,b])=>C[c.i+a][c.j+b].t==='sand')||!!foreOf(c.i,c.j,ezOf(c))?.[3].some(q=>q.t==='sand');
+      /* [nobeach] only the landmarks that belong by the sea stand on the beach; for any other a site with sand in its plots or under its forecourt is a last resort (the clock tower: only a site whose plots are all sand) */
+      inland=!BEACHLM.includes(k),sandy=c=>k==='clock'?SQ.every(([a,b])=>C[c.i+a][c.j+b].t==='sand'):SQ.some(([a,b])=>C[c.i+a][c.j+b].t==='sand')||!!foreOf(c.i,c.j,ezOf(c))?.[3].some(q=>q.t==='sand');
     const score=c=>{let d=(c.i-pi)**2+(c.j-pj)**2;
       if(k==='light'&&T.ter==='海辺')d-=C[c.i][c.j].t==='sand'||C[c.i+1][c.j].t==='sand'?400:0;
       /* the site must reach a street over land: a school or hall facing only the river would have no way in */
