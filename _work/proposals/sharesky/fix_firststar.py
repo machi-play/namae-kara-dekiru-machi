@@ -5,8 +5,8 @@
   python3 fix_firststar.py --src IN -o OUT      write the patched app
 
 The app's sparkle (four long rays, two tiny companions, 160 px) is replaced by a rounded five-pointed star, about 13 % of the
-picture's width, in the top right corner at (W-104, 110): a cream star inside a pale yellow one, a strong warm glow, and a broad
-faint trail of light sweeping down to the left behind it (drawn with the sky, under the island and the words). The same place for
+picture's width, in the top right corner at (W-104, 120): a white star inside a rounded pale yellow one, an orange glow, thin rays
+and a curved trail sweeping down to the left behind it (drawn with the sky, under the island and the words). The same place for
 every name; the old shift beside a snow town's wide name is gone. In these pictures nothing else decorates the name: the marks
 beside it are not drawn (left and right), and a snow town keeps its crystals on the left only.
 
@@ -18,13 +18,18 @@ import argparse, os, sys
 FORBIDDEN = '/home/user/name-town'
 
 OLD = "  if(T.time==='夕方'&&cv.has('estar')){/* [sharesnow] beside a snow town's wide name the star stands further left, clear of the crystals */const [ex,ey]=s6Snowy(T)&&nw>700?[-112,-20]:[0,0];/* 一番星, as the app draws it: a four-pointed sparkle with long tapering rays, a short diagonal cross, a warm halo and two tiny companions */\n    const S=512,m=s6Cv(S,S),g=m.getContext('2d'),o=S/2,hg=g.createRadialGradient(o,o,0,o,o,S*.32);hg.addColorStop(0,'rgba(255,244,200,.45)');hg.addColorStop(.25,'rgba(255,226,160,.14)');hg.addColorStop(1,'rgba(255,214,150,0)');g.fillStyle=hg;g.fillRect(0,0,S,S);\n    const spark=(x,y,l,rot,col)=>{g.save();g.translate(x,y);g.rotate(rot);g.fillStyle=col;g.beginPath();for(let k=0;k<4;k++){const a=k*Math.PI/2;g.lineTo(Math.cos(a)*l,Math.sin(a)*l);g.quadraticCurveTo(0,0,Math.cos(a+Math.PI/2)*l,Math.sin(a+Math.PI/2)*l)}g.closePath();g.fill();g.restore()};\n    g.shadowColor='rgba(255,230,160,.9)';g.shadowBlur=18;spark(o,o,S*.44,0,'#fff6d2');spark(o,o,S*.2,Math.PI/4,'#fffaf0');spark(o,o,S*.15,0,'#ffffff');g.shadowBlur=10;spark(o+S*.27,o+S*.2,S*.06,0,'#fff3c8');spark(o-S*.22,o+S*.3,S*.04,0,'#fff3c8');\n    c.drawImage(m,W-96-80+ex,84-80+ey,160,160)}\n"
-NEW = r"""  if(T.time==='夕方'&&cv.has('estar')){/* [firststar] 一番星: one big rounded five-pointed star in the top right corner (a cream star inside a pale yellow one), a warm glow round it and a broad faint trail of light
-      sweeping down to the left behind it. It stands alone: these pictures have no marks beside the name (s6Card) and a snow town no crystals on its side (s6SnowAt) */
-    const x=W-104,y=110,R=72,star=(r,col)=>{c.fillStyle=c.strokeStyle=col;c.lineWidth=r*.36;c.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,q=k%2?r*.46:r*.84;c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}c.closePath();c.fill();c.stroke()},
-      tr=c.createLinearGradient(x,y,x-230,y+215),gl=c.createRadialGradient(x,y,0,x,y,R*3.2);tr.addColorStop(0,'rgba(255,246,212,.68)');tr.addColorStop(1,'rgba(255,244,205,0)');
-    gl.addColorStop(0,'rgba(255,248,214,.95)');gl.addColorStop(.35,'rgba(255,236,176,.45)');gl.addColorStop(1,'rgba(255,224,150,0)');
-    c.save();c.lineJoin='round';c.fillStyle=tr;c.beginPath();c.moveTo(x-R*.9,y-R*.7);c.quadraticCurveTo(x-190,y+50,x-260,y+245);c.quadraticCurveTo(x-80,y+185,x+R*.7,y+R*.9);c.closePath();c.fill();
-    c.fillStyle=gl;c.fillRect(x-R*3.2,y-R*3.2,R*6.4,R*6.4);c.shadowColor='rgba(255,226,140,.9)';c.shadowBlur=26;star(R,'#ffefb0');c.shadowBlur=0;star(R*.56,'#fffefa');c.restore()}
+NEW = r"""  if(T.time==='夕方'&&cv.has('estar')){/* [firststar] 一番星: one big five-pointed star in the top right corner: a white star in a rounded pale yellow one, an orange glow, thin rays of light and a curved
+      trail sweeping down to the left. It stands alone: these pictures have no marks beside the name (s6Card) and a snow town no crystals on its side (s6SnowAt) */
+    const x=W-104,y=120,pt=(r,q,k)=>{const a=-Math.PI/2+k*Math.PI/5,d=k%2?r*q:r;return [x+Math.cos(a)*d,y+Math.sin(a)*d]},
+      star=(r,q,w)=>{c.beginPath();for(let k=0;k<10;k++)c.lineTo(...pt(r,q,k));c.closePath();c.fill();if(w){c.lineWidth=w;c.stroke()}},
+      fade=(r,a)=>{const g=c.createRadialGradient(x,y,30,x,y,r);g.addColorStop(0,`rgba(255,214,128,${a})`);g.addColorStop(1,'rgba(255,206,120,0)');return g},
+      ray=(deg,w0,w1,l,a)=>{const t=deg*Math.PI/180,u=Math.cos(t),v=Math.sin(t);c.fillStyle=fade(l,a);c.beginPath();c.moveTo(x-v*w0,y+u*w0);c.lineTo(x+u*l-v*w1,y+v*l+u*w1);c.lineTo(x+u*l+v*w1,y+v*l-u*w1);c.lineTo(x+v*w0,y-u*w0);c.fill()},
+      gl=c.createRadialGradient(x,y,20,x,y,175);
+    c.save();c.lineJoin='round';gl.addColorStop(0,'rgba(255,208,112,1)');gl.addColorStop(.4,'rgba(255,204,108,.8)');gl.addColorStop(.62,'rgba(255,192,104,.3)');gl.addColorStop(1,'rgba(255,184,104,0)');c.fillStyle=gl;c.fillRect(x-175,y-175,350,350);
+    for(const q of [[-90,6.5,6.5,175,.75],[-76,1,3,118,.6],[-69,1,2,125,.5],[-48,2,4.5,145,.95],[-29,2,4.5,145,.9],[0,1,2,120,.4],[45,1.5,1,140,.7],[131,2,2,125,.6],[159,8,14,205,.6],[212,1,3,112,.4]])ray(...q);
+    {const g=c.createLinearGradient(x,y+45,x-158,y+186);g.addColorStop(0,'rgba(255,206,120,.95)');g.addColorStop(.5,'rgba(255,206,138,.55)');g.addColorStop(1,'rgba(255,206,150,0)');c.fillStyle=g;c.beginPath();c.moveTo(x-34,y+40);c.quadraticCurveTo(x-64,y+118,x-178,y+172);c.lineTo(x-172,y+222);c.quadraticCurveTo(x-22,y+160,x+32,y+44);c.fill()}
+    c.shadowColor='rgba(226,120,40,.55)';c.shadowBlur=14;c.shadowOffsetY=5;{const g=c.createLinearGradient(x,y-70,x,y+62);g.addColorStop(0,'#fff0bd');g.addColorStop(1,'#ffdf92');c.fillStyle=c.strokeStyle=g}star(63.5,.54,15);c.shadowColor='transparent';star(63.5,.54,15);
+    c.fillStyle='#ffffff';star(41,.47,0);c.restore()}
 """
 A_MK = '  s6Spark(c,Math.max(128,W/2-nw/2+24),L.nameY-42,[-128,-168],th.mk,th.sp,th.sw);s6Spark(c,Math.min(W-128,W/2+nw/2-24),L.nameY-42,[-52,-12],th.mk,th.sp,th.sw);\n'
 B_MK = "  /* [firststar] no marks beside the name where the first star stands */if(!(T.time==='夕方'&&T.cv.has('estar'))){s6Spark(c,Math.max(128,W/2-nw/2+24),L.nameY-42,[-128,-168],th.mk,th.sp,th.sw);s6Spark(c,Math.min(W-128,W/2+nw/2-24),L.nameY-42,[-52,-12],th.mk,th.sp,th.sw)}\n"

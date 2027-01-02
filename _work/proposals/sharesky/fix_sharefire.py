@@ -28,11 +28,9 @@ the same shape; their sizes and colours differ. No launch trail.
                 little thicker at their round ends; 16 shorter rays between them (left shell: pale blue-grey and pink in turn;
                 right: pink); a small bright heart with a tiny glint; small dots in two rings at the tips; a soft glow on every ray
                 and round the whole shell. The small one: pink rays in two lengths, a white heart, dots at the tips. Loose sparks
-                further out follow variant 7's rule. These shells MAY stand close to the island and a little behind its edge (at
-                most 4 of 25 points of a shell's disc, never its centre; they are drawn under the island), but never on the
-                words, the marks, the moon, the shooting star, the Dipper or the comet: a shell that would is shifted by the
-                least that clears them (steps of 16 px: up to 48 sideways, 64 up, 192 down), else made smaller (to 88, 76, 64,
-                52 %), else left out. Its colours are fixed, not turned by the seed
+                further out follow variant 7's rule. Every shell stands whole in free sky, clear of the town, the words, the marks, the
+                moon, the shooting star, the Dipper and the comet; the big pair keeps one height and one size, mirrored: shifted by
+                the least that fits (steps of 16 px), else smaller, else left out. Its colours are fixed, not turned by the seed
 
 The shells never overlap the town: each is put in free sky, whole: clear of the
 island's own outline as it is fitted into the picture (12 px), the label, the name, its marks, whose town it is, the moon, the shooting
@@ -105,7 +103,12 @@ SHAPE = {
 }
 
 PLACE = "      rim=[...Array(16)].map((_,k)=>[Math.cos(k*Math.PI/8),Math.sin(k*Math.PI/8)]),\n      /* a shell of reach E fits at (x,y): free all over its disc, and apart from the shells already placed */fits=(x,y,E,R)=>free(x,y)&&[1,.66,.33].every(q=>rim.every(([u,v])=>free(x+u*E*q,y+v*E*q)))&&S.every(([a,b,r])=>Math.hypot(x-a,y-b)>E+r*1.09+8),S=[];\n    /* each shell [its sizes, largest first; where it would like to be (across the picture, down it); how far down it may go]: the largest that fits, nearest that place. The first, the large one, may stand\n       anywhere beside the island, down to the card (the widest sky is below the island's shoulders); the other two stay up beside the town */\n    [[[@S1@128,112,96,80,64],.16,iy+ih*.5,cy],[[@S2@118,100,84,68,54],.84,iy,iy+ih*.6],[[66,56,46],.5,iy,iy+ih*.6]].forEach(([Rs,tx,ty,ym])=>{for(const R of Rs){let B=null;const E=R*1.09;for(let y=20+E;y<ym;y+=16)for(let x=20+E;x<W-16-E;x+=16){if(!fits(x,y,E,R))continue;\n        const d=Math.hypot(x-W*tx,(y-ty)*1.5);if(!B||d<B[3])B=[x,y,R,d]}if(B){S.push(B);return}}});\n"
-PLACE8 = "      rim=[[0,0],...[...Array(16)].map((_,k)=>[Math.cos(k*Math.PI/8)*1.1,Math.sin(k*Math.PI/8)*1.1]),...[...Array(8)].map((_,k)=>[Math.cos(k*Math.PI/4)*.6,Math.sin(k*Math.PI/4)*.6])],S=[];\n    /* each shell [across the picture, down it, its rays' length]: there if its disc (rim, in R) is open sky, its centre off the island and at most 4 of the 25 points behind the island; else shifted by the least that is, else smaller */\n    [[.15,L.whoY+156,120],[.85,L.whoY+156,120],[.34,L.whoY+96,56]].forEach(([tx,ty,R0])=>{for(const k of [1,.88,.76,.64,.52]){const R=R0*k;let B=null;for(let j=-4;j<=12;j++)for(let i=-3;i<=3;i++){const x=W*tx+i*16,y=ty+j*16,d=Math.hypot(i,j);\n        if((!B||d<B[3])&&!isle(x,y)&&rim.every(([u,v])=>open(x+u*R,y+v*R))&&rim.filter(([u,v])=>isle(x+u*R,y+v*R)).length<5&&S.every(([a,b,r])=>Math.hypot(x-a,y-b)>(R+r)*1.1))B=[x,y,R,d]}if(B){S.push(B);return}}});\n"
+PLACE8 = r"""      rim=[[0,0],...[1.2,.8,.4].flatMap(q=>[...Array(16)].map((_,k)=>[Math.cos(k*Math.PI/8)*q,Math.sin(k*Math.PI/8)*q]))],S=[],
+      /* a shell fits if its whole disc (rim, in R) is free sky, off the town and the words, and apart from the shells already placed */fits=(x,y,R)=>rim.every(([u,v])=>free(x+u*R,y+v*R))&&S.every(([a,b,r])=>Math.hypot(x-a,y-b)>(R+r)*1.1);
+    /* each row [the shells' places across the picture, down it, their rays' length]: the big pair stands at one height, mirrored, in one size; shifted by the least that fits, else smaller */
+    [[[.15,.85],L.whoY+156,120],[[.34],L.whoY+96,56]].forEach(([xs,ty,R0])=>{for(let k=1;k>.36;k-=.08){const R=R0*k;let B=null;for(let j=-6;j<=22;j++)for(let i=-6;i<=4;i++){const q=xs.map(x=>[x<.5?W*x+i*16:W*x-i*16,ty+j*16,R]),d=Math.hypot(i,j);
+        if((!B||d<B[1])&&q.every(([x,y])=>fits(x,y,R)))B=[q,d]}if(B){S.push(...B[0]);return}}});
+"""
 
 
 def rep(t, old, new):

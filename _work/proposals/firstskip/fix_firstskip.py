@@ -34,7 +34,7 @@ PAIRS = [
     ("const quit=()=>{const m=$('mk');if(m.hidden||m.classList.contains('out'))userIn=true;clear();if(tour){tour=null;closeCard()}};\n"
      "    fig.addEventListener('pointerdown',quit,true);['wheel','gesturestart'].forEach(k=>fig.addEventListener(k,quit,{capture:true,passive:true}));addEventListener('keydown',quit);",
      "/* [firstskip] during the first town's hold a press, a click, a wheel, a pinch or a key (not Tab) on the stage goes no further: it neither ends the tour nor moves the view under it */\n"
-     "    const hush=e=>{const h=hold1===mkTok;if(h&&e.target instanceof Node&&fig.contains(e.target)&&e.key!=='Tab'){e.stopPropagation();if(e.cancelable)e.preventDefault()}return h};\n"
+     "    const hush=e=>{const h=hold1>0&&hold1===mkTok;if(h&&e.target instanceof Node&&fig.contains(e.target)&&e.key!=='Tab'){e.stopPropagation();if(e.cancelable)e.preventDefault()}return h};\n"
      "    const quit=e=>{if(hush(e))return;const m=$('mk');if(m.hidden||m.classList.contains('out'))userIn=true;clear();if(tour){tour=null;closeCard()}};\n"
      "    fig.addEventListener('pointerdown',quit,true);fig.addEventListener('click',hush,true);fig.addEventListener('wheel',quit,{capture:true,passive:false});fig.addEventListener('gesturestart',quit,true);addEventListener('keydown',quit,true);"),
 ]
