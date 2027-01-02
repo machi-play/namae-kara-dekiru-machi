@@ -24,7 +24,8 @@
   The moon (every variant): a night picture showed it unless the name asked for none (朔) or for 満天の星 without a moon. Now it is also
   left out when the sky holds a comet (彗) or the Big Dipper (斗) and the name does not bring the moon itself (三 = 三日月の夜, or
   anything that makes 月の夜: 月夜宵朧闇暗夢憂…); fix_sharefire.py adds the fireworks to that. A plain night keeps its moon. The
-  comet and the Dipper keep clear of the moon only when it is drawn.
+  comet keeps clear of the moon only when it is drawn; the Dipper still leaves the moon's corner on the left free, so that it stays
+  on the right as before and the left sky is the comet's.
 
   The shooting star of 満天の星 (every variant) leaves the top left corner, where it ran into the marks beside the label: it is
   placed like the other sky things, in open sky beside the island's right shoulder just under 「〜のまち」 (left when the Dipper or the
@@ -81,9 +82,8 @@ A_DOK = "ok=(x,y)=>x>24&&x<W-24&&y>24&&y<cy-20&&!inb(x,y,16)&&Math.hypot(x-104,y
 A_DFB = "if(!P)P=[W-150,36,240];"
 A_DVAR = "dip=n&&cv.has('dipper');"
 FW = "fw=fx.has('fireworks')?[[150,L.whoY+150,150],[W-150,L.whoY+190,140],[W-100,92,90]]:[]"
-# the moon: its condition where it is drawn, the Dipper's distance from it, and the one condition that replaces them
+# the moon: its condition where it is drawn, and the one condition that replaces it
 A_MOON = "  if(n&&!cv.has('nomoon')&&(!fx.has('stars')||cv.has('crescent')||T.hits.some(q=>/^月の夜/.test(q.e[3])))){/* the moon, cut"
-A_DMOON = "Math.hypot(x-104,y-306)>80"
 MOON = ("dip=n&&cv.has('dipper'),/* [sharesky] the moon is drawn as before when the name brings it (三, 月の夜); otherwise only when the sky holds nothing else of its own (no 満天の星 as before, and now no comet, no Dipper) */"
         "moon=n&&!cv.has('nomoon')&&(cv.has('crescent')||T.hits.some(q=>/^月の夜/.test(q.e[3]))||!fx.has('stars')&&!cv.has('comet')&&!dip),"
         "/* [sharesky] the fireworks' circles; what has been placed in the sky, as boxes (the Dipper, the comet); the shooting star's box */" + FW + ",sq=[],ss=[]")
@@ -140,7 +140,7 @@ def patch(t, variant, comet, dipper, head='1'):
         t = rep(t, A_DFB, A_DFB + "dq.push(P[0],P[1],P[0]+.45*P[2],P[1]+.36*P[2]);")
     t = rep(rep(t, A_DFB, A_DFB + "sq.push([P[0],P[1],P[0]+.45*P[2],P[1]+.36*P[2]]);"), A_STAR, "  }\n")
     comet += STAR
-    t = rep(rep(rep(t, "dip=n&&cv.has('dipper')", MOON), A_MOON, "  if(moon){/* the moon, cut"), A_DMOON, "!(moon&&Math.hypot(x-104,y-306)<=80)")
+    t = rep(rep(t, "dip=n&&cv.has('dipper')", MOON), A_MOON, "  if(moon){/* the moon, cut")
     if not p:
         return rep(t, A_DRAW, comet + A_DRAW)
     # a 雲 town: more clouds (variant 2: its two clouds larger too); other towns: the list as before
