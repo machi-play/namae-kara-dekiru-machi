@@ -10,7 +10,7 @@ birds' ink) reads a look's "tt"; here only the morning's look (S6TH.朝) gets it
 Now: navy words on the morning's pale sky with a round white glow behind the name; nothing sets the title off, the marks are pale
 yellow on near white (about 1.3:1), 「〜のまち」 is 50 px with rules 3 px thin.
 
-  --variant 1   as the day: a deeper sky behind the label, the name and 「〜のまち」, in a softer dawn blue (56,106,196 at 96 %, .86 of
+  --variant 1   as the day: a deeper sky behind the label, the name and 「〜のまち」, in a dawn blue a touch more violet than the day's (56,106,196 at 96 %, .86 of
                 that at y 430, gone at y 760: below it the morning's pale blue and its peach foot stay); the name, 「〜のまち」, its rules
                 and the birds WHITE, the words with the day's soft navy shadow; the marks the day's yellow #ffd138, 14 px.
   --variant 2   the morning stays pale: the sky a shade deeper blue (#8ec6f0 / #d6e8f6, the peach foot as it is) and a warm white
