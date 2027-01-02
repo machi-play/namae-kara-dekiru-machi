@@ -34,7 +34,7 @@ const opts={near:A.near==null?.02:+A.near,tol:A.tol?+A.tol:undefined};
   const open=async()=>{if(b)try{await b.close()}catch(e){}b=await chromium.launch();p=await b.newPage({viewport:{width:500,height:400}});p.on('pageerror',e=>console.log('PAGEERR',e.message.slice(0,200)));
     if(fs.existsSync(T3))await p.route('https://cdn.jsdelivr.net/npm/three@0.160.0/**',r=>r.fulfill({path:T3+r.request().url().split('three@0.160.0/')[1],contentType:'application/javascript'}));
     await p.route('https://fonts.googleapis.com/**',r=>r.fulfill({body:'',contentType:'text/css'}));await p.goto('file://'+tmp);
-    await p.waitForFunction(()=>window.__detMk&&window.R3&&window.R3.det,null,{timeout:240000});await p.addScriptTag({path:path.join(__dirname,'detect_page.js')})};
+    await p.waitForFunction("typeof __detMk==='function'&&typeof R3!=='undefined'&&!!R3.det",null,{timeout:400000});await p.addScriptTag({path:path.join(__dirname,'detect_page.js')})};
   try{await open();let k=0;for(const it of towns){const t0=Date.now();let r;
     for(let tryN=0;tryN<2;tryN++){try{r=await p.evaluate(([it,opts])=>{const info=window.__detMk(it);const r=window.__detect(opts);r.info=info;return r},[it,opts]);break}catch(e){r={err:String(e.message||e).slice(0,300)};console.log('ERR',it.id,r.err);try{await open()}catch(e2){}}}
     /* near misses by where the two parts are made */

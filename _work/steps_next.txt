@@ -159,3 +159,10 @@ nightlight nightlight/fix_nightlight.py --variant 2
 sharesnow sharetitle/fix_sharesnow.py --variant 2
 sharecorner sharecorner/fix_sharecorner.py
 mtroad mtroad/fix_mtroad.py
+zoosign zoosign/fix_zoosign.py
+zootopiary zoosign/fix_zootopiary.py
+mapboard zoosign/fix_mapboard.py --variant 2
+zoogate zoosign/fix_zoogate.py
+zoopool zoosign/fix_zoopool.py
+zoobench zoosign/fix_zoobench.py
+zooladder zoosign/fix_zooladder.py

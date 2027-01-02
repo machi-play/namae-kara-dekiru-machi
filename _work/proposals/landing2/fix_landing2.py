@@ -15,8 +15,9 @@ After (a 玄関 porch):
         snow and season) level with the garden, from 3 mm inside the landing's end to the plot's edge, its end in the plane of the plot's
         side bank, its face toward the street 3 mm behind the landing's; the notch's back wall ends 5 mm inside the plot's edge there, so
         its end stays inside the earth;
-      beside a plot whose own notch carries on (a flight along the same street): a stone block set back into the porch's plane (3 mm behind
-        the landing's face), one coping over it;
+      beside a plot whose own notch carries on (a flight along the same street, the same floor): nothing (either fill). The notch stays open
+        from the landing's end to the plot's edge (its paved floor, as at the flight's foot), and the notch's wall and coping run straight
+        on to the next plot's, one plane, one coping line. (A stone block stood there, its face 12 cm in front of the next plot's wall.);
       elsewhere (a stone return, or level ground beyond): a stone block in the retaining wall's line, standing down in the paving as the
         walls do, one coping over its whole top; at a stone return level with the plot the coping runs on over the notch wall's line to
         the return's own coping.
@@ -27,8 +28,8 @@ Also (both alternatives carry the same three edits; the body's, at either end of
     The wall and its coping keep the one face every wall has from end to end (copeOut gives .545 again), so two plots' notch walls and copings
     meet in one plane. (Before: the whole wall and coping of that plot stepped out, a 1.35 cm jog at the plot's edge, a 2.5 mm sliver of it
     showing beside a fill block's end, and the block's coping's end in the plane of that wall's end: flicker.);
-  - a fill block beside a notch that carries on: its coping butts the next plot's coping (whose end lies 2.5 mm this side of the edge at one
-    end of a plot, 2.5 mm beyond it at the other: it stopped 5 mm short at that other end, a slit over the wall's top), the block 4 mm inside;
+  - a fill block beside a notch of the next plot's at another floor, level tops: its coping stops at the copings' joint (it ran 6 mm on, into
+    the next plot's coping);
   - the coping's corner at a notch's end beside a plot at this height: the piece beside the next block's coping ended 2.1 cm beyond the
     set-back wall's coping's end (a jog on the next lawn); both now end in one plane, 6 mm into the next block.
 --fill lawn (default stone: the above): no wide stone top beyond the porch. "Elsewhere" becomes the plot's own ground as well: the earth body and
@@ -36,8 +37,8 @@ Also (both alternatives carry the same three edits; the body's, at either end of
   side), out to 2.5 mm inside an ordinary retaining wall on the street's line (4 mm back along the landing's face, .5 mm into it) under its
   ordinary coping (6 mm back), which butt the next plot's wall and coping where it has one (else run on 3 and 6 mm, as any wall's end); the
   stone return across the strip's end and the coping's corner over it are left out there, and the notch's back wall ends 5 mm inside the
-  plot's edge, under the turf. Stone stays where the next plot has a stair notch of its own on this side: carried on (the set-back block
-  between two flights) or at another floor (the block in the wall's line): raw earth would stand open over the neighbour's steps there.
+  plot's edge, under the turf. Stone stays where the next plot has a stair notch of its own on this side at another floor (the block in the wall's line): raw earth
+  would stand open over the neighbour's steps there. (Where that notch carries on at this floor nothing is built, as above.)
 An alternative to sidestep2/fix_sidestep2.py for the same end of the landing: whichever goes second stops at an anchor.
 usage: fix_landing2.py --src IN [--fill stone|lawn] (--check | -o OUT)   (never writes under /home/user/name-town)"""
 import argparse, os, sys
@@ -61,21 +62,22 @@ EDITS = [
      "/* [landing2] a deep house's plinth (its face within 4 mm of the coping's, or beyond it: up to 2 cm) hung over the notch beside the flight's foot. It stands on a pier: the wall's face and the coping stepped out"
      " (pc: the pier's coping's face, 4 mm beyond the plinth and at least 5 mm beyond the coping's; its wall 5 mm behind) from 3 cm past one corner of the plinth to 3 cm past the other (pr, along the wall;"
      " under a porch's landing to 3 mm short of where the coping stops, inside the landing). The wall itself keeps its face from end to end, in one plane with the next plot's */"
+     "/* oN: beyond this house's porch the next plot's notch carries on at this floor: the notch stays open there */oN=!!eS&&eS.pf&&on(eS.sg,NB)&&!endFace(C[c.i+(a?0:eS.sg)]?.[c.j+(a?eS.sg:0)],a,b,tn+pvAt(n,a,b)),"
      "pq=copeOut(c,a,b,NB,1),pc=Math.max(pq,.55),pr=pq>.545?(()=>{const o=c.o,hw=Math.abs(b?o.a:o.b)+.055,dr=doorOf(c),us=lsAt(c,dr[0],dr[1])?-(dr[0]*(b?1:0)+dr[1]*(a?1:0))*.11:0,r=[Math.max(-.49,us-hw),Math.min(.49,us+hw)];"
      "if(eS&&eS.pf){if(eS.sg>0)r[1]=Math.min(r[1],eS.uF-.016);else r[0]=Math.max(r[0],eS.uF+.016)}return r[1]-r[0]>.03?r:null})():null,"),
     ("(cut?[[-.5-f0,cut[0]],[cut[1],.5+f1]]:[[-.5-f0,.5+f1]])",
-     "(cut?[[-.5-f0,cut[0]],[cut[1],.5+f1]]:eS&&eS.pf?/* [landing2] beyond a house porch the notch is filled out again: the coping stops 3 mm inside the plinth's corner (1.3 cm short of the landing's end), so no grey strip lies on the lawn behind the landing's end */"
+     "(cut?[[-.5-f0,cut[0]],[cut[1],.5+f1]]:eS&&eS.pf&&!oN?/* [landing2] beyond a house porch the notch is filled out again (not beside a notch that carries on: the coping runs on to the next plot's): the coping stops 3 mm inside the plinth's corner (1.3 cm short of the landing's end), so no grey strip lies on the lawn behind the landing's end */"
      "(eS.sg>0?[[-.5-f0,eS.uF-.013]]:[[eS.uF+.013,.5+f1]]):[[-.5-f0,.5+f1]])"),
     # the fill beyond the porch
     ("if(SR.zp)SR.ul=[Math.min(uTop,ue),Math.max(uTop,ue)]",
      "/* [landing2] beyond the porch the notch is filled out again (pf), from the landing's end to the strip's end. ef: a stone return there (the next plot at full height); on: the next plot's notch"
      " carries on. Bx: a box by its ends along the wall (u), across it (v) and in height; cp: a coping over a stone fill's whole top */"
-     "if(pf){const m=C[c.i+tx*sg]?.[c.j+tz*sg],ef=endFace(m,a,b,tn),on=!ef&&wallAt(m,a,b)&&nbOf(m,a,b)===NB,fe=sg*(ef?.47:on?.496-.0025*sg:.503),ce=sg*(ef?(wallAt(m,a,b)?.465:.4675):on?.5-.0025*sg:.506),/* on: the coping butts the next plot's, whose end is 2.5 mm this side of the edge at one end of a plot and 2.5 mm beyond it at the other (as every wall's coping); the block ends 4 mm inside the coping's end */w0=.5-NB,wf=.493,kc=b?.005:0,"
+     "if(pf){const m=C[c.i+tx*sg]?.[c.j+tz*sg],ef=endFace(m,a,b,tn),on=!ef&&wallAt(m,a,b)&&nbOf(m,a,b)===NB,fe=sg*(ef?.47:.503),ce=sg*(ef?(wallAt(m,a,b)?.465:.4675):.506),w0=.5-NB,wf=.493,kc=b?.005:0,"
      "Bx=(u0,u1,v0,v1,y0,y1,col,o)=>box(tx?Math.abs(u1-u0):v1-v0,y1-y0,tz?Math.abs(u1-u0):v1-v0,x0+a*(v0+v1)/2+tx*(u0+u1)/2,y0,z0+b*(v0+v1)/2+tz*(u0+u1)/2,col,o),cp=(u0,u1,v0,v1)=>Bx(u0,u1,v0,v1,ty-.03-kc,ty+.01+kc,'#9d958a');"
-     "if(on){/* set back into the porch's plane, so it lines up with the next flight and landing */Bx(uF,fe,w0,wf-.003,tn-.035,ty,'#bdb5a8');cp(uF-.002*sg,ce,w0-.032,wf+.002)}"
-     "else if(!ef&&!!m&&topY(m)<ty-.05){/* beside a lower plot: the plot's own ground carried on (土手のまま), its end in the plane of the plot's side bank */"
+     "/* beside a notch that carries on nothing is built: the notch stays open, its wall and coping run straight on from the landing's end to the next plot's, in one plane */"
+     "if(!on){if(!ef&&!!m&&topY(m)<ty-.05){/* beside a lower plot: the plot's own ground carried on (土手のまま), its end in the plane of the plot's side bank */"
      "const yb=Math.max(tn,ty-.08);if(yb>tn)Bx(uF-.003*sg,sg*.5,w0,wf-.003,tn,yb,c.e>=3&&T.ter==='山あい'?mtnSide(c):'#8d603f');Bx(uF-.003*sg,sg*.5,w0,wf-.003,yb,ty,capTone(c,capC(c)),GO(c))}"
-     "else{/* a stone block in the retaining wall's line, standing down in the paving as the walls do */Bx(uF,fe,w0,.54,tn-.035,ty,'#bdb5a8');cp(uF-.002*sg,ce,w0-.032,.545);if(ef&&topY(m)>=ty-.001)cp(ce,wallAt(m,a,b)&&nbOf(m,a,b)===NB?sg*.5-.0025/* a notch of the next plot's at another floor: its coping butts this one there */:sg*.506,w0-.032,copeOut(c,a,b,NB)-NB/* out to the notch wall's coping's face, where the return's own coping begins */)}}"
+     "else{/* a stone block in the retaining wall's line, standing down in the paving as the walls do */Bx(uF,fe,w0,.54,tn-.035,ty,'#bdb5a8');cp(uF-.002*sg,ce,w0-.032,.545);if(ef&&topY(m)>=ty-.001)cp(ce,wallAt(m,a,b)&&nbOf(m,a,b)===NB?sg*.5-.0025/* a notch of the next plot's at another floor: its coping butts this one there */:sg*.506,w0-.032,copeOut(c,a,b,NB)-NB/* out to the notch wall's coping's face, where the return's own coping begins */)}}}"
      "if(SR.zp)SR.ul=[Math.min(uTop,ue),Math.max(uTop,ue)]"),
     # the notch's wall and coping carry the whole of the house's plinth
     ("copeOut=(c,a,b,NB)=>{let co=.545;", "copeOut=(c,a,b,NB,P)=>{let co=.545;"),
