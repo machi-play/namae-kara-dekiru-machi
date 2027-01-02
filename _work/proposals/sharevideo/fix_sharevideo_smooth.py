@@ -52,8 +52,13 @@ Variant 1's close-ups (L.near): from the front, with the thing in sight, never f
     at the close-up's start and at its end; the share seen is the smaller of the two. Of the bearings (13 degrees apart) the one with the largest share less a little for each
     step away from the front; where under three quarters are seen, the eye is tried higher too (.72, .5 from straight above, instead of .95). Under 60% at best: that close-up is left out and the next thing is taken.
   * only a thing that is there (svHas): the app's pin for a character whose thing the town does not show in one place is another thing (a plot in the middle, the top of the land, the open sea). No close-up for:
-    大きな町, 小さな村, 鯨の泳ぐ海, 帆船のうかぶ海, a season or a lie of the land that lost to another character's, and 花畑, 田んぼ, 果樹園, 竹林, 森, 池, 湖, 海辺, 川 where the town has none.
+    大きな町, 小さな村, a season or a lie of the land that lost to another character's, and 花畑, 田んぼ, 果樹園, 竹林, 森, 池, 湖, 海辺, 川 where the town has none.
     Sky, weather, time of day, birds: none, as before. Which thing a pin stands on (桜の春, 滝, 旗) is the app's own (pinright/fix_pinright.py).
+  * a sailing ship (L.boat): a real boat on the sea, one under sail before one at anchor (sails furled), from its side, the eye going along with it. It is left out only where no boat is in sight.
+  * the whale (L.whale): it is under water most of its way, and its way is a function of the time alone. During its close-up only, its own motion (the whale, its spray and its foam) is given a time of its
+    way when it is out of the water: 1.5 to .7 s before it crashes back from a breach (in the air all the .8 s, at real speed); a town where no breach is in sight: as it blows at a roll. Everything else, and the
+    swell it rides, stays at the clip's own moment; the next frame has the whale at its own time again, in the clip and on the stage. The whale's motion takes a second, optional time for that; its way, its draws and
+    how it looks in the app are the same.
   * a mountain town (world.userData.peak: the summit's place; it always stands over the corner -x -z): the eye stays within 45 degrees of the bearing straight across the island from the
     summit, the little turn included: its bearing is between +x and +z, so it is never outside the two cut faces' planes. The whole town's views are within 17 degrees already.
 
@@ -131,9 +136,9 @@ DUR_B = "{dur: how long the coming-down takes (a bridge's own drop after it is l
 NAME_A = "lt='名前からできたまち',nt="
 NAME_B = "lt='名前からできるまち',nt="
 # ---------------------------------------------------------------- variant 1: the close-ups' eye
-NEAR = r"""    /* a close-up of the point p (k: from that many times its usual distance; under 1: p stands on one small thing, a tree or a flag, whatever plot it is on): from the front of what stands there and with it in sight. u of the way through, the eye comes a little nearer and
+NEAR = r"""    /* a close-up of the point p (k: from that many times its usual distance; under 1: p stands on one small thing, a tree or a flag, whatever plot it is on; h: the heading of a boat or the whale at p: seen from the side): from the front of what stands there and with it in sight. u of the way through, the eye comes a little nearer and
        turns a little. Gives u => [the eye, the point it looks at], or null where the thing can not be seen well from anywhere allowed */
-    L.near=(p,k)=>{const i=Math.floor(p.x+N/2),j=Math.floor(p.z+N/2),q=town.lay.C[i]?.[j],r=k>=1&&q?.o?.k==='lm'?q.o.ref:null,mid=k>=1&&Math.hypot(p.x-i+N/2-.5,p.z-j+N/2-.5)<.01,
+    L.near=(p,k,h)=>{const i=Math.floor(p.x+N/2),j=Math.floor(p.z+N/2),q=town.lay.C[i]?.[j],r=k>=1&&q?.o?.k==='lm'?q.o.ref:null,mid=k>=1&&Math.hypot(p.x-i+N/2-.5,p.z-j+N/2-.5)<.01,
         /* the thing's ground: a landmark's plot, the whole cell where p is its middle, else (a small thing, a bed by a house) a little round p */
         [x0,z0,x1,z1]=r?[r.gi-1-N/2,r.gj-1-N/2,r.gi-1-N/2+lmSz(r)[0],r.gj-1-N/2+lmSz(r)[1]]:mid?[i-N/2,j-N/2,i-N/2+1,j-N/2+1]:[p.x-.25,p.z-.25,p.x+.25,p.z+.25],y0=(q?q.e*.3:0)+.06;
       /* its front: a landmark's own +z, a house's door side; null: it has none */
@@ -142,6 +147,7 @@ NEAR = r"""    /* a close-up of the point p (k: from that many times its usual d
       /* its points: the middles of its own triangles, one a .4 cube, at most 24; a flat thing (fewer than 4): a grid of 3×3 round p */
       const {F,O,G}=tris(),own=new Set(),B=new Map();for(let a=Math.floor(x0*2);a<x1*2;a++)for(let b=Math.floor(z0*2);b<z1*2;b++)for(const id of G.get(a+','+b)||[]){const f=id*9,m=[0,1,2].map(n=>(F[f+n]+F[f+n+3]+F[f+n+6])/3);
         if(m[0]>x0&&m[0]<x1&&m[2]>z0&&m[2]<z1&&m[1]>y0&&sVis(O[id])){own.add(id);const key=m.map(v=>Math.floor(v/.4)).join();if(!B.has(key))B.set(key,m)}}
+      /* what sails or swims is not where tris() has it: it hides nothing, and the grid stands for it */if(h!==undefined){B.clear();own.clear();const mv=new Map(),is=o=>{if(!mv.has(o))mv.set(o,o===world.userData.wh?.mesh||!!o.userData.boat||!!o.parent&&is(o.parent));return mv.get(o)};O.forEach((o,id)=>{if(is(o))own.add(id)})}
       let P=[...B.values()];if(P.length<4)P=[-1,0,1].flatMap(a=>[-1,0,1].map(b=>[p.x+a*(x1-x0)*.35,p.y,p.z+b*(z1-z0)*.35]));if(P.length>24){const s=P.length/24;P=Array.from({length:24},(_,n)=>P[Math.floor(n*s)])}
       /* nothing of the town between the point a and the eye e: along the line a quarter unit at a time, the triangles of each half-unit square (Möller and Trumbore) */
       const sees=(a,e)=>{const d=[e.x-a[0],e.y-a[1],e.z-a[2]],n=Math.ceil(Math.hypot(d[0],d[2])*4);let last='';for(let s=0;s<=n;s++){const t=s/n,key=Math.floor((a[0]+d[0]*t)*2)+','+Math.floor((a[2]+d[2]*t)*2);if(key===last)continue;last=key;
@@ -151,28 +157,52 @@ NEAR = r"""    /* a close-up of the point p (k: from that many times its usual d
             const wx=a[0]-F[f],wy=a[1]-F[f+1],wz=a[2]-F[f+2],g=(wx*hx+wy*hy+wz*hz)/D;if(g<0||g>1)continue;const cx=wy*uz-wz*uy,cy=wz*ux-wx*uz,cz=wx*uy-wy*ux,h=(d[0]*cx+d[1]*cy+d[2]*cz)/D;if(h<0||g+h>1)continue;
             const l=(vx*cx+vy*cy+vz*cz)/D;if(l>.01&&l<1&&sVis(O[id]))return false}}return true};
       const c=new V(p.x,Math.max(0,p.y*.6),p.z),d=(Math.max(2.6,N*.26)+p.y*1.2)*k,eye=(u,th,ph)=>new V().setFromSphericalCoords(d*(1.08-.14*u),ph,th+(u-.5)*.25).add(c),
-        share=(u,th,ph)=>{const e=eye(u,th,ph);return P.filter(a=>sees(a,e)).length/P.length},side=Math.atan2(p.x,p.z),th0=fr??(Math.hypot(p.x,p.z)<=1||pk&&Math.cos(side-az0)<Math.cos(.66)?az0:side);
+        share=(u,th,ph)=>{const e=eye(u,th,ph);return P.filter(a=>sees(a,e)).length/P.length},side=Math.atan2(p.x,p.z),th0=h!==undefined?[h,h+Math.PI].reduce((a,b)=>Math.cos(b-(pk?az0:side))>Math.cos(a-(pk?az0:side))?b:a):fr??(Math.hypot(p.x,p.z)<=1||pk&&Math.cos(side-az0)<Math.cos(.66)?az0:side);
       /* the bearings from the front outward (no front: from p's side of the town, where the mountain allows it, all round), a mountain town's within the town's side of it; higher only where too little is seen */
       let best=null;for(const ph of [.95,.72,.5]){for(let n=0;n<(fr===null?28:9);n++){const a=Math.ceil(n/2)*.23,th=th0+(n&1?a:-a),s0=-.08*a-(.95-ph)*.2;if(best&&1+s0<=best.s)break;if(pk&&Math.cos(th-az0)<Math.cos(.66))continue;
           const v=Math.min(share(0,th,ph),share(1,th,ph));if(!best||v+s0>best.s)best={s:v+s0,v,th,ph}}if(best&&best.v>=.75)break}
       return best&&best.v>=.6?u=>[eye(u,best.th,best.ph),c]:null};
+    /* a boat on the sea, one under sail before one at anchor: { p, cam } or null (none, or none in sight). The close-up goes along with it; where it is by then is known only when its first frame is drawn, so the eye's bearing is found again there */
+    L.boat=()=>{const at=o=>new V(o.position.x,/* over the sea's level */.7,o.position.z),near=o=>L.near(at(o),.58,o.rotation.y),b=[];world.updateMatrixWorld(true);
+      world.traverse(o=>{if(o.userData.boat&&sVis(o)&&town.lay.C[Math.floor(o.position.x+N/2)]?.[Math.floor(o.position.z+N/2)]?.t==='sea')b.push(o)});
+      for(const o of b.sort((a,b)=>!!b.userData.sail-!!a.userData.sail)){const c0=near(o);if(!c0)continue;let q={cam:c0,p:at(o)},u0=2;
+        return {p:at(o),cam:u=>{if(u<u0)q={cam:near(o)||q.cam,p:at(o)};u0=u;const d=at(o).sub(q.p);return q.cam(u).map(v=>v.clone().add(d))}}}
+      return null};
+    /* the whale: { p, cam } or null. Its way is a function of the time, so for its close-up alone it is shown at a time when it is out of the water (fd: the close-up's length in s): in the air at a breach, else
+       blowing at a roll, of the first pass where it is in sight; cam gives a third thing, what L.at does after the town's own motions: the whale at that time, on the swell of now. Its next frame is its own time again */
+    L.whale=fd=>{const w=world.userData.wh;if(!w)return null;const n=w.n*3,S=[];
+      for(const g of ['s2','b'])for(let P=0;P<n;P++){const e=w.kind(P).ev.find(e=>e[0]===g);if(e)S.push([P,g==='s2'?e[1]-1.5:e[1]-.1])}
+      for(const [P,t0] of S){const at=t=>{const [x,z,h]=w.at(P,t);return [new V(x,.75,z),h]},[p,h]=at(t0+fd/2),cam=L.near(p,.62,h);
+        if(cam)return {p,cam:u=>{const t=t0+(reduce.matches?.5:u)*fd,d=at(t)[0].sub(p);return [...cam(u).map(v=>v.clone().add(d)),now=>w.f((P*w.Tp+t)*1000,reduce.matches?0:now)]}}}
+      return null};
 """
+# the whale's own motion, kept where the lens finds it, can be asked for another time than the sea's (ts); called with the time alone it is as it was
+WH = (("anim.push(t=>{const tt=t*.001,P=Math.floor(tt/Tp),", "anim.push(world.userData.whf=(t,ts=t)=>{const tt=t*.001,P=Math.floor(tt/Tp),"), ("WHU.wm.uT.value=tt;", "WHU.wm.uT.value=ts*.001;"),
+      ("W.set(put(P,τ),kind(P).po(τ),tt);", "W.set(put(P,τ),kind(P).po(τ),ts*.001);"),
+      ("pg.attributes.position.needsUpdate=pg.attributes.aS.needsUpdate=pg.attributes.aA.needsUpdate=true})}}",
+       "pg.attributes.position.needsUpdate=pg.attributes.aS.needsUpdate=pg.attributes.aA.needsUpdate=true});/* [sharevideo] for its close-up: its motion, its passes and where it is t s into one */world.userData.wh={f:world.userData.whf,mesh:W.mesh,Tp,n:NL,kind,at:(P,t)=>LEGS[P%NL].at(t/Tp)}}}"),
+      ("{userData:{boat:1}}", "{userData:{boat:1,sail:set}}"),
+      ("L.at=(c,e,p,now,oy=0)=>{", "L.at=(c,e,p,now,oy=0,g)=>{"), ("if(!reduce.matches)anim.forEach(f=>f(now));fade.forEach(f=>f());\n      view(", "if(!reduce.matches)anim.forEach(f=>f(now));if(g)g(now);fade.forEach(f=>f());\n      view("),
+      ("L.done=()=>{if(st===1){st=3;return}if(st===2){M.land();st=0}", "L.done=()=>{if(st===1){st=3;return}if(st===2){M.land();st=0}/* reduced motion: the town stands at 0, the whale too */if(reduce.matches&&world.userData.wh)world.userData.wh.f(0);"),
+      ("L.at(c,...F[i].cam((s-h0-i*fd)/fd),now);", "{const [e,p,g]=F[i].cam((s-h0-i*fd)/fd);L.at(c,e,p,now,0,g)}"))
+ADD_0 = "add=(pill,p,k=1)=>{if(p&&"
+ADD_1 = "add=(pill,p,k=1,cm)=>{if(p&&"
 ADD_A = "out.push({pill,p:p.clone(),cam:L.near(p,k)})};"
-ADD_B = "{const cam=L.near(p,k);if(cam)out.push({pill,p:p.clone(),cam})}};"
+ADD_B = "{const cam=cm||L.near(p,k);if(cam)out.push({pill,p:p.clone(),cam})}};"
 # no close-up for a tag whose thing the town does not show in one place
 HAS = r"""/* [sharevideo] whether the thing a character's tag names stands in the town (h: the character): the app's pin for one that does not is a plot in the middle, the top of the land or the open sea.
-   Never for the whole town's size, the whale (it may be under water) and a sailing ship (it moves) */
+   Never for the whole town's size; the whale and a sailing ship have their own (L.whale, L.boat) */
 const svHas=(T,h)=>{const e=h.e[4],f=e.fx||[],any=q=>T.lay.all.some(q),kind=k=>c=>c.o&&c.o.k===k;
-  if(f.includes('big')||f.includes('small')||f.includes('boats')||h.src==='鯨')return false;if(h.src==='湖')return any(c=>c.pond);if(e.lm)return true;if(e.season)return e.season===T.season&&any(kind('t'));
+  if(f.includes('big')||f.includes('small'))return false;if(f.includes('boats')||h.src==='鯨')return true;if(h.src==='湖')return any(c=>c.pond);if(e.lm)return true;if(e.season)return e.season===T.season&&any(kind('t'));
   const q=[['flowers',c=>c.gdB||c.gdn||c.fld||c.flw||T.flk==='lotus'&&c.pond],['fields',c=>c.t==='field'],['orchard',kind('orc')],['bamboo',kind('bam')],['forest',kind('t')],['lake',c=>c.pond],['traffic',c=>c.t==='road']].find(([k])=>f.includes(k));
   return q?any(q[1]):e.pal!==undefined?any(kind('b')):e.ter==='海辺'?any(c=>c.t==='sea'):e.ter==='川沿い'?any(c=>c.t==='river'):!e.ter||e.ter===T.ter};
 """
 ITS_A = "its=R3.co.list(T,T.s6.hits,T.s6.lab).filter(it=>it.pt&&!it.mv),out=[]"
-ITS_B = "its=R3.co.list(T,T.s6.hits,T.s6.lab).map((it,i)=>({...it,e:T.s6.hits[i].e[4],ok:it.pt&&!it.mv&&svHas(T,T.s6.hits[i])})).filter(it=>it.ok),out=[]"
+ITS_B = "its=R3.co.list(T,T.s6.hits,T.s6.lab).map((it,i)=>({...it,e:T.s6.hits[i].e[4],ok:it.pt&&(!it.mv||(T.s6.hits[i].e[4].fx||[]).includes('boats'))&&svHas(T,T.s6.hits[i])})).filter(it=>it.ok),out=[]"
 KS_A = "S6SHORT[q.lab]||q.lab,700,46]],30],it.pt())});"
-KS_B = "S6SHORT[q.lab]||q.lab,700,46]],30],it.pt(),/* a tree or a flag is small: from near; the lie of the land from further off */it.e.season||(it.e.fx||[]).includes('banners')?.4:it.e.ter&&!it.e.lm?2:1)});"
-# the rim round a close-up's tag: a colour (JS). S6.cream: the card's cream of the town's time of day, as in the picture
-TAG_RIM = "S6.cream"
+KS_B = "S6SHORT[q.lab]||q.lab,700,46]],30],...(m=>m!==undefined?[m&&m.p,1,m&&m.cam]:[it.pt(),/* a tree or a flag is small: from near; the lie of the land from further off */it.e.season||(it.e.fx||[]).includes('banners')?.4:it.e.ter&&!it.e.lm?2:1])(it.src==='鯨'?L.whale(SV.fd):(it.e.fx||[]).includes('boats')?L.boat():undefined))});"
+# the rim round a close-up's tag: a colour (JS), cream day and night (S6.cream is navy at night)
+TAG_RIM = "'#fffaf0'"
 RIM_A = "c.shadowBlur=26;c.shadowOffsetY=8;c.fillStyle=S6.cream;"
 RIM_B = "c.shadowBlur=26;c.shadowOffsetY=8;c.fillStyle=/* the tag's rim */" + TAG_RIM + ";"
 AT_A = "at most 4, no two at\n   one place."
@@ -265,7 +295,7 @@ def patch(t, v, opening):
     if v == '1':
         t = rep(t, NAME_A, NAME_B)
         t = rep(t, ns['NEAR'], NEAR)
-        for old, nw in ((ADD_A, ADD_B), (ITS_A, ITS_B), (KS_A, KS_B), (RIM_A, RIM_B), (FEAT_A, HAS + FEAT_A)):
+        for old, nw in ((ADD_0, ADD_1), (ADD_A, ADD_B), (ITS_A, ITS_B), (KS_A, KS_B), (RIM_A, RIM_B), (FEAT_A, HAS + FEAT_A)) + WH:
             t = rep(t, old, nw)
         t = rep(t, AT_A, AT_B)
     for a in (REC_S, REC_E):

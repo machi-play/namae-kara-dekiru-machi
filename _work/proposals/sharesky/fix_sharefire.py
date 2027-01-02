@@ -115,7 +115,7 @@ PLACE8 = r"""      rim=[[0,0],...[1.2,.8,.4].flatMap(q=>[...Array(16)].map((_,k)
 PLACE9 = PLACE8[:PLACE8.index("    /* each row")] + r"""    /* each row [the shells' places across the picture, down it, their rays' length], never below the town's shoulders: the big pair at one height, mirrored, in one size, shifted by the least that fits, else smaller; if a side is taken,
        one big shell alone (the right side first). The small one only beside a pair */
     for(const [xs,ty,R0,m] of [[[.15,.85],L.whoY+156,120,.6],[[.85],L.whoY+156,120,.5],[[.15],L.whoY+156,120,.5],[[.34],L.whoY+96,56,.5]]){if(S.length&&(xs[1]||xs[0]!==.34)||xs[0]===.34&&S.length<2)continue;
-      for(let k=1;k>=m;k-=.08){const R=R0*k;let B=null;for(let j=-18;j<=5;j++)for(let i=-6;i<=6;i++){const q=xs.map(x=>[x<.5?W*x+i*16:W*x-i*16,ty+j*16,R]),d=Math.hypot(i,j);
+      for(let k=1;k>=m;k-=.08){const R=R0*k;let B=null;for(let j=-18;j<=5;j++)for(let i=-6;i<=9;i++){const q=xs.map(x=>[x<.5?W*x+(3-i)*16:W*x+(i-3)*16,ty+j*16,R]),d=Math.hypot(i-3,j);
         if((!B||d<B[1])&&q.every(([x,y])=>fits(x,y,R)))B=[q,d]}if(B){S.push(...B[0]);break}}}
 """
 
@@ -144,6 +144,10 @@ def patch(t, variant):
     # the shooting star: where fix_sharesky.py put it, else its corner; what the sky holds: that script's list, else our own (the Dipper)
     head = HEAD.replace('@PLACE@', {'8': PLACE8, '9': PLACE9}.get(variant, PLACE)).replace('@SHAPE@', SHAPE[variant]).replace('@S1@', '170,150,' if variant == '7' else '').replace('@S2@', '160,140,' if variant == '7' else '').replace('@COL@', {'7': 'o=T.seed%5,'}.get(variant, '' if variant in '89' else COL)).replace('@SKQ@', 'sq' if sky else 'skyq').replace(
         '@SSTAR@', "&&!(ss.length&&x>ss[0]-16&&x<ss[2]+16&&y>ss[1]-16&&y<ss[3]+16)" if sky else "&&!(fx.has('stars')&&x>96&&x<250&&y<142)")
+    if variant == '9':
+        # the real width of 「〜のまち」 and its lines (the sky's own box for them is wider): the sky beside them is free for a shell
+        t = rep(rep(t, "s6Sky(c,W,H,T,th,I,ix,iy,iw,ih,cy);", "s6Sky(c,W,H,T,th,I,ix,iy,iw,ih,cy,S.who);"), "const s6Sky=(c,W,H,T,th,I,ix,iy,iw,ih,cy)=>", "const s6Sky=(c,W,H,T,th,I,ix,iy,iw,ih,cy,who)=>")
+        head = rep(rep(head, "!inb(x,y,12)", "!bx.some(b=>x>b[0]-12&&x<b[2]+12&&y>b[1]-12&&y<b[3]+12)"), "every shape's rays and rings stay within 1.1 R */\n    const ", "every shape's rays and rings stay within 1.1 R */\n    c.letterSpacing='6px';s6Fit(c,who+' のまち',900,th.tt&&th.tt.who?th.tt.who[0]:50,W-380);const ww=c.measureText(who+' のまち').width,wl=ww/2+26+Math.min(110,(W-ww)/2-60),/* the words as they stand, 「〜のまち」 with its lines at its real width */bx=[...box.slice(0,2),[W/2-wl,L.whoY-52,W/2+wl,L.whoY+18]];c.letterSpacing='0px';\n    const ")
     t = rep(rep(t, OLD, head), RGB, '')
     if sky:
         # the old shells' circles, which fix_sharesky.py keeps its sky things clear of: the new shells find their own free sky after them
