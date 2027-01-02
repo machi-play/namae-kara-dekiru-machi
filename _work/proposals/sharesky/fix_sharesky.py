@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 """「まちを送る」: the town's own sky in the picture that is sent, for the sky things the picture did not show yet.
 
-  python3 fix_sharesky.py --src IN --check [--variant 0|1|2] [--comet 1|2]    verify that every anchor occurs exactly once (prints ok)
-  python3 fix_sharesky.py --src IN -o OUT [--variant 0|1|2] [--comet 1|2]     write the patched app
+  python3 fix_sharesky.py --src IN --check [--variant 0|1|2] [--comet 1|2] [--dipper 0|1|2]    verify that every anchor occurs exactly once (prints ok)
+  python3 fix_sharesky.py --src IN -o OUT [--variant 0|1|2] [--comet 1|2] [--dipper 0|1|2]     write the patched app
 
   --variant 0   the comet alone (the base change: everything else in the picture stays as it is now)
   --variant 1   the comet, and the modest clouds for a 雲 town (default)
   --variant 2   the comet, the bolder clouds for a 雲 town, and a dusk town's setting sun
+  --dipper 0|1|2  where 北斗七星 (斗) stands: 0 as now (default: the largest figure that fits in open sky, which is beside the island);
+                1 a little higher: beside the name on the right when it fits there; 2 as high as it goes: beside the label in the top
+                right corner. With 1 and 2 a smaller figure is taken only when it stands at least 40 px higher than a larger one (2 may go
+                down to a figure of 200 for a long name); the shape and the Pole Star's place in it stay. It then also keeps clear of the
+                fireworks, and the comet keeps clear of the figure's own box instead of the whole right half
   --comet 1|2   the comet's size, whatever the variant: 1 small and whole inside the picture, 2 up to about twice as long and brighter
                 (default: 2 with --variant 2, else 1)
 
@@ -22,7 +27,7 @@ Variant 2 (bolder): the comet up to about twice as long and brighter (its fading
   and a dusk town's sun, a pale orange disc in its glow low on the left, behind the island.
 
 Everything is drawn before the words and the island, and the comet is only put where it is clear of the words, the marks beside the
-name, the island, the moon, the fireworks and (with 斗) the right half where the Dipper stands; if no such place exists it is left out.
+name, the island, the moon, the fireworks and (with 斗) the right half where the Dipper stands (with --dipper 1|2: the Dipper's own box); if no such place exists it is left out.
 Places follow from fixed formulas: no random number is drawn, the town itself is untouched. Towns without these sky things get the
 same picture as before. Inserted code is marked /* [sharesky] ... */. Every anchor must occur exactly once in IN.
 It refuses to write under /home/user/name-town.
@@ -46,9 +51,9 @@ A_DRAW = "  cls.forEach(([x,y,s])=>s6Cloud(c,x,y,s,th.cl));\n"
 COMET = r"""  if(n&&cv.has('comet')){/* [sharesky] ほうき星 (彗): a bright head, the thin straight bluish tail and the curved cream tail, both up and to the left as in the app; as long as fits in open sky
       (clear of the words, the marks beside the name, the island, the moon, the fireworks, and with 斗 the right half, the Dipper's), nearest the upper left (with 斗: the lower right); none if nothing fits */
     const u=[-.82,-.57],v=[-.57,.82],at=(x,y,l,s,w)=>[x+(u[0]*s+v[0]*w)*l,y+(u[1]*s+v[1]*w)*l],mid=s=>.3*s*s,
-      mk=[Math.max(128,W/2-nw/2+24),Math.min(W-128,W/2+nw/2-24)],fw=fx.has('fireworks')?[[150,L.whoY+150,150],[W-150,L.whoY+190,140],[W-100,92,90]]:[],
+      mk=[Math.max(128,W/2-nw/2+24),Math.min(W-128,W/2+nw/2-24)]@FW@,
       ok=(x,y)=>x>@X0@&&x<W-24&&y>24&&y<cy-20&&!inb(x,y,14)&&Math.hypot(x-(dip?104:W-104),y-306)>110&&!mk.some(m=>Math.abs(x-m)<90&&Math.abs(y-L.nameY+50)<80)&&!fw.some(([a,b,r])=>Math.hypot(x-a,y-b)<r)
-        &&!(dip&&x>W/2&&y<iy+ih*.45)&&![[0,0],[14,0],[-14,0],[0,14],[0,-14]].some(([a,b])=>isle(x+a,y+b)),tg=dip?[W*.75,470]:[W*.24,400],/* checked along the straight tail and the curved tail's outer edge */pts=[...Array(11)].flatMap((_,i)=>[[i/10,0],[i/10,mid(i/10)+@W@*i/10]]);
+        &&!(@DIPZ@)&&![[0,0],[14,0],[-14,0],[0,14],[0,-14]].some(([a,b])=>isle(x+a,y+b)),tg=dip?[W*.75,470]:[W*.24,400],/* checked along the straight tail and the curved tail's outer edge */pts=[...Array(11)].flatMap((_,i)=>[[i/10,0],[i/10,mid(i/10)+@W@*i/10]]);
     let P=null;for(const l of @LEN@){for(let y=60;y<iy+ih*.55;y+=10)for(let x=40;x<W-40;x+=10){if(!pts.every(([s,w])=>ok(...at(x,y,l,s,w))))continue;
         const d=Math.hypot(x+u[0]*l*.5-tg[0],y+u[1]*l*.5-tg[1]);if(!P||d<P[3])P=[x,y,l,d]}if(P)break}
     if(P){const [x,y,l]=P,e=at(x,y,l,1,0),fade=(col,a)=>{const g=c.createLinearGradient(x,y,e[0],e[1]);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);return g};
@@ -57,6 +62,14 @@ COMET = r"""  if(n&&cv.has('comet')){/* [sharesky] ほうき星 (彗): a bright 
       c.strokeStyle=fade('176,204,255',.75*@A@);c.lineWidth=l*.016;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(e[0],e[1]);c.stroke();
       dot(x,y,l*.15,'255,246,220',@A@);c.fillStyle='#fffdf6';c.beginPath();c.arc(x,y,l*.022,0,7);c.fill()}}
 """
+
+FW = "fw=fx.has('fireworks')?[[150,L.whoY+150,150],[W-150,L.whoY+190,140],[W-100,92,90]]:[]"
+# the Dipper's own search (replaced with --dipper 1|2), its clearance test, its fallback place, and the line before it
+A_DIP = "let P=null;for(const u of [430,380,330,280,240]){for(let y=L.labelY+L.labelH+24;y<iy+ih*.45&&!P;y+=10)for(let x=W-30-.45*u;x>=30&&!P;x-=10)if(R.every(([a,b])=>ok(x+a*u,y+b*u)))P=[x,y,u];if(P)break}"
+A_DOK = "ok=(x,y)=>x>24&&x<W-24&&y>24&&y<cy-20&&!inb(x,y,16)&&Math.hypot(x-104,y-306)>80"
+A_DFB = "if(!P)P=[W-150,36,240];"
+A_DVAR = "dip=n&&cv.has('dipper');"
+DIPPER = {'1': ("L.nameY-60", "[430,380,330,280,240]"), '2': ("24", "[430,380,330,280,240,200]")}
 
 SUN = r"""  if(T.time==='夕方'){/* [sharesky] 夕日: the setting sun, a pale orange disc in its glow, low on the left (the app's west), behind the island */const x=128,y=cy-112,g=c.createRadialGradient(x,y,0,x,y,230),d=c.createRadialGradient(x,y,0,x,y,46);
     [[0,.7],[.3,.34],[1,0]].forEach(([s,a])=>g.addColorStop(s,`rgba(255,206,140,${a})`));c.fillStyle=g;c.fillRect(x-230,y-230,460,460);d.addColorStop(0,'#fff3cf');d.addColorStop(.55,'#ffdc98');d.addColorStop(1,'#ffc06e');c.fillStyle=d;c.beginPath();c.arc(x,y,46,0,7);c.fill()}
@@ -70,9 +83,19 @@ def rep(t, old, new):
     return t.replace(old, new)
 
 
-def patch(t, variant, comet):
+def patch(t, variant, comet, dipper):
     p, k = V[variant], COMETS[comet or ('2' if variant == '2' else '1')]
     comet = COMET.replace('@LEN@', k['len']).replace('@A@', k['a']).replace('@W@', k['w']).replace('@X0@', k['x0'])
+    if dipper == '0':
+        comet = comet.replace('@FW@', ',' + FW).replace('@DIPZ@', 'dip&&x>W/2&&y<iy+ih*.45')
+    else:
+        y0, sizes = DIPPER[dipper]
+        comet = comet.replace('@FW@', '').replace('@DIPZ@', 'dip&&x>dq[0]-30&&x<dq[2]+30&&y>dq[1]-30&&y<dq[3]+30')
+        t = rep(t, A_DVAR, A_DVAR[:-1] + ",/* [sharesky] the fireworks' circles; the Dipper's box once it is placed */" + FW + ",dq=[];")
+        t = rep(t, A_DOK, A_DOK + "&&!fw.some(([a,b,r])=>Math.hypot(x-a,y-b)<r)")
+        t = rep(t, A_DIP, "let P=null;/* [sharesky] higher: searched from further up; a smaller figure only if it stands 40 px higher than a larger one */for(const u of %s){let F=null;"
+                "for(let y=%s;y<iy+ih*.45&&!F;y+=10)for(let x=W-30-.45*u;x>=30&&!F;x-=10)if(R.every(([a,b])=>ok(x+a*u,y+b*u)))F=[x,y,u];if(F&&(!P||F[1]<P[1]-40))P=F}" % (sizes, y0))
+        t = rep(t, A_DFB, A_DFB + "dq.push(P[0],P[1],P[0]+.45*P[2],P[1]+.36*P[2]);")
     if not p:
         return rep(t, A_DRAW, comet + A_DRAW)
     # a 雲 town: more clouds (variant 2: its two clouds larger too); other towns: the list as before
@@ -89,8 +112,9 @@ def main():
     ap.add_argument('--check', action='store_true')
     ap.add_argument('--variant', choices=sorted(V), default='1')
     ap.add_argument('--comet', choices=sorted(COMETS))
+    ap.add_argument('--dipper', choices=['0', '1', '2'], default='0')
     a = ap.parse_args()
-    t = patch(open(a.src, encoding='utf8').read(), a.variant, a.comet)
+    t = patch(open(a.src, encoding='utf8').read(), a.variant, a.comet, a.dipper)
     if a.check:
         print('ok')
         return
