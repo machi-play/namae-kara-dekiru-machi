@@ -203,5 +203,5 @@ dippermoon sharesky/fix_dippermoon.py
 snowsky sharesky/fix_snowsky.py
 pinright pinright/fix_pinright.py
 firstskip firstskip/fix_firstskip.py
-sharefire sharesky/fix_sharefire.py --variant 8
+sharefire sharesky/fix_sharefire.py --variant 9
 sharevideo sharevideo/fix_sharevideo_smooth.py --variant 1
