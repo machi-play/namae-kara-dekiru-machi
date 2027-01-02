@@ -33,4 +33,6 @@
  const toFig=()=>{const f=$('fig'),r=f.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.4)f.scrollIntoView({behavior:reduce.matches?'auto':'smooth',block:'start'})};
  secs.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){show(+b.dataset.i);toFig()}});
  const step=d=>{const n=IT.length;show(((window.__catK??0)+d+n)%n);toFig()};$('cprev').addEventListener('click',()=>step(-1));$('cnext').addEventListener('click',()=>step(1));
+ /* the making of the card on show: its town is built again and let down as in the app, with the view kept on the card's element; at the end the card is shown afresh (its taps and cards back) */
+ $('cmake').addEventListener('click',()=>{const k=window.__catK;if(k==null||!R3.make)return;const T=town,it=IT[k];R3.co.stop();toFig();R3.make(T,()=>town===T,()=>{R3.catFrame(T,focus(it.f));R3.reveal(()=>{if(town===T)show(k)})})});
  const first=()=>{if(R3.ready&&R3.cat)show(0);else setTimeout(first,50)};first()}

@@ -5824,11 +5824,13 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
         lamp(-.45,.85);lamp(.45,.85);lamp(-.45,-.85);lamp(.45,-.85);}
       else if(k==='heart'){/* heart garden (after the reference): the square is one big heart — a white stone kerb, a band of soft clipped hedges and flower planters just inside it,
            flagstone paving, and in the middle a flat carpet bed (毛氈花壇) of nested hearts inside a low clipped box rim, in the season's bedding colours; globe lamps and benches with people on the walk,
-           and the two cherry trees out on the grass either side of the way in. The way in is at the point of the heart, toward the street, stepping down two steps off the plinth
-           onto a paved way as wide as the steps that runs on across the forecourt (where there is one) to the pavement, the rest of the forecourt the plinth's lawn carried on.
+           and the two cherry trees out on the grass either side of the way in. The way in is at the point of the heart, toward the street, stepping down two steps
+           onto a paved way as wide as the steps that runs on across the forecourt (where there is one) to the pavement.
+           [heartlawn] The square lays no lawn of its own: the ground round it is the lawn, level with the plots next to it. Every height below was measured from under
+           a lawn slab of .03 that is no longer laid, so the square is set down by that .03: what stood on the slab (kerb, steps, trees) stands on the ground.
            In winter (after snowy formal gardens and the winter carpet beds of Japanese parks): the band's hedges stay green with snow caps (hedgeW),
            the stone keeps its warm grey, the paving is swept and damp with snow banked along the band, the bed and the forecourt way; the bed is ornamental kale and its box rim is snow-capped */
-        lawnSlab(x,y,z,face,-.96,.96,-.96,.96,.03);
+        g.position.y-=.03;
         const HS=s=>{const h=new THREE.Shape();h.moveTo(0,-.6*s);h.bezierCurveTo(-.15*s,-.45*s,-.75*s,-.1*s,-.6*s,.25*s);h.bezierCurveTo(-.5*s,.55*s,-.1*s,.6*s,0,.3*s);h.bezierCurveTo(.1*s,.6*s,.5*s,.55*s,.6*s,.25*s);h.bezierCurveTo(.75*s,-.1*s,.15*s,-.45*s,0,-.6*s);return h};
         const OZ=.04,SM={flatShading:false,roughness:.85},ext=(sh,h,c,py,o={})=>add(new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false,curveSegments:48}).rotateX(-Math.PI/2),c,0,py,OZ,o,false);
         const S0=1.54;
@@ -5839,15 +5841,14 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
         /* the kerb, its point cut off just inside the way in's box (y < CUT), so the steps below that stand clear of it */
         {const CUT=OZ-.856,P=HS(S0).getPoints(48),K=[];P.forEach((p,i)=>{const q=P[(i+1)%P.length];if(p.y>=CUT)K.push(p);if((p.y>=CUT)!==(q.y>=CUT))K.push(new THREE.Vector2(p.x+(q.x-p.x)*(CUT-p.y)/(q.y-p.y),CUT))});ext(new THREE.Shape(K),.07,'#f4f1ec',.03,SM)}
         {const m=new THREE.Mesh(new THREE.ExtrudeGeometry(HS(S0-.3),{depth:.074,bevelEnabled:false,curveSegments:48}).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:winter?null:FT,color:winter?'#eef0f2':'#ffffff',roughness:.9}));m.position.set(0,.03,OZ);m.receiveShadow=true;g.add(m)}
-        /* the way in: paving from the heart's point out through a gap in the kerb band (its top a hair under the flagstones' where the two overlap), then two steps down off the plinth:
+        /* the way in: paving from the heart's point out through a gap in the kerb band (its top a hair under the flagstones' where the two overlap), then two steps down:
            a tread, and the foot onto a way as wide as the steps that runs to the lot's edge, or on across the forecourt cells in front (when they are level with the site) to the street's pavement,
-           the rest of the forecourt the plinth's lawn (snow in winter) carried on to the pavement, its top flush with the plinth's so the two read as one surface.
+           [heartlawn] the way let into the ground, its top 4 mm over it (as the other landmarks' paths).
            In winter the box and the tread take the swept walk below; the way its own damp paving, swept down the middle, snow banked along its sides (kept out of the app's snow cover) */
         {const WM=new THREE.MeshStandardMaterial({map:winter?null:FT,color:winter?'#eef0f2':'#ffffff',roughness:.9}),box=(d,h,z0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.32,h,d),WM);m.position.set(0,.03+h/2,z0+d/2);m.receiveShadow=true;g.add(m)};
           box(.12,.0735,.74);box(.072,.037,.858);
           const fc=[-.5,.5].map(u=>C[Math.floor(x+u*Math.cos(face)+1.5*Math.sin(face)+N/2)]?.[Math.floor(z-u*Math.sin(face)+1.5*Math.cos(face)+N/2)]),fore=fc.every(q=>q&&q.fore&&!q.fst);
           const z1=fore?1.998:1,W=.16,y1=OZ-.928,y2=OZ-.96,y3=OZ-z1,D=z1-.928;
-          if(fore)lawnSlab(x,y,z,face,-.998,.998,.96,1.998,.03);
              const sh=new THREE.Shape([[-.16,y1],[.16,y1],[.16,y2],[W,y2],[W,y3],[-W,y3],[-W,y2],[-.16,y2]].map(([a,b])=>new THREE.Vector2(a,b)));
           let PM=WM;if(winter){const SH=W*.55;/* half the swept middle */const cw=Math.round(256*2*W),ch=Math.round(256*D),cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const c=cv.getContext('2d'),tw=256/1.7,q=rng(0xf0e);
             for(let u=cw/2-tw/2-Math.ceil((cw/2-tw/2)/tw)*tw;u<cw;u+=tw)for(let v=0;v<ch;v+=tw)c.drawImage(FT.image,u,v,tw,tw);c.globalCompositeOperation='multiply';c.fillStyle='#c2b19d';c.fillRect(0,0,cw,ch);/* damp */
@@ -5967,7 +5968,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
             pc(.26,.006,.052,wd,0,H-.006,-.008);[H+.01,H+.026].forEach(y=>pc(.26,.012,.006,wd,0,y,-.04));
             [-1,1].forEach(e=>{pc(.01,H-.006,.052,lg,e*.11,0,-.008);pc(.01,H+.041,.012,lg,e*.11,0,-.04)});
             (n?[-1,1]:[1]).forEach(e=>b.add(sitter(e*.055,H,-.008,e<0?'#d9534f':'#3d78b0',sc,0)))});
-          /* the two cherry trees out on the grass beyond the kerb, in the corners either side of the way in (on the slab, not in it) */
+          /* the two cherry trees out on the grass beyond the kerb, in the corners either side of the way in (.03: on the ground) */
           {const t0=g.children.length;tree(-.76,.76,.46,winter?'#f38db3':undefined);tree(.76,.76,.44,winter?'#f38db3':undefined);g.children.slice(t0).forEach(o=>{o.position.y=.03})}}}
       else if(k==='castle'){
         /* ===== [castle] after a reference picture of a white fairy-tale castle: four round corner towers with crenellated tops under tall pink cones and pennants,

@@ -26,12 +26,14 @@ rep("    {const dy=eyeY(camera.position.distanceTo(controls.target),",
 rep("R3.resetView=()=>{firstFit=true};",
     "R3.resetView=()=>{firstFit=true};"
     "R3.cat=(T,F)=>{R3.rvStop();R3.catOn=false;firstFit=true;const g=R3.buildGen(T);R3.busy=g;try{for(const _ of g);}finally{R3.busy=null}"
-    "controls.autoRotate=false;rotLeft=0;zoomTo=null;zf=null;controls.minDistance=Math.min(controls.minDistance,.45);"
-    "anim.forEach(f=>{try{f(performance.now())}catch(e){}});const P=F&&F(T,R3.lms,world,N);"
+    "anim.forEach(f=>{try{f(performance.now())}catch(e){}});R3.catFrame(T,F);draw(performance.now())};"
+    # the framing of a card, also used when the town on show is made again with its letting-down
+    "R3.catFrame=(T,F)=>{controls.autoRotate=false;rotLeft=0;zoomTo=null;zf=null;controls.minDistance=Math.min(controls.minDistance,.45);"
+    "const P=F&&F(T,R3.lms,world,N);"
     "if(P&&P.sky){const o=camera.position.clone().sub(controls.target),az=Math.atan2(o.x,o.z),d=o.length()*P.k,t=controls.target.clone();t.y+=P.dy*N;const el=P.el;controls.target.copy(t);camera.position.set(t.x+d*Math.cos(el)*Math.sin(az),t.y+d*Math.sin(el),t.z+d*Math.cos(el)*Math.cos(az));camera.lookAt(t);R3.catOn=true}"
     "else if(P){world.updateMatrixWorld(true);const t=world.localToWorld(new THREE.Vector3(P.x,P.y,P.z)),el=P.el,d=P.d,az=P.az;"
     "controls.target.copy(t);camera.position.set(t.x+d*Math.cos(el)*Math.sin(az),t.y+d*Math.sin(el),t.z+d*Math.cos(el)*Math.cos(az));camera.lookAt(t);R3.catOn=true}"
-    "controls.update();draw(performance.now())};"
+    "controls.update()};"
     "R3.home=()=>{R3.catOn=false};")
 rep("car.userData.nosnow=1;car.userData.rvCar=1;car.rotation.order='YXZ'","car.userData.nosnow=1;car.userData.rvCar=1;car.userData.km=km;car.rotation.order='YXZ'")
 # taps on the 3D view open the app's own cards and reactions here too: the guide's start without its tour (tgo) is handed out

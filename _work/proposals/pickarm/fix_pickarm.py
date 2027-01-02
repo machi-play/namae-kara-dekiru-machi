@@ -7,6 +7,9 @@ three times its length and shrank back every pick. Its other arm was built aimed
 and it rose past the brim of the straw hat (.033 from the head's axis at the brim's height, inside its .036). The basket floated by the hip,
 held by nothing.
 
+Rebased on [peoplelook] (smooth, rounder people): the arms' parts are capsules and the hand and shoulder balls, shared and smooth as theirs, and the
+visitors' legs end in the same rounded foot.
+
 Here every orchard visitor has arms of two rigid parts, an upper arm (.033) and a forearm (.031) with a hand, turned only at the shoulder
 and the elbow (vik: two-bone reach, the elbow out, down and back); no part is ever scaled. Each shoulder is a ball (r .008) round the joint,
 set .022 from the body's axis so that it is half inside the body: the upper arm's root never leaves it, so the arm stays joined to the body at
@@ -79,16 +82,21 @@ NOTE = (" the hips, the shoulders and the neck are joints (lg, sh with the arms 
 JOINT = ("J=(px,py,pz)=>{const j=new THREE.Group();j.position.set(px,py,pz);g.add(j);return j};",
          "J=(px,py,pz,par=g)=>{const j=new THREE.Group();j.position.set(px,py,pz);par.add(j);return j};")
 
-TORSO = ("M(new THREE.CylinderGeometry(.019,.024,.066,6),col,0,.081,0);const hd=J(0,.114,0);",
-         "const tq=J(0,.052,0);M(new THREE.CylinderGeometry(.019,.024,.066,6),col,0,.029,0,tq);const hd=J(0,.062,0,tq);")
+TORSO = ("M(pG('vb',()=>new THREE.CylinderGeometry(.019,.024,.066,10)),col,0,.081,0);const hd=J(0,.114,0);",
+         "const tq=J(0,.052,0);M(pG('vb',()=>new THREE.CylinderGeometry(.019,.024,.066,10)),col,0,.029,0,tq);const hd=J(0,.062,0,tq);")
 
-ARMS = ("const sh=[-1,1].map(e=>J(e*.021,.105,0)),am=sh.map((j,i)=>{const m=M(new THREE.CylinderGeometry(.005,.0065,1.04,5).translate(0,.5,0),col,0,0,0,j),e=i*2-1;vaim(m,opt.reach?[e*.009,.08,.035]:[e*.009,-.043,.012]);return m});",
+# [peoplelook] gave the town's people a rounded foot at the end of each leg; the orchard's visitors get the same (the leg's colour, one geometry with the leg)
+FEET = ("M(pG('vl',()=>new THREE.CylinderGeometry(.008,.009,.052,8)),'#4a4540',0,-.026,0,j);",
+        "M(pG('vl',()=>BGU.mergeGeometries([new THREE.CylinderGeometry(.008,.009,.052,8),pFoot(.0092,.009,.0112,.004,-.026,.052)])),'#4a4540',0,-.026,0,j);")
+
+ARMS = ("const sh=[-1,1].map(e=>J(e*.021,.105,0)),am=sh.map((j,i)=>{const m=M(pG('va',()=>new THREE.CylinderGeometry(.005,.0065,1.04,7).translate(0,.5,0)),col,0,0,0,j),e=i*2-1;vaim(m,opt.reach?[e*.009,.08,.035]:[e*.009,-.043,.012]);return m});",
         js("""
-/* the shoulder: a ball round the joint, half inside the body; the upper arm's root (r .0065) stays inside it (r .008) at every angle, so no gap or step
- opens between the arm and the body however the arm is raised */
-const sh=[-1,1].map(e=>{const j=J(e*.022,.0535,0,tq);M(ico(.008,1),col,0,0,0,j);return j}),am=sh.map((j,i)=>{const A={L:[.033,.031],u:J(0,0,0,j)};A.el=J(0,A.L[0],0,A.u);
-M(new THREE.CylinderGeometry(.0055,.0065,A.L[0],5).translate(0,A.L[0]/2,0),col,0,0,0,A.u);M(new THREE.CylinderGeometry(.0048,.0055,A.L[1],5).translate(0,A.L[1]/2,0),col,0,0,0,A.el);
-M(ico(.0062,1),'#f1c9a5',0,A.L[1],0,A.el);return A}),
+/* the shoulder: a ball round the joint, half inside the body; the upper arm's root (r .006) stays inside it (r .008) at every angle, so no gap or step
+ opens between the arm and the body however the arm is raised. The arm's two parts are round (capsules, as the town's people's arms: the elbow a ball where they meet), the hand a ball;
+ each shape is made once and shared (pG), shaded smooth as the rest of the figure */
+const sh=[-1,1].map(e=>{const j=J(e*.022,.0535,0,tq);M(pG('vs',()=>new THREE.SphereGeometry(.008,10,7)),col,0,0,0,j);return j}),am=sh.map((j,i)=>{const A={L:[.033,.031],u:J(0,0,0,j)};A.el=J(0,A.L[0],0,A.u);
+M(pG('vu',()=>new THREE.CapsuleGeometry(.006,A.L[0],2,8).translate(0,A.L[0]/2,0)),col,0,0,0,A.u);M(pG('vf',()=>new THREE.CapsuleGeometry(.0052,A.L[1]-.004,2,8).translate(0,A.L[1]/2-.002,0)),col,0,0,0,A.el);
+M(pG('vn',()=>new THREE.SphereGeometry(.0062,10,7)),'#f1c9a5',0,A.L[1],0,A.el);return A}),
 /* the arms hang a little bent by the sides; the basket's hand (+x) holds it by the handle */
 rest=i=>vik(am[i],VAP.set((i*2-1)*.015,-.054,i&&opt.bk?.017:.01),VPL(i*2-1));rest(0);rest(1);"""))
 
@@ -248,7 +256,7 @@ def apply(t, v):
         sys.exit('needs fix_appletree2 --variant C')
     if '[pickarm' in t:
         sys.exit('already has [pickarm]')
-    for a, b in (HELP_NOTE, HELP, NOTE, JOINT, TORSO, ARMS, BASKET, CLUMPS, PLACES, BASKET_GROUND, FRUIT1, FRUIT2, FRUIT3):
+    for a, b in (HELP_NOTE, HELP, NOTE, JOINT, TORSO, FEET, ARMS, BASKET, CLUMPS, PLACES, BASKET_GROUND, FRUIT1, FRUIT2, FRUIT3):
         t = rep(t, a, b)
     i = t.index(OLD_PICK_HEAD)
     if t.count(OLD_PICK_HEAD) != 1 or t.count(OLD_PICK_TAIL) != 1 or t.index(OLD_PICK_TAIL) < i:
