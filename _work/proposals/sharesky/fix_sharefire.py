@@ -43,9 +43,9 @@ HEAD = r"""  if(n&&fx.has('fireworks')){/* [sharefire] 花火, as an illustratio
       shell(x,y,R,b): one shell of radius R at (x,y), b its place in the colours; every shape stays within 1.09 R */
     const FW=['#ffd766','#ff8f70','#ffb3c7','#a9dcff','#fff3d6'],o=T.seed%5,col=i=>FW[(i+o)%5],
 @SHAPE@
-      /* free sky: inside the picture above the card, off the words, the marks beside the name, the moon when it is drawn, the shooting star, the clouds, what the sky already holds (skyq) and the island with 12 px round it */
-      mkx=[Math.max(128,W/2-nw/2+24),Math.min(W-128,W/2+nw/2-24)],free=(x,y)=>x>16&&x<W-16&&y>16&&y<cy-16&&!inb(x,y,12)&&!mkx.some(m=>Math.abs(x-m)<112&&Math.abs(y-L.nameY+60)<92)&&!(moon&&Math.hypot(x-(dip?104:W-104),y-306)<=72)&&!(fx.has('stars')&&x>96&&x<250&&y<142)
-        &&!cls.some(([a,b,s])=>Math.abs(x-a)<150*s&&y>b-160*s&&y<b+12)&&!skyq.some(([a,b,e,f])=>x>a-16&&x<e+16&&y>b-16&&y<f+16)&&![[0,0],[12,0],[-12,0],[0,12],[0,-12]].some(([a,b])=>isle(x+a,y+b)),
+      /* free sky: inside the picture above the card, off the words, the marks beside the name, the moon when it is drawn, the shooting star, the clouds, what the sky already holds and the island with 12 px round it */
+      mkx=[Math.max(128,W/2-nw/2+24),Math.min(W-128,W/2+nw/2-24)],free=(x,y)=>x>16&&x<W-16&&y>16&&y<cy-16&&!inb(x,y,12)&&!mkx.some(m=>Math.abs(x-m)<112&&Math.abs(y-L.nameY+60)<92)&&!(moon&&Math.hypot(x-(dip?104:W-104),y-306)<=72)@SSTAR@
+        &&!cls.some(([a,b,s])=>Math.abs(x-a)<150*s&&y>b-160*s&&y<b+12)&&!@SKQ@.some(([a,b,e,f])=>x>a-16&&x<e+16&&y>b-16&&y<f+16)&&![[0,0],[12,0],[-12,0],[0,12],[0,-12]].some(([a,b])=>isle(x+a,y+b)),
       rim=[...Array(16)].map((_,k)=>[Math.cos(k*Math.PI/8),Math.sin(k*Math.PI/8)]),
       /* a shell of reach E fits at (x,y): free all over its disc, and apart from the shells already placed */fits=(x,y,E,R)=>free(x,y)&&[1,.66,.33].every(q=>rim.every(([u,v])=>free(x+u*E*q,y+v*E*q)))&&S.every(([a,b,r])=>Math.hypot(x-a,y-b)>E+r*1.09+8),S=[];
     /* each shell [its sizes, largest first; where it would like to be (across the picture, down it); how far down it may go]: the largest that fits, nearest that place. The first, the large one, may stand
@@ -85,30 +85,30 @@ def rep(t, old, new):
     return t.replace(old, new)
 
 
-# where the list of what the sky already holds is declared; where the Dipper's box and (after fix_sharesky.py) the comet's are known
+# without fix_sharesky.py: where the list of what the sky already holds is declared, and where the Dipper's box is known
 A_VAR = "dip=n&&cv.has('dipper')"
 A_DFB = "if(!P)P=[W-150,36,240];"
-A_COMET = "    if(P){const [x,y,l]=P"
 # the moon's condition: with fireworks it is drawn only when the name brings it (三, or something that makes 月の夜)
+A_SKYFW = "fw=fx.has('fireworks')?[[150,L.whoY+150,150],[W-150,L.whoY+190,140],[W-100,92,90]]:[]"
 A_SKYMOON = "!fx.has('stars')&&!cv.has('comet')&&!dip)"
 A_MOON = "  if(n&&!cv.has('nomoon')&&(!fx.has('stars')||cv.has('crescent')||T.hits.some(q=>/^月の夜/.test(q.e[3])))){/* the moon, cut"
 
 
 def patch(t, variant):
-    t = rep(rep(t, OLD, HEAD.replace('@SHAPE@', SHAPE[variant])), RGB, '')
-    t = rep(t, A_VAR, A_VAR + ",/* [sharefire] what the sky already holds, as boxes: the fireworks keep off them */skyq=[]")
-    if A_SKYMOON in t:
-        # after fix_sharesky.py: its moon condition, with the fireworks added
-        t = rep(t, A_SKYMOON, A_SKYMOON[:-1] + "&&/* [sharefire] nor fireworks */!fx.has('fireworks'))")
-    else:
-        t = rep(t, A_VAR, A_VAR + ",/* [sharefire] the moon: as before, but a sky with fireworks has it only when the name brings it (三, 月の夜) */moon=n&&!cv.has('nomoon')&&(cv.has('crescent')||T.hits.some(q=>/^月の夜/.test(q.e[3]))||!fx.has('stars')&&!fx.has('fireworks'))")
-        t = rep(t, A_MOON, "  if(moon){/* the moon, cut")
-    t = rep(t, A_DFB, A_DFB + "skyq.push([P[0],P[1],P[0]+.45*P[2],P[1]+.36*P[2]]);")
-    n = t.count(A_COMET)
-    if n > 1:
-        sys.exit('anchor occurs %d times (need at most 1): %r' % (n, A_COMET))
-    # the comet of fix_sharesky.py, when the app has it: the box round its head and tail
-    return t.replace(A_COMET, "    if(P)skyq.push([P[0]-P[2],P[1]-.8*P[2],P[0]+.2*P[2],P[1]+.3*P[2]]);\n" + A_COMET)
+    sky = A_SKYMOON in t
+    # the shooting star: where fix_sharesky.py put it, else its corner; what the sky holds: that script's list, else our own (the Dipper)
+    head = HEAD.replace('@SHAPE@', SHAPE[variant]).replace('@SKQ@', 'sq' if sky else 'skyq').replace(
+        '@SSTAR@', "&&!(ss.length&&x>ss[0]-16&&x<ss[2]+16&&y>ss[1]-16&&y<ss[3]+16)" if sky else "&&!(fx.has('stars')&&x>96&&x<250&&y<142)")
+    t = rep(rep(t, OLD, head), RGB, '')
+    if sky:
+        # the old shells' circles, which fix_sharesky.py keeps its sky things clear of: the new shells find their own free sky after them
+        t = rep(t, A_SKYFW, "fw=/* [sharefire] no fixed shells any more */[]")
+        # its moon condition, with the fireworks added
+        return rep(t, A_SKYMOON, A_SKYMOON[:-1] + "&&/* [sharefire] nor fireworks */!fx.has('fireworks'))")
+    t = rep(t, A_VAR, A_VAR + ",/* [sharefire] what the sky already holds, as boxes: the fireworks keep off them */skyq=[],/* [sharefire] the moon: as before, but a sky with fireworks has it only when the name brings it (三, 月の夜) */"
+            "moon=n&&!cv.has('nomoon')&&(cv.has('crescent')||T.hits.some(q=>/^月の夜/.test(q.e[3]))||!fx.has('stars')&&!fx.has('fireworks'))")
+    t = rep(t, A_MOON, "  if(moon){/* the moon, cut")
+    return rep(t, A_DFB, A_DFB + "skyq.push([P[0],P[1],P[0]+.45*P[2],P[1]+.36*P[2]]);")
 
 
 def main():

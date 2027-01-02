@@ -1,0 +1,85 @@
+{
+ "title": "ふたつの物が出会う所：今のアプリで見る",
+ "search": "Survey of places where two town elements meet: railway tunnel into a low terrace, stairs beside landmarks, street lamps by car parks and bus stops, waterfall beside a road tunnel, parks by rivers and banks, pond beside a river. The current app only, no fixes, for turning the town and looking. ふたつの物が出会う所",
+ "src": "/home/user/namae-kara-dekiru-machi/index.html",
+ "first": 0,
+ "variants": [
+  [
+   "今のアプリ",
+   "今の本体です。直しは入っていません",
+   []
+  ]
+ ],
+ "towns": [
+  [
+   "駅（線路と低い高台のトンネル）",
+   "駅",
+   "2000-05-01"
+  ],
+  [
+   "太郎（階段と市役所の前の小道）",
+   "太郎",
+   "1996-05-17"
+  ],
+  [
+   "歌（階段と野外ステージの前）",
+   "歌",
+   "1990-05-14"
+  ],
+  [
+   "書（階段と図書館の横）",
+   "書",
+   "2000-05-01"
+  ],
+  [
+   "勝（階段とスタジアムの横）",
+   "勝",
+   "2000-05-01"
+  ],
+  [
+   "の（街灯と駐車場）",
+   "の",
+   "2000-05-01"
+  ],
+  [
+   "ん（街灯とバス停）",
+   "ん",
+   "2000-04-01"
+  ],
+  [
+   "商（街灯と自転車置き場）",
+   "商",
+   "2000-05-01"
+  ],
+  [
+   "滝（滝と道のトンネル）",
+   "滝",
+   "1994-01-16"
+  ],
+  [
+   "風（児童公園と川・島のはし）",
+   "風",
+   "2000-05-01"
+  ],
+  [
+   "神（運動場と島のはし）",
+   "神",
+   "2000-05-01"
+  ],
+  [
+   "都（児童公園と土手、市役所の車道）",
+   "都",
+   "2000-05-01"
+  ],
+  [
+   "蓮（池と川）",
+   "蓮",
+   "2000-05-01"
+  ],
+  [
+   "凪（市役所の車道と前庭）",
+   "凪",
+   "2000-05-01"
+  ]
+ ]
+}

@@ -26,6 +26,10 @@
   anything that makes 月の夜: 月夜宵朧闇暗夢憂…); fix_sharefire.py adds the fireworks to that. A plain night keeps its moon. The
   comet and the Dipper keep clear of the moon only when it is drawn.
 
+  The shooting star of 満天の星 (every variant) leaves the top left corner, where it ran into the marks beside the label: it is
+  placed like the other sky things, in open sky beside the island's right shoulder just under 「〜のまち」 (left when the Dipper or the
+  comet is on the right). Order of placement, so that results are stable: the Dipper, the comet, the shooting star, then the fireworks.
+
 What was missing (the picture already shows fireworks, the starry sky, the Milky Way, the shooting star, the Big Dipper, the moon's
 shape, the first star, snow, the rainbow and cloudless / broken-cloud skies):
   * ほうき星 (a name with 彗, at night): the app's sky has a comet, the picture had none.
@@ -64,28 +68,44 @@ A_DRAW = "  cls.forEach(([x,y,s])=>s6Cloud(c,x,y,s,th.cl));\n"
 COMET = r"""  if(n&&cv.has('comet')){/* [sharesky] ほうき星 (彗): its head and its tail up and to the left, as in the app; as long as fits in open sky, its tail cut by the picture's edge if need be
       (clear of the words, the marks beside the name, the island, the moon, the fireworks, and with 斗 the right half, the Dipper's), nearest the upper left (with 斗: the lower right); none if nothing fits */
     const u=[-.82,-.57],v=[-.57,.82],at=(x,y,l,s,w)=>[x+(u[0]*s+v[0]*w)*l,y+(u[1]*s+v[1]*w)*l],@DEFS@
-      mk=[Math.max(128,W/2-nw/2+24),Math.min(W-128,W/2+nw/2-24)]@FW@,
+      mk=[Math.max(128,W/2-nw/2+24),Math.min(W-128,W/2+nw/2-24)],
       /* a point off the picture's left or top edge is free: the tail may be cut there */ok=(x,y)=>x<0||y<0||x<W-24&&y<cy-20&&!inb(x,y,14)&&!(moon&&Math.hypot(x-(dip?104:W-104),y-306)<=110)&&!mk.some(m=>Math.abs(x-m)<90&&Math.abs(y-L.nameY+50)<80)&&!fw.some(([a,b,r])=>Math.hypot(x-a,y-b)<r)
         &&!(@DIPZ@)&&![[0,0],[14,0],[-14,0],[0,14],[0,-14]].some(([a,b])=>isle(x+a,y+b)),tg=dip?[W*.75,470]:[W*.24,400],@PTS@;
     let P=null;for(const l of @LEN@){for(let y=60;y<iy+ih*.55;y+=10)for(let x=40;x<W-40;x+=10){if(!far(x,y,l)||!pts.every(([s,w])=>ok(...at(x,y,l,s,w))))continue;
         const d=Math.hypot(x+u[0]*l*.5-tg[0],y+u[1]*l*.5-tg[1]);if(!P||d<P[3])P=[x,y,l,d]}if(P)break}
 @DRAW@"""
 
-FW = "fw=fx.has('fireworks')?[[150,L.whoY+150,150],[W-150,L.whoY+190,140],[W-100,92,90]]:[]"
 # the Dipper's own search (replaced with --dipper 1|2), its clearance test, its fallback place, and the line before it
 A_DIP = "let P=null;for(const u of [430,380,330,280,240]){for(let y=L.labelY+L.labelH+24;y<iy+ih*.45&&!P;y+=10)for(let x=W-30-.45*u;x>=30&&!P;x-=10)if(R.every(([a,b])=>ok(x+a*u,y+b*u)))P=[x,y,u];if(P)break}"
 A_DOK = "ok=(x,y)=>x>24&&x<W-24&&y>24&&y<cy-20&&!inb(x,y,16)&&Math.hypot(x-104,y-306)>80"
 A_DFB = "if(!P)P=[W-150,36,240];"
 A_DVAR = "dip=n&&cv.has('dipper');"
+FW = "fw=fx.has('fireworks')?[[150,L.whoY+150,150],[W-150,L.whoY+190,140],[W-100,92,90]]:[]"
 # the moon: its condition where it is drawn, the Dipper's distance from it, and the one condition that replaces them
 A_MOON = "  if(n&&!cv.has('nomoon')&&(!fx.has('stars')||cv.has('crescent')||T.hits.some(q=>/^月の夜/.test(q.e[3])))){/* the moon, cut"
 A_DMOON = "Math.hypot(x-104,y-306)>80"
 MOON = ("dip=n&&cv.has('dipper'),/* [sharesky] the moon is drawn as before when the name brings it (三, 月の夜); otherwise only when the sky holds nothing else of its own (no 満天の星 as before, and now no comet, no Dipper) */"
-        "moon=n&&!cv.has('nomoon')&&(cv.has('crescent')||T.hits.some(q=>/^月の夜/.test(q.e[3]))||!fx.has('stars')&&!cv.has('comet')&&!dip)")
+        "moon=n&&!cv.has('nomoon')&&(cv.has('crescent')||T.hits.some(q=>/^月の夜/.test(q.e[3]))||!fx.has('stars')&&!cv.has('comet')&&!dip),"
+        "/* [sharesky] the fireworks' circles; what has been placed in the sky, as boxes (the Dipper, the comet); the shooting star's box */" + FW + ",sq=[],ss=[]")
 DIPPER = {'1': "L.nameY-60", '2': "24", '3': "L.nameY-60"}
 
 # the comet: what the search needs (helper, the points kept clear) and the drawing
-STYLE = ('mid=s=>.3*s*s,', "/* checked round the head and along the straight tail and the curved tail's outer edge */pts=[[-.1*@HG@,0],[0,.1*@HG@],[0,-.1*@HG@],...[...Array(11)].flatMap((_,i)=>[[i/10,0],[i/10,mid(i/10)+@W@*i/10]])],\n      /* the head keeps 60 px of sky between its glow and the island */far=(x,y,l)=>[1,.5].every(q=>[...Array(12)].every((_,k)=>!isle(x+Math.cos(k*Math.PI/6)*(l*.15*@HG@+60)*q,y+Math.sin(k*Math.PI/6)*(l*.15*@HG@+60)*q)))", "    if(P){const [x,y,l]=P,e=at(x,y,l,1,0),fade=(col,a)=>{const g=c.createLinearGradient(x,y,e[0],e[1]);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);return g};\n      /* the curved tail: eight fans, each narrower, so that it is soft at its edges and brightest along its middle */[1,.88,.76,.64,.52,.4,.28,.16].forEach(k=>{c.fillStyle=fade('255,240,204',.13*@A@);c.beginPath();c.moveTo(x,y);\n        for(let i=1;i<=12;i++)c.lineTo(...at(x,y,l,i/12,mid(i/12)+@W@*k*i/12));for(let i=12;i>=1;i--)c.lineTo(...at(x,y,l,i/12,mid(i/12)-@W@*.45*k*i/12));c.fill()});\n      /* the straight tail: as wide as the head's core where it leaves it, thin at its far end */c.fillStyle=fade('176,204,255',.75*@A@);c.beginPath();c.moveTo(...at(x,y,l,0,.008*@HC@));c.lineTo(...at(x,y,l,1,.008));c.lineTo(...at(x,y,l,1,-.008));c.lineTo(...at(x,y,l,0,-.008*@HC@));c.fill();\n      dot(x,y,l*.15*@HG@,'255,246,220',@A@);c.fillStyle='#fffdf6';c.beginPath();c.arc(x,y,l*.022*@HC@,0,7);c.fill()}}\n")
+# the shooting star of 満天の星: the old one in the top left corner (taken out; the stars' block is closed in its place), and the new one
+A_STAR = ("    /* 流れ星: a thin white streak down the top left corner, its tail fading behind its head */c.save();/* [sharesnow] in a snow town the streak keeps off the crystals: beside a wide name further right and up, beside a short one further left */if(s6Snowy(T))c.translate(...(nw>700?[50,-24]:[-90,0]));const mg=c.createLinearGradient(236,40,112,128);mg.addColorStop(0,'rgba(255,255,255,0)');mg.addColorStop(1,'rgba(255,255,255,.95)');\n"
+          "    c.strokeStyle=mg;c.lineWidth=3.2;c.lineCap='round';c.beginPath();c.moveTo(236,40);c.lineTo(112,128);c.stroke();dot(112,128,8,'255,255,255',.95);c.restore()}\n")
+STAR = r"""  if(n&&fx.has('stars')){/* [sharesky] 流れ星: the same thin white streak (its tail fading behind its head), placed after the Dipper and the comet, in open sky: clear of the words, the marks or the
+      snow crystals beside the name, the moon when it is drawn, the Dipper, the comet, the fireworks, the island; nearest the sky beside the island's right shoulder just under 「〜のまち」
+      (the left one when the Dipper or the comet is on the right); a little shorter if need be; none if nothing fits */
+    const sn=s6Snowy(T)?s6SnowAt(W,nw,T):[],mk=[Math.max(128,W/2-nw/2+24),Math.min(W-128,W/2+nw/2-24)],
+      ok=(x,y)=>x>20&&x<W-20&&y>20&&y<cy-20&&!inb(x,y,14)&&!(sn.length?sn.some(f=>Math.hypot(x-f[0],y-f[1])<f[2]+14):mk.some(m=>Math.abs(x-m)<112&&Math.abs(y-L.nameY+60)<92))&&!(moon&&Math.hypot(x-(dip?104:W-104),y-306)<90)
+        &&!sq.some(b=>x>b[0]-20&&x<b[2]+20&&y>b[1]-20&&y<b[3]+20)&&!fw.some(([a,b,r])=>Math.hypot(x-a,y-b)<r)&&![[0,0],[14,0],[-14,0],[0,14],[0,-14]].some(([a,b])=>isle(x+a,y+b)),tg=[sq.some(b=>b[0]+b[2]>W)?W*.1:W*.9,L.whoY+85];
+    let P=null;for(const k of [1,.85,.7]){for(let y=60;y<iy+ih*.5;y+=12)for(let x=30;x<W-30;x+=12){/* (x,y): the streak's middle; k: its length */if(![...Array(7)].every((_,i)=>ok(x+62*k*(i/3-1),y-44*k*(i/3-1))))continue;
+        const d=Math.hypot(x-tg[0],y-tg[1]);if(!P||d<P[3])P=[x,y,k,d]}if(P)break}
+    if(P){const [x,y,k]=P,a=[x+62*k,y-44*k],b=[x-62*k,y+44*k],mg=c.createLinearGradient(...a,...b);mg.addColorStop(0,'rgba(255,255,255,0)');mg.addColorStop(1,'rgba(255,255,255,.95)');
+      c.strokeStyle=mg;c.lineWidth=3.2;c.lineCap='round';c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();dot(...b,8,'255,255,255',.95);ss.push(b[0],a[1],a[0],b[1])}}
+"""
+
+STYLE = ('mid=s=>.3*s*s,', "/* checked round the head and along the straight tail and the curved tail's outer edge */pts=[[-.1*@HG@,0],[0,.1*@HG@],[0,-.1*@HG@],...[...Array(11)].flatMap((_,i)=>[[i/10,0],[i/10,mid(i/10)+@W@*i/10]])],\n      /* the head keeps 60 px of sky between its glow and the island */far=(x,y,l)=>[1,.5].every(q=>[...Array(12)].every((_,k)=>!isle(x+Math.cos(k*Math.PI/6)*(l*.15*@HG@+60)*q,y+Math.sin(k*Math.PI/6)*(l*.15*@HG@+60)*q)))", "    if(P)sq.push([P[0]-P[2],P[1]-.8*P[2],P[0]+.2*P[2],P[1]+.3*P[2]]);\n    if(P){const [x,y,l]=P,e=at(x,y,l,1,0),fade=(col,a)=>{const g=c.createLinearGradient(x,y,e[0],e[1]);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);return g};\n      /* the curved tail: eight fans, each narrower, so that it is soft at its edges and brightest along its middle */[1,.88,.76,.64,.52,.4,.28,.16].forEach(k=>{c.fillStyle=fade('255,240,204',.13*@A@);c.beginPath();c.moveTo(x,y);\n        for(let i=1;i<=12;i++)c.lineTo(...at(x,y,l,i/12,mid(i/12)+@W@*k*i/12));for(let i=12;i>=1;i--)c.lineTo(...at(x,y,l,i/12,mid(i/12)-@W@*.45*k*i/12));c.fill()});\n      /* the straight tail: as wide as the head's core where it leaves it, thin at its far end */c.fillStyle=fade('176,204,255',.75*@A@);c.beginPath();c.moveTo(...at(x,y,l,0,.008*@HC@));c.lineTo(...at(x,y,l,1,.008));c.lineTo(...at(x,y,l,1,-.008));c.lineTo(...at(x,y,l,0,-.008*@HC@));c.fill();\n      dot(x,y,l*.15*@HG@,'255,246,220',@A@);c.fillStyle='#fffdf6';c.beginPath();c.arc(x,y,l*.022*@HC@,0,7);c.fill()}}\n")
 
 SUN = r"""  if(T.time==='夕方'){/* [sharesky] 夕日: the setting sun, a pale orange disc in its glow, low on the left (the app's west), behind the island */const x=128,y=cy-112,g=c.createRadialGradient(x,y,0,x,y,230),d=c.createRadialGradient(x,y,0,x,y,46);
     [[0,.7],[.3,.34],[1,0]].forEach(([s,a])=>g.addColorStop(s,`rgba(255,206,140,${a})`));c.fillStyle=g;c.fillRect(x-230,y-230,460,460);d.addColorStop(0,'#fff3cf');d.addColorStop(.55,'#ffdc98');d.addColorStop(1,'#ffc06e');c.fillStyle=d;c.beginPath();c.arc(x,y,46,0,7);c.fill()}
@@ -106,10 +126,10 @@ def patch(t, variant, comet, dipper, head='1'):
     defs, pts, draw = STYLE
     comet = COMET.replace('@DEFS@', defs).replace('@PTS@', pts).replace('@DRAW@', draw).replace('@LEN@', k['len']).replace('@A@', k['a']).replace('@W@', k['w']).replace('@HC@', HEADS[head][0]).replace('@HG@', HEADS[head][1])
     if dipper == '0':
-        comet = comet.replace('@FW@', ',' + FW).replace('@DIPZ@', 'dip&&x>W/2&&y<iy+ih*.45')
+        comet = comet.replace('@DIPZ@', 'dip&&x>W/2&&y<iy+ih*.45')
     else:
-        comet = comet.replace('@FW@', '').replace('@DIPZ@', 'dip&&x>dq[0]-30&&x<dq[2]+30&&y>dq[1]-30&&y<dq[3]+30')
-        t = rep(t, A_DVAR, A_DVAR[:-1] + ",/* [sharesky] the fireworks' circles; the Dipper's box once it is placed */" + FW + ",dq=[];")
+        comet = comet.replace('@DIPZ@', 'dip&&x>dq[0]-30&&x<dq[2]+30&&y>dq[1]-30&&y<dq[3]+30')
+        t = rep(t, A_DVAR, A_DVAR[:-1] + ",/* [sharesky] the Dipper's box once it is placed */dq=[];")
         t = rep(t, A_DOK, A_DOK + "&&!fw.some(([a,b,r])=>Math.hypot(x-a,y-b)<r)&&/* the whole of the marks beside the name */!mk.some(m=>Math.abs(x-m)<112&&Math.abs(y-L.nameY+60)<92)")
         t = rep(t, A_DIP, "let P=null;/* [sharesky] higher: searched from further up; a smaller figure only if it stands 40 px higher than a larger one */%sfor(const u of [430,380,330,280,240,200]){%slet F=null;"
                 "for(let y=%s;y<iy+ih*.45&&!F;y+=10)for(let x=W-30-.45*u;x>=30&&!F;x-=10)if(R.every(([a,b])=>ok(x+a*u,y+b*u)))F=[x,y,u];if(F&&(!P||F[1]<P[1]-40))P=F}" % (('let m=0;', "/* no smaller than three quarters of the largest that fits */if(u<m*.75)break;", DIPPER[dipper]) if dipper == '3' else ('', '', DIPPER[dipper])))
@@ -118,6 +138,8 @@ def patch(t, variant, comet, dipper, head='1'):
             # the sky beside a short 「〜のまち」 line is free for the figure: the line's own width (from its length, generously) instead of the full-width box
             t = rep(t, A_DOK, A_DOK.replace("!inb(x,y,16)", "!box.slice(0,2).some(b=>x>b[0]-16&&x<b[2]+16&&y>b[1]-16&&y<b[3]+16)&&/* [sharesky] whose town: only as wide as the line is */!(Math.abs(x-W/2)<Math.min(390,[...(T.two?T.A.n+'＆'+T.B.n:T.A.n)].length*28+248)+16&&y>L.whoY-68&&y<L.whoY+34)"))
         t = rep(t, A_DFB, A_DFB + "dq.push(P[0],P[1],P[0]+.45*P[2],P[1]+.36*P[2]);")
+    t = rep(rep(t, A_DFB, A_DFB + "sq.push([P[0],P[1],P[0]+.45*P[2],P[1]+.36*P[2]]);"), A_STAR, "  }\n")
+    comet += STAR
     t = rep(rep(rep(t, "dip=n&&cv.has('dipper')", MOON), A_MOON, "  if(moon){/* the moon, cut"), A_DMOON, "!(moon&&Math.hypot(x-104,y-306)<=80)")
     if not p:
         return rep(t, A_DRAW, comet + A_DRAW)
