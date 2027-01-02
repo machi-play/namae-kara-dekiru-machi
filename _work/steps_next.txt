@@ -152,3 +152,4 @@ submeaning submeaning/fix_submeaning.py
 landnight parknight/fix_landnight.py
 pickarm pickarm/fix_pickarm.py --variant 1
 shareres shareres/fix_shareres.py --variant 1
+sharetags sharetags/fix_sharetags.py

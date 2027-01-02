@@ -18,11 +18,13 @@
  let cur=null;const ST={s:'',t:''},bar=document.getElementById('stbar');
  bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id==='cmake')return;const key='s' in b.dataset?'s':'t';ST[key]=b.dataset[key];b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));if(window.__catK!=null)show(window.__catK)});
 
- const show=k=>{const it=IT[k];if(!it||!R3.cat)return;const o=it.o||{};
+ /* a card's town, made new with its layout: a layout is used for one build only (building counts off each landmark's lot cells on it, so a second build from it would leave the landmarks out) */
+ const mkTown=it=>{const o=it.o||{};
    const bd='2000-'+String(it.m||5).padStart(2,'0')+'-01';town=it.q2?makeTown('two',it.q,bd,it.q2,'2000-07-01'):makeTown('one',it.q,bd);window.__catMiss='';
    if(o.ter)town.ter=o.ter;if(o.season)town.season=o.season;if(o.time)town.time=o.time;if(ST.s)town.season=ST.s;if(ST.t)town.time=ST.t;/* the bar above the list: a season and a time for every card */(o.fx||[]).forEach(f=>town.fx.add(f));(o.nofx||[]).forEach(f=>town.fx.delete(f));(o.cv||[]).forEach(f=>town.cv.add(f));
    if(o.lm){const e=[...LM,...LMX].find(l=>l.k===o.lm);town.A={...town.A,lm:e}}if('lm2' in o)town.lm2=o.lm2?[...LM,...LMX].find(l=>l.k===o.lm2):null;if('flk' in o)town.flk=o.flk;
-   town.lay=layout(town);apply(town);R3.cat(town,focus(it.f));
+   town.lay=layout(town);apply(town);return town};
+ const show=k=>{const it=IT[k];if(!it||!R3.cat)return;mkTown(it);R3.cat(town,focus(it.f));
    /* the app's own cards and tap reactions for this town (no tour: the view stays where the card set it) */{const lab=labFor(town),sn=new Set(),hits=(town.hitsShow||town.hits||[]).filter(h=>{if(lab(h)===null)return false;const q=h.src+'|'+lab(h);return !sn.has(q)&&sn.add(q)}).slice(0,8);R3.co.stop();R3.co.tgo(town,hits,lab)}
    $('tn').textContent=it.n;$('ts').textContent=it.c||'';$('tk').textContent=(k+1)+' / '+IT.length;{const t=CAT_TAP[it.n],e=$('ta');e.hidden=!t;e.textContent=t?'タップすると：'+t:''}
    /* this element's card, where its text changes with the town: the lines and when each is shown */{const ck=it.n==='ふれあい牧場'?'farm':it.f&&it.f.lm||CAT_CARD[it.n],rs=CAT_CVAR[ck],e=$('tv');e.hidden=!rs;
@@ -33,6 +35,6 @@
  const toFig=()=>{const f=$('fig'),r=f.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.4)f.scrollIntoView({behavior:reduce.matches?'auto':'smooth',block:'start'})};
  secs.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){show(+b.dataset.i);toFig()}});
  const step=d=>{const n=IT.length;show(((window.__catK??0)+d+n)%n);toFig()};$('cprev').addEventListener('click',()=>step(-1));$('cnext').addEventListener('click',()=>step(1));
- /* the making of the card on show: its town is built again and let down as in the app, with the view kept on the card's element; at the end the card is shown afresh (its taps and cards back) */
- $('cmake').addEventListener('click',()=>{const k=window.__catK;if(k==null||!R3.make)return;const T=town,it=IT[k];R3.co.stop();toFig();R3.make(T,()=>town===T,()=>{R3.catFrame(T,focus(it.f));R3.reveal(()=>{if(town===T)show(k)})})});
+ /* the making of the card on show: its town is made and built again and let down as in the app, with the view kept on the card's element; at the end the card is shown afresh (its taps and cards back) */
+ $('cmake').addEventListener('click',()=>{const k=window.__catK;if(k==null||!R3.make)return;const it=IT[k],T=mkTown(it);R3.co.stop();toFig();R3.make(T,()=>town===T,()=>{R3.catFrame(T,focus(it.f));R3.reveal(()=>{if(town===T)show(k)})})});
  const first=()=>{if(R3.ready&&R3.cat)show(0);else setTimeout(first,50)};first()}
