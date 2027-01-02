@@ -4,8 +4,8 @@ Body: the flight of steps and the landing outside a house door (and an apartment
 while every retaining wall beside them (the next plot's, the mountain foot's, the stone return at the strip's end) stands 4 cm beyond that
 edge: a 4.7 cm jog at the joint, the wall's end face and a bit of its coping showing.
 The wall cannot be set back to the flight's face: it stands in front of the plot's own earth face (the plot's edge), which would then come
-through it, on every plot along the street. So the flight comes out to the walls instead: steps and landing 4.7 cm wider toward the street
-(their face at the walls' face, on the paving as the walls are), the handrail and its posts moved out with it. One plane from the flight to
+through it, on every plot along the street. So the flight comes out to the walls instead: steps and landing 4.8 cm wider toward the street
+(their face 1 mm proud of the walls' face, on the paving as the walls are), the handrail and its posts moved out with it. One plane from the flight to
 the next wall.
 Applies before or after fix_endrail.py and after landing2/fix_landing2.py (either fill; there the fill blocks in the wall's line then stand
 flush with the landing, the set-back block between two flights stays 5 cm behind it).
@@ -14,10 +14,10 @@ import argparse, os, sys
 
 EDITS = [
     ("box(tx?st+.002:.13+(SR.mid?.023:0),(k+1)*H/ns+.01+(LU&&k===ns-1?.004:0),tz?st+.002:.13+(SR.mid?.023:0),ox+tx*u+(SR.mid?a*.0115:0),tn-.01,oz+tz*u+(SR.mid?b*.0115:0),'#cfc6b6')",
-     "box(tx?st+.002:.13+(SR.mid?.07:0),(k+1)*H/ns+.01+(LU&&k===ns-1?.004:0),tz?st+.002:.13+(SR.mid?.07:0),ox+tx*u+(SR.mid?a*.035:0),tn-.01,oz+tz*u+(SR.mid?b*.035:0),'#cfc6b6')"
-     "/* [notchalign] a door flight reaches out to the retaining walls' face (4 cm beyond the plot's edge), so flight, landing and the next wall show one plane to the street */"),
+     "box(tx?st+.002:.13+(SR.mid?.071:0),(k+1)*H/ns+.01+(LU&&k===ns-1?.004:0),tz?st+.002:.13+(SR.mid?.071:0),ox+tx*u+(SR.mid?a*.0355:0),tn-.01,oz+tz*u+(SR.mid?b*.0355:0),'#cfc6b6')"
+     "/* [notchalign] a door flight reaches out to the retaining walls' face (4 cm beyond the plot's edge; 1 mm proud of it, so where the landing runs on over a wall's end the two faces do not lie in one plane), so flight, landing and the next wall read as one face to the street */"),
     ("box(tx?ll:lw,H+(SR.zp?.012:.004),tz?ll:lw,x0+a*lc+tx*lm,tn,z0+b*lc+tz*lm,'#cfc6b6');",
-     "box(tx?ll:lw+.047,H+(SR.zp?.012:.004),tz?ll:lw+.047,x0+a*(lc+.0235)+tx*lm,tn,z0+b*(lc+.0235)+tz*lm,'#cfc6b6')/* [notchalign] the landing too: 4.7 cm wider toward the street */;"),
+     "box(tx?ll:lw+.048,H+(SR.zp?.012:.004),tz?ll:lw+.048,x0+a*(lc+.024)+tx*lm,tn,z0+b*(lc+.024)+tz*lm,'#cfc6b6')/* [notchalign] the landing too: 4.8 cm wider toward the street */;"),
     ("wR=.48,wI=.5-NB+.012,", "wR=.527/* [notchalign] the rail moves out with the landing's edge */,wI=.5-NB+.012,"),
     ("hx=x0+a*.48,hz=z0+b*.48", "hx=x0+a*(SR.mid?.527:.48),hz=z0+b*(SR.mid?.527:.48)"),
 ]

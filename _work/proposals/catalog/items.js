@@ -128,7 +128,6 @@ CAT_SECS.splice(CAT_SECS.findIndex(s=>s.k==='ppl'),1,{k:'road',n:'道と線路�
 {const I=n=>CAT_ITEMS.find(i=>i.n===n),after=(n,...its)=>CAT_ITEMS.splice(CAT_ITEMS.indexOf(I(n))+1,0,...its);
  I('黒壁の町').n='黒壁通り';I('名所にいる人').c='名所のまわりに';
  after('見晴らし公園',{g:'lm',n:'タワークレーンとできたばかりのビル',c:'新・創・建',q:'新',f:LMF('newtown',{d:4.5,dy:.8,el:18,az:120})},{g:'lm',n:'市役所前の噴水',c:'央・都・律',q:'都',f:LMF('hall',{d:2.6,el:30})});
- after('物干しのある庭',{g:'lot',n:'家庭菜園',c:'空き地に',q:'の',f:{cell:"c.use&&c.use.k==='veg'&&!c.useOff",street:1,d:3.4,el:34}});
  CAT_ITEMS.push(
  {g:'ppl',n:'通りを歩く人',c:'どのまちにも（家から出てきて、歩道を歩く）',q:'の',f:{cell:"c.t==='road'&&c.dir==='x'",d:3.2,el:30}},
  {g:'ppl',n:'海水浴の人',c:'海・浜・港（夏の朝と昼）',q:'海',m:7,o:{time:'昼'},f:{obj:"o.userData.swim",d:1.8,el:36}},
@@ -170,7 +169,7 @@ const CAT_CARD={'海と砂浜':'sea','海辺のまち':'sea','凪の海':'calm',
  '空をわたる鳥':'birds','広い空と鳥':'birds','空にかかる虹':'rainbow','雪のふる冬':'snow','満天の星':'stars','夕やけと一番星':'estar','月の夜':'moon','三日月の夜':'crescent','月のない新月の星空':'nomoon','北斗七星の夜空':'dipper','ほうき星の夜空':'comet','雲ひとつない青空':'clear','夏祭りの花火':'fireworks',
  '灯台と町のあかり':'lights','車がたくさん走る道':'traffic','染め物の旗がはためく通り':'banners','平屋の家':'b_house','2階建ての家':'b_house','えんとつのある家':'b_house','アパート':'b_apt','1階がお店のアパート':'b_shop','通りを歩く人':'person','海水浴の人':'person_swim','ビーチパラソル':'umb',
  '道路と街灯':'lamp','信号機と横断歩道':'signal','橋':'bridge','川の橋':'bridge','トンネル':'tunnel','階段':'stairs','踏切':'xing','線路':'track','電車':'train','特急電車':'train_ltd','通勤電車':'train_com','屋形船':'yakata','花火の台船':'barge','屋形船と花火の台船':'yakata',
- 'セダン':'car_sedan','ハッチバック':'car_hatchback','ステーションワゴン':'car_stationwagon','タクシー':'car_taxi','パトカー':'car_police','救急車':'car_ambulance','児童公園':'lot_park','運動場':'lot_gnd','祠':'lot_hok','月極駐車場':'lot_pk','自転車置き場':'lot_bike','バス停':'lot_bus','家庭菜園':'lot_veg',
+ 'セダン':'car_sedan','ハッチバック':'car_hatchback','ステーションワゴン':'car_stationwagon','タクシー':'car_taxi','パトカー':'car_police','救急車':'car_ambulance','児童公園':'lot_park','運動場':'lot_gnd','祠':'lot_hok','月極駐車場':'lot_pk','自転車置き場':'lot_bike','バス停':'lot_bus',
  '山あいのまち':'mountain','丘の上のまち':'hill','タワークレーンとできたばかりのビル':'crane','市役所前の噴水':'hall_fountain','牧場のアヒル':'an_duck','牧場のヒツジ':'an_sheep','ふれあい牧場':'farm','動物園の動物':'zoo','温泉の人':'onsen',
  'ひまわり':'fl_sun','あじさい':'fl_hydr','バラ':'fl_rose','スズラン':'fl_suzu','アヤメ':'fl_iris','キキョウ':'fl_kikyo','ボタン':'fl_peony','フヨウ':'fl_fuyo','ナデシコ':'fl_nade','スミレ':'fl_violet','ツバキ':'fl_tsubaki','ラン':'fl_orchid','菜の花':'fl_nano','ジャスミン':'fl_jas','ウメ':'fl_ume','タチアオイ':'fl_aoi','デイジー':'fl_daisy','コスモス':'fl_cosmos',
  '白い花畑':'fl_white','スイセンの花畑':'fl_suisen','春の花畑':'flowers','夏の花畑':'flowers','秋の花畑':'flowers','花桃の里':'fl_momo','藤棚':'fl_fuji','春の木':'tree','夏の木':'tree','秋の紅葉':'tree','冬の木（はだかの木と常緑樹）':'tree','針葉樹':'tree',

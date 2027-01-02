@@ -1,0 +1,44 @@
+{
+ "title": "家庭菜園なし：比べる",
+ "search": "The kitchen garden (vegetable plot on an open lot) is taken out of the town. Compare the current town with the one without it: the lot stays plain lawn. Everything else in the town is where it was. 家庭菜園なし",
+ "src": "/home/user/namae-kara-dekiru-machi/index.html",
+ "first": 1,
+ "variants": [
+  [
+   "0 今",
+   "今の本体です。あき地に家庭菜園があります",
+   []
+  ],
+  [
+   "1 家庭菜園なし",
+   "家庭菜園をなくしました。そこはふつうのしばふです。まちのほかのものは、今と同じ場所にあります",
+   [
+    [
+     "noveg/fix_noveg.py"
+    ]
+   ]
+  ]
+ ],
+ "towns": [
+  [
+   "悠",
+   "悠",
+   "2000-05-01"
+  ],
+  [
+   "蓮（2か所）",
+   "蓮",
+   "2000-01-15"
+  ],
+  [
+   "千尋",
+   "千尋",
+   "2000-10-20"
+  ],
+  [
+   "橋本",
+   "橋本",
+   "2000-05-01"
+  ]
+ ]
+}

@@ -21,6 +21,11 @@
   The comet's head stays inside the picture and well away from the island (60 px of sky between its glow and the island's outline);
   its tail may run off the picture's left or top edge.
 
+  The moon (every variant): a night picture showed it unless the name asked for none (朔) or for 満天の星 without a moon. Now it is also
+  left out when the sky holds a comet (彗) or the Big Dipper (斗) and the name does not bring the moon itself (三 = 三日月の夜, or
+  anything that makes 月の夜: 月夜宵朧闇暗夢憂…); fix_sharefire.py adds the fireworks to that. A plain night keeps its moon. The
+  comet and the Dipper keep clear of the moon only when it is drawn.
+
 What was missing (the picture already shows fireworks, the starry sky, the Milky Way, the shooting star, the Big Dipper, the moon's
 shape, the first star, snow, the rainbow and cloudless / broken-cloud skies):
   * ほうき星 (a name with 彗, at night): the app's sky has a comet, the picture had none.
@@ -60,7 +65,7 @@ COMET = r"""  if(n&&cv.has('comet')){/* [sharesky] ほうき星 (彗): its head 
       (clear of the words, the marks beside the name, the island, the moon, the fireworks, and with 斗 the right half, the Dipper's), nearest the upper left (with 斗: the lower right); none if nothing fits */
     const u=[-.82,-.57],v=[-.57,.82],at=(x,y,l,s,w)=>[x+(u[0]*s+v[0]*w)*l,y+(u[1]*s+v[1]*w)*l],@DEFS@
       mk=[Math.max(128,W/2-nw/2+24),Math.min(W-128,W/2+nw/2-24)]@FW@,
-      /* a point off the picture's left or top edge is free: the tail may be cut there */ok=(x,y)=>x<0||y<0||x<W-24&&y<cy-20&&!inb(x,y,14)&&Math.hypot(x-(dip?104:W-104),y-306)>110&&!mk.some(m=>Math.abs(x-m)<90&&Math.abs(y-L.nameY+50)<80)&&!fw.some(([a,b,r])=>Math.hypot(x-a,y-b)<r)
+      /* a point off the picture's left or top edge is free: the tail may be cut there */ok=(x,y)=>x<0||y<0||x<W-24&&y<cy-20&&!inb(x,y,14)&&!(moon&&Math.hypot(x-(dip?104:W-104),y-306)<=110)&&!mk.some(m=>Math.abs(x-m)<90&&Math.abs(y-L.nameY+50)<80)&&!fw.some(([a,b,r])=>Math.hypot(x-a,y-b)<r)
         &&!(@DIPZ@)&&![[0,0],[14,0],[-14,0],[0,14],[0,-14]].some(([a,b])=>isle(x+a,y+b)),tg=dip?[W*.75,470]:[W*.24,400],@PTS@;
     let P=null;for(const l of @LEN@){for(let y=60;y<iy+ih*.55;y+=10)for(let x=40;x<W-40;x+=10){if(!far(x,y,l)||!pts.every(([s,w])=>ok(...at(x,y,l,s,w))))continue;
         const d=Math.hypot(x+u[0]*l*.5-tg[0],y+u[1]*l*.5-tg[1]);if(!P||d<P[3])P=[x,y,l,d]}if(P)break}
@@ -72,6 +77,11 @@ A_DIP = "let P=null;for(const u of [430,380,330,280,240]){for(let y=L.labelY+L.l
 A_DOK = "ok=(x,y)=>x>24&&x<W-24&&y>24&&y<cy-20&&!inb(x,y,16)&&Math.hypot(x-104,y-306)>80"
 A_DFB = "if(!P)P=[W-150,36,240];"
 A_DVAR = "dip=n&&cv.has('dipper');"
+# the moon: its condition where it is drawn, the Dipper's distance from it, and the one condition that replaces them
+A_MOON = "  if(n&&!cv.has('nomoon')&&(!fx.has('stars')||cv.has('crescent')||T.hits.some(q=>/^月の夜/.test(q.e[3])))){/* the moon, cut"
+A_DMOON = "Math.hypot(x-104,y-306)>80"
+MOON = ("dip=n&&cv.has('dipper'),/* [sharesky] the moon is drawn as before when the name brings it (三, 月の夜); otherwise only when the sky holds nothing else of its own (no 満天の星 as before, and now no comet, no Dipper) */"
+        "moon=n&&!cv.has('nomoon')&&(cv.has('crescent')||T.hits.some(q=>/^月の夜/.test(q.e[3]))||!fx.has('stars')&&!cv.has('comet')&&!dip)")
 DIPPER = {'1': "L.nameY-60", '2': "24", '3': "L.nameY-60"}
 
 # the comet: what the search needs (helper, the points kept clear) and the drawing
@@ -108,6 +118,7 @@ def patch(t, variant, comet, dipper, head='1'):
             # the sky beside a short 「〜のまち」 line is free for the figure: the line's own width (from its length, generously) instead of the full-width box
             t = rep(t, A_DOK, A_DOK.replace("!inb(x,y,16)", "!box.slice(0,2).some(b=>x>b[0]-16&&x<b[2]+16&&y>b[1]-16&&y<b[3]+16)&&/* [sharesky] whose town: only as wide as the line is */!(Math.abs(x-W/2)<Math.min(390,[...(T.two?T.A.n+'＆'+T.B.n:T.A.n)].length*28+248)+16&&y>L.whoY-68&&y<L.whoY+34)"))
         t = rep(t, A_DFB, A_DFB + "dq.push(P[0],P[1],P[0]+.45*P[2],P[1]+.36*P[2]);")
+    t = rep(rep(rep(t, "dip=n&&cv.has('dipper')", MOON), A_MOON, "  if(moon){/* the moon, cut"), A_DMOON, "!(moon&&Math.hypot(x-104,y-306)<=80)")
     if not p:
         return rep(t, A_DRAW, comet + A_DRAW)
     # a 雲 town: more clouds (variant 2: its two clouds larger too); other towns: the list as before
