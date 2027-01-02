@@ -826,7 +826,7 @@ function wfPlan(C,N,fall){
 /* ----- layout (computed once per town) ----- */
 /* [temple32] a landmark's site in plots along i and along j: S x S, but the wide temple's (Si x Sj, three along its front) */
 const lmSz=r=>[r.Si||r.S||2,r.Sj||r.S||2];
-/* [nobeach] the landmarks that may stand on the beach */const BEACHLM=['light','torii','mill','clock'];
+/* [nobeach] the landmarks that may stand on the beach */const BEACHLM=['light','torii','clock'];
 function layout(T,sq32){const PV=1;
   /* [temple32] the town's random stream, counted (nR): a town with the wide temple gives each plot the place in the stream it had with the square temple (seek); sq32: lay that town, as far as those places */
   let R0=rng(T.seed^0x9e3779b9),nR=0,W32=0;const R=()=>{nR++;return R0()},seek=n=>{if(n<nR){R0=rng(T.seed^0x9e3779b9);nR=0}while(nR<n)R()},N=(T.fx.has('big')?16:T.fx.has('small')?10:13)+(T.two?1:0);
