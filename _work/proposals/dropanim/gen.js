@@ -1,0 +1,23 @@
+const fs=require('fs');const D='/home/user/proposals/dropanim/';
+let h=fs.readFileSync(D+'app_src.html','utf8');
+const rd=f=>fs.readFileSync(D+f,'utf8');
+const rep=(a,b)=>{const n=h.split(a).length-1;if(n!==1){console.error('MATCH',n,a.slice(0,70));process.exit(1)}h=h.replace(a,()=>b)};
+const cut=(a,b,txt)=>{const i=h.indexOf(a),j=h.indexOf(b,i);if(i<0||j<0){console.error('CUT',a.slice(0,50));process.exit(1)}h=h.slice(0,i)+txt+h.slice(j)};
+/* the reveal: main's lift() and land() stay; the pose, the per-frame update, the timing and the start/stop are the test's */
+rep('  const DUR=1.85,cl=p=>p<0?0:p>1?1:p,oq=p=>1-(1-p)*(1-p);','  const DUR=1.85,cl=p=>p<0?0:p>1?1:p,oq=p=>1-(1-p)*(1-p);'+rd('rv_head.js'));
+cut('  /* the pose of one object at time t (s): a matrix about its foot;','  /* everything back exactly as it was built */',rd('rv_move.js'));
+cut('  /* stop at once (a new town is being built)','  }\n  function frame(t){',rd('rv_tail.js'));
+rep('im.castShadow=im.receiveShadow=true;im.userData.keep=true;p.add(im)','im.castShadow=im.receiveShadow=true;im.userData.keep=true;im.userData.plant=/^(oak|fat|pineA|pineB|bush|bushL|autumn)$/.test(e.k);p.add(im)');
+rep('render3D(T);ready=true;','{const _a=performance.now();render3D(T);(window.__PM=window.__PM||[]).push([\'build\',_a,performance.now()])}ready=true;');
+rep('kids.forEach(o=>{if(!o.visible)return;','kids.forEach(o=>{if(!o.visible||o.userData.bird)return;');
+rep('mkSw();world.add(b);','mkSw();b.userData.bird=1;world.add(b);');
+rep('b.position.set(ox+Math.cos(a)*rad,fh+Math.sin(t*.0015+k)*(gull?.15:.3)','b.position.set(ox+Math.cos(a)*rad,fh+(window.__rvBirdUp?window.__rvBirdUp():0)+Math.sin(t*.0015+k)*(gull?.15:.3)');
+rep('ready=true;if(skip)fin();','ready=true;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(tok===mkTok&&!fired&&R3.rvPrep)R3.rvPrep()}));if(skip)fin();');
+rep('const R3={ready:false,pending:null,build:null};','const R3={ready:false,pending:null,build:null};window.__R3=R3;');
+rep('town.lay=layout(town);const T=town;','town.lay=layout(town);const T=town;window.__town=town;');
+rep("const controls=new OrbitControls(camera,cvs);","const controls=new OrbitControls(camera,cvs);window.__cam=camera;window.__ctl=controls;window.__scene=scene;window.__ren=renderer;");
+let P=rd('panel.html');P=P.replace('__FINDINGS__',fs.existsSync(D+'findings.html')?rd('findings.html'):'<p>（計測中）</p>');
+rep('</body>',P+'\n</body>');
+rep('<title>','<title>落とす演出くらべ｜');
+if(!/claude:search/.test(h))h=h.replace(/<\/title>/,'</title>\n<meta name="claude:search" content="名前からできる3Dのまちで、建物や木が上から降りてくる登場演出を6通り見くらべるテストページ。右下の暖色パネルで案・落ちる速さ・まちを選び、「もう一度」で「つくっています」から「できました」までの流れをはじめから再生する。動きのグラフとコマ送り画像つき。">');
+fs.writeFileSync(D+'index.html',h);console.log('ok',h.length);

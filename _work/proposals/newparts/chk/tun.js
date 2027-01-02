@@ -1,0 +1,5 @@
+// node chk/tun.js file hash set xTarget dir(+1/-1 moving) pre spec : run until the train's centre passes xTarget moving in dir, then shoot
+const L=require('../lib.js');(async()=>{const [file,hash,set,xt,dir,pre,spec]=process.argv.slice(2);const b=await L.launch();const p=await L.open(b,file,hash,{width:900,height:620});await L.set(p,JSON.parse(set));
+const r=await p.evaluate(([TB,xt,dir])=>{window.__simHold=true;const {anim}=window.__R3.dbg();let px=null;for(let t=TB-20000;t<=TB+120000;t+=16){anim.forEach(f=>{try{f(t)}catch(e){}});const s=window.__npTrainState;if(!s)continue;if(px!=null&&t>TB&&(s.x-xt)*(px-xt)<=0&&Math.sign(s.x-px)===dir)return {t:t-TB,x:s.x};px=s.x}return null},[L.TB,+xt,+dir]);console.log(JSON.stringify(r));
+for(const s of spec.split(';')){const [nm,f,d,el,dd,off]=s.split('|');await p.evaluate(([f,dir,el,d,off])=>{window.__NPCFG.camDef.tmp={f,dir:dir.split(',').map(Number),el:+el,d:+d,off:off?off.split(',').map(Number):undefined};window.__npSetCam('tmp')},[f,d,el,dd,off]);await p.waitForTimeout(700);await L.shot(p,pre+nm+'.png');console.log('shot',nm)}
+console.log('errs',p.errs);await b.close()})();

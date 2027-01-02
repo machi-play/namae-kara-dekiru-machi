@@ -1,0 +1,2 @@
+/* [barn2] the pasture is the strip between the barn's east side and the path; its fence runs in one line from the barn's back corner round to its front, each post once. BN: the barn's centre x and z, its width across x and length along z */
+        const BN=/*@BN@*/,bE=BN.x+BN.W/2;B(-.16-bE,.034,.62,winter?'#eef2f6':'#7fbf5a',(bE-.16)/2,0,.5,{},false);fence(bE+.016,.19,-.16,.19);fence(-.16,.19,-.16,.81,1);fence(-.16,.81,bE+.016,.81,1);

@@ -1,0 +1,7 @@
+towns with station 24 of 24 []
+v0 n=24 errs=0 err=0 streamDiff=0 newCopl=0 float=0 newPierce=0 walkFail=0 bfFail=0 fitBad=0 dTris/town=0 dMesh=0.0 dCalls=0.0 dMats=0.0
+v1 n=24 errs=0 err=0 streamDiff=0 newCopl=0 float=0 newPierce=0 walkFail=0 bfFail=0 fitBad=0 dTris/town=566 dMesh=40.0 dCalls=46.2 dMats=13.0
+v2 n=24 errs=0 err=0 streamDiff=0 newCopl=0 float=0 newPierce=0 walkFail=0 bfFail=0 fitBad=0 dTris/town=3262 dMesh=80.0 dCalls=87.2 dMats=10.0
+v3 n=24 errs=0 err=0 streamDiff=0 newCopl=0 float=0 newPierce=0 walkFail=0 bfFail=0 fitBad=0 dTris/town=6686 dMesh=49.8 dCalls=58.1 dMats=8.8
+v4 n=24 errs=0 err=0 streamDiff=0 newCopl=0 float=0 newPierce=0 walkFail=0 bfFail=0 fitBad=0 dTris/town=1330 dMesh=40.0 dCalls=56.5 dMats=12.0
+v5 n=24 errs=0 err=0 streamDiff=0 newCopl=0 float=0 newPierce=0 walkFail=0 bfFail=0 fitBad=0 dTris/town=674 dMesh=43.0 dCalls=50.5 dMats=15.0

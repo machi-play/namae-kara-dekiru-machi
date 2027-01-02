@@ -1,0 +1,21 @@
+0 春 {"calls":991,"tris":185528,"orcTris":18288,"orcInstMeshes":0,"orcInstTris":0,"meshes":720}
+0 夏 {"calls":991,"tris":220088,"orcTris":35568,"orcInstMeshes":0,"orcInstTris":0,"meshes":720}
+0 秋 {"calls":990,"tris":219136,"orcTris":35568,"orcInstMeshes":0,"orcInstTris":0,"meshes":720}
+0 冬 {"calls":991,"tris":215104,"orcTris":2544,"orcInstMeshes":0,"orcInstTris":0,"meshes":720}
+5 春 {"calls":1024,"tris":177686,"orcTris":18354,"orcInstMeshes":0,"orcInstTris":0,"meshes":742}
+5 夏 {"calls":1028,"tris":174758,"orcTris":16890,"orcInstMeshes":0,"orcInstTris":0,"meshes":744}
+5 秋 {"calls":1032,"tris":187050,"orcTris":23036,"orcInstMeshes":0,"orcInstTris":0,"meshes":746}
+5 冬 {"calls":1003,"tris":226306,"orcTris":7668,"orcInstMeshes":0,"orcInstTris":0,"meshes":726}
+7 春 {"calls":1026,"tris":229934,"orcTris":40670,"orcInstMeshes":0,"orcInstTris":0,"meshes":739}
+7 夏 {"calls":1020,"tris":220254,"orcTris":39638,"orcInstMeshes":0,"orcInstTris":0,"meshes":740}
+7 秋 {"calls":1038,"tris":253714,"orcTris":52560,"orcInstMeshes":0,"orcInstTris":0,"meshes":745}
+7 冬 {"calls":1003,"tris":227714,"orcTris":8372,"orcInstMeshes":0,"orcInstTris":0,"meshes":726}
+8 春 {"calls":1025,"tris":231382,"orcTris":41870,"orcInstMeshes":0,"orcInstTris":0,"meshes":739}
+8 夏 {"calls":1030,"tris":229038,"orcTris":40222,"orcInstMeshes":0,"orcInstTris":0,"meshes":741}
+8 秋 {"calls":1040,"tris":257570,"orcTris":55096,"orcInstMeshes":0,"orcInstTris":0,"meshes":747}
+8 冬 {"calls":1003,"tris":240370,"orcTris":14700,"orcInstMeshes":0,"orcInstTris":0,"meshes":726}
+9 春 {"calls":1029,"tris":189102,"orcTris":19778,"orcInstMeshes":2,"orcInstTris":13360,"meshes":740}
+9 夏 {"calls":1032,"tris":190426,"orcTris":20916,"orcInstMeshes":2,"orcInstTris":14320,"meshes":742}
+9 秋 {"calls":1043,"tris":210990,"orcTris":31330,"orcInstMeshes":2,"orcInstTris":18800,"meshes":748}
+9 冬 {"calls":1004,"tris":230850,"orcTris":9464,"orcInstMeshes":0,"orcInstTris":0,"meshes":726}
+errs 

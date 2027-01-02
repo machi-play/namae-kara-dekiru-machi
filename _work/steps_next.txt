@@ -1,0 +1,207 @@
+stationinside stationinside/fix_stationinside.py --variant 1
+stationdoor stationdoor/fix_stationdoor.py --variant 2
+trainrun trainrun/fix_trainrun.py --variant 1
+onsendeep onsendeep/fix_onsendeep.py --variant 1
+towerbase towerbase/fix_towerbase.py --variant 1
+shopday shopfront/fix_shopday.py --variant 1
+towerbottom towerbottom/fix_towerbottom.py
+coretop coretop/fix_coretop.py --variant 2
+palettes2 palettes2/fix_palettes2.py --variant D
+roseedge sunflower/roseedge/fix_roseedge.py --variant 1
+rosearch sunflower/roseedge/fix_rosearch.py --variant 2
+islandcorner islandcorner/fix_islandcorner.py
+craneshadow craneshadow/fix_craneshadow.py
+shadowjag shadowjag/fix_shadowjag.py --variant 2
+penguintap penguintap/fix_penguintap.py --variant 1
+tapcardpre tapcard/fix_tapcard_pre.py
+tapcard tapcard/fix_tapcard.py --variant 1
+nashi nashi/fix_nashi.py --variant 6
+walkers walkers/fix_walkers.py
+swimmers swimmers/fix_swimmers.py --variant 1
+toriicard toriicard/fix_toriicard.py
+stemshort stemshort/fix_stemshort.py
+conifersnow conifersnow/fix_conifersnow.py --variant 1
+hilllookout hilllookout/fix_hilllookout.py
+lookoutparts hilllookout/fix_lookoutparts.py
+lstairtop lstairtop/fix_lstairtop.py
+park lotscale/park/fix_park.py --variant 1
+swingpush swingpush/fix_swingpush.py
+clockhour clockhour/fix_clockhour.py
+smallfix smallfix/fix_smallfix.py
+cloudtap cloudtap/fix_cloudtap.py
+lantern lantern/fix_lantern.py --variant 3 --frame #3e3832 --roof #b42a2a --lens #7fc3e6
+cobbletunnel cobbletunnel/fix_cobbletunnel.py
+treeearly treeearly/fix_treeearly.py
+lampreal lampreal/fix_lampreal.py
+sleeperpitch sleeperpitch/fix_sleeperpitch.py
+railbridge railbridge/fix_railbridge.py --variant 2
+stationname stationname/fix_stationname.py
+mastjoin mastjoin/fix_mastjoin.py
+nostill nostill/fix_nostill.py
+traintap traintap/fix_traintap.py --variant 2
+towerdoor3 towerdoor/fix_towerdoor3.py --variant 1 --glass bright
+stationclear stationclear/fix_stationclear.py
+smallfix2 smallfix2/fix_smallfix2.py --part label
+noring noring/fix_noring.py
+shutter shutter/fix_shutter.py --variant 1
+cardscroll cardscroll/fix_cardscroll.py --variant 1
+lampfade lampfade/fix_lampfade.py --variant 3
+parkcar parkcar/fix_parkcar.py
+doorbar doorbar/fix_doorbar.py
+schoolglass schoolglass/fix_schoolglass.py --colour 3
+schooldusk schooldusk/fix_schooldusk.py --variant 2
+schoolcard smallfix3/fix_smallfix3.py --part school
+shopcard smallfix3/fix_smallfix3.py --part shop
+carhood carhood/fix_carhood.py --variant 1
+nofreeze nofreeze/fix_nofreeze.py
+xingfile xingfile/fix_xingfile.py
+whitepave whitepave/fix_whitepave.py --tone 2
+wheelgift wheelgift/fix_wheelgift.py --variant 1
+wheelpick wheelpick/fix_wheelpick.py --always
+shadowzoom shadowzoom/fix_shadowzoom.py --variant 1
+cobblebridge cobblebridge/fix_cobblebridge.py
+cobblex cobblex/fix_cobblex.py --zebra 0
+flickerfix flickerfix/fix_flickerfix.py --part 1,2,3,4,6,7,8
+bridgeroad bridgeroad/fix_bridgeroad.py
+bridgewalk bridgewalk/fix_bridgewalk.py
+hokora hokora/fix_hokora.py
+hokwhite hokora/fix_hokwhite.py
+bannertap bannertap/fix_bannertap.py
+bannerband bannerband/fix_bannerband.py
+stationmat stationmat/fix_stationmat.py
+tulipleaf tulipleaf/fix_tulipleaf.py
+lookoutstep lookoutstep/fix_lookoutstep.py
+clouds smallfix3/fix_smallfix3.py --part clouds
+hallfix hallfix/fix_hallfix.py --part pillar,planter
+bannergap bannerband/fix_bannergap.py
+jet2 smallfix3/fix_smallfix3.py --part jet2
+parklamp parklamp/fix_parklamp.py --variant 1
+hallflag hallfix/fix_hallfix.py --part flag
+bridgecross bridgewalk/fix_bridgecross.py
+bridgeseam2 bridgewalk/fix_bridgeseam2.py
+lightbeam lightbeam/fix_lightbeam.py --variant 3 --end view --turns 1.25 --dur 4
+hokshide hokora/fix_hokshide.py
+hospfix hospfix/fix_hospfix.py --part slope,lamp
+parkcolour seams/fix_parkcolour.py
+seams seams/fix_seams.py --part roadline --part pavejoint --part drivejoint --part jog
+bridgelampcol bridgelampcol/fix_bridgelampcol.py --variant 1 --dusk a
+swingmax swingmax/fix_swingmax.py
+laneslab seams/fix_seams.py --part laneslab --part lanecolour
+bandjoin bandjoin/fix_bandjoin.py
+camspeed camspeed/fix_camspeed.py
+introhold introhold/fix_introhold.py
+azumayalamp azumayalamp/fix_azumayalamp.py --variant 3
+icon6 icon6/fix_icon6.py
+tunnelfade tunnelfade/fix_tunnelfade.py --curve c --depth 2
+tunnelline tunnelline/fix_tunnelline.py
+arcadebike arcadebike/fix_arcadebike.py
+hillcard hillcard/fix_hillcard.py
+fountainglow fountainglow/fix_fountainglow.py --variant 1
+balconyjoin balconyjoin/fix_balconyjoin.py
+pedheads pedsignal/fix_pedheads.py --noposts --out
+tunnelcar tunnelcar/fix_tunnelcar.py
+title title/fix_title.py
+peddetail peddetail/fix_peddetail.py --variant 3 --frame e
+arcadeboard arcadeboard/fix_arcadeboard.py --variant 1
+arcadelamp arcadelamp/fix_arcadelamp.py
+awningflick awningflick/fix_awningflick.py
+doorknob doorknob/fix_doorknob.py
+tunnelname tunnelname/fix_tunnelname.py
+sitlegs sitlegs/fix_sitlegs.py --foot round
+share6 share6/fix_share6b.py --tod-asa 1 --tod-yu 3 --tod-yoru 3 --mark c --birds draw
+og og/fix_og.py
+walksmooth walksmooth/fix_walksmooth.py
+monk monk/fix_monk.py
+tournull tournull/fix_tournull.py
+shopmat shopmat/fix_shopmat.py --variant 1
+stationstair stationstair/fix_stationstair.py
+introspin introspin/fix_introspin.py
+balconynarrow balconynarrow/fix_balconynarrow.py --variant 2
+arcadeslab arcadeslab/fix_arcadeslab.py
+standdetail standdetail/fix_standdetail.py --variant 1
+bellstrike bellstrike/fix_bellstrike.py --variant 1
+monktap monktap/fix_monktap.py
+portaltop2 portaltop/fix_portaltop2.py
+rvshadow rvshadow/fix_rvshadow.py --small --half
+sharemt sharemt/fix_sharemt.py
+popcount popcount/fix_popcount.py
+cabglow cabglow/fix_cabglow.py --variant 1
+temple32 temple32/fix_temple32.py
+swashlinger swashlinger/fix_swashlinger.py --variant 1
+shorestep shorestep/fix_shorestep.py
+seaslab seaslab/fix_seaslab.py --variant 2
+wavepace shorestep/fix_wavepace.py --variant 1
+kidsplay2 kidsplay2/fix_kidsplay2.py --run 2
+fullmoon fullmoon/fix_fullmoon.py --variant 3
+edgelamp edgelamp/fix_edgelamp.py
+tunnelwalk tunnelwalk/fix_tunnelwalk2.py
+halldoor halldoor/fix_halldoor.py --glow 1
+swinghigh swinghigh/fix_swinghigh.py
+swingcard swinghigh/fix_swingcard.py
+stagemic stagemic/fix_stagemic.py
+fieldtrim sunflower/fix_fieldtrim.py --variant 2
+globelamp globelamp/fix_globelamp.py --hall
+stagekeys stagekeys/fix_stagekeys.py
+parknight parknight/fix_parknight.py
+pathedge pathedge/fix_pathedge.py --variant 2
+lonestep lonestep/fix_lonestep1.py
+lonestepwide lonestep/fix_lonestep.py
+peoplelook peoplelook/fix_peoplelook.py
+heartlawn heartlawn/fix_heartlawn.py --variant 2
+submeaning submeaning/fix_submeaning.py
+landnight parknight/fix_landnight.py
+pickarm pickarm/fix_pickarm.py --variant 1
+shareres shareres/fix_shareres.py --variant 1
+sharetags sharetags/fix_sharetags.py
+sharetitle sharetune/fix_sharetitle_tuned.py
+landnight2 parknight/fix_landnight2.py --variant 1
+nightlight nightlight/fix_nightlight.py --variant 2
+sharesnow sharetitle/fix_sharesnow.py --variant 2
+sharecorner sharecorner/fix_sharecorner.py
+mtroad mtroad/fix_mtroad.py
+zoosign zoosign/fix_zoosign.py
+zootopiary zoosign/fix_zootopiary.py
+mapboard zoosign/fix_mapboard.py --variant 2
+zoogate zoosign/fix_zoogate.py
+zoopool zoosign/fix_zoopool.py
+zoobench zoosign/fix_zoobench.py
+zooladder zoosign/fix_zooladder.py
+libhedge parknight/fix_libhedge.py
+attach_benches attach/fix_attach_benches.py
+attach_lamps attach/fix_attach_lamps.py
+attach_awning attach/fix_attach_awning.py
+attach_bunting attach/fix_attach_bunting.py
+attach_net attach/fix_attach_net.py
+attach_tower attach/fix_attach_tower.py
+attach_hospital attach/fix_attach_hospital.py
+noveg noveg/fix_noveg.py
+sharemorning sharetune/fix_sharetitle_morning.py --variant 2
+lmpeople lmpeople/fix_lmpeople.py
+endrail landing2/fix_endrail.py
+notchalign landing2/fix_notchalign.py
+nobeach nobeach/fix_nobeach.py
+endflush landing2/fix_endflush.py
+nobeach_windmill nobeach/fix_nobeach_windmill.py
+attach_pagoda attach/fix_attach_pagoda.py
+attach_jetty attach/fix_attach_jetty.py
+norock attach/fix_norock.py
+nobeach_clock nobeach/fix_nobeach_clock.py
+snowname snowname/fix_snowname.py
+endstone landing2/fix_endstone.py
+bandend landing2/fix_bandend.py
+houseflush landing2/fix_houseflush.py
+mtportal mtroad/fix_mtportal.py
+portaltop mtroad/fix_portaltop.py
+sharesky sharesky/fix_sharesky.py --variant 1 --comet 1 --comethead 2 --firststar 0
+portaljoint mtroad/fix_portaljoint.py
+personcard parknight/fix_personcard.py
+firststar sharesky/fix_firststar.py
+sharewords sharewords/fix_sharewords.py
+sharewait sharewait/fix_sharewait.py
+sharedupchip sharesky/fix_sharedupchip.py
+dippermoon sharesky/fix_dippermoon.py
+snowsky sharesky/fix_snowsky.py
+pinright pinright/fix_pinright.py
+firstskip firstskip/fix_firstskip.py
+sharefire sharesky/fix_sharefire.py --variant 8
+sharevideo sharevideo/fix_sharevideo_smooth.py --variant 1

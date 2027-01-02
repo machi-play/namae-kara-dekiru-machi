@@ -1,0 +1,2 @@
+const L=require('./lib.js');(async()=>{const b=await L.launch();const p=await L.open(b,{v:4});
+console.log(await p.evaluate(()=>{const C=__CAM(),{THREE,world}=C;let t=0,ti=0,big=[];world.traverse(o=>{if(!(o.isMesh)||o.isSprite)return;const g=o.geometry,n=(g.index?g.index.count:g.attributes.position.count)/3;const bb=new THREE.Box3().setFromObject(o);if(bb.min.y>=2.2)return;if(o.isInstancedMesh)ti+=n*o.count;else{t+=n;if(n>3000)big.push(n)}});return JSON.stringify({meshTris:t,instTris:ti,big:big.sort((a,b)=>b-a).slice(0,10)})}));await b.close()})();

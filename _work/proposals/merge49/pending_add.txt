@@ -1,0 +1,2 @@
+fwburst2 ./scripts/src/fwburst2__fix_fwburst2.py --variant 3
+lamptop3 ./scripts/src/lamptop__fix_lamptop3.py --variant 3

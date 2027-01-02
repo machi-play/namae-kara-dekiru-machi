@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>家の前の踊り場 案1：比べる</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ee,#1c1a17);--ink:light-dark(#2a2622,#f1ece4);--card:light-dark(#fff,#2a2723);--ac:#d8572a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 sans-serif;display:flex;flex-direction:column;height:100vh}
+nav{display:flex;gap:8px;padding:10px 10px 0;overflow-x:auto;flex:none}nav+nav{padding-bottom:10px}
+button{flex:none;font:inherit;font-weight:700;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid transparent;background:var(--card);color:var(--ink);cursor:pointer;text-align:start}
+button small{display:block;font-weight:500;font-size:13px;opacity:.75}
+button[aria-pressed=true]{border-color:var(--ac)}
+button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+iframe{flex:1;width:100%;border:0}
+</style></head><body>
+<nav id="v"></nav><nav id="s"></nav>
+<iframe id="f" title="まち"></iframe>
+<script>{
+const C=[["v0", "0 現在", "坂の町の家で、ドアの前の踊り場がドアを通りこして先まで続く。踊り場の端の下に、細い明るい縦の筋が見える"], ["v1", "案1 家の角まで", "踊り場は家の角のすぐ先で終わり、手すりもそこで壁へ折れる。下の階段を踊り場と同じ奥行きにして、縦の筋をなくした。参考：道路より高い家の玄関ポーチと外階段"]],S=[["井郎（家）", "井郎", "2000-01-01"], ["三真（家）", "三真", "2000-12-01"], ["奈一（アパート）", "奈一", "2000-12-01"]];
+const v=document.getElementById('v'),s=document.getElementById('s'),f=document.getElementById('f');
+v.innerHTML=C.map(([k,t,n])=>`<button data-v="${k}">${t}<small>${n}</small></button>`).join('');
+s.innerHTML=S.map(([t],i)=>`<button data-s="${i}">${t}</button>`).join('');
+const parse=()=>{const [a,b]=location.hash.slice(1).split('-'),k=C.some(c=>c[0]===a)?a:C[1][0],d=S[+b]?b:'0';return [k,d]};
+let last='';const show=()=>{const [k,d]=parse(),src=k+'.html#'+encodeURIComponent(S[+d][1]+'|'+S[+d][2]);if(src!==last){f.src=src;last=src}
+  for(const b of v.children)b.setAttribute('aria-pressed',b.dataset.v===k);for(const b of s.children)b.setAttribute('aria-pressed',b.dataset.s===d)};
+v.addEventListener('click',e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.v+'-'+parse()[1]});
+s.addEventListener('click',e=>{const b=e.target.closest('button');if(b)location.hash=parse()[0]+'-'+b.dataset.s});
+addEventListener('hashchange',show);show();
+}</script>
+</body></html>

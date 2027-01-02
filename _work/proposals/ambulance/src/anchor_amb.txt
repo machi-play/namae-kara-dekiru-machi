@@ -1,0 +1,14 @@
+const AM=(w,h,d,cl,px,py,pz,o)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(cl,o));m.position.set(px,py+h/2,pz);m.castShadow=true;amb.add(m);return m};
+          /* ambulance (a Japanese high-roof type): white body, tall rear compartment, cab with a raked windscreen, red waist stripe, red light bar, 救急車 on the sides */
+          {const W='#fbfbfa',dk='#2b3440',red='#e0302a',fr=lit?{emissive:'#ff2a20',emissiveIntensity:2.2}:{emissive:'#ff2a20',emissiveIntensity:.35};
+            AM(.128,.02,.29,'#3a3d42',0,.022,0);/* chassis (under the body, short of the bumpers) and bumpers */AM(.134,.016,.012,'#d9dcdf',0,.026,.152);AM(.134,.016,.012,'#d9dcdf',0,.026,-.152);
+            AM(.134,.115,.19,W,0,.042,-.055);/* rear compartment */AM(.13,.074,.075,W,0,.042,.077);/* cab */AM(.128,.036,.0395,W,0,.042,.13425);/* bonnet, from the cab's front face */
+            const ws=AM(.116,.05,.006,dk,0,.083,.118,{roughness:.15});ws.rotation.x=-.42;/* windscreen */
+            [-1,1].forEach(e=>{AM(.004,.028,.05,dk,e*.066,.085,.08,{roughness:.15});/* cab door window */AM(.004,.028,.045,'#dfe8ec',e*.0685,.12,.0075,{roughness:.3});/* frosted rear window, forward of the sign */
+              AM(.004,.018,.304,red,e*.0675,.06,0);/* waist stripe */AM(.014,.012,.006,'#3a3d42',e*.072,.1,.11);/* mirror, on the cab side */
+              const sg=sign('救急車','#ffffff',red,.085,.02);sg.removeFromParent();sg.position.set(e*.07,.135,-.07);sg.rotation.y=e*Math.PI/2;amb.add(sg);
+              AM(.02,.012,.004,'#fff6d8',e*.045,.058,.155,lit?emis:{});/* headlight */AM(.016,.01,.004,red,e*.05,.14,-.151,fr)/* rear lamp */});
+            AM(.06,.014,.004,dk,0,.05,.155);/* grille */AM(.004,.105,.002,'#c9cdd2',0,.046,-.151);/* rear door seam */AM(.132,.004,.004,red,0,.072,.155);/* red nose line on the bonnet front, under its top edge */
+            AM(.1,.016,.026,'#f4f4f4',0,.116,.08);[-1,1].forEach(e=>AM(.04,.02,.03,red,e*.026,.118,.08,fr));/* light bar: red lenses stand 6 mm above and 2 mm proud of the white base */AM(.02,.012,.02,'#cfd3d8',0,.157,-.1);
+            [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{const wh=new THREE.Mesh(new THREE.CylinderGeometry(.024,.024,.022,14).rotateZ(Math.PI/2),mat('#1f2124'));wh.position.set(a*.06,.024,b*.1+.005);amb.add(wh);const hb=new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,.024,10).rotateZ(Math.PI/2),mat('#c9cdd2'));hb.position.copy(wh.position);amb.add(hb)});
+            if(lit){const lb=amb.children.filter(m=>m.material?.emissive&&m.position.y>.11&&m.position.y<.13);lb.forEach(m=>m.material=m.material.clone());anim.push(t=>{const ph=Math.floor(t/450)%2;lb.forEach((m,i)=>m.material.emissiveIntensity=(i%2)===ph?2.4:.6)})}}

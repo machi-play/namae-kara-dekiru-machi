@@ -1,0 +1,56 @@
+/* [stationfront] the station house's front: helpers shared by the entrance designs. Nothing here draws from the town's random streams.
+   Every new mesh carries userData.sf (a short part name) for the checker. FZ: the front wall's face; WT: the top of the walls (the roof sits on it) */
+          const FZ=SZ+D/2,FL=.07,SFNAME=(()=>{const nm=window.__sfName||(T.A.first&&T.A.first!=='駅'?T.A.first:'中央'),kana=/^[ぁ-ゖァ-ヺー]+$/.test(nm),rd=sfRead(nm);return {nm,full:nm+'駅',kana,rd,rde:rd?rd+'えき':'',ro:sfRoma(rd)}})();
+          window.__sfFit=window.__sfFit||[];window.__sfFoc={entrance:new THREE.Vector3(0,.2,FZ+.12).applyMatrix4(g.updateMatrix()||g.matrix),face};
+          const sfTag=(m,n)=>{m.userData.sf=n;return m},sB=(n,...a)=>sfTag(B(...a),n),sCY=(n,...a)=>sfTag(CY(...a),n),sAdd=(n,...a)=>sfTag(add(...a),n),sRod=(n,...a)=>sfTag(rod(...a),n);
+          /* lettering: the station boards' gothic (the phone's own), the app's rounded gothic, a brush hand for the wooden board (web font, drawn again once it arrives) */
+          const SFG='"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","Yu Gothic","YuGothic",Meiryo,"IPAGothic","Zen Maru Gothic",sans-serif',SFL='"Helvetica Neue",Arial,"Noto Sans",sans-serif',
+            SFBR='"Yuji Syuku","Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","IPAMincho",serif';
+          const sfAni=Math.min(16,renderer.capabilities.getMaxAnisotropy());
+          /* a board's canvas: about 4,000 px per unit of board (a 0.5-wide board is 2,048 px across, the largest size kept), mipmapped and anisotropic, so the letters stay sharp from the closest view to the far one */
+          const sfTex=(w,h,draw,ppu=4096,fam)=>{const c=document.createElement('canvas');let cw=Math.min(2048,Math.round(w*ppu)),ch=Math.round(cw*h/w);if(ch>2048){ch=2048;cw=Math.round(ch*w/h)}c.width=Math.max(16,cw);c.height=Math.max(16,ch);
+            const x=c.getContext('2d'),tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=sfAni;tx.generateMipmaps=true;tx.minFilter=THREE.LinearMipmapLinearFilter;tx.magFilter=THREE.LinearFilter;
+            const paint=()=>{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);draw(x,c.width,c.height);tx.needsUpdate=true};paint();
+            if(fam&&document.fonts&&document.fonts.load)document.fonts.load(`400 64px ${fam.split(',')[0]}`,SFNAME.full+SFNAME.rde).then(f=>{if(f&&f.length)paint()},()=>{});return tx};
+          /* one line of text fitted to maxW, drawn letter by letter with tracking sp (in ems); it only shrinks, never stretches (a floor of 40% of the size); the fit is recorded for the checker */
+          const sfT=(x,id,t,cx,cy,sz,maxW,col,font,wt='700',al='center',sp=0)=>{if(!t)return 0;const ch=[...t];let s=sz;const wd=()=>{x.font=`${wt} ${s}px ${font}`;return ch.reduce((a,c)=>a+x.measureText(c).width,0)+sp*s*(ch.length-1)};let w=wd();
+            while(s>sz*.4&&w>maxW){s-=Math.max(1,s*.03);w=wd()}x.fillStyle=col;x.textAlign='left';x.textBaseline='middle';let px=al==='center'?cx-w/2:al==='right'?cx-w:cx;ch.forEach(c=>{x.fillText(c,px,cy);px+=x.measureText(c).width+sp*s});
+            if(id)window.__sfFit.push({id,t,s0:sz,s:+s.toFixed(1),w:+w.toFixed(1),maxW:+maxW.toFixed(1),ok:w<=maxW+.5});return s};
+          /* a text face on a board: a plane 2.5 mm off the board's face, lit from within at dusk and night when asked (internally lit boards), else it only takes the light */
+          const sfFace=(n,tx,w,h,px,py,pz,ry=0,glow=0,warm=false)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial(Object.assign({map:tx,roughness:.5,metalness:0,name:'lamp'},glow>0?{emissive:warm?'#ffe6c4':'#ffffff',emissiveMap:tx,emissiveIntensity:glow}:{})));
+            m.position.set(px,py,pz);m.rotation.y=ry;m.receiveShadow=true;g.add(m);return sfTag(m,n)};
+          const sfLit=k=>!lit?0:k==='box'?(night?.62:.45):k==='letters'?(night?1.1:.8):(night?.3:.18);
+          /* glass with a lobby behind it: the hall's back wall, ceiling lights, the ticket gates and a timetable; by day the sky's reflection lies over it, at dusk and night the hall is lit */
+          const sfLobby=(n,w,h,px,py,pz,o={})=>{const tx=sfTex(w,h,(x,W,H)=>{const day=!lit,gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,day?'#56616b':'#f6e7c8');gr.addColorStop(.72,day?'#7d858c':'#fff3da');gr.addColorStop(.74,day?'#4a4f55':'#cfc3ad');gr.addColorStop(1,day?'#3b3f44':'#b9ad97');x.fillStyle=gr;x.fillRect(0,0,W,H);
+              x.fillStyle=day?'rgba(230,240,248,.55)':'#fffdf4';for(let q=0;q<Math.max(2,Math.round(W/H*2.2));q++){const lx=(q+.5)/Math.max(2,Math.round(W/H*2.2))*W;x.fillRect(lx-W*.05,H*.05,W*.1,H*.025)}
+              if(o.gates!==false){const n2=Math.max(2,Math.round(W/H*2.4));x.fillStyle=day?'#2d3238':'#8c8f94';for(let q=0;q<n2;q++){const gx=(q+.5)/n2*W;x.fillRect(gx-W*.022,H*.56,W*.044,H*.2);x.fillStyle=day?'#3b6d5a':'#62c49a';x.fillRect(gx-W*.012,H*.56,W*.024,H*.025);x.fillStyle=day?'#2d3238':'#8c8f94'}}
+              if(o.board!==false){x.fillStyle=day?'#2a2d31':'#3a3d42';x.fillRect(W*.62,H*.2,W*.26,H*.16);x.fillStyle=day?'#8a6a2a':'#ffb84a';for(let r=0;r<3;r++)x.fillRect(W*.64,H*(.23+r*.045),W*.18,H*.018)}
+              if(day){const rf=x.createLinearGradient(0,0,W,H);rf.addColorStop(0,'rgba(220,235,245,.55)');rf.addColorStop(.35,'rgba(200,220,235,.18)');rf.addColorStop(.36,'rgba(255,255,255,.32)');rf.addColorStop(.42,'rgba(200,220,235,.08)');rf.addColorStop(1,'rgba(160,185,205,.3)');x.fillStyle=rf;x.fillRect(0,0,W,H)}},1400);
+            const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial(Object.assign({map:tx,roughness:.12,metalness:.15,name:'lamp'},lit?{emissive:'#ffffff',emissiveMap:tx,emissiveIntensity:night?.95:.7}:{})));m.position.set(px,py,pz);m.rotation.y=o.ry||0;m.receiveShadow=true;g.add(m);return sfTag(m,n)};
+          /* a window pane the night pass may switch off like the app's other windows (same colour, material and draw order as the three panes it replaces) */
+          const sfPane=(n,w,h,px,py,pz,day='#9fb8c9')=>sfTag(add(new THREE.BoxGeometry(w,h,.004),lit?winLit:day,px,py,pz,lit?emis:{roughness:.15,metalness:.1},false),n);
+          /* a frame of four bars round an opening (centre cx, bottom y0), standing proud of the face at fz by dep */
+          const sfFrame=(n,cx,y0,w,h,fz,bw,dep,col,o={})=>{sB(n,w+bw*2,bw,dep,col,cx,y0+h,fz+dep/2,o,false);if(!o.noBottom)sB(n,w+bw*2,bw,dep,col,cx,y0-bw,fz+dep/2,o,false);[-1,1].forEach(s=>sB(n,bw,h,dep,col,cx+s*(w/2+bw/2),y0,fz+dep/2,o,false))};
+          /* a down-light: a small disc under a soffit that glows at dusk and night, with a soft pool of light on the paving below */
+          const sfDown=(n,px,py,pz,floorY=.042)=>{sAdd(n,new THREE.CylinderGeometry(.008,.008,.003,12),lit?'#fff4d8':'#e9ecef',px,py-.0015,pz,lit?Object.assign({},emis,{name:'lamp',emissiveIntensity:night?1.6:1.1}):{},false);
+            if(lit){const sp=new THREE.Sprite(glowMat);sp.position.set(px,py-.012,pz);sp.scale.setScalar(night?.12:.08);g.add(sp);sfPool(px,pz,.11,floorY)}};
+          const sfPoolTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),gr=x.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,220,160,1)');gr.addColorStop(.5,'rgba(255,205,140,.45)');gr.addColorStop(1,'rgba(255,200,130,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
+          const sfPool=(px,pz,r,fy)=>{if(!lit)return;const m=new THREE.Mesh(new THREE.PlaneGeometry(r*2,r*2).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:sfPoolTex,transparent:true,opacity:night?.42:.25,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));m.position.set(px,fy+.0025,pz);m.renderOrder=2;g.add(m);sfTag(m,'pool')};
+          /* raised letters (立体文字): the glyph drawn to a small canvas, each run of ink a box (runs that match row to row are merged), extruded to dep. Kept per character once the font has it */
+          const sfGlyph=(ch,h,dep,font,res=96)=>{const key=font+'|'+ch;let R=SFGLY.get(key);
+            if(!R){const c=document.createElement('canvas');c.width=c.height=res;const t=c.getContext('2d');t.fillStyle='#fff';t.textAlign='center';t.textBaseline='middle';t.font=`700 ${Math.round(res*.86)}px ${font}`;t.fillText(ch,res/2,res/2+res*.04);
+              const d=t.getImageData(0,0,res,res).data,on=(i,j)=>d[(j*res+i)*4+3]>110,rects=[];let open=new Map();let mn=res,mx=0;
+              for(let j=0;j<res;j++){const nx=new Map();let s=-1;for(let i=0;i<=res;i++){const v=i<res&&on(i,j);if(v){mn=Math.min(mn,i);mx=Math.max(mx,i)}if(v&&s<0)s=i;if(!v&&s>=0){const k2=s+','+i,r=open.get(k2);if(r){r.j1=j+1;nx.set(k2,r)}else{const r2={a:s,b:i,j0:j,j1:j+1};rects.push(r2);nx.set(k2,r2)}s=-1}}open=nx}
+              R={rects,res,adv:t.measureText(ch).width/res,ink:[mn/res,(mx+1)/res]};if(document.fonts.check(`700 20px ${font}`,ch))SFGLY.set(key,R)}
+            const gs=R.rects.map(r=>new THREE.BoxGeometry((r.b-r.a)/R.res*h,(r.j1-r.j0)/R.res*h,dep).translate(((r.a+r.b)/2/R.res-.5)*h,(.5-(r.j0+r.j1)/2/R.res)*h,dep/2));return {geo:gs.length?BGU.mergeGeometries(gs):null,adv:R.adv}};
+          /* a word of raised letters centred on (cx,cy), backs on the face at fz; it never grows wider than maxW (the letters shrink instead) */
+          const sfWord=(n,txt,cx,cy,fz,h,dep,col,maxW,font,track=.12,o={})=>{const ch=[...txt],adv=c=>/[\x20-\x7eÀ-ſ]/.test(c)?.62:1;let wid=ch.reduce((s,c)=>s+adv(c),0)+track*(ch.length-1);let hh=Math.min(h,maxW/wid);
+            window.__sfFit.push({id:n,t:txt,s0:h,s:+hh.toFixed(4),w:+(hh*wid).toFixed(4),maxW,ok:hh*wid<=maxW+1e-6});const m=mat(col,Object.assign({flatShading:true,roughness:.4,metalness:.35},o));let px=cx-hh*wid/2;
+            ch.forEach(c=>{const a=adv(c)*hh;if(c!==' '){const G=sfGlyph(c,hh*1.0,dep,font);if(G.geo){const me=new THREE.Mesh(G.geo,m);me.position.set(px+a/2,cy,fz);me.castShadow=true;me.receiveShadow=true;g.add(me);sfTag(me,n)}}px+=a+track*hh});return hh*wid};
+          /* the clock: a white face in a dark ring with two hands, on the wall at (cx,cy), its back on the face at fz */
+          const sfClock=(n,cx,cy,fz,r,ring='#2b2e36',face='#ffffff')=>{sAdd(n,new THREE.CylinderGeometry(r,r,.01,24).rotateX(Math.PI/2),face,cx,cy,fz+.005,lit?{flatShading:false,emissive:'#fff2d6',emissiveIntensity:night?.45:.3,name:'lamp'}:{flatShading:false});sAdd(n,new THREE.TorusGeometry(r,r*.14,6,24),ring,cx,cy,fz+.01,{},false);
+            [[0,r*.6,.006,.012],[r*.45,0,.001,.012]].forEach(([a,b,dp,zc])=>{const L=Math.hypot(a,b),t=.004,u=(L-t)/2/L,h=sAdd(n,new THREE.BoxGeometry(r*.1,L+t,dp),'#2b2e36',cx+a*u,cy+b*u,fz+(dp>.003?.012:.012),{},false);h.rotation.z=-Math.atan2(a,b)});
+          };
+          /* the house: walls up to WT (a little taller than before, so a door of about 2 m, a canopy and a name board fit under the eaves) and the tiled gable roof on them */
+          const sfHouse=(wall,plinth,roof,WT=.40)=>{B(W,WT-.03,D,wall,0,.03,SZ);B(W+.02,.04,D+.02,plinth,0,.03,SZ);
+            const rf=new THREE.CylinderGeometry(.24,.24,W+.14,3,1);rf.rotateZ(Math.PI/2);rf.rotateX(Math.PI/6);rf.scale(1,.45,(D+.16)/.415);add(rf,winter?'#e9edf1':roof,0,WT+.05,SZ);B(W+.16,.02,.02,'#3b4049',0,WT+.12,SZ);return WT-.004};

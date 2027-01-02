@@ -1,0 +1,25 @@
+1 昼 street 
+1 昼 close 
+1 昼 back 
+1 夜 street 
+1 夜 close 
+1 夜 back 
+2 昼 street 
+2 昼 close 
+2 昼 back 
+2 夜 street 
+2 夜 close 
+2 夜 back 
+3 昼 street 
+3 昼 close 
+3 昼 back 
+3 夜 street 
+3 夜 close 
+3 夜 back 
+0 昼 all 
+1 昼 all 
+2 昼 all 
+3 昼 all 
+1 夜 all 
+errors 0
+

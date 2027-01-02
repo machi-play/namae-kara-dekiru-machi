@@ -1,0 +1,3 @@
+const L=require('./lib.js');(async()=>{const b=await L.launch();const p=await L.open(b,{v:4});
+console.log(await p.evaluate(()=>{const C=__CAM(),{THREE}=C;const tb=performance.now();C.under(new THREE.Vector3(0,0,0));const tbuild=performance.now()-tb;const t0=performance.now();for(let i=0;i<300;i++)C.under(new THREE.Vector3(Math.random()*14-7,1,Math.random()*14-7));const t1=performance.now();
+ for(let i=0;i<3000;i++)C.under(new THREE.Vector3(Math.random()*14-7,1,Math.random()*14-7));const t2=performance.now();return 'build ms '+tbuild.toFixed(0)+' ; per call ms (first 300) '+((t1-t0)/300).toFixed(3)+' ; per call ms '+((t2-t1)/3000).toFixed(4)}));await b.close()})();

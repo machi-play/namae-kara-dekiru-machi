@@ -1,0 +1,11 @@
+// node lmbare.js t.json : big bare 空き地 (as analyze.js) split by whether they lie in a 名所's block (lots round a landmark up to the streets)
+const fs=require('fs');const T=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));const U='PKbshdGv';let r={towns:0,bareTowns:0,bareIn:0,bareOut:0,townsIn:0,townsOut:0,lmBlocks:0,lmUses:{}};const L=[];
+for(const t of T){const N=t.N,g=t.g,e=t.e,at=(i,j)=>i>=0&&j>=0&&i<N&&j<N?g[j][i]:null,E=(i,j)=>+e[j][i];r.towns++;
+ const LK=new Set();for(let j=0;j<N;j++)for(let i=0;i<N;i++)if(at(i,j)==='M'&&!LK.has(i+','+j)){r.lmBlocks++;const S=[[i,j]];LK.add(i+','+j);for(let k=0;k<S.length;k++){const [a,b]=S[k];[[1,0],[-1,0],[0,1],[0,-1]].forEach(([x,y])=>{const u=a+x,v=b+y,ch=at(u,v);if(ch&&!LK.has(u+','+v)&&(ch==='M'||!'#l~;'.includes(ch)&&E(u,v)<=2)){LK.add(u+','+v);S.push([u,v])}})}
+  const us=S.map(([a,b])=>at(a,b)).filter(c=>'Khv'.includes(c)).join('')+'G'.repeat(Math.round(S.filter(([a,b])=>at(a,b)==='G').length/4));r.lmUses[us.length]=(r.lmUses[us.length]||0)+1}
+ const PLs=new Set(),Q=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++)if(at(i,j)==='M')Q.push([i,j]);for(let k=0;k<Q.length;k++){const [a,b]=Q[k];[[1,0],[-1,0],[0,1],[0,-1]].forEach(([x,y])=>{const u=a+x,v=b+y,ch=at(u,v);if(ch&&'.,tPKbshdGv'.includes(ch)&&E(u,v)===E(a,b)&&!PLs.has(u+','+v)){PLs.add(u+','+v);Q.push([u,v])}})}
+ const open=ch=>ch==='.'||U.includes(ch),seen=new Set();let bi=0,bo=0;
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){if(seen.has(i+','+j)||!open(at(i,j))||E(i,j)>2)continue;const S=[[i,j]];seen.add(i+','+j);for(let k=0;k<S.length;k++){const [a,b]=S[k];[[1,0],[-1,0],[0,1],[0,-1]].forEach(([x,y])=>{const u=a+x,v=b+y;if(!seen.has(u+','+v)&&open(at(u,v))&&E(u,v)===E(a,b)){seen.add(u+','+v);S.push([u,v])}})}
+  const it=S.filter(([a,b])=>'Khv'.includes(at(a,b))).length+Math.round(S.filter(([a,b])=>at(a,b)==='G').length/4);const pkl=(t.lm==='park'||t.lm2==='park')&&S.some(([a,b])=>PLs.has(a+','+b));if(pkl)r.parkLawn=(r.parkLawn||0)+1;if(!pkl&&S.length>=10&&it===0){if(S.some(([a,b])=>LK.has(a+','+b))){bi++;L.push(t.name+'|'+t.b+' in '+S.length)}else{bo++;L.push(t.name+'|'+t.b+' out '+S.length)}}}
+ r.bareIn+=bi;r.bareOut+=bo;if(bi||bo)r.bareTowns++;if(bi)r.townsIn++;if(bo)r.townsOut++}
+console.log(JSON.stringify(r));if(process.argv[3])console.log(L.join('\n'))

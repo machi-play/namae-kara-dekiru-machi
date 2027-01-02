@@ -1,0 +1,11 @@
+// node lay.js app.html out.json "name|date" ... : layout-only maps (no 3D build) for each town
+const {chromium}=require('playwright');const fs=require('fs');const T3='/tmp/claude-0/s/053378638906/scratchpad/t3/node_modules/three/';
+const [SRCS,OUTS,...TW]=process.argv.slice(2);const path=require('path');const mk=(SRC,OUT)=>{const INST=path.resolve(OUT).replace(/\.json$/,'_lay.html');
+let h=fs.readFileSync(SRC,'utf8');const A="renderSaved();setMode('one');";if(h.split(A).length!==2)throw 'anchor';
+h=h.replace(A,A+`window.__L=(n,b)=>{const t=makeTown('one',n,b);const L=layout(t);const g=[];for(let j=0;j<L.N;j++){let r='';for(let i=0;i<L.N;i++){const c=L.C[i][j];let ch='.';if(c.t==='road'||c.t==='bridge')ch=c.lane?'l':'#';else if(isW(c))ch='~';else if(c.o?.k==='lm')ch='M';else if(c.o?.k==='b')ch=c.o.apt?'A':'H';else if(c.use)ch={pk:'P',park:'K',bike:'b',bus:'s',hok:'h',shed:'d',gnd:'G',veg:'v'}[c.use.k]||'u';else if(c.t==='field')ch='f';else if(c.grv)ch='g';else if(c.o?.k==='t')ch='t';else if(c.flw||c.fld)ch='*';else if(c.pond)ch='o';else if(c.t!=='grass')ch='x';else if(c.clear)ch=',';else if(c.e>=3)ch='^';r+=ch}g.push(r)}return {name:n,b,ter:t.ter,season:t.season,lm:t.A.lm.k,lm2:t.lm2&&t.lm2.k,N:L.N,g,e:L.C[0].map((_,j)=>L.C.map(r=>Math.min(9,r[j].e)).join(''))}};`);
+fs.writeFileSync(INST,h);return INST};
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const SL=SRCS.split(','),OL=OUTS.split(',');for(let z=0;z<SL.length;z++){const OUT=OL[z],INST=mk(SL[z],OUT);const p=await b.newPage({viewport:{width:400,height:300}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.route('https://cdn.jsdelivr.net/npm/three@0.160.0/**',r=>{const f=T3+r.request().url().split('three@0.160.0/')[1];r.fulfill({path:f,contentType:'application/javascript'})});
+await p.route('https://fonts.googleapis.com/**',r=>r.fulfill({body:'',contentType:'text/css'}));await p.goto('file://'+INST);await p.waitForFunction(()=>window.__L,null,{timeout:120000});
+const out=[];for(const t of TW){const [n,d]=t.split('|');try{out.push(await p.evaluate(([n,d])=>window.__L(n,d),[n,d]))}catch(e){out.push({name:n,b:d,err:e.message})}}
+fs.writeFileSync(OUT,JSON.stringify(out));console.log('ok',OUT,out.length,errs.slice(0,3));await p.close();fs.unlinkSync(INST)}await b.close()})();

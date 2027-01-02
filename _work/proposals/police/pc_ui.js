@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');const T3='/tmp/claude-0/s/053378638906/scratchpad/t3/node_modules/three/';
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:1100,height:900}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await p.route('https://cdn.jsdelivr.net/npm/three@0.160.0/**',r=>{const f=T3+r.request().url().split('three@0.160.0/')[1];r.fulfill({path:f,contentType:'application/javascript'})});
+await p.goto('file:///home/user/proposals/police/index.html#v0');
+await p.waitForFunction(()=>window.__pcSettled,null,{timeout:240000,polling:1000});console.log('PV',await p.evaluate(()=>window.__PV));
+await p.evaluate(s=>setTimeout(()=>document.querySelector(s).click(),0),'[data-t="夜"]');await p.waitForTimeout(300);await p.waitForFunction(()=>window.__pcSettled,null,{timeout:240000,polling:1000});
+await p.evaluate(s=>setTimeout(()=>document.querySelector(s).click(),0),'a[href="#v2"]');await p.waitForTimeout(300);await p.waitForFunction(()=>window.__PV===2&&window.__pcSettled,null,{timeout:240000,polling:1000});
+await p.evaluate(()=>{location.hash='#v3'});await p.waitForFunction(()=>window.__PV===3&&window.__pcSettled,null,{timeout:240000,polling:1000});
+await p.evaluate(s=>setTimeout(()=>document.querySelector(s).click(),0),'[data-cam="close"]');await p.waitForTimeout(300);await p.waitForTimeout(1500);await p.evaluate(s=>setTimeout(()=>document.querySelector(s).click(),0),'[data-cam="all"]');await p.waitForTimeout(300);await p.waitForTimeout(1500);await p.evaluate(s=>setTimeout(()=>document.querySelector(s).click(),0),'#pcrun');await p.waitForTimeout(300);await p.waitForTimeout(3000);
+await p.evaluate(s=>setTimeout(()=>document.querySelector(s).click(),0),'[data-cam="street"]');await p.waitForTimeout(300);await p.evaluate(s=>setTimeout(()=>document.querySelector(s).click(),0),'[data-t="昼"]');await p.waitForTimeout(300);await p.waitForFunction(()=>window.__pcSettled,null,{timeout:240000,polling:1000});await p.waitForTimeout(1500);
+console.log('state',await p.evaluate(()=>[window.__PV,window.__TIME,window.__CAM,window.__pcStop,location.hash,document.querySelector('a[aria-current=true]').textContent.slice(0,12)]));
+await p.screenshot({path:'shots/ui.png'});console.log('errors',errs.length,errs);await b.close()})();

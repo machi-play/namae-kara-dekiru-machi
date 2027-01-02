@@ -1,0 +1,2 @@
+const L=require('./lib.js');(async()=>{const b=await L.launch();const p=await L.page(b,'file:///home/user/proposals/newparts/'+process.argv[2]+'#'+process.argv[3]);
+for(let i=0;i<8;i++){await p.waitForTimeout(5000);console.log(i,await p.evaluate(()=>({r:window.__npReady,busy:!!(window.__R3&&window.__R3.busy),mk:document.getElementById('mk').hidden,f:window.__npFlush})),p.errs.slice(0,3))}await b.close()})();

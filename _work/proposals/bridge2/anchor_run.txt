@@ -1,0 +1,5 @@
+    /* a road bridge's deck arches gently over its run of bridge cells, from the banks' road level up to H at mid-span, so the river runs well under it
+       (clearance at mid-span .15 to .19); brRun: the run's start along its axis, length and rise; brH: the deck's rise at a point */
+    const brRun=c=>{if(c._br)return c._br;const al=c.dir==='i',d=al?[1,0]:[0,1],same=q=>q&&q.t==='bridge'&&q.dir===c.dir;let a=c,n=1;while(same(C[a.i-d[0]]?.[a.j-d[1]]))a=C[a.i-d[0]][a.j-d[1]];for(let q=C[a.i+d[0]]?.[a.j+d[1]];same(q);q=C[q.i+d[0]]?.[q.j+d[1]])n++;
+      return c._br={al,s0:WX(al?a.i:a.j),L:n,H:Math.min(.12,.08+.02*(n-1))}};
+    const brH=(c,x,z)=>{const r=brRun(c),S=(r.al?x:z)-r.s0;return r.H*(1-Math.cos(2*Math.PI/r.L*S))/2};

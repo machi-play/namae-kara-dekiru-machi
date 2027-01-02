@@ -1,0 +1,10 @@
+        if(c.t==='bridge'){const al=c.dir==='i',RY=STEP,W=.9,X=(a,b)=>al?a:b,f=u=>RY+brH(c,al?x0+u:x0,al?z0:z0+u);
+          /* an arched slab along the road: u from u0 to u1 along it, from dy0 to dy1 over the deck line, w wide, centred o off the axis */
+          const arc=(u0,u1,dy0,dy1,w,o,col,cast=true)=>{const sh=new THREE.Shape(),M=16;for(let m=0;m<=M;m++){const u=u0+(u1-u0)*m/M;m?sh.lineTo(u,f(u)+dy1):sh.moveTo(u,f(u)+dy1)}for(let m=M;m>=0;m--){const u=u0+(u1-u0)*m/M;sh.lineTo(u,f(u)+dy0)}
+            const g=new THREE.ExtrudeGeometry(sh,{depth:w,bevelEnabled:false,curveSegments:1}).translate(0,0,o-w/2);if(!al)g.rotateY(-Math.PI/2);g.translate(x0,0,z0);g.deleteAttribute('uv');put(g,col,{},cast,cast)};
+          /* the girder runs a hair into the banks, so its end never shares the bank's face (which flickered); the road surface on it meets the road on the banks at the same height */
+          arc(-.507,.507,-.048,-.014,W,0,'#a77650');arc(-.5,.5,-.014,0,W-.08,0,capC({t:'road'}),false);arc(-.15,.15,-.003,.004,.05,0,'#fbfaf5',false);
+          /* kerbs, and a railing about .1 high: posts standing a little proud of its rail */
+          [-1,1].forEach(s=>{const o=s*.47;arc(-.499,.499,0,.035,.13,s*.435,'#dcdcd8');arc(-.499,.499,.105,.135,.04,o,'#d8432f');
+            for(let k=-1;k<=1;k++){const y=f(k*.45);box(.05,.152,.05,x0+X(k*.45,o),y-.012,z0+X(o,k*.45),'#b8361f')}});
+          /* the pier at mid-cell, its top buried in the girder */box(X(.5,.36),f(0)-.043-.02,X(.36,.5),x0,.02,z0,'#9a8f84')}

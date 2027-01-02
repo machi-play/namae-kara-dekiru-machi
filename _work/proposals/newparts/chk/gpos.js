@@ -1,0 +1,2 @@
+const L=require('../lib.js');(async()=>{const [file,hash,set]=process.argv.slice(2);const b=await L.launch();const p=await L.open(b,file,hash,{width:400,height:300});await L.set(p,JSON.parse(set));
+console.log(JSON.stringify(await p.evaluate(()=>{const X=window.__npXing;const g=X[0].arms[0].parent;const T=window.__npTrain;return {g:g.position.toArray(),ry:g.rotation.y,x:X.map(x=>x.lx),xs:T&&T.xs,from:T&&T.from,to:T&&T.to,rf:(window.__rfX||[]).length}})));await b.close()})();

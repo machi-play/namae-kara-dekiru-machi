@@ -1,0 +1,100 @@
+##### town yu (夕子 2000-05-01) v0 -> v1
+== d_v0_yu.json items 3943 units 60 errs []
+  line 2474 rack    {('still', None, -1): 48, ('fall', (0.72, 1.67), 42): 88, ('fall', (0.49, 1.44), 48): 88}
+  line 2475 rack    {('fall', (0.72, 1.67), 42): 48, ('fall', (0.49, 1.44), 48): 48}
+  line 2476 washing {('fall', (0.72, 1.67), 42): 72, ('fall', (0.49, 1.44), 48): 60}
+== d_v1_yu.json items 3944 units 60 errs []
+  line 2474 rack    {('pop', (1.674, 1.95), 42): 112, ('pop', (1.438, 1.72), 48): 112}
+  line 2475 rack    {('pop', (1.674, 1.95), 42): 48, ('pop', (1.438, 1.72), 48): 48}
+  line 2476 washing {('pop', (1.674, 1.95), 42): 72, ('pop', (1.438, 1.72), 48): 60}
+other parts (triangles) the same: False  moved differently: 6 -> 6  of 56264
+instanced copies the same: True 64
+  before only ('W:Group{}', (5.123, 3.907, 1.213), (7.051, 5.255, 4.199), 'still', None, None)
+  before only ('W:Group{}', (-0.076, 4.605, 7.621), (3.123, 6.034, 10.872), 'still', None, None)
+  before only ('W:Group{}', (-5.116, 3.579, 5.383), (-3.018, 4.46, 6.514), 'still', None, None)
+  before only ('W:Group{}', (-9.645, 4.811, -1.712), (-7.76, 5.805, 0.454), 'still', None, None)
+  before only ('W:Group{}', (-0.031, 4.043, -9.52), (1.989, 5.047, -7.859), 'still', None, None)
+  before only ('W:Group{}', (4.486, 3.517, -4.832), (7.149, 4.762, -1.505), 'still', None, None)
+  after only  ('W:Group{}', (5.095, 3.907, 1.277), (7.022, 5.255, 4.264), 'still', None, None)
+  after only  ('W:Group{}', (0.021, 4.605, 7.604), (3.22, 6.034, 10.855), 'still', None, None)
+  after only  ('W:Group{}', (-5.179, 3.579, 5.34), (-3.08, 4.46, 6.47), 'still', None, None)
+  after only  ('W:Group{}', (-9.651, 4.811, -1.62), (-7.767, 5.805, 0.545), 'still', None, None)
+  after only  ('W:Group{}', (0.061, 4.043, -9.509), (2.081, 5.047, -7.848), 'still', None, None)
+  after only  ('W:Group{}', (4.453, 3.517, -4.894), (7.116, 4.762, -1.567), 'still', None, None)
+other parts, by source, box (animated groups: source only), motion and timing, the same: True
+##### town yu (夕子 2000-05-01) v0 -> v2
+== d_v0_yu.json items 3943 units 60 errs []
+  line 2474 rack    {('still', None, -1): 48, ('fall', (0.72, 1.67), 42): 88, ('fall', (0.49, 1.44), 48): 88}
+  line 2475 rack    {('fall', (0.72, 1.67), 42): 48, ('fall', (0.49, 1.44), 48): 48}
+  line 2476 washing {('fall', (0.72, 1.67), 42): 72, ('fall', (0.49, 1.44), 48): 60}
+== d_v2_yu.json items 3944 units 62 errs []
+  line 2474 rack    {('stand', (0.72, 1.67), 48): 112, ('stand', (0.49, 1.44), 49): 112}
+  line 2475 rack    {('stand', (0.72, 1.67), 48): 48, ('stand', (0.49, 1.44), 49): 48}
+  line 2476 washing {('pop', (1.675, 1.96), 42): 72, ('pop', (1.443, 1.72), 50): 60}
+other parts (triangles) the same: False  moved differently: 6 -> 6  of 56264
+instanced copies the same: True 64
+  before only ('W:Group{}', (5.123, 3.907, 1.213), (7.051, 5.255, 4.199), 'still', None, None)
+  before only ('W:Group{}', (-0.076, 4.605, 7.621), (3.123, 6.034, 10.872), 'still', None, None)
+  before only ('W:Group{}', (-5.116, 3.579, 5.383), (-3.018, 4.46, 6.514), 'still', None, None)
+  before only ('W:Group{}', (-9.645, 4.811, -1.712), (-7.76, 5.805, 0.454), 'still', None, None)
+  before only ('W:Group{}', (-0.031, 4.043, -9.52), (1.989, 5.047, -7.859), 'still', None, None)
+  before only ('W:Group{}', (4.486, 3.517, -4.832), (7.149, 4.762, -1.505), 'still', None, None)
+  after only  ('W:Group{}', (5.096, 3.907, 1.274), (7.024, 5.255, 4.261), 'still', None, None)
+  after only  ('W:Group{}', (0.016, 4.605, 7.605), (3.215, 6.034, 10.856), 'still', None, None)
+  after only  ('W:Group{}', (-5.175, 3.579, 5.342), (-3.077, 4.46, 6.473), 'still', None, None)
+  after only  ('W:Group{}', (-9.651, 4.811, -1.625), (-7.766, 5.805, 0.54), 'still', None, None)
+  after only  ('W:Group{}', (0.056, 4.043, -9.51), (2.076, 5.047, -7.849), 'still', None, None)
+  after only  ('W:Group{}', (4.455, 3.517, -4.89), (7.118, 4.762, -1.563), 'still', None, None)
+other parts, by source, box (animated groups: source only), motion and timing, the same: True
+##### town yuw (夕子 2000-01-15 winter) v0 -> v1
+== d_v0_yuw.json items 3122 units 54 errs []
+  line 2474 rack    {('still', None, -1): 24, ('fall', (0.65, 1.6), 43): 88}
+  line 2475 rack    {('fall', (0.65, 1.6), 43): 48}
+== d_v1_yuw.json items 3127 units 54 errs []
+  line 2474 rack    {('pop', (1.599, 1.88), 43): 112}
+  line 2475 rack    {('pop', (1.599, 1.88), 43): 48}
+other parts (triangles) the same: False  moved differently: 473 -> 473  of 52507
+instanced copies the same: True 30
+  before only ('W:Group{nosnow}', (-2.486, 1.05, 5.811), (-2.118, 1.624, 5.949), 'fall', (0.76, 1.71), (-2.03, 0.36, 6))
+  before only ('W:Group{}', (6.746, 3.451, 2.292), (9.168, 4.783, 4.608), 'still', None, None)
+  before only ('W:Group{}', (-2.952, 4.196, 7.523), (-0.272, 5.251, 9.356), 'still', None, None)
+  before only ('W:Group{}', (-5.338, 4.262, 5.898), (-3.244, 5.129, 7.936), 'still', None, None)
+  before only ('W:Group{}', (-7.58, 3.742, -1.493), (-5.619, 4.687, 0.732), 'still', None, None)
+  before only ('W:Group{}', (-4.432, 3.748, -7.029), (-1.995, 4.928, -5.057), 'still', None, None)
+  before only ('W:Group{}', (5.535, 4.021, -3.244), (6.947, 5.075, -0.73), 'still', None, None)
+  before only ('3690,2645,1742', (-2.427, 0.72, 5.618), (-1.573, 1.02, 6.382), 'fall', (0.76, 1.71), (-2.03, 0.36, 6))
+  after only  ('W:Group{nosnow}', (-2.505, 1.05, 5.811), (-2.118, 1.644, 5.955), 'fall', (0.76, 1.71), (-2.039, 0.36, 6))
+  after only  ('W:Group{}', (6.762, 3.451, 2.254), (9.184, 4.783, 4.57), 'still', None, None)
+  after only  ('W:Group{}', (-2.993, 4.196, 7.515), (-0.313, 5.251, 9.348), 'still', None, None)
+  after only  ('W:Group{}', (-5.305, 4.262, 5.918), (-3.211, 5.129, 7.956), 'still', None, None)
+  after only  ('W:Group{}', (-7.578, 3.742, -1.524), (-5.617, 4.687, 0.7), 'still', None, None)
+  after only  ('W:Group{}', (-4.461, 3.748, -7.014), (-2.024, 4.928, -5.042), 'still', None, None)
+  after only  ('W:Group{}', (5.544, 4.021, -3.214), (6.956, 5.075, -0.7), 'still', None, None)
+  after only  ('3690,2645,1742', (-2.427, 0.72, 5.618), (-1.573, 1.02, 6.382), 'fall', (0.76, 1.71), (-2.039, 0.36, 6))
+other parts, by source, box (animated groups: source only), motion and timing, the same: True
+##### town yuw (夕子 2000-01-15 winter) v0 -> v2
+== d_v0_yuw.json items 3122 units 54 errs []
+  line 2474 rack    {('still', None, -1): 24, ('fall', (0.65, 1.6), 43): 88}
+  line 2475 rack    {('fall', (0.65, 1.6), 43): 48}
+== d_v2_yuw.json items 3127 units 54 errs []
+  line 2474 rack    {('stand', (0.65, 1.6), 43): 112}
+  line 2475 rack    {('stand', (0.65, 1.6), 43): 48}
+other parts (triangles) the same: False  moved differently: 473 -> 473  of 52507
+instanced copies the same: True 30
+  before only ('W:Group{nosnow}', (-2.486, 1.05, 5.811), (-2.118, 1.624, 5.949), 'fall', (0.76, 1.71), (-2.03, 0.36, 6))
+  before only ('W:Group{}', (6.746, 3.451, 2.292), (9.168, 4.783, 4.608), 'still', None, None)
+  before only ('W:Group{}', (-2.952, 4.196, 7.523), (-0.272, 5.251, 9.356), 'still', None, None)
+  before only ('W:Group{}', (-5.338, 4.262, 5.898), (-3.244, 5.129, 7.936), 'still', None, None)
+  before only ('W:Group{}', (-7.58, 3.742, -1.493), (-5.619, 4.687, 0.732), 'still', None, None)
+  before only ('W:Group{}', (-4.432, 3.748, -7.029), (-1.995, 4.928, -5.057), 'still', None, None)
+  before only ('W:Group{}', (5.535, 4.021, -3.244), (6.947, 5.075, -0.73), 'still', None, None)
+  before only ('3690,2645,1742', (-2.427, 0.72, 5.618), (-1.573, 1.02, 6.382), 'fall', (0.76, 1.71), (-2.03, 0.36, 6))
+  after only  ('W:Group{nosnow}', (-2.434, 1.05, 5.811), (-2.118, 1.565, 5.931), 'fall', (0.76, 1.71), (-2.004, 0.36, 6))
+  after only  ('W:Group{}', (6.782, 3.451, 2.206), (9.203, 4.783, 4.523), 'still', None, None)
+  after only  ('W:Group{}', (-3.044, 4.196, 7.506), (-0.364, 5.251, 9.339), 'still', None, None)
+  after only  ('W:Group{}', (-5.263, 4.262, 5.944), (-3.169, 5.129, 7.982), 'still', None, None)
+  after only  ('W:Group{}', (-7.575, 3.742, -1.565), (-5.615, 4.687, 0.66), 'still', None, None)
+  after only  ('W:Group{}', (-4.497, 3.748, -6.994), (-2.06, 4.928, -5.023), 'still', None, None)
+  after only  ('W:Group{}', (5.556, 4.021, -3.176), (6.968, 5.075, -0.662), 'still', None, None)
+  after only  ('3690,2645,1742', (-2.427, 0.72, 5.618), (-1.573, 1.02, 6.382), 'fall', (0.76, 1.71), (-2.004, 0.36, 6))
+other parts, by source, box (animated groups: source only), motion and timing, the same: True

@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');const T3='/tmp/claude-0/s/053378638906/scratchpad/t3/node_modules/three/';
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:1100,height:760}});
+p.on('pageerror',e=>console.log('ERR',e.message));await p.addInitScript(()=>{window.__pcStop=true});
+await p.route('https://cdn.jsdelivr.net/npm/three@0.160.0/**',r=>{const f=T3+r.request().url().split('three@0.160.0/')[1];r.fulfill({path:f,contentType:'application/javascript'})});
+await p.goto(`file:///home/user/proposals/police/index.html?cam=close${process.argv[2]?'&n='+encodeURIComponent(process.argv[2]):''}#v2`);
+await p.waitForFunction(()=>window.__R3&&document.getElementById('mk').hidden&&window.__pcCarObj&&!window.__R3.busy,null,{timeout:120000});await p.waitForTimeout(2500);
+console.log(await p.evaluate(()=>{window.__cam();const {world,THREE,camera,controls}=window.__R3.dbg();const c=window.__pcCarObj,P=c.getWorldPosition(new THREE.Vector3());const f=c.getWorldDirection(new THREE.Vector3());
+ return JSON.stringify({car:P,f,scale:world.getWorldScale(new THREE.Vector3()).x,cs:c.scale.x,cam:camera.position,tgt:controls.target,minD:controls.minDistance,maxP:controls.maxPolarAngle,minP:controls.minPolarAngle,pol:controls.getPolarAngle(),roads:0})}));
+await p.waitForTimeout(500);
+console.log(await p.evaluate(()=>{const {camera,controls}=window.__R3.dbg();return JSON.stringify({cam:camera.position,tgt:controls.target,pol:controls.getPolarAngle()})}));
+await b.close()})();

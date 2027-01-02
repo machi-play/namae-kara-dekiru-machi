@@ -1,0 +1,17 @@
+// instrument app html for the penetration audit (same-line injections so line numbers stay identical)
+const fs=require('fs');
+module.exports=function instr(src,dst){let h=fs.readFileSync(src,'utf8');const n0=h.split('\n').length;
+const rep=(a,b)=>{const c=h.split(a).length-1;if(c!==1)throw new Error('anchor x'+c+': '+a.slice(0,60));h=h.replace(a,()=>b)};
+rep('<script type="module">','<script type="module">Error.stackTraceLimit=60;');
+rep("const controls=new OrbitControls(camera,cvs);","const controls=new OrbitControls(camera,cvs);window.__THREE=THREE;window.__cam=camera;window.__ctl=controls;window.__scene=scene;window.__renderer=renderer;window.__composer=composer;{const _ad=THREE.Object3D.prototype.add;THREE.Object3D.prototype.add=function(...a){if(window.__REC){const st=new Error().stack;for(const o of a)if(o&&o.userData&&!o.userData.__st)o.userData.__st=st}return _ad.apply(this,a)}}");
+rep("B=new Map();anim=[];fade=[];","B=new Map();anim=[];fade=[];window.__world=world;window.__getAnim=()=>anim;window.__getFade=()=>fade;window.__lms=[];window.__PG=[];");
+rep("function landmark(k,x,y,z,fo={r:0,d:0},S=2){const face=fo.r;","function landmark(k,x,y,z,fo={r:0,d:0},S=2){const face=fo.r;(window.__lms=window.__lms||[]).push([k,x,y,z,face,S]);");
+if(h.includes("b.g.push(clean(g));if(RVT)"))rep("b.g.push(clean(g));if(RVT)","b.g.push(clean(g));if(window.__REC)window.__PG.push([b.g[b.g.length-1],c,new Error().stack,window.__CELL,b]);if(RVT)");else rep("b.g.push(clean(g))};","b.g.push(clean(g));if(window.__REC)window.__PG.push([b.g[b.g.length-1],c,new Error().stack,window.__CELL,b])};");
+rep("new THREE.Vector3(s,s,s)));return true};","new THREE.Vector3(s,s,s)));(e.st=e.st||[]).push(window.__REC?new Error().stack:'');return true};");
+try{rep("im.userData.keep=true;p.add(im)","im.userData.keep=true;im.userData.ist=e.st;p.add(im)")}catch(e){};
+rep("m.castShadow=b.cast;m.receiveShadow=b.recv;p.add(m)","m.userData.__merged=1;m.castShadow=b.cast;m.receiveShadow=b.recv;p.add(m)");
+rep("for(const c of L.all){yield;const x0=WX(c.i)+.5,z0=WX(c.j)+.5,ty=topY(c);","for(const c of L.all){yield;window.__CELL=c.i+','+c.j;const x0=WX(c.i)+.5,z0=WX(c.j)+.5,ty=topY(c);");
+rep("renderSaved();setMode('one');","renderSaved();setMode('one');window.__LMALL=[...LM,...LMX];window.__PALN=PAL.length;window.__mk=(n,b,O={})=>{town=makeTown(O.mode||'one',n,b,O.n2,O.b2);if(O.lm){const e=[...LM,...LMX].find(l=>l.k===O.lm);town.A={...town.A,lm:e}}if(O.lm2!==undefined){town.lm2=O.lm2?[...LM,...LMX].find(l=>l.k===O.lm2):null}if(O.ter)town.ter=O.ter;if(O.season)town.season=O.season;if(O.time)town.time=O.time;if(O.pal!==undefined)town.pal=soften(PAL[O.pal]);(O.fx||[]).forEach(f=>town.fx.add(f));(O.nofx||[]).forEach(f=>town.fx.delete(f));(O.cv||[]).forEach(f=>town.cv.add(f));if(O.flk!==undefined)town.flk=O.flk;town.lay=layout(town);window.__town=town;apply(town);window.__CELL='';window.__REC=1;try{R3.build(town)}finally{window.__REC=0}return {name:town.name,ter:town.ter,season:town.season,time:town.time,fx:[...town.fx],cv:[...town.cv],flk:town.flk,lm:town.A.lm.k,lm2:town.lm2&&town.lm2.k,lmB:town.B&&town.B.lm.k,pal:town.pal.n,N:town.lay.N}};");
+h=h.replace('</head>','<style>#mk,#done,#opw{display:none!important}</style></head>');
+if(h.split('\n').length!==n0)throw new Error('line count changed');fs.writeFileSync(dst,h)};
+if(require.main===module)module.exports(process.argv[2],process.argv[3]);

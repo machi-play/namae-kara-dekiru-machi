@@ -1,0 +1,31 @@
+shoreline ../shoreline/fix_shoreline.py --variant 1
+calmsea ../calmsea/fix_calmsea.py --variant 1
+lotscale ../lotscale/fix_lotscale.py --variant 1
+zoolevel ../zoolevel/fix_zoolevel.py
+farmgate ../farmgate/fix_farmgate.py
+farmentry ./fix_farmentry_zl.py --variant 2
+heartbed ../heartbed/fix_heartbed.py --variant 2
+heartflick ../heartflick/fix_heartflick.py
+lotus ../lotus/fix_lotus.py --variant 2
+stagestep ../stagestep/fix_stagestep.py
+aptdoor ../aptdoor/fix_aptdoor.py
+sloperail ../sloperail/fix_slope_rail.py
+traindoor ../traindoor/fix_traindoor.py --variant 2
+bargeswell ../bargeswell/fix_bargeswell.py
+onsenwin2 ../onsenwin2/fix_onsenwin2.py --variant A
+arcsign ../arcsign/fix_arcsign.py
+tunnelplaque ../tunnel_sign/fix_tunnelplaque.py --variant 1
+sunpin ../sunflower/fix_sunpin.py
+fuyo ../sunflower/fix_fuyo.py --variant 3
+sheep ../sheep/fix_sheep.py --variant 1
+laundry ../laundry/fix_laundry.py --variant 1
+seasonbirds ../swallow/fix_seasonbirds.py --variant 2
+estar ../estar/fix_estar.py --variant 2
+meteor ../meteor/fix_meteor.py --variant 1
+bridge3 ../bridge3/fix_bridge3.py --variant 8
+walkers ../walkers/fix_walkers.py --variant 4 --narrow C
+carturn ../carturn/fix_carturn.py
+guidepin3 ../guidepin3/fix_guidepin3.py
+cards2 ../cards2/fix_cards2.py
+stadcard ../stadcard/fix_stadcard.py
+nomodel ./fix_nomodel10.py

@@ -1,0 +1,1 @@
+{"src":"/home/user/proposals/bambootree/v1.html","maxSceneSprites":2,"towns":30,"fail":0,"errors":0,"bad":0,"stat":{"夕方冬":3,"夜冬":2,"朝冬":1,"昼冬":2,"夕方":5,"夜":6,"朝":6,"昼":5}}  

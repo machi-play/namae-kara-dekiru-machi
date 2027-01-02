@@ -1,0 +1,10 @@
+const {chromium}=require('playwright'),fs=require('fs');const [,,pg,h,tag]=process.argv;
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:1100,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));const t0=Date.now();
+try{await p.goto('http://127.0.0.1:8912/'+pg+'.html#'+encodeURIComponent(h));
+await p.waitForFunction(()=>window.__dbg&&__dbg.town&&!document.getElementById('s6b').disabled,null,{timeout:480000});await p.waitForTimeout(4000);
+await p.click('#s6b');await p.waitForFunction(()=>document.querySelector('#s6p img')?.naturalWidth>0&&window.__low,null,{timeout:400000});
+const r=await p.evaluate(async()=>{const c=document.createElement('canvas');c.width=1080;c.height=1350;const im=document.querySelector('#s6p img');c.getContext('2d').drawImage(im,0,0);
+ return {full:c.toDataURL(),pre:__pre,low:__low,info:__info,birds:window.__birds||null,font:document.fonts.check('900 40px "Zen Maru Gothic"',__info.name+__info.who)}});
+const w=(n,d)=>fs.writeFileSync(`${pg}_${tag}_${n}.png`,Buffer.from(d.split(',')[1],'base64'));w('full',r.full);w('pre',r.pre);w('low',r.low);
+fs.writeFileSync(`${pg}_${tag}.json`,JSON.stringify({info:r.info,birds:r.birds,font:r.font}));
+console.log(pg,tag,Math.round((Date.now()-t0)/1000)+'s',JSON.stringify(r.info),JSON.stringify(r.birds),'font',r.font,'errors',errs.length,errs.slice(0,3))}catch(e){console.log(pg,tag,'FAIL',e.message.slice(0,200),errs.slice(0,3))}await b.close()})();
