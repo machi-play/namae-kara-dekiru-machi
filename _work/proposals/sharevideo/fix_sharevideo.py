@@ -25,7 +25,7 @@ The clock: the clip's time goes on by the real time of each frame, at most 1/10 
 a device that draws 10 frames a second or more records in real time (the wait is the clip's length); a slower one records a slower clip
 rather than a clip with holes. MediaRecorder records in real time: it cannot be made faster than the clip is long.
 
-  variant 1  (about 10..12 s) the picture's title (coral label, the name, whose town) on the picture's sky for 1.3 s; it lifts and the town
+  variant 1  (9 to 12 s: 6.8 s, the coming-down's 2.8 s (two people's town with its bridge: 4.9 s) and 0.8 s a close-up) the picture's title (coral label, the name, whose town) on the picture's sky for 1.3 s; it lifts and the town
              comes down by the app's own making animation, at its own pace; then up to 4 close-ups of 0.8 s each, cut with a short white
              flash: the things the name's characters made (their tags as in the picture: the character and what it made, pink / light blue),
              then the town's landmarks (green tag, the symbol first), then the lie of the land (the profile's 地形: the sea, the river, the summit); then the whole town, turning a little, with the title over it.
@@ -42,6 +42,11 @@ stage's frames) and go on. The coming-down is the app's own (lift / move / land)
 motions run on the real clock, as they would on the stage. No random number is drawn.
 draw()'s part that fits the eye's planes, the shadow map and the sky to the eye is now view(ph) (moved, not copied), so a clip's frame and
 the stage's are fitted by the same code.
+
+Measured headless (software GL, a loaded machine: 1 to 4 town frames a second, so the town's part of the clip is recorded slow; 0 new console messages):
+from the tap on 動画 to the playing clip 17 to 38 s for variant 2 and 36 to 135 s for variant 1, that is 2.6 to 12 times the clip's length, going with
+the machine's load; recorded as video/mp4 (H.264) 720×900. On a device that draws the town at 10 frames a second or more it is the clip's length plus
+the time to take the town apart (under a second there) and 0.15 s. Not tried: real phones, iOS Safari's recorder, a share sheet that takes the file.
 
 Inserted code is marked /* [sharevideo] ... */. Every anchor must occur exactly once. It refuses to write under /home/user/name-town.
 """
@@ -121,13 +126,13 @@ SV_B = "$('s6sv').addEventListener('click',()=>{/* [sharevideo] */const f=svPick
 JS_A = "$('s6ln').addEventListener('click',async()=>{const b=$('s6ln');"
 
 HEAD = {
-    '1': r"""/* ---- [sharevideo] 「まちを送る」 動画 (fix_sharevideo.py --variant 1): a clip of 720×900, about 10 to 12 s: the picture's title on the picture's sky; it lifts and the town
+    '1': r"""/* ---- [sharevideo] 「まちを送る」 動画 (fix_sharevideo.py --variant 1): a clip of 720×900, 9 to 12 s: the picture's title on the picture's sky; it lifts and the town
    comes down by the app's own making animation; up to 4 close-ups of what the name's characters made and of the landmarks, each with its tag, cut with a short white
    flash (reduced motion: plain cuts); then the whole town, turning a little, under the title. ---- */
 /* b0: the title's time; w: the wait once the town stands; fd: one close-up; e: the end; bps: the file's bit rate */
 const SV={b0:1.3,w:.35,fd:.8,e:2.3,bps:4e6};
 """,
-    '2': r"""/* ---- [sharevideo] 「まちを送る」 動画 (fix_sharevideo.py --variant 2): a clip of 720×900, about 6 to 8 s: the town comes down by the app's own making animation, then one
+    '2': r"""/* ---- [sharevideo] 「まちを送る」 動画 (fix_sharevideo.py --variant 2): a clip of 720×900, 6.5 s: the town comes down by the app's own making animation, then one
    slow half turn round the whole town (a mountain town: a swing, the mountain staying at the back), with the name, whose town and the picture's tags on a cream band
    at the foot. No cuts. ---- */
 /* o0: when the turn starts (the town is still coming down); od: the turn's time; e: the end, standing still; bps: the file's bit rate */
