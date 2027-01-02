@@ -201,10 +201,10 @@ ITS_A = "its=R3.co.list(T,T.s6.hits,T.s6.lab).filter(it=>it.pt&&!it.mv),out=[]"
 ITS_B = "its=R3.co.list(T,T.s6.hits,T.s6.lab).map((it,i)=>({...it,e:T.s6.hits[i].e[4],ok:it.pt&&(!it.mv||(T.s6.hits[i].e[4].fx||[]).includes('boats'))&&svHas(T,T.s6.hits[i])})).filter(it=>it.ok),out=[]"
 KS_A = "S6SHORT[q.lab]||q.lab,700,46]],30],it.pt())});"
 KS_B = "S6SHORT[q.lab]||q.lab,700,46]],30],...(m=>m!==undefined?[m&&m.p,1,m&&m.cam]:[it.pt(),/* a tree or a flag is small: from near; the lie of the land from further off */it.e.season||(it.e.fx||[]).includes('banners')?.4:it.e.ter&&!it.e.lm?2:1])(it.src==='鯨'?L.whale(SV.fd):(it.e.fx||[]).includes('boats')?L.boat():undefined))});"
-# the rim round a close-up's tag: a colour (JS), cream day and night (S6.cream is navy at night)
-TAG_RIM = "'#fffaf0'"
+# the rim round a close-up's tag: the tag's own colour, deeper (the user's choice; read back from the canvas as #rrggbb)
+TAG_RIM = "'#'+[1,3,5].map(j=>Math.round(255*(parseInt(c.fillStyle.slice(j,j+2),16)/255)**2.8).toString(16).padStart(2,'0')).join('')"
 RIM_A = "c.shadowBlur=26;c.shadowOffsetY=8;c.fillStyle=S6.cream;"
-RIM_B = "c.shadowBlur=26;c.shadowOffsetY=8;c.fillStyle=/* the tag's rim */" + TAG_RIM + ";"
+RIM_B = "c.shadowBlur=26;c.shadowOffsetY=8;c.fillStyle=bg;c.fillStyle=/* the tag's rim: its own colour, deeper */" + TAG_RIM + ";"
 AT_A = "at most 4, no two at\n   one place."
 AT_B = "at most 4, no two at\n   one place, none that can not be seen well (L.near)."
 # ---------------------------------------------------------------- variant 1: the opening card and the name's label (--opening chips, the default)
