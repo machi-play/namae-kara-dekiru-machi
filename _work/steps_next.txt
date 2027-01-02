@@ -213,3 +213,4 @@ forestpark forestfloor/fix_forestpark.py
 forestrim forestfloor/fix_forestrim.py
 forestnat forestfloor/fix_forestnat.py
 sharevideo sharevideo/fix_sharevideo_smooth.py --variant 1
+hallcard hallcard/fix_hallcard.py
