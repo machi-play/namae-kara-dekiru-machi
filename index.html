@@ -446,7 +446,7 @@ const MEAN=[['一壱','','','夕やけと一番星',{time:'夕方'}],
  ['塔観丈銀瞳双立摩二','','','展望タワー',{lm:'tower'}],
  ['眺望景見視','のぞみ,ながめ','','見晴らし公園の展望台',{lm:'lookout'}],
  ['珠瑠璃玉琥珀圭琉玖玲瑞琢環琳瑳珂瑶','たま,るり','','噴水広場',{lm:'fountain'}],
- ['想思憶読書典籍栞尋惟史図','しおり','','本がならぶ図書館',{lm:'library'}],
+ ['想思憶読書典籍栞尋惟史図博','しおり','','本がならぶ図書館',{lm:'library'}],
  ['新創建築造構設工営成未来來基企開','あらた','','クレーンが立つ新しい町',{lm:'newtown'}],
  ['士知智志啓哲賢聡秀英文倫諒怜修学勉脩俐諭努','','','学校',{lm:'school'}],
  ['央都律吏司規','','','市役所',{lm:'hall'}],
@@ -458,7 +458,7 @@ const MEAN=[['一壱','','','夕やけと一番星',{time:'夕方'}],
  ['泉温湯湧','いずみ,ゆ','','温泉街',{lm:'onsen'}],
  ['虎彪獅熊豹象麒麟兎鹿猿亀羊牛馬駿騎駈駒寅卯午酉','とら,うさぎ','','動物園',{lm:'zoo'}],
  ['車輸駆歩迅貫徹十道','くるま','','車がたくさん走る道',{fx:['traffic']}],
- ['大太広博寛宏富巨人千世多弥泰裕壮隆偉充紘弘京八万惣増增','ひろ,だい','','大きな町',{fx:['big']}],
+ ['大太広寛宏富巨人千世多弥泰裕壮隆偉充紘弘京八万惣増增','ひろ,だい','','大きな町',{fx:['big']}],
  ['小里唯静靖邑留','ちい','','小さな村',{fx:['small']}],
  ['美彩絵優麗雅綾絢紗佳良寧廉爽采宥斐娃綺','あや','','パステルの街並み',{pal:2}],
  ['真理直誠正善匡白尊貞信順純義粋端慎','','','白壁の街並み',{pal:1}],
@@ -666,12 +666,34 @@ const sfRoma=k=>{if(!k)return '';const Y={きゃ:'kya',きゅ:'kyu',きょ:'kyo'
   o=o.replace(/n(?=[bmp])/g,'m').replace(/ou|oo|o-/g,'ō').replace(/uu|u-/g,'ū').replace(/a-/g,'ā').replace(/e-/g,'ē').replace(/i-/g,'ī').replace(/-/g,'');return o.charAt(0).toUpperCase()+o.slice(1)};
 const SFGLY=new Map();/* raised letters' glyph runs, per font and character */
 const kata=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
-function meanings(n){
+/* [submeaning] second meanings: [characters, the wording of the MEAN row they bring instead]. 結: 縁結び; 杜: 鎮守の杜; 祭: a shrine's festival; 紗 綾 絢 綺 麻: cloth;
+   幸: 倖 (joy); 楽: 楽しい; 紀 詩 詠 文: writing and learning; 武 将 士: 武将, 武士; 治 (治める) 京 (みやこ): the town hall; 拓: 開拓; 港 湊: a harbour's boats; 水 泉 湧: a fountain;
+   碧 瑛: a gem (the jewels' row); 実: fruit; 都 博 (博 is the library first): a big town; 来: coming by train (as 行 迎 帰); 和: 仲よく (as 睦);
+   彩: いろどり; 歌: 和歌; 矢 弓: a warrior's; 市: the city; 晶: 水晶; 浩 洋: ひろい; 蒼: 草木がしげる; 史: 歴史, 世: 時代; 爽 薫: さわやかな風, 薫風; 恵: めぐみ (the harvest); 祐: たすける (as 佑);
+   昌: 繁昌; 律: 旋律, 雅: 雅楽; 仁 優: 思いやり, やさしさ; 理: 理科;
+   縁: 縁結び; 竜 龍: 龍神; 鼓 笛: 祭りばやし; 舞: 神楽; 鹿: the shrine's deer; 天: 天神; 信: 信仰; 朗: 朗らか; 嘉 祝 吉 祥 禎: よろこび, さいわい (as 慶 幸); 環: 輪; 観: 観覧; 夢: 夢の国; 絵: 絵本; 伽: おとぎ話;
+   宮: 宮殿; 貴: 貴族; 護: まもる; 騎: 騎馬; 葵: 葵の御紋; 興 啓: おこす, ひらく; 漁 澪 湾 浦: boats; 宝: 宝石; 輝: a gem's sparkle; 摘: 摘み取り; 奈: からなし (an apple tree);
+   滉 豊 雄: ひろい, ゆたか, 雄大; 鉄: 鉄道; 達 征: 到達, 遠征; 遊 園 苑 鳩 歩 緑 藤 人: the park (緑地, 藤棚, where people meet); 楓 椛 青 芽: trees (青葉, 木の芽); 季 節: 季節; 寿: 長寿; 瑞: 瑞穂; 里: 里山の田; 作 土: 農作, soil;
+   生: 誕生; 旺 盛 富 裕 営 利 隆: 繁盛, 富み栄える, 営業, 隆盛; 鈴 吹: instruments; 想 思: 想い; 慧 明: かしこい; 礼: 礼儀; 琢: 切磋琢磨; 岬: its lighthouse; 峻 嵩 昇 昂 登: high; 源: 源泉; 暖 癒 寛: warm, 癒やし, くつろぐ;
+   鶴 亀: the pond's; 蓮: the temple's lotus; 修: 修行; 聖: ひじり; 尊: 本尊; 弘: 弘法; 響: the bell; 香: お香; 松: the pruned pine of its garden; 智: 智慧; 子: small (小さい; a village). A name that has a size already (大きな町, 小さな村) gets no second one (SUBSZ); 夜: the town's lights; 俊 敏: はやい (as 迅); 野 原: 野の花;
+   健 英 壮 栄: 健闘, 英雄, 壮健, 栄光. A wording only the KM table has (町のあかり) is taken from there. 希 遥 遙 遠 遼: looking far (the lookout, with its hill: see makeTown) */
+const SUBM=[['結杜祭縁緣竜龍鼓笛舞鹿天信','鳥居'],['紗綾絢綺麻彩','染め物の旗がはためく通り'],['幸楽朗嘉祝吉祥禎環観夢','観覧車'],['紀詩詠文歌絵伽','本がならぶ図書館'],['武将士矢弓宮貴護騎葵','お城'],
+  ['治京市','市役所'],['拓興啓','クレーンが立つ新しい町'],['港湊漁澪湾浦','帆船のうかぶ海'],['水泉湧碧瑛晶宝輝','噴水広場'],['実摘奈','果樹園'],['都浩洋滉豊雄博','大きな町'],['来來鉄達征','線路と駅'],
+  ['和遊園苑薗鳩歩緑藤人','子どもが遊ぶ公園'],['蒼楓椛青芽','深い森'],['史世季寿節','時計台'],['爽薫','丘の風車'],['恵瑞里作土','黄金の田んぼ'],['祐生','病院'],['昌旺盛富裕営利隆','商店街'],
+  ['律雅鈴吹','音楽フェスのステージ'],['仁優想思','ハートの広場'],['理慧明礼琢','学校'],['岬','灯台と町のあかり'],['峻嵩昇昂登','展望タワー'],['源暖癒寛','温泉街'],['鶴亀','池のあるまち'],
+  ['蓮修聖尊弘響香智松','お寺と五重塔'],['子','小さな村'],['夜','町のあかり'],['俊敏','車がたくさん走る道'],['野原','一面の花畑'],['健英壮栄','スタジアム'],['希遥遙遠遼','見晴らし公園の展望台']];
+const SUBSZ=f=>(f.fx||[]).some(x=>x==='big'||x==='small');
+function meanings(n,solo){
   const hits=[],low=kata(n).toLowerCase(),used=new Array(low.length).fill(false),keys=[];
   MEAN.forEach(e=>{Array.from(e[0]).forEach(c=>keys.push([c,e,1,false]));(e[1]+','+e[2]).split(',').forEach(k=>k&&keys.push([k,e,1,/^[a-z]+$/.test(k)?k.length<=3:/^[ぁ-ゖ]+$/.test(k)&&k.length<=2]))});
   KM.forEach(([cs,src,lab,eff])=>Array.from(cs).forEach(c=>{if(low.includes(c))keys.push([c,[c,'','',src==='意味'?lab:`${lab}（${src}から）`,eff,src!=='意味'],0,false])}));
   keys.sort((a,b)=>b[2]-a[2]||b[0].length-a[0].length);
   for(const [k,e,,head] of keys){let i=low.indexOf(k);while(i>=0){if((!head||i===0)&&!used.slice(i,i+k.length).some(Boolean)){used.fill(true,i,i+k.length);hits.push({src:n.slice(i,i+k.length),pos:i,e})}i=low.indexOf(k,i+1)}}
+  /* [submeaning] a thing brought by two or more characters (the same wording): those with a second meaning bring it instead (one keeps the main one: the last, if all have one), unless the name brings that thing already.
+     Such a hit's entry is weak (e[5]) and remembers the row it left (e[6]) */
+  {const by=new Map();hits.forEach(h=>by.set(h.e[3],(by.get(h.e[3])||[]).concat(h)));
+    by.forEach(g=>{if(g.length<2)return;g.sort((a,b)=>a.pos-b.pos);let c=g.filter(h=>SUBM.some(s=>s[0].includes(h.src)));if(c.length===g.length)c=c.slice(0,-1);
+      c.forEach(h=>{const s=SUBM.find(s=>s[0].includes(h.src)),e=MEAN.find(e=>e[3]===s[1])||(k=>[0,0,0,k[2],k[3]])(KM.find(k=>k[2]===s[1]));if(!hits.some(q=>q.e[4]===e[4]||q.e[3]===e[3]||SUBSZ(q.e[4])&&SUBSZ(e[4]))&&(e[4].lm!=='lookout'||solo&&!hits.some(q=>q.e[4].ter&&q.e[4].ter!=='丘の上'||q.e[4].lm==='light')))h.e=[h.src,'','',s[1],e[4],true,h.e]})})}
   const seen=new Set();
   const srt=hits.sort((a,b)=>a.pos-b.pos),out=srt.filter(h=>!seen.has(h.e)&&seen.add(h.e));/* [aichip] for showing only: the other kanji of the name that bring a meaning already kept (結 and 愛 both bring the heart plaza) */out.show=srt.filter(h=>out.includes(h)||/^[\u3400-\u9fff]$/.test(h.src));return out;
 }
@@ -690,19 +712,19 @@ const GDK={peony:{area:0,lb:'庭先の牡丹'},orchid:{area:0,lb:'紫蘭の花�
 /* [winterflowers] a winter field rests from its own flower unless the name itself gives a flower that blooms now (椿, 梅) */
 const wfRest=T=>T.season==='冬'&&!(T.flk&&[T.A.n,T.B&&T.B.n].some(n=>n&&flowerOf(n)===T.flk));
 const flowerOf=n=>{const s=kata(n||'').toLowerCase();let best=null;for(const [k,v] of FLK){const i=s.indexOf(k);if(i>=0&&(!best||i<best[0]||i===best[0]&&k.length>best[1]))best=[i,k.length,v]}return best?best[2]:null};
-function person(n,b){
+function person(n,b,solo){
   const r=rng(hash('p|'+n+'|'+(b?b.slice(5,7):'')));/* only the birth month counts */
   const m=b?+b.slice(5,7):1+Math.floor(r()*12), d=b?+b.slice(8,10):1+Math.floor(r()*28);
-  const hits=meanings(n),lmk=first(hits,'lm'),rl=pick(r,LM);
+  const hits=meanings(n,solo),lmk=first(hits,'lm'),rl=pick(r,LM);
   /* the characters the town's name is made from: with kanji or kana in the name, its romaji is left out (ｔａｒｏ山田 → 山田);
      an all-katakana name is kept whole up to three characters, not ending on a small kana (ジョン, not ジ or ジョ) */
   const all=Array.from(n),loc=all.filter(c=>c>'\x7f'),base=loc.length?loc:all,kat=/^[ァ-ヺー]+$/.test(n)?base.slice(0,3).join('').replace(/[ァィゥェォッャュョヮヵヶ]+$/,''):'';
-  const lms=[...new Set(hits.map(h=>h.e[4].lm).filter(k=>k!==undefined))],lm2k=lms.find(k=>k!==lmk);
+  const lms=[...new Set(/* [submeaning] second meanings last */[...hits.filter(h=>!h.e[6]),...hits.filter(h=>h.e[6])].map(h=>h.e[4].lm).filter(k=>k!==undefined))],lm2k=lms.find(k=>k!==lmk);
   return {n,b,m,d,hits,lm2:lm2k?[...LM,...LMX].find(l=>l.k===lm2k):null,lmFixed:!!lmk,lm:lmk?[...LM,...LMX].find(l=>l.k===lmk):rl,ter:pick(r,TERRAIN),ch:kat||(base.length?base[Math.floor(r()*base.length)]:''),first:kat||base[0]||''};
 }
 function makeTown(mode,n1,b1,n2,b2){
   const two=mode==='two'&&n2;
-  let A=person(n1,b1),B=two?person(n2,b2):null;
+  let A=person(n1,b1,!two),B=two?person(n2,b2):null;
   if(two&&(n2+b2)<(n1+b1)){[A,B]=[B,A]}
   if(two&&B.lm.k===A.lm.k&&!B.lmFixed)B={...B,lm:LM[(LM.indexOf(A.lm)+1+hash(B.n+A.n)%4)%LM.length]};
   const key=two?A.n+'|'+A.b+'&'+B.n+'|'+B.b:A.n+'|'+A.b;
@@ -715,6 +737,7 @@ function makeTown(mode,n1,b1,n2,b2){
     else{const sw=(p,o)=>{if(!p||p.lm.k!=='light')return p;const c=LM.filter(l=>l.k!=='light'&&(!o||l.k!==o.lm.k));return {...p,lm:c[hash(p.n+'|lm')%c.length]}};A=sw(A,B);B=sw(B,A)}}
   /* [lookout] 展望台・見晴らし公園 stands on a hill's top level: a name that asks for it in a town with no hill gets the observation tower instead (LKOPT.fb 'tower'),
      or, when no character names the terrain, the hill along with it ('hill'); a hill town with no room up high gets the tower too (in layout) */
+  /* [submeaning] a lookout that is a second meaning (a town for one, no terrain from the name) brings its hill */if(A.hits.some(h=>h.e[6]&&h.e[4].lm==='lookout')&&!first(all,'ter'))ter='丘の上';
   if(ter!=='丘の上'&&[A,B].some(p=>p&&p.lm.k==='lookout')){if(LKOPT.fb==='hill'&&!first(all,'ter'))ter='丘の上';else{const TW=LMX.find(l=>l.k==='tower'),sw=p=>p&&p.lm.k==='lookout'?{...p,lm:TW}:p;A=sw(A);B=sw(B)}}
   const fx=new Set();all.forEach(h=>(h.e[4].fx||[]).forEach(f=>fx.add(f)));
   /* 大 and 小 together: the one that comes first in the name decides */{const bs=all.find(h=>{const f=h.e[4].fx||[];return f.includes('big')||f.includes('small')});if(bs&&fx.has('big')&&fx.has('small'))fx.delete((bs.e[4].fx||[]).includes('big')?'small':'big')}
@@ -928,6 +951,8 @@ function layout(T,sq32){const PV=1;
   if(T.ter==='丘の上'&&!lms.includes('lookout')&&![T.A,T.B,T.lm2].some(p=>p&&(p.lm||p).k==='lookout'))lkPlace();
   /* [lookout] a lookout that found no room up high is the observation tower in the town's story too */
   if(!lms.includes('lookout')){const TW=LMX.find(l=>l.k==='tower'),sw=p=>p&&p.lm.k==='lookout'?{...p,lm:TW}:p;T.A=sw(T.A);T.B=sw(T.B);if(T.lm2&&T.lm2.k==='lookout')T.lm2=T.A.lm.k==='tower'?null:TW}
+  /* [submeaning] a second meaning's landmark that the town did not build (no room; a town for two builds no second landmarks; the other person's landmark does not count): the character is back to its main meaning */
+  [T.A,T.B].forEach(p=>p&&p.hits.show.forEach(h=>{const k=h.e[4].lm;if(h.e[6]&&k&&!(lms.includes(k)&&(k===p.lm.k||T.lm2&&k===T.lm2.k)))h.e=h.e[6]}));
 /* [density] 区画道路 (the lanes of a Japanese 住宅地): two lots back from the main street on each side a lane runs off the cross street(s), so the blocks between are two lots deep and every lot fronts a street.
      Laid after the landmarks, only over level open lawn at the bottom level whose four neighbours are level too and hold no water, landmark, forecourt or railway (so a lane meets no retaining wall, river wall or landmark paving, and its free end is an ordinary dead end, never a tunnel); it joins a cross street only where that street's cell is calm the same way */{const D4=[[1,0],[-1,0],[0,1],[0,-1]],calm=c=>D4.every(([a,b])=>{const n=C[c.i+a]?.[c.j+b];return !n||!isW(n)&&n.e<=1&&!n.clear&&n.o?.k!=='lm'}),okL=c=>!!c&&c.t==='grass'&&c.e===1&&!c.o&&!c.clear&&!c.rail&&calm(c),isR=c=>!!c&&c.t==='road'&&!c.rail&&c.dir==='j'&&calm(c);[r0-3,r0+3].forEach(j=>{if(j<1||j>N-2)return;for(let i=0;i<N;){if(!okL(C[i][j])){i++;continue}let e=i;while(e+1<N&&okL(C[e+1][j]))e++;const lo=C[i-1]?.[j],hi=C[e+1]?.[j],tl=isR(lo),th=isR(hi);if((tl||th)&&e>i){for(let k=i;k<=e;k++){const c=C[k][j];c.t='road';c.dir='i';c.lane=1}if(tl)lo.dir='x';if(th)hi.dir='x'}i=e+1}})}
   const roads=all.filter(c=>c.t==='road'||c.t==='bridge');

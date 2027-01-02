@@ -149,3 +149,4 @@ lonestepwide lonestep/fix_lonestep.py
 peoplelook peoplelook/fix_peoplelook.py
 heartlawn heartlawn/fix_heartlawn.py --variant 2
 submeaning submeaning/fix_submeaning.py
+landnight parknight/fix_landnight.py
