@@ -43,7 +43,7 @@ The moon: a night picture showed the moon unless the name asked for none (朔) o
 drawn only when the name brings it (三 = 三日月の夜, or anything that makes 月の夜: 月夜宵朧闇暗夢憂…); the fireworks may use that sky.
 Pictures without fireworks are unchanged by this script (after fix_sharesky.py, whose moon rule also covers the comet and the
 Dipper, the fireworks are added to that rule).
-Nothing is random: the colours turn with the town's seed as before (variants 1 to 6: the five colours; 7: its three warm ones). The
+Nothing is random: the colours turn with the town's seed as before (variants 1, 2, 3, 5: the five colours; 7: its three warm ones; 8: fixed colours). The
 helper rgb(), which only the old shells used, is taken out. Works on the app with or without fix_sharesky.py; with both, apply
 fix_sharesky.py FIRST (its comet's place is then handed to the shells; fix_sharesky.py refuses an app that already has these shells).
 Inserted code is marked /* [sharefire] ... */. Every anchor must occur exactly once in IN. It refuses to write under /home/user/name-town.
@@ -120,7 +120,7 @@ A_VAR = "dip=n&&cv.has('dipper')"
 A_DFB = "if(!P)P=[W-150,36,240];"
 # the moon's condition: with fireworks it is drawn only when the name brings it (三, or something that makes 月の夜)
 A_SKYFW = "fw=fx.has('fireworks')?[[150,L.whoY+150,150],[W-150,L.whoY+190,140],[W-100,92,90]]:[]"
-A_SKYMOON = "!fx.has('stars')&&!cv.has('comet')&&!dip)"
+A_SKYMOON = "||!fx.has('stars')&&!cv.has('comet')"
 A_MOON = "  if(n&&!cv.has('nomoon')&&(!fx.has('stars')||cv.has('crescent')||T.hits.some(q=>/^月の夜/.test(q.e[3])))){/* the moon, cut"
 
 
@@ -134,7 +134,7 @@ def patch(t, variant):
         # the old shells' circles, which fix_sharesky.py keeps its sky things clear of: the new shells find their own free sky after them
         t = rep(t, A_SKYFW, "fw=/* [sharefire] no fixed shells any more */[]")
         # its moon condition, with the fireworks added
-        return rep(t, A_SKYMOON, A_SKYMOON[:-1] + "&&/* [sharefire] nor fireworks */!fx.has('fireworks'))")
+        return rep(t, A_SKYMOON, "||!fx.has('stars')&&/* [sharefire] nor fireworks */!fx.has('fireworks')&&!cv.has('comet')")
     t = rep(t, A_VAR, A_VAR + ",/* [sharefire] what the sky already holds, as boxes: the fireworks keep off them */skyq=[],/* [sharefire] the moon: as before, but a sky with fireworks has it only when the name brings it (三, 月の夜) */"
             "moon=n&&!cv.has('nomoon')&&(cv.has('crescent')||T.hits.some(q=>/^月の夜/.test(q.e[3]))||!fx.has('stars')&&!fx.has('fireworks'))")
     t = rep(t, A_MOON, "  if(moon){/* the moon, cut")

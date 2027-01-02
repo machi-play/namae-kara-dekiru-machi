@@ -193,4 +193,5 @@ houseflush landing2/fix_houseflush.py
 mtportal mtroad/fix_mtportal.py
 portaltop mtroad/fix_portaltop.py
 sharesky sharesky/fix_sharesky.py --variant 1 --comet 1 --comethead 2 --firststar 0
+portaljoint mtroad/fix_portaljoint.py
 sharevideo sharevideo/fix_sharevideo_smooth.py --variant 1
