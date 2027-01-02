@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """「まちを送る」: the fireworks of the picture that is sent, drawn as an illustration.
 
-  python3 fix_sharefire.py --src IN --check [--variant 1|2|3|5|7|8]     verify that every anchor occurs exactly once (prints ok)
-  python3 fix_sharefire.py --src IN -o OUT [--variant 1|2|3|5|7|8]      write the patched app
+  python3 fix_sharefire.py --src IN --check [--variant 1|2|3|5|7|8|9]     verify that every anchor occurs exactly once (prints ok)
+  python3 fix_sharefire.py --src IN -o OUT [--variant 1|2|3|5|7|8|9]      write the patched app
 
 The picture's three shells (a night town with fireworks: the same condition as before) were drawn like the app's 3D ones: glowing
 points and fading tails, added onto the sky, at fixed places on the island's shoulders, partly behind the town. Here they are flat shapes in the picture's own colours
@@ -31,6 +31,8 @@ the same shape; their sizes and colours differ. No launch trail.
                 further out follow variant 7's rule. Every shell stands whole in free sky, clear of the town, the words, the marks, the
                 moon, the shooting star, the Dipper and the comet; the big pair keeps one height and one size, mirrored: shifted by
                 the least that fits (steps of 16 px), else smaller, else left out. Its colours are fixed, not turned by the seed
+
+  --variant 9   variant 8's shells, always up in the sky: a pair, or one alone (right side first) where a side is taken by the comet, the moon or the words
 
 The shells never overlap the town: each is put in free sky, whole: clear of the
 island's own outline as it is fitted into the picture (12 px), the label, the name, its marks, whose town it is, the moon, the shooting
@@ -109,6 +111,13 @@ PLACE8 = r"""      rim=[[0,0],...[1.2,.8,.4].flatMap(q=>[...Array(16)].map((_,k)
     [[[.15,.85],L.whoY+156,120],[[.34],L.whoY+96,56]].forEach(([xs,ty,R0])=>{for(let k=1;k>.36;k-=.08){const R=R0*k;let B=null;for(let j=-6;j<=(xs[1]?22:5);j++)for(let i=-6;i<=4;i++){const q=xs.map(x=>[x<.5?W*x+i*16:W*x-i*16,ty+j*16,R]),d=Math.hypot(i,j);
         if((!B||d<B[1])&&q.every(([x,y])=>fits(x,y,R)))B=[q,d]}if(B){S.push(...B[0]);return}}});
 """
+# variant 9: variant 8's shells, always up in the sky over the town's shoulders
+PLACE9 = PLACE8[:PLACE8.index("    /* each row")] + r"""    /* each row [the shells' places across the picture, down it, their rays' length], never below the town's shoulders: the big pair at one height, mirrored, in one size, shifted by the least that fits, else smaller; if a side is taken,
+       one big shell alone (the right side first). The small one only beside a pair */
+    for(const [xs,ty,R0,m] of [[[.15,.85],L.whoY+156,120,.6],[[.85],L.whoY+156,120,.5],[[.15],L.whoY+156,120,.5],[[.34],L.whoY+96,56,.5]]){if(S.length&&(xs[1]||xs[0]!==.34)||xs[0]===.34&&S.length<2)continue;
+      for(let k=1;k>=m;k-=.08){const R=R0*k;let B=null;for(let j=-18;j<=5;j++)for(let i=-6;i<=6;i++){const q=xs.map(x=>[x<.5?W*x+i*16:W*x-i*16,ty+j*16,R]),d=Math.hypot(i,j);
+        if((!B||d<B[1])&&q.every(([x,y])=>fits(x,y,R)))B=[q,d]}if(B){S.push(...B[0]);break}}}
+"""
 
 
 def rep(t, old, new):
@@ -127,10 +136,13 @@ A_SKYMOON = "||!fx.has('stars')&&!cv.has('comet')"
 A_MOON = "  if(n&&!cv.has('nomoon')&&(!fx.has('stars')||cv.has('crescent')||T.hits.some(q=>/^月の夜/.test(q.e[3])))){/* the moon, cut"
 
 
+SHAPE['9'] = SHAPE['8']
+
+
 def patch(t, variant):
     sky = A_SKYMOON in t
     # the shooting star: where fix_sharesky.py put it, else its corner; what the sky holds: that script's list, else our own (the Dipper)
-    head = HEAD.replace('@PLACE@', PLACE8 if variant == '8' else PLACE).replace('@SHAPE@', SHAPE[variant]).replace('@S1@', '170,150,' if variant == '7' else '').replace('@S2@', '160,140,' if variant == '7' else '').replace('@COL@', {'7': 'o=T.seed%5,'}.get(variant, '' if variant == '8' else COL)).replace('@SKQ@', 'sq' if sky else 'skyq').replace(
+    head = HEAD.replace('@PLACE@', {'8': PLACE8, '9': PLACE9}.get(variant, PLACE)).replace('@SHAPE@', SHAPE[variant]).replace('@S1@', '170,150,' if variant == '7' else '').replace('@S2@', '160,140,' if variant == '7' else '').replace('@COL@', {'7': 'o=T.seed%5,'}.get(variant, '' if variant in '89' else COL)).replace('@SKQ@', 'sq' if sky else 'skyq').replace(
         '@SSTAR@', "&&!(ss.length&&x>ss[0]-16&&x<ss[2]+16&&y>ss[1]-16&&y<ss[3]+16)" if sky else "&&!(fx.has('stars')&&x>96&&x<250&&y<142)")
     t = rep(rep(t, OLD, head), RGB, '')
     if sky:
