@@ -11550,7 +11550,7 @@ const s6Birds=(c,W,I,ix,iy,iw,ih,y0,col)=>{const free=(x,y,s)=>{if(x-56*s<20||x+
    雪 (winter, fx snow): flakes over the sky, none on the words (over the island the town's own flakes fall); the clouds: none for a cloudless town (fx nocloud: most night
    towns), a few small ones for broken cloud, else the two as before. (The rainbow is the town's own, in the island's render.) Nothing is random: places follow from a fixed
    formula and the town's seed. Drawn before the words and the island, so both lie over it; I, ix..ih: the island's cut and its place; cy: the card's top */
-const s6Sky=(c,W,H,T,th,I,ix,iy,iw,ih,cy)=>{const L=/* [sharetitle] */th.tt?{...S6L,cloudY:S6L.cloudY+th.tt.cloud}:S6L,fx=T.fx,cv=T.cv,n=T.time==='夜'&&!!th.stars,sd=T.seed%9973,h=(i,k)=>{const x=Math.sin(i*12.9898+k*78.233+sd*.137)*43758.5453;return x-Math.floor(x)},
+const s6Sky=(c,W,H,T,th,I,ix,iy,iw,ih,cy,who)=>{const L=/* [sharetitle] */th.tt?{...S6L,cloudY:S6L.cloudY+th.tt.cloud}:S6L,fx=T.fx,cv=T.cv,n=T.time==='夜'&&!!th.stars,sd=T.seed%9973,h=(i,k)=>{const x=Math.sin(i*12.9898+k*78.233+sd*.137)*43758.5453;return x-Math.floor(x)},
     nt=`「${T.name}」`,nf=s6Fit(c,nt,900,L.nameMax,W-260),nw=c.measureText(nt).width,nb=L.nameY+nf*.36,
     box=[[W/2-300,L.labelY-8,W/2+300,L.labelY+L.labelH+8],[W/2-nw/2-10,nb-nf,W/2+nw/2+10,nb+nf*.25],[150,L.whoY-52,W-150,L.whoY+18]],inb=(x,y,m)=>box.some(b=>x>b[0]-m&&x<b[2]+m&&y>b[1]-m&&y<b[3]+m),
     isle=(x,y)=>{const sx=Math.round(I.sx+(x-ix)*I.sw/iw),sy=Math.round(I.sy+(y-iy)*I.sh/ih);return sx>=0&&sy>=0&&sx<I.A.width&&sy<I.A.height&&I.A.data[(sy*I.A.width+sx)*4+3]>8},
@@ -11615,6 +11615,7 @@ const s6Sky=(c,W,H,T,th,I,ix,iy,iw,ih,cy)=>{const L=/* [sharetitle] */th.tt?{...
     c.fillStyle='#ffffff';star(41,.47,0);c.restore()}
   if(n&&fx.has('fireworks')){/* [sharefire] 花火, as an illustration: up to three shells round the island, under it and the words.
       shell(x,y,R,b): one shell of radius R at (x,y), b which shell it is; every shape's rays and rings stay within 1.1 R */
+    c.letterSpacing='6px';s6Fit(c,who+' のまち',900,th.tt&&th.tt.who?th.tt.who[0]:50,W-380);const ww=c.measureText(who+' のまち').width,wl=ww/2+26+Math.min(110,(W-ww)/2-60),/* the words as they stand, 「〜のまち」 with its lines at its real width */bx=[...box.slice(0,2),[W/2-wl,L.whoY-52,W/2+wl,L.whoY+18]];c.letterSpacing='0px';
     const 
       /* drop: a teardrop ray from r0 to r1 at angle a, w its round tip's radius */
       drop=(x,y,a,r0,r1,w,cl)=>{const u=Math.cos(a),v=Math.sin(a),tx=x+u*(r1-w),ty=y+v*(r1-w);c.fillStyle=cl;c.beginPath();c.moveTo(x+u*r0,y+v*r0);c.lineTo(tx-v*w,ty+u*w);c.arc(tx,ty,w,a+Math.PI/2,a-Math.PI/2,true);c.closePath();c.fill()},
@@ -11627,13 +11628,15 @@ const s6Sky=(c,W,H,T,th,I,ix,iy,iw,ih,cy)=>{const L=/* [sharetitle] */th.tt?{...
           &&S.every(([e,f,r])=>e===x&&f===y||Math.hypot(p-e,q-f)>r*1.1+12));if(sp.length>4)sp.forEach(([p,q,d],i)=>{c.fillStyle=c.shadowColor=i%2?P:Y;c.beginPath();c.arc(p,q,d,0,7);c.fill()});
         c.fillStyle='#fffdf6';c.shadowColor=b<2?Y:P;c.beginPath();c.arc(x,y,R*.05,0,7);c.fill();c.beginPath();for(let k=0;k<8;k++){const f=k*Math.PI/4,d=R*(k%2?.025:.09);c.lineTo(x+Math.cos(f)*d,y+Math.sin(f)*d)}c.fill();c.restore()},
       /* open: inside the picture above the card, off the words, the marks beside the name, the moon when it is drawn, the shooting star, the clouds, what the sky already holds; free: open, and off the island with 12 px round it */
-      mkx=[Math.max(128,W/2-nw/2+24),Math.min(W-128,W/2+nw/2-24)],open=(x,y)=>x>16&&x<W-16&&y>16&&y<cy-16&&!inb(x,y,12)&&!mkx.some(m=>Math.abs(x-m)<112&&Math.abs(y-L.nameY+60)<92)&&!(moon&&Math.hypot(x-(dip?104:W-104),y-306)<=72)&&!(ss.length&&x>ss[0]-16&&x<ss[2]+16&&y>ss[1]-16&&y<ss[3]+16)
+      mkx=[Math.max(128,W/2-nw/2+24),Math.min(W-128,W/2+nw/2-24)],open=(x,y)=>x>16&&x<W-16&&y>16&&y<cy-16&&!bx.some(b=>x>b[0]-12&&x<b[2]+12&&y>b[1]-12&&y<b[3]+12)&&!mkx.some(m=>Math.abs(x-m)<112&&Math.abs(y-L.nameY+60)<92)&&!(moon&&Math.hypot(x-(dip?104:W-104),y-306)<=72)&&!(ss.length&&x>ss[0]-16&&x<ss[2]+16&&y>ss[1]-16&&y<ss[3]+16)
         &&!cls.some(([a,b,s])=>Math.abs(x-a)<150*s&&y>b-160*s&&y<b+12)&&!sq.some(([a,b,e,f])=>x>a-16&&x<e+16&&y>b-16&&y<f+16),free=(x,y)=>open(x,y)&&![[0,0],[12,0],[-12,0],[0,12],[0,-12]].some(([a,b])=>isle(x+a,y+b)),
       rim=[[0,0],...[1.2,.8,.4].flatMap(q=>[...Array(16)].map((_,k)=>[Math.cos(k*Math.PI/8)*q,Math.sin(k*Math.PI/8)*q]))],S=[],
       /* a shell fits if its whole disc (rim, in R) is free sky, off the town and the words, and apart from the shells already placed */fits=(x,y,R)=>rim.every(([u,v])=>free(x+u*R,y+v*R))&&S.every(([a,b,r])=>Math.hypot(x-a,y-b)>(R+r)*1.1);
-    /* each row [the shells' places across the picture, down it, their rays' length]: the big pair stands at one height, mirrored, in one size; shifted by the least that fits, else smaller. The small one only up beside the town: under a wide island the pair stands alone */
-    [[[.15,.85],L.whoY+156,120],[[.34],L.whoY+96,56]].forEach(([xs,ty,R0])=>{for(let k=1;k>.36;k-=.08){const R=R0*k;let B=null;for(let j=-6;j<=(xs[1]?22:5);j++)for(let i=-6;i<=4;i++){const q=xs.map(x=>[x<.5?W*x+i*16:W*x-i*16,ty+j*16,R]),d=Math.hypot(i,j);
-        if((!B||d<B[1])&&q.every(([x,y])=>fits(x,y,R)))B=[q,d]}if(B){S.push(...B[0]);return}}});
+    /* each row [the shells' places across the picture, down it, their rays' length], never below the town's shoulders: the big pair at one height, mirrored, in one size, shifted by the least that fits, else smaller; if a side is taken,
+       one big shell alone (the right side first). The small one only beside a pair */
+    for(const [xs,ty,R0,m] of [[[.15,.85],L.whoY+156,120,.6],[[.85],L.whoY+156,120,.5],[[.15],L.whoY+156,120,.5],[[.34],L.whoY+96,56,.5]]){if(S.length&&(xs[1]||xs[0]!==.34)||xs[0]===.34&&S.length<2)continue;
+      for(let k=1;k>=m;k-=.08){const R=R0*k;let B=null;for(let j=-18;j<=5;j++)for(let i=-6;i<=9;i++){const q=xs.map(x=>[x<.5?W*x+(3-i)*16:W*x+(i-3)*16,ty+j*16,R]),d=Math.hypot(i-3,j);
+        if((!B||d<B[1])&&q.every(([x,y])=>fits(x,y,R)))B=[q,d]}if(B){S.push(...B[0]);break}}}
     S.forEach(([x,y,R],b)=>{shell(x,y,R,b);/* no snow on them */sq.push([x-R*1.1,y-R*1.1,x+R*1.1,y+R*1.1])})}
   if(fx.has('snow')&&T.season==='冬'){/* 雪: round soft flakes over the sky (white; at night the app's dimmer blue-white), none on the words; [sharesnow] none on the crystals beside the name */const sn=s6SnowAt(W,nw,T);const col=T.time==='夜'?'200,209,234':'255,255,255';
     for(let i=0;i<190;i++){const x=h(i,30)*W,y=h(i,31)*(cy-10),r=4+h(i,32)*6;if(/* [firststar] nor over the first star, its glow and its trail */T.time==='夕方'&&cv.has('estar')&&[[0,0,215],[-80,110,80],[-130,160,80],[-180,200,80]].some(([a,b,R])=>Math.hypot(x-W+104-a,y-120-b)<R+r)||inb(x,y,r+4)||/* [snowsky] nor on the moon, the Dipper, the comet, the shooting star */moon&&Math.hypot(x-(dip?104:W-104),y-306)<66+r||[...sq,...(ss.length?[ss]:[])].some(([a,b,e,f])=>x>a-r-10&&x<e+r+10&&y>b-r-10&&y<f+r+10)||sn.some(([a,b,R])=>Math.hypot(x-a,y-b)<R+r+6))continue;if(T.time!=='夜')dot(x,y,r+2,'96,140,196',.2);dot(x,y,r,col,.6+.4*h(i,33))}}};
@@ -11698,7 +11701,7 @@ const s6Card=(c,W,H,S)=>{const tt=(S6TH[S.T.time]||S6TH.昼).tt||{};const L=S6L,
   if(th.stars){const fr=v=>v-Math.floor(v);c.fillStyle='#fff6dc';for(let i=1;i<=th.stars;i++){const x=fr(Math.sin(i*12.9898)*43758.5453)*W,y=fr(Math.sin(i*78.233)*43758.5453)*640,r=1.4+fr(Math.sin(i*39.425)*43758.5453)*2.4;
       c.globalAlpha=.45+.5*fr(i*.618);c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}c.globalAlpha=1;}
   s6Plate(c,W,tt);
-  s6Sky(c,W,H,T,th,I,ix,iy,iw,ih,cy);
+  s6Sky(c,W,H,T,th,I,ix,iy,iw,ih,cy,S.who);
   /* the label, its type and padding in step with its height */const lk=L.labelH/82;c.letterSpacing=5*lk+'px';s6Font(c,900,40*lk);const lt='名前からできるまち',lw=c.measureText(lt).width+86*lk;c.fillStyle=th.lb[0];c.beginPath();c.roundRect((W-lw)/2,L.labelY,lw,L.labelH,L.labelH/2);c.fill();
   c.fillStyle=th.lb[1];c.textAlign='center';c.textBaseline='middle';c.fillText(lt,W/2+2.5*lk,L.labelY+L.labelH/2+2*lk);c.letterSpacing='0px';
   /* the name, as big as fits */const nt=`「${T.name}」`,nf=s6Fit(c,nt,900,L.nameMax,W-260),nw=c.measureText(nt).width;c.textAlign='center';c.textBaseline='alphabetic';s6Word(c,th,tt,nt,W/2,L.nameY+nf*.36);
