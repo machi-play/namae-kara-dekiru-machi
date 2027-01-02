@@ -2897,7 +2897,7 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
         HO=winter?.0082:.0075,seatY=pt=>Math.max(HO,(winter?.0155:.0148)-.01*Math.cos(pt)),HP=CP.map((p,i)=>[p[0]+HO*CM[i][0],p[1]+HO*CM[i][1]]),
         hipAt=t=>{let i=0;while(i<2&&t>HP[i+1][0])i++;const f=(t-HP[i][0])/(HP[i+1][0]-HP[i][0]);return [lerp(HP[i][0],HP[i+1][0],f),lerp(HP[i][1],HP[i+1][1],f)]},
         /* a child about 1.1 m tall (hips 35 cm up standing); its parts are placed each frame in its group's frame */
-        kid=col=>{const K=new THREE.Group();K.userData.person=1;const M=(geo,c,p=K)=>{const m=new THREE.Mesh(geo,pM(c));m.castShadow=true;p.add(m);return m},
+        kid=col=>{const K=new THREE.Group();K.userData.person=1;/* [personcards] */K.userData.pk='play';const M=(geo,c,p=K)=>{const m=new THREE.Mesh(geo,pM(c));m.castShadow=true;p.add(m);return m},
             cap=(r,l,c,p)=>M(pG('kd'+r+'|'+l,()=>new THREE.CapsuleGeometry(r,l,2,8)),c,p),SKIN='#f1c9a5',pa=winter?'#3b4252':mix(col,'#2b2e36',.55),sl=T.season==='夏',
             kc=winter?['#d84a3a','#f2efe6','#3d6fb0','#e8c34a'][Math.floor(KR()*4)]:null,B=new THREE.Group(),two=f=>[f(),f()];B.rotation.order='YXZ';K.add(B);
           cap(winter?.0152:.0145,.022,col,B).position.y=.021;M(pG('kdh',()=>new THREE.SphereGeometry(.0175,20,11)),SKIN,B).position.y=.055;
@@ -3041,7 +3041,7 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
         go(0);let clk=0;PK.push(clock(dt=>{clk+=dt;go(clk)}))}
       /* ---- the parent on the bench (the one just built here), sitting as the town's seated people do, turning a little toward the child on the slide ---- */
       {let b=null;for(let i=world.children.length-1;i>=0&&!b;i--)if(world.children[i].userData.bench)b=world.children[i];
-        if(b){const col=winter?['#5a6b7d','#7a4a3a','#3d4a5c'][Math.floor(KR()*3)]:['#c9a27a','#6b8fb3','#b5656b','#7aa07a'][Math.floor(KR()*4)],sc=.8,p=new THREE.Group(),r0=b.rotation.y;p.userData.person=1;p.userData.sit=1;
+        if(b){const col=winter?['#5a6b7d','#7a4a3a','#3d4a5c'][Math.floor(KR()*3)]:['#c9a27a','#6b8fb3','#b5656b','#7aa07a'][Math.floor(KR()*4)],sc=.8,p=new THREE.Group(),r0=b.rotation.y;p.userData.person=1;p.userData.sit=1;/* [personcards] */p.userData.pk='parent';
           const yb=b.position.y+.054,lg=pM(mix(col,'#2b2e36',.55)),L=yb-(ty+g)+.012*sc;p.position.set(b.position.x+Math.sin(r0)*.013,yb,b.position.z+Math.cos(r0)*.013);p.rotation.y=r0;
           [-1,1].forEach(e=>{const th=new THREE.Mesh(pG('pt'+sc,()=>new THREE.CylinderGeometry(.012*sc,.012*sc,.055*sc,10).rotateX(Math.PI/2)),lg);th.position.set(e*.014*sc,.012*sc,.022*sc);const sh=new THREE.Mesh(pG('ps'+sc+'|'+L,()=>new THREE.CylinderGeometry(.011*sc,.012*sc,L,10)),lg);sh.position.set(e*.014*sc,.012*sc-L/2,.048*sc);th.castShadow=sh.castShadow=true;p.add(th,sh)});
           const bo=new THREE.Mesh(pBody(sc),pM(col));bo.position.set(0,.062*sc,-.004*sc);const h=new THREE.Mesh(pHead(sc),pM('#f1c9a5'));h.position.set(0,.148*sc,0);bo.castShadow=h.castShadow=true;p.add(bo,h);world.add(p);
@@ -3367,7 +3367,7 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
           const GY=W?ty:ty+.003;/* [applewalk] vE(x): 0 to 1, eased; vgo(g,f): f(s) each frame, s the seconds since the figure g was last popped up whole (scale 1), so it moves only once it stands there */const vE=x=>x<=0?0:x>=1?1:x*x*(3-2*x),VY=new THREE.Vector3(0,1,0),VD=new THREE.Vector3(),/* [pickarm] vik(A,d,pl,tw): the arm A (A.u its upper arm from the shoulder, A.el its forearm from the elbow, lengths A.L, both along +y) reachesd from its shoulder (in the shoulder's frame), its elbow bent toward pl, the forearm turned tw about itself; never longer than it is.Returns the hand's place (shared, use at once) */VE=new THREE.Vector3(),VH=new THREE.Vector3(),VQ=new THREE.Quaternion(),VT=new THREE.Quaternion(),VAP=new THREE.Vector3(),/* VPL(e): where the elbow of the arm on side e bends: out, down and back */VPL=e=>new THREE.Vector3(e*.8,-.5,-.55),vik=(A,d,pl,tw=0)=>{const [L0,L1]=A.L,l=Math.min(L0+L1-.0005,Math.max(.012,d.length())),u=VD.copy(d).normalize(),a=(L0*L0-L1*L1+l*l)/(2*l),h=Math.sqrt(Math.max(0,L0*L0-a*a));VE.copy(pl).addScaledVector(u,-pl.dot(u)).normalize().multiplyScalar(h).addScaledVector(u,a);VH.copy(u).multiplyScalar(l);A.u.quaternion.setFromUnitVectors(VY,VD.copy(VE).divideScalar(L0));VQ.setFromUnitVectors(VY,VD.copy(VH).sub(VE).divideScalar(L1));A.el.quaternion.copy(A.u.quaternion).invert().multiply(VQ).multiply(VT.setFromAxisAngle(VY,tw));return VH},vgo=(g,f)=>{let t0=null;anim.push(t=>{if(g.scale.x!==1){t0=null;return}if(t0===null)t0=t;f(Math.max(0,t-t0)/1000)})};
           /* a visitor: legs, body, head and a hat; arms up when picking; a basket of fruit. [applewalk] a figure of its own (one of the town's people), so it can move: the hips, the shoulders and the neck are joints (lg, sh with the arms am, hd); its feet at its origin. [pickarm] the body above the hips is a joint too (tq, holding the head and the shoulders); an arm is an upper arm and a forearm with a hand, of fixed lengths (vik); a basket (bk) hangs by its handle from a hand, its origin where the hand grips it */
           const visitor=(x,y0,z,ry,col,opt={})=>rvAs(RVPP,()=>{const g=new THREE.Group(),M=(geo,cl,px,py,pz,par=g)=>{const m=new THREE.Mesh(geo,pM(cl));m.position.set(px,py,pz);m.castShadow=m.receiveShadow=true;par.add(m);return m},J=(px,py,pz,par=g)=>{const j=new THREE.Group();j.position.set(px,py,pz);par.add(j);return j};
-            g.userData.person=1;g.position.set(x,y0,z);g.rotation.y=ry;world.add(g);const lg=[-1,1].map(e=>{const j=J(e*.011,.052,0);M(pG('vl',()=>BGU.mergeGeometries([new THREE.CylinderGeometry(.008,.009,.052,8),pFoot(.0092,.009,.0112,.004,-.026,.052)])),'#4a4540',0,-.026,0,j);return j});
+            g.userData.person=1;/* [personcards] */g.userData.pk='pick';g.position.set(x,y0,z);g.rotation.y=ry;world.add(g);const lg=[-1,1].map(e=>{const j=J(e*.011,.052,0);M(pG('vl',()=>BGU.mergeGeometries([new THREE.CylinderGeometry(.008,.009,.052,8),pFoot(.0092,.009,.0112,.004,-.026,.052)])),'#4a4540',0,-.026,0,j);return j});
             const tq=J(0,.052,0);M(pG('vb',()=>new THREE.CylinderGeometry(.019,.024,.066,10)),col,0,.029,0,tq);const hd=J(0,.062,0,tq);
             M(pG('vh',()=>new THREE.SphereGeometry(.022,12,8)),'#f1c9a5',0,.023,0,hd);
             if(opt.hat==='straw')M(new THREE.ConeGeometry(.036,.022,7),'#e3c98a',0,.045,0,hd);else{/* [appletree2] a cap: a smooth round crown over the top of the head, and a peak in front at its rim; both turn and nod with the head */M(new THREE.SphereGeometry(.0235,12,5,0,6.283,0,1.571).scale(1,.85,1),'#f0c23a',0,.027,0,hd);M(new THREE.CylinderGeometry(.0235,.0235,.003,10,1,false,-1.571,3.1416).scale(1,1,1.6),'#f0c23a',0,.0265,0,hd)}
@@ -3580,7 +3580,7 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
         oar=(g,col)=>{const o=new THREE.Group();o.rotation.order='YXZ';o.add(new THREE.Mesh(OAR,mat('#c9a77a')),new THREE.Mesh(new THREE.BoxGeometry(.0025,.013,.045).translate(0,0,.1525),mat(col)));g.add(o);return o},
         locks=g=>[-1,1].forEach(e=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.0022,.0022,.01,5),mat('#4a4f57'));m.position.set(XL,YL-.003,e*ZL);g.add(m)}),
         /* a seated figure (the town's people: legs, a body, a head; arms added for the oars), hips at the origin, facing +x before ry */
-        seat=(g,x,y,z,col,sc,ry,fy)=>{const p=new THREE.Group();p.userData.person=1;p.position.set(x,y,z);p.rotation.y=ry;g.add(p);const lg=pM(mix(col,'#2b2e36',.55)),L=y-fy+.012*sc;
+        seat=(g,x,y,z,col,sc,ry,fy)=>{const p=new THREE.Group();p.userData.person=1;/* [personcards] */p.userData.pk='row';p.position.set(x,y,z);p.rotation.y=ry;g.add(p);const lg=pM(mix(col,'#2b2e36',.55)),L=y-fy+.012*sc;
           [-1,1].forEach(e=>{const th=new THREE.Mesh(pG('st'+sc,()=>new THREE.CylinderGeometry(.012*sc,.012*sc,.055*sc,10).rotateZ(Math.PI/2)),lg);th.position.set(.022*sc,.012*sc,e*.014*sc);const sh=new THREE.Mesh(pG('ss'+sc+'|'+L,()=>new THREE.CylinderGeometry(.011*sc,.012*sc,L,10)),lg);sh.position.set(.048*sc,.012*sc-L/2,e*.014*sc);p.add(th,sh)});
           const tg=new THREE.Group();p.add(tg);const b=new THREE.Mesh(pBody(sc),pM(col));b.position.y=.062*sc;const h=new THREE.Mesh(pHead(sc),pM('#f1c9a5'));h.position.y=.148*sc;tg.add(b,h);
           p.traverse(m=>{if(m.isMesh)m.castShadow=true});return {p,tg}},
@@ -5216,7 +5216,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
       /* one of the town's people (two legs, a body, a head), its soles on the walk at y; it walks from (u0,v0) to (u1,v1) about the lot's middle (x0,z0) at a stroll,
          pauses at each end to look at the roses, and walks back, its legs swinging. ph: where in its round it starts */
       walker(x0,y,z0,[u0,v0,u1,v1],col,sc,ph){const o=new THREE.Group();o.position.set(x0,y-.028,z0);world.add(o);
-        const p=new THREE.Group();p.userData.person=1;o.add(p);const lg=pM(mix(col,'#2b2e36',.55)),LG=[-1,1].map(e=>{const h=new THREE.Group();h.position.set(e*.014*sc,.028+.05*sc,0);
+        const p=new THREE.Group();p.userData.person=1;/* [personcards] */p.userData.pk='rose';o.add(p);const lg=pM(mix(col,'#2b2e36',.55)),LG=[-1,1].map(e=>{const h=new THREE.Group();h.position.set(e*.014*sc,.028+.05*sc,0);
           const l=new THREE.Mesh(pLeg(sc),lg);l.position.y=-.025*sc;l.castShadow=true;h.add(l);p.add(h);return h});
         const b=new THREE.Mesh(pBody(sc),pM(col));b.position.y=.028+.085*sc;const hd=new THREE.Mesh(pHead(sc),pM('#f1c9a5'));hd.position.y=.028+.17*sc;
         b.castShadow=hd.castShadow=true;p.add(b,hd);
@@ -5314,7 +5314,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
     /* landmarks reached through meanings: park, open-air stage, stadium, observation tower, fountain square. 2×2 cells, local +z faces the street */
     /* [globelamp] the one globe lamp of both landmark functions, built with the caller's add, CY and group */
     function globeLamp(add,CY,g,px,pz,y0,rf=.032){/* [parklamp] a globe post lamp (the user's picked drawing): a tall flared cast foot with a lip, a slim tapered round post, a two-step collar, a large globe, a low cap with a knob. [globelamp] y0: where its foot starts, 3 cm under the surface it stands on (0 on a slab whose top is .03) */const ir='#30373a';/* [globelamp] rf: the foot's radius on the ground; its top half as wide but never thinner than the post's foot, the lip 2 mm proud of it */const ft=Math.max(rf/2,.0135);CY(ft,rf,.075,8,ir,px,y0,pz);CY(ft+.002,ft+.002,.006,8,ir,px,y0+.075,pz);CY(.009,.013,.297,10,ir,px,y0+.081,pz);CY(.016,.01,.01,10,ir,px,y0+.378,pz);CY(.02,.02,.006,10,ir,px,y0+.388,pz);add(SPH(.04,16,12),lit?winLit:'#f6f5f0',px,y0+.432,pz,lit?emis:{});CY(.012,.019,.008,10,ir,px,y0+.469,pz);CY(.004,.008,.008,8,ir,px,y0+.477,pz);if(lit){const sp=new THREE.Sprite(glowMat);sp.position.set(px,y0+.43,pz);sp.scale.setScalar(.5);g.add(eyeGlow(sp))}}
-    function landmark2(k,x,y,z,face,S=2){const g=new THREE.Group();g.userData.S=S;g.position.set(x,y,z);g.rotation.y=face;world.add(g);
+    function landmark2(k,x,y,z,face,S=2){/* [personcards] the kind of the people this landmark is built with (their card: person_ and the kind) */const LPK={stage:'crowd',station:'wait',newtown:'work',heart:'bench',onsen:'bath',library:'read'}[k],g=new THREE.Group();g.userData.S=S;g.position.set(x,y,z);g.rotation.y=face;world.add(g);
       const add=(geo,c,px,py,pz,o,sh=true)=>{const m=new THREE.Mesh(geo,c&&c.isMaterial?c:mat(c,o));m.position.set(px,py,pz);m.castShadow=sh;m.receiveShadow=true;g.add(m);return m};
       const B=(w,h,d,c,px,py,pz,o,sh)=>add(new THREE.BoxGeometry(w,h,d),c,px,py+h/2,pz,o,sh);
       const CY=(rt,rb,h,n,c,px,py,pz,o,sh)=>add(new THREE.CylinderGeometry(rt,rb,h,n),c,px,py+h/2,pz,o,sh);
@@ -5328,10 +5328,10 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
         sitLeg=(m,e,sc,dy)=>{const r=.012*sc,x=e*.014*sc,kz=.052*sc,fh=.009*sc,L=dy+r-fh/2,th=new THREE.Mesh(pG('kt'+sc,()=>new THREE.CapsuleGeometry(r,kz,3,8).rotateX(Math.PI/2)),m),
             sh=new THREE.Mesh(pG('ks'+sc+'|'+L,()=>new THREE.CylinderGeometry(r,.011*sc,L,10)),m),ft=new THREE.Mesh(pG('kf'+sc,()=>pFoot(.0125*sc,.012*sc,.02*sc,0,0,0)),m);
           th.position.set(x,r,kz/2);sh.position.set(x,r-L/2,kz);ft.position.set(x,-dy,kz+.006*sc);return [th,sh,ft].map(o=>{o.castShadow=true;o.userData.leg=1;return o})},
-        sitter=(px,py,pz,col,sc=1,ry=0,fy=0)=>{const p=new THREE.Group();p.userData.person=1;p.userData.sit=1;p.position.set(px,py,pz);p.rotation.y=ry;const lg=pM(mix(col,'#2b2e36',.55));
+        sitter=(px,py,pz,col,sc=1,ry=0,fy=0)=>{const p=new THREE.Group();p.userData.person=1;p.userData.sit=1;if(LPK)p.userData.pk=LPK;p.position.set(px,py,pz);p.rotation.y=ry;const lg=pM(mix(col,'#2b2e36',.55));
         [-1,1].forEach(e=>p.add(...sitLeg(lg,e,sc,py-fy)));
         const b=new THREE.Mesh(pBody(sc),pM(col));b.position.set(0,.062*sc,-.004*sc);const h=new THREE.Mesh(pHead(sc),pM('#f1c9a5'));h.position.set(0,.148*sc,0);b.castShadow=h.castShadow=true;p.add(b,h);g.add(p);return p};
-      const person=(px,pz,col,sc=1,par=g)=>{const p=new THREE.Group();p.userData.person=1;p.position.set(px,0,pz);const lg=pM(mix(col,'#2b2e36',.55));
+      const person=(px,pz,col,sc=1,par=g)=>{const p=new THREE.Group();p.userData.person=1;if(LPK)p.userData.pk=LPK;p.position.set(px,0,pz);const lg=pM(mix(col,'#2b2e36',.55));
         [-1,1].forEach(e=>{const l=new THREE.Mesh(pLeg(sc),lg);l.position.set(e*.014*sc,.028+.025*sc,0);l.castShadow=true;p.add(l)});
         const b=new THREE.Mesh(pBody(sc),pM(col));b.position.y=.028+.085*sc;const h=new THREE.Mesh(pHead(sc),pM('#f1c9a5'));h.position.y=.028+.17*sc;b.castShadow=h.castShadow=true;p.add(b,h);par.add(p);return p};
       /* [lmpeople] the visitors' ways on a landmark's floors, in par's frame. lmNet: n the points [x, y, z, the point looked at from there (x, z), 1 on a flight of steps], e the straight walks between two of them (they make a tree: one way from any point to any other), s the points one stands at (the rest are only passed), at where each visitor starts; kid: children. lmWalk: one visitor between two spots p [x, z, looked at (x, z), its floor's height if not y]. The figures are made and moved where the street walkers are (the block marked [lmpeople] there) */
@@ -5341,7 +5341,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
          hp (a happi's or samue's lapels and sash), tw (a towel round the neck), hat ('cap', 'hachi' a twisted towel headband, 'knit' with a bobble, 'wrap' a cloth tied over the head) and hc its colour,
          ra / la (each arm: [shoulder forward, elbow forward, outward], radians), glow (warm light falling on them).
          Returns the figure; userData.hand is a frame at the right hand kept upright (y up, z forward) for what it holds, userData.wrist turns the hand */
-      const staff=(par,px,py,pz,ry,sc,o)=>{const p=person(px,pz,o.top,sc,par);p.position.y=py;p.rotation.y=ry;p.userData.staff=1;const pf=(o.puff?1.1:1)*.8,rB=.033*sc*pf,Y=v=>.028+v*sc,skin='#f1c9a5',
+      const staff=(par,px,py,pz,ry,sc,o)=>{const p=person(px,pz,o.top,sc,par);p.position.y=py;p.rotation.y=ry;p.userData.staff=1;p.userData.pk=k==='stage'?'stall':'shop';const pf=(o.puff?1.1:1)*.8,rB=.033*sc*pf,Y=v=>.028+v*sc,skin='#f1c9a5',
           M=(geo,c,x,y,z,q,op)=>{const m=new THREE.Mesh(geo,mat(c,Object.assign({flatShading:false},op||{})));m.position.set(x,y,z);m.castShadow=true;(q||p).add(m);return m};
         /* the body a fifth slimmer than a walker's (more again in a padded jacket): standing still at a counter with arms and an apron on, the walkers' body reads stocky */
         p.children[2].scale.set(pf,1,pf);
@@ -5449,7 +5449,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
         const led=add(new THREE.PlaneGeometry(.9,.42),new THREE.MeshBasicMaterial({map:ltx,toneMapped:false}),0,.5,-.86,{},false);
         const H=['#ff3cac','#784ba0','#2b86c5','#00f5d4','#fee440'];let lf=-1;anim.push(t=>{const f=Math.floor(t/120);if(f===lf)return;lf=f;for(let q=0;q<8;q++){lx.fillStyle=H[(q+f)%5];lx.fillRect(q*16,0,16,64)}lx.fillStyle='rgba(255,255,255,.9)';lx.font=`bold 22px ${JF}`;lx.textAlign='center';lx.fillText('MUSIC FES',64,40);ltx.needsUpdate=true});
         /* band: three players and instruments */
-        person(-.3,-.62,'#ff5a3c').position.y=.152;person(0,-.72,'#1f1d2b').position.y=.152;person(.3,-.62,'#2b86c5').position.y=.152;
+        person(-.3,-.62,'#ff5a3c').position.y=.152;person(0,-.72,'#1f1d2b').position.y=.152;person(.3,-.62,'#2b86c5').position.y=.152;/* [personcards] the three made so far are the band */g.children.forEach(o=>{if(o.userData.person)o.userData.pk='band'});
         /* instruments that read as a band, not furniture: a full drum kit with the drummer seated and playing, a stage keyboard on a double-tier stand, a mic stand for the singer, amps at the back */
         {/* [stageinst] sized to the band (a person is .2 tall, so 1 cm of a real kit is about .0012 here; the parts are drawn about a fifth larger so they read from the crowd).
             The band made above are, in order, the singer, the drummer and the keys player. Every fixed part is gathered by finish into one mesh per finish */
@@ -6928,7 +6928,7 @@ const RFend=(xe,sg)=>{const xm=xe-sg*.055,xi=xm-sg*.03,mz=TZ-.2,gy=x=>Math.abs(x
             /* [busstopsign] the same 標識 as the town's バス停, named after the station */stop=(bx,zp,yp)=>busSign(g,bx,yp,zp,0,(window.__sfName||sfTown(T).nm)+'駅前'),
             bench=(bx,bz,yp)=>benchG(g).add(B(.12,.01,.04,'#7d858f',bx,yp+.058,bz),...[-.045,.045].map(o=>B(.01,.058,.03,'#7d858f',bx+o,yp,bz))),
             benchZ=(bx,bz,yp)=>benchG(g).add(B(.04,.01,.12,'#7d858f',bx,yp+.058,bz),...[-.045,.045].map(o=>B(.03,.058,.01,'#7d858f',bx,yp,bz+o))),
-            wait=(px,pz,yp,c)=>{const p=person(px,pz,c,.75);if(p)p.position.y+=yp-.03};
+            wait=(px,pz,yp,c)=>{const p=person(px,pz,c,.75);if(p){p.position.y+=yp-.03;p.userData.pk='bus'}};
           /* the 4 cm strip between the plot and the next cell, paved at the pavement's height */if(zk&&!sq)B(.9,.035,.04,pave,0,0,.98,{},false);
           if(zk&&!(sq&&false)){/* the stop on the near pavement (.13 deep, .035 high), clear of the street lamps (at a cell's corner) and of a crossroads' corners */const zp=zk+.1,yp=yk+.035,ob=[];
             kerbRow.forEach((q,s)=>{const cx=s?.5:-.5;if(q.dir==='x')ob.push(cx-.435,cx+.435);if(q.o&&q.o.k==='lamp'){const dx=WX(q.i)+.1-x,dz=WX(q.j)+.1-z,lx=dx*Math.cos(face)-dz*Math.sin(face),lz=dx*Math.sin(face)+dz*Math.cos(face);if(Math.abs(lz-zp)<.3)ob.push(lx)}});
@@ -7566,7 +7566,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
         const FB=seatH(.8),FL=.034,RT=FL+FB,wm=new THREE.MeshStandardMaterial({color:'#74bfa8',roughness:.1});/* the footbath: a stone tub, its rim walls .02 thick round a floor slab (top FL), the rim's top a seat's height (FB) above that floor;
           warm water 1.4 cm deep, its bottom 2 mm over the floor slab (under the soles) and its sides 1 mm clear of the walls */B(.3,FL-.03,.1,'#8a857c',-.5,.03,.35);[-1,1].forEach(e=>{B(.34,RT-.03,.02,'#8a857c',-.5,.03,.35+e*.06);B(.02,RT-.03,.1,'#8a857c',-.5+e*.16,.03,.35)});
         add(new THREE.BoxGeometry(.298,.014,.098),wm,-.5,FL+.009,.35,{},false).userData.nosnow=1;
-        /* footbath pavilion: four posts and a little roof over the warm water, bathers sitting on the rim with their feet in */[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>CY(.01,.01,.3,6,wd,-.5+a*.19,.03,.35+b*.1));add(new THREE.ConeGeometry(.3,.1,4).rotateY(Math.PI/4).scale(1.05,1,.6),rf,-.5,.38,.35);[-1,1].forEach(e=>sitter(-.5+e*.08,RT,.29,e<0?'#2b4a7a':'#c0504d',.8,0,FL));
+        /* footbath pavilion: four posts and a little roof over the warm water, bathers sitting on the rim with their feet in */[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>CY(.01,.01,.3,6,wd,-.5+a*.19,.03,.35+b*.1));add(new THREE.ConeGeometry(.3,.1,4).rotateY(Math.PI/4).scale(1.05,1,.6),rf,-.5,.38,.35);[-1,1].forEach(e=>{/* [personcards] in the foot bath */sitter(-.5+e*.08,RT,.29,e<0?'#2b4a7a':'#c0504d',.8,0,FL).userData.pk='foot'});
         [[-.22,.55],[.22,.55],[-.22,.85],[.22,.85]].forEach(([px,pz])=>{/* an andon: a paper box in a dark wooden frame on a base plate, a low hipped roof and knob over it (the paper is a lamp, never switched off with the windows) */CY(.01,.01,.2,6,wd,px,.03,pz);B(.056,.01,.056,wd,px,.226,pz);B(.044,.06,.044,lit?winLit:'#fff6e4',px,.234,pz,lit?Object.assign({},emis,{name:'lamp'}):{});[[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([a,b])=>B(.006,.06,.006,wd,px+a*.022,.234,pz+b*.022));B(.056,.008,.056,wd,px,.292,pz);add(new THREE.CylinderGeometry(.006,.044,.022,4).rotateY(Math.PI/4),wd,px,.299+.011,pz);add(SPH(.006,10,8),wd,px,.323,pz,{flatShading:false});if(lit){const sp=new THREE.Sprite(glowMat);sp.position.set(px,.264,pz);sp.scale.setScalar(.3);g.add(eyeGlow(sp))}});
         tree(-.84,.02,.45,T.season==='秋'?'#d9452b':undefined);tree(-.8,.86,.4);}
       else if(k==='library'){/* library, low-poly (after a reference sheet): a white kerb, a lawn with hedges of clipped blocks along the sides and the front (open in front of the entrance), a tiled forecourt; a two-storey block: the ground floor a blue glass curtain wall in dark frames between a cream end wall and an ochre corner post, a projecting entrance with glass double doors under a white canopy and two steps; the upper floor clad in vertical timber slats under a white band, a long blue awning along the front and a blue board with an open-book mark and 図書館; a flat white roof with three blue skylights and a green strip; in the forecourt an open-book sculpture on a stone plinth, benches, globe lamps, tulip planters, a blue sign stand, pink round trees */
@@ -10470,6 +10470,22 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       bench:{t:'ベンチ',l:[]},
       person_swim:{t:'海水浴の人',l:['夏の浜で、海水浴を楽しんでいる人です。',['!dusk','泳いだり、砂で遊んだり、タオルの上でひと休みしたり、みんな思い思いにすごしています。'],['dusk','日がかたむいてきました。波打ちぎわで、もう少しだけ海をながめています。']]},
       person_monk:{t:'鐘つきのお坊さん',l:['お寺の鐘をつく、お坊さんです。','太い綱を引いて、長い丸太で鐘をつきます。']},
+      person_band:{t:'ステージのバンド',l:['野外ステージで演奏している、3人組のバンドです。','お客さんがはねるリズムに合わせて、休まず演奏をつづけています。']},
+      person_crowd:{t:'ライブのお客さん',l:['野外ステージのライブを見にきた、お客さんです。','みんなでリズムに合わせて、ぴょんぴょんとびはねています。']},
+      person_stall:{t:'売店の人',l:['野外ステージの売店で、ホットドッグやポップコーンを売っている人です。','カウンターのうしろに立って、ライブのお客さんを待っています。']},
+      person_wait:{t:'電車を待つ人',l:['駅のホームで、次の電車を待っている人です。','電車が来るまでのあいだ、町の景色をながめています。']},
+      person_bus:{t:'バスを待つ人',l:['駅前のバス停で、バスを待っている人です。','立ったまま、次のバスをのんびり待っています。']},
+      person_shop:{t:'お店の人',l:['商店街の店先に立つ、エプロンすがたのお店の人です。','ゆっくり右へ左へ体を向けて、通りを見わたしています。']},
+      person_work:{t:'工事の人',l:['新しいビルの工事をしている人です。','オレンジ色の作業服に、黄色いヘルメットをかぶっています。']},
+      person_bench:{t:'ベンチでひと休みする人',l:['ハートの広場のベンチで、ひと休みしている人です。','広場をながめながら、のんびりすごしています。']},
+      person_bath:{t:'露天風呂に入る人',l:['温泉街の露天風呂に入っている人です。','岩にかこまれたお湯に肩までつかって、ゆっくりあたたまっています。']},
+      person_foot:{t:'足湯に入る人',l:['温泉街の足湯に、すわっている人です。','屋根の下で足だけお湯につけて、ゆっくりあたたまっています。']},
+      person_read:{t:'読書する人',l:['図書館の前のベンチにすわっている人です。','図書館の前で、しずかな時間をすごしています。']},
+      person_play:{t:'公園で遊ぶ子ども',l:['公園で遊んでいる子どもです。','お気に入りの遊具で、楽しい時間をすごしています。',['冬','冬は、コートにぼうし、マフラーとてぶくろで、元気に遊んでいます。']]},
+      person_parent:{t:'見まもる人',l:['公園のベンチで、子どもたちを見まもっている人です。','楽しそうな声を聞きながら、のんびりすわっています。']},
+      person_pick:{t:'りんご園のお客さん',l:['りんご園に来た、お客さんです。',['秋','かごを持って、りんご狩りをしています。'],['春','木を見上げて、咲いたりんごの花をながめています。'],['夏','まだ青い実を見上げながら、木から木へゆっくり歩いています。']]},
+      person_row:{t:'ボートをこぐ人',l:['湖で、ボートに乗っている人です。','オールをゆっくり動かして、湖をひとまわりしています。']},
+      person_rose:{t:'バラ園を歩く人',l:['バラ園を、さんぽしている人です。','咲いたバラをながめながら、ゆっくり歩いています。']},
       person:{t:'まちの人',l:['この町でくらしている人です。','どこへ行くところなのでしょう。今日の晩ごはんは何でしょう。','あなたの名前からできた町で、もう、だれかの毎日がはじまっています。']},
       car_sedan:{t:'車',l:[]},
       car_hatchback:{t:'車',l:[]},
@@ -10607,7 +10623,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       if(!fo&&(k==='road'||k==='traffic'||k==='lawn')){let dm=12;world.traverse(o=>{if(!(o.userData.person||o.userData.rvCar)||!o.visible)return;const q=proj(o.getWorldPosition(Q));if(q){const d=Math.hypot(q.x-cx,q.y-cy);if(d<dm){dm=d;fo=o}}});
         if(fo){k=fo.userData.person?'person':carKey(fo);at=new THREE.Vector3()}}
       if(k==='pond'&&!fo){const q=koiAt(cx,cy);if(q)return q}
-      return aimHit(T,i,k,fo,lp)}
+      return aimHit(T,i,/* [personcards] (one found near a tap on a street or a lawn) */k==='person'&&fo&&fo.userData.pk?'person_'+fo.userData.pk:k,fo,lp)}
     /* 10: where a card points: on the thing it names, at its top. A thing that moves (a person, a car, an animal, a boat, the train): the top of its box, in its own frame.
        A landmark's own card: its pin (lmPin), wherever it is tapped; a part told apart
        (the towers, the shops, the hall's fountain, the ambulance, the crane's mast): that part, the top over the tap. A building or a tree of the town: the top over the tap.
@@ -10676,7 +10692,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       {const q=C[Math.min(N-1,Math.max(0,ii))][Math.min(N-1,Math.max(0,jj))];if(Math.max(Math.abs(p.x),Math.abs(p.z))>N/2-.03&&p.y<(q.t==='sea'||q.t==='river'||q.pond?-.05:q.e*.3-.03))return 'earth'}
       /* a person (standing, or sitting), a car by its model; the train at the platform stays the station's */
       const up=[];if(o.isObject3D)for(let q=o;q&&q!==world;q=q.parent)up.push(q);
-      {const pp=up.find(q=>q.userData.person);if(pp){fol(pp);return pp.userData.swim?'person_swim':pp.userData.bellOf?/* [monktap] the monk has a card of his own */'person_monk':'person'}}
+      {const pp=up.find(q=>q.userData.person);if(pp){fol(pp);return pp.userData.swim?'person_swim':pp.userData.bellOf?/* [monktap] the monk has a card of his own */'person_monk':/* [personcards] */pp.userData.pk?'person_'+pp.userData.pk:'person'}}
       if(up.length){const cr=up.find(q=>q.userData.rvCar),k=carKey(cr||o);if(k){if(cr)fol(cr);return k}}
       /* a signal at a crossroads; on a fireworks night the launch barge (台船) and the yakatabune on the water (they bob: the card follows) */
       if(up.some(q=>q.userData.signal))return 'signal';if(up.some(q=>q.userData.banner))return 'banners';
@@ -10729,7 +10745,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       return null}
     /* the characters a card names: its own, or those of what it is part of (the zoo or the farm of an animal, the building site of the crane, the town of cars of a car,
        the town's colours of a building, the name's flowers of a flower plot, the fireworks of the boats, the Dipper of Polaris) */
-    const srcOf=k=>HL.get(k)||HL.get(/^an_/.test(k)?(TT.fx.has('small')?'farm':'zoo'):k==='crane'||/^nt_/.test(k)?'newtown':k==='hall_fountain'?'hall':k==='car_ambulance'?'hospital':/^car_/.test(k)?'traffic':/^b_/.test(k)?'house':/^fl_/.test(k)?'flowers':/^gdn_/.test(k)?'flowers':k==='polaris'?'dipper':/^koi_/.test(k)?'pond':k==='yakata'||k==='barge'?'fireworks':'')||[];
+    const PKL={band:'stage',crowd:'stage',stall:'stage',wait:'station',bus:'station',shop:'arcade',work:'newtown',bench:'heart',bath:'onsen',foot:'onsen',read:'library',pick:'apple',row:'lake',rose:'flowers'},srcOf=k=>HL.get(k)||HL.get(/^person_/.test(k)?PKL[k.slice(7)]:/^an_/.test(k)?(TT.fx.has('small')?'farm':'zoo'):k==='crane'||/^nt_/.test(k)?'newtown':k==='hall_fountain'?'hall':k==='car_ambulance'?'hospital':/^car_/.test(k)?'traffic':/^b_/.test(k)?'house':/^fl_/.test(k)?'flowers':/^gdn_/.test(k)?'flowers':k==='polaris'?'dipper':/^koi_/.test(k)?'pond':k==='yakata'||k==='barge'?'fireworks':'')||[];
     /* 斗: the star of the Dipper nearest a tap, within 22 px (its 8 points on the sky dome as the app draws them, Polaris last; none below the horizon). Polaris has its
        own card, pointing at it (as the sun's and the moon's do); one of the seven stars gives the Dipper's card, a card of the whole sky. The dome stands round the eye,
        so a star's place in the world is the eye's plus its direction */
@@ -11162,7 +11178,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       if(k==='birds'&&f.pt){const B=rxBirds(world.worldToLocal(f.pt().clone()));return B?{bb:rxBB(B)}:null}
       if(k==='fireworks'){const b=rxShell();return b?{bb:rxFW(b)}:null}
       const i=f.i;if(!i)return null;const up=[];for(let q=i.object;q&&q!==world;q=q.parent)up.push(q);const top=up[up.length-1],lp=rxWL(i.point);
-      /* [swinghigh] a tap on the swing a child rides, or on the child on it (whose card opens all the same), pushes that swing */{const ws=up.find(q=>q.userData.kick);if(ws){ws.userData.kick();if(k!=='person')return {bb:rxBB([ws])}}}
+      /* [swinghigh] a tap on the swing a child rides, or on the child on it (whose card opens all the same), pushes that swing */{const ws=up.find(q=>q.userData.kick);if(ws){ws.userData.kick();if(!/^person/.test(k))return {bb:rxBB([ws])}}}
       const b=up.find(q=>q.userData.boat||q.userData.yakata||q.userData.barge);if(b){rxBoat(b);if(b.userData.yakata)rxLanterns(b);if(b.userData.barge&&night)rxShell();return {bb:b.userData.barge&&night?rxFW(b):rxBB([b])}}
       /* [monktap] a tap on the bell's monk rings the bell */const mo=up.find(q=>q.userData.bellOf);if(mo){const bg=mo.userData.bellOf;rxBell(bg);return {bb:rxBB([bg,bg.userData.sk,mo])}}
       const A=up.find(q=>q.userData.sp);if(A&&rxAnimal(A))return {bb:rxBB([A])};

@@ -206,4 +206,10 @@ firstskip firstskip/fix_firstskip.py
 sharefire sharesky/fix_sharefire.py --variant 9
 gorgecorner gorgecorner/fix_gorgecorner.py --variant 2
 personcards personcards/fix_personcards.py
+forest forest/fix_forest.py --variant 1
+forest2 forest2/fix_forest2.py
+forestfloor forestfloor/fix_forestfloor.py --variant 2
+forestpark forestfloor/fix_forestpark.py
+forestrim forestfloor/fix_forestrim.py
+forestnat forestfloor/fix_forestnat.py
 sharevideo sharevideo/fix_sharevideo_smooth.py --variant 1
