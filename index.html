@@ -10548,7 +10548,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
     const lmCellAt=(T,p)=>{const N=T.lay.N,ii=Math.floor(p.x+N/2),jj=Math.floor(p.z+N/2);return T.lay.all.find(q=>q.o&&q.o.k==='lm'&&q.o.ref&&(()=>{const r=q.o.ref,[Si,Sj]=lmSz(r)/* [temple32] */;return ii>=r.gi-1&&ii<r.gi-1+Si&&jj>=r.gj-1&&jj<r.gj-1+Sj})())};
     function aimHit(T,i,k,fo,lp){const up=[];for(let q=i.object;q&&q!==world;q=q.parent)up.push(q);const top=up[up.length-1];let f=null;
       if(fo){fo.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(fo),c=b.getCenter(new THREE.Vector3()),off=fo.worldToLocal(new THREE.Vector3(c.x,b.max.y,c.z));
-        f=()=>fo.localToWorld(W.copy(off));f.bb=()=>new THREE.Box3().setFromObject(fo);return {k,pt:f}}
+        f=()=>fo.localToWorld(W.copy(off));f.bb=()=>new THREE.Box3().setFromObject(fo);/* [personcard] the thing itself: a person's card closes when they are no longer drawn */f.o=fo;return {k,pt:f}}
       {const c=lmCellAt(T,lp);if(c&&(k===c.o.ref.lm||k==='farm'))return {k,pt:lmPin(c)}}
       if(top&&top.userData.rvLm&&APART[k]){const pr=APART[k],sel=lmMeshes(top).filter(e=>pr(e.l)),sub=sel.filter(e=>inXZ(e,lp.x,lp.z,.005));f=sub.length?aimOn(sub,lp.x,lp.z):aimOn(sel);
         if(f)return {k,pt:f}}
@@ -10673,7 +10673,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
     /* the thing's rectangles on the stage now (of its box or boxes, else a little square round its point), with a margin; none out of view */
     function fxRects(){const w=cvs.clientWidth,h=cvs.clientHeight,b=card.bb&&card.bb();let rs=b?[].concat(b).map(scrRect).filter(Boolean).map(R=>[R.l,R.t,R.r,R.b]):[];
       /* a 名所, or a thing on its plot, whether it reacts or not (「名所が隠れないようにカードは出す」): the card keeps clear of the whole of it (the middle of its plot, .22 of it in from each edge, from its ground up to its top), so it never stands over the landmark it tells of */
-      if(card.pt&&TT){if(card.lb===undefined){const lc=lmCellAt(TT,world.worldToLocal(card.pt().clone()));card.lb=lc?(()=>{const r=lc.o.ref,S=r.S||2,[Si,Sj]=lmSz(r)/* [temple32] */,n=TT.lay.N,x0=r.gi-1-n/2,z0=r.gj-1-n/2,m=S*.22;
+      if(card.pt&&TT){if(card.lb===undefined){const lc=/* [personcard] (not a person's card: it stands by the person) *//^person/.test(card.k)?null:lmCellAt(TT,world.worldToLocal(card.pt().clone()));card.lb=lc?(()=>{const r=lc.o.ref,S=r.S||2,[Si,Sj]=lmSz(r)/* [temple32] */,n=TT.lay.N,x0=r.gi-1-n/2,z0=r.gj-1-n/2,m=S*.22;
           return new THREE.Box3().setFromPoints([[x0+m,lc.e*.3,z0+m],[x0+Si-m,lmPin(lc)().y,z0+Sj-m]].map(([a,b,c])=>world.localToWorld(new THREE.Vector3(a,b,c))))})():null}
         if(card.lb){const R=scrRect(card.lb);if(R)rs.push([R.l,R.t,R.r,R.b])}}
       if(!rs.length){const p=card.pt&&card.pt(),q=p&&proj(p,0);if(q)rs=[[q.x-16,q.y-16,q.x+16,q.y+16]]}
@@ -10684,7 +10684,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
     const fxSig=()=>{const c=controls.target,o=[cvs.clientWidth,cvs.clientHeight].concat(fxVis());[[0,0,0],[1,0,0],[0,1,0],[0,0,1]].forEach(([a,b,e])=>{const q=proj(FXV.set(c.x+a,c.y+b,c.z+e),0);o.push(q?q.x:1e5,q?q.y:1e5)});return o};
     function fxPut(){const d=card.el,w=cvs.clientWidth,h=cvs.clientHeight,now=performance.now(),Rs=fxRects(),sg=fxSig(),o=card.sg;
       if(!o||o[0]!==sg[0]||o[1]!==sg[1])fxSize(w,h);let to=card.to;
-      /* [cardscroll] sc: only the page has scrolled (the view itself has not moved) */const sc=to&&sg.every((v,i)=>i===2||i===3||Math.abs(v-o[i])<=.5);if(sc)card.sg=sg/* the card stays where it is on the stage */;else if(!to||sg.some((v,i)=>Math.abs(v-o[i])>.5)){const c=fxPick(Rs,w,h,sg.slice(2,4));if(!to||c.s!==to.s||c.w!==to.w||c.ih!==to.ih||c.r.some((v,i)=>Math.abs(v-to.r[i])>2))to=c;card.sg=sg}
+      /* [cardscroll] sc: only the page has scrolled (the view itself has not moved) */const sc=to&&sg.every((v,i)=>i===2||i===3||Math.abs(v-o[i])<=.5),/* [personcard] a person's card follows them: placed again once they have walked 24 px on from where it was placed */mv=/^person/.test(card.k)&&!!card.rq&&!!Rs[0]&&Math.hypot(Rs[0][0]-card.rq[0],Rs[0][1]-card.rq[1])>24;if(sc&&!mv)card.sg=sg/* the card stays where it is on the stage */;else if(!to||mv||sg.some((v,i)=>Math.abs(v-o[i])>.5)){const c=fxPick(Rs,w,h,sg.slice(2,4));if(!to||c.s!==to.s||c.w!==to.w||c.ih!==to.ih||c.r.some((v,i)=>Math.abs(v-to.r[i])>2))to=c;card.sg=sg;card.rq=Rs[0]}
       if(to!==card.to){card.to=to;d.style.width=to.w;d.style.maxWidth=to.w&&'none';['dn','rt','lf','nt'].forEach(s=>d.classList.toggle(s,to.s===s));d.style.setProperty('--tx',to.tx+'px');d.style.setProperty('--ty',to.ty+'px');if(!card.xy)card.xy=to.r.slice(0,2)}
       const k=reduce.matches?1:1-Math.exp(-(now-(card.t||now))/90);card.t=now;card.xy=card.xy.map((v,i)=>Math.abs(to.r[i]-v)<.5?to.r[i]:v+(to.r[i]-v)*k);
       const x=Math.round(card.xy[0]),y=Math.round(card.xy[1]);if(x!==card.px||y!==card.py){card.px=x;card.py=y;d.style.translate=`${x}px ${y}px`}d.style.visibility='visible';card.vis=1}
@@ -10713,7 +10713,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
       closeCard();const f=()=>{if(live())openCard(it.k,it.sky?null:it.pt,it.chip,it.sky)};if(wait)ct=setTimeout(f,wait);else f()}
     /* each frame: the card at its thing (above it, or below near the top); a thing of the whole sky
        (or one out of view while opened from its chip) has the card under the name card */
-    function tplace(){if(!card)return;const r0=L.getBoundingClientRect(),sr=fig.querySelector('.sign').getBoundingClientRect();let p=null,q0=null;
+    function tplace(){if(!card)return;/* [personcard] a person gone indoors or round a corner: their card closes */if(/^person/.test(card.k)&&card.pt&&card.pt.o&&!card.pt.o.visible){closeCard();return}const r0=L.getBoundingClientRect(),sr=fig.querySelector('.sign').getBoundingClientRect();let p=null,q0=null;
       if(card.pt){p=card.pt();q0=p&&proj(p)}const inV=q0&&q0.in;
       if(card.tap){fxPut();card.at=inV?q0:null}
       else if(card.chip&&!inV){const cr=card.chip.getBoundingClientRect();card.scr={x:cr.left-r0.left+cr.width/2,y:sr.bottom-r0.top+10,sky:1}}
@@ -11470,26 +11470,51 @@ const s6Sky=(c,W,H,T,th,I,ix,iy,iw,ih,cy)=>{const L=/* [sharetitle] */th.tt?{...
     isle=(x,y)=>{const sx=Math.round(I.sx+(x-ix)*I.sw/iw),sy=Math.round(I.sy+(y-iy)*I.sh/ih);return sx>=0&&sy>=0&&sx<I.A.width&&sy<I.A.height&&I.A.data[(sy*I.A.width+sx)*4+3]>8},
     rgb=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)).join(','),
     dot=(x,y,r,col,a)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(.4,`rgba(${col},${a*.6})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)},
-    cls=fx.has('nocloud')?[]:fx.has('brokencloud')?[[118,L.cloudY-20,.5*L.cloudS],[W-128,L.cloudY+8,.42*L.cloudS],[84,318,.3*L.cloudS],[W-78,296,.28*L.cloudS]]:[[120,L.cloudY,L.cloudS],[W-110,L.cloudY+20,.82*L.cloudS]],
-    dip=n&&cv.has('dipper');
+    cls=fx.has('nocloud')?[]:fx.has('brokencloud')?[[118,L.cloudY-20,.5*L.cloudS],[W-128,L.cloudY+8,.42*L.cloudS],[84,318,.3*L.cloudS],[W-78,296,.28*L.cloudS]]:(k=>[[120,L.cloudY,L.cloudS*(k||1)],[W-110,L.cloudY+20,.82*L.cloudS*(k||1)],.../* [sharesky] 雲の流れる空 (雲): more clouds */(k>0?[[84,L.cloudY-152,.3*L.cloudS],[W-78,L.cloudY-174,.28*L.cloudS]]:[])])(T.hits.some(q=>q.src==='雲')?1:0),
+    dip=n&&cv.has('dipper'),/* [sharesky] the moon is drawn as before when the name brings it (三, 月の夜); otherwise only when the sky holds nothing else of its own (no 満天の星 as before, and now no comet, no Dipper) */moon=n&&!cv.has('nomoon')&&(cv.has('crescent')||T.hits.some(q=>/^月の夜/.test(q.e[3]))||!fx.has('stars')&&!cv.has('comet')&&!dip),/* [sharesky] the fireworks' circles; what has been placed in the sky, as boxes (the Dipper, the comet); the shooting star's box */fw=fx.has('fireworks')?[[150,L.whoY+150,150],[W-150,L.whoY+190,140],[W-100,92,90]]:[],sq=[],ss=[];
   if(n&&fx.has('stars')){/* 満天の星 */const g=(cv.has('nomoon')?1:.75)*({夏:1,秋:.75,冬:.45,春:.45}[T.season]||.45);
     /* the Milky Way: a soft band down to the right at 50° through the upper middle (with the Dipper: up the left side, away from it), its glow in patches, fine stars thick along it */
     c.save();c.translate(dip?W*.2:W*.56,dip?330:470);c.rotate((dip?-50:50)*Math.PI/180);const lg=c.createLinearGradient(0,-190,0,190);[[0,0],[.3,.1],[.5,.27],[.7,.1],[1,0]].forEach(([s,a])=>lg.addColorStop(s,`rgba(196,208,255,${a*g})`));c.fillStyle=lg;c.fillRect(-1100,-190,2200,380);
     for(let i=0;i<16;i++)dot(-1000+i*130+h(i,1)*80,(h(i,2)-.5)*90,70+h(i,3)*90,'226,230,255',.17*g);
     c.fillStyle='#fff6dc';for(let i=0;i<520;i++){c.globalAlpha=(.3+.6*h(i,9))*(.5+g*.5);c.beginPath();c.arc((h(i,4)-.5)*2200,(h(i,5)+h(i,6)+h(i,7)-1.5)*150,.7+h(i,8)*1.5,0,7);c.fill()}c.globalAlpha=1;c.restore();
     c.fillStyle='#fff6dc';for(let i=0;i<170;i++){const x=h(i,10)*W,y=h(i,11)*cy;if(inb(x,y,6))continue;c.globalAlpha=.4+.55*h(i,12);c.beginPath();c.arc(x,y,1+h(i,13)*2.1,0,7);c.fill()}c.globalAlpha=1;
-    /* 流れ星: a thin white streak down the top left corner, its tail fading behind its head */c.save();/* [sharesnow] in a snow town the streak keeps off the crystals: beside a wide name further right and up, beside a short one further left */if(s6Snowy(T))c.translate(...(nw>700?[50,-24]:[-90,0]));const mg=c.createLinearGradient(236,40,112,128);mg.addColorStop(0,'rgba(255,255,255,0)');mg.addColorStop(1,'rgba(255,255,255,.95)');
-    c.strokeStyle=mg;c.lineWidth=3.2;c.lineCap='round';c.beginPath();c.moveTo(236,40);c.lineTo(112,128);c.stroke();dot(112,128,8,'255,255,255',.95);c.restore()}
-  if(n&&!cv.has('nomoon')&&(!fx.has('stars')||cv.has('crescent')||T.hits.some(q=>/^月の夜/.test(q.e[3])))){/* the moon, cut as the app cuts it (三: the thin crescent, lit from the right); beside the Dipper it stands on the left */
+  }
+  if(moon){/* the moon, cut as the app cuts it (三: the thin crescent, lit from the right); beside the Dipper it stands on the left */
     const mx=dip?104:W-104,my=306,k=.9,m=s6Cv(256,256),g=m.getContext('2d'),thin=cv.has('crescent');{const g=c.createRadialGradient(mx,my,10,mx,my,200);[[0,1],[.2,.55],[.45,.22],[.75,.06],[1,0]].forEach(([s,a])=>g.addColorStop(s,`rgba(255,240,196,${a*(thin?.24:.36)})`));c.fillStyle=g;c.fillRect(mx-200,my-200,400,400)}
     g.fillStyle='#fff6d6';g.beginPath();g.arc(128,128,40,0,7);g.fill();g.globalCompositeOperation='destination-out';g.beginPath();thin?g.arc(112,120,38,0,7):g.arc(106,114,36,0,7);g.fill();
     c.save();c.shadowColor='rgba(255,240,200,.85)';c.shadowBlur=18;c.drawImage(m,mx-128*k,my-128*k,256*k,256*k);c.restore()}
   if(dip){/* 北斗七星: the app's figure (its eight points turned as there, the Pole Star last), as large as fits in open sky: clear of the words, the marks beside the name, the island and the clouds; the highest such place (beside a short name, else beside the island), then the rightmost */
     const R=[[0,0],[.075,.02],[.14,.055],[.2,.08],[.215,.15],[.3,.165],[.31,.09],[.36,-.285]].map(([x,y])=>[y+.285,.36-x]),
-      mk=[Math.max(128,W/2-nw/2+24),Math.min(W-128,W/2+nw/2-24)],ok=(x,y)=>x>24&&x<W-24&&y>24&&y<cy-20&&!inb(x,y,16)&&Math.hypot(x-104,y-306)>80&&!mk.some(m=>Math.abs(x-m)<70&&Math.abs(y-L.nameY+50)<70)&&![[0,0],[14,0],[-14,0],[0,14],[0,-14]].some(([a,b])=>isle(x+a,y+b))&&!cls.some(([a,b,s])=>Math.abs(x-a)<150*s&&y>b-160*s&&y<b+12);
-    let P=null;for(const u of [430,380,330,280,240]){for(let y=L.labelY+L.labelH+24;y<iy+ih*.45&&!P;y+=10)for(let x=W-30-.45*u;x>=30&&!P;x-=10)if(R.every(([a,b])=>ok(x+a*u,y+b*u)))P=[x,y,u];if(P)break}
-    if(!P)P=[W-150,36,240];const Q=R.map(([a,b])=>[P[0]+a*P[2],P[1]+b*P[2]]);c.strokeStyle='rgba(150,170,230,.55)';c.lineWidth=2;c.beginPath();Q.slice(0,7).forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();
+      /* [sharesky] where the figure stands [x,y,size], chosen for each kind of picture: a two-person town, with a comet, with 満天の星 (on the left), alone */D=T.two?[864.5,401.9,429.8]:cv.has('comet')?[856.9,374.9,429.8]:fx.has('stars')?[116.1,407.3,429.8]:[856.3,346.2,394.2],
+      fit=(x,y)=>R.every(([a,b])=>(([p,q])=>!isle(p,q)&&!box.slice(0,2).some(b=>p>b[0]&&p<b[2]&&q>b[1]&&q<b[3]))([x+a*D[2],y+b*D[2]]));
+    let P=D;/* moved, by as little as clears them, only where a star would lie on the label, the name or the island */if(!fit(D[0],D[1])){let d=1e9;for(let j=-30;j<=30;j++)for(let i=-30;i<=30;i++){const e=Math.hypot(i,j);if(e<d&&fit(D[0]+i*8,D[1]+j*8)){d=e;P=[D[0]+i*8,D[1]+j*8,D[2]]}}}
+    sq.push([P[0],P[1],P[0]+.45*P[2],P[1]+.36*P[2]]);const Q=R.map(([a,b])=>[P[0]+a*P[2],P[1]+b*P[2]]);c.strokeStyle='rgba(150,170,230,.55)';c.lineWidth=2;c.beginPath();Q.slice(0,7).forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();
     Q.forEach(([x,y])=>{dot(x,y,13,'255,248,230',.5);c.fillStyle='#fff8e6';c.beginPath();c.arc(x,y,4.2,0,7);c.fill()})}
+  if(n&&cv.has('comet')){/* [sharesky] ほうき星 (彗): its head and its tail up and to the left, as in the app; as long as fits in open sky, its tail cut by the picture's edge if need be
+      (clear of the words, the marks beside the name, the island, the moon, the fireworks, the Dipper), nearest the upper left (the upper right when the Dipper is on the left); none if nothing fits */
+    const u=[-.82,-.57],v=[-.57,.82],at=(x,y,l,s,w)=>[x+(u[0]*s+v[0]*w)*l,y+(u[1]*s+v[1]*w)*l],mid=s=>.3*s*s,
+      mk=[Math.max(128,W/2-nw/2+24),Math.min(W-128,W/2+nw/2-24)],
+      /* a point off the picture's left or top edge is free: the tail may be cut there */ok=(x,y)=>x<0||y<0||x<W-24&&y<cy-20&&!inb(x,y,14)&&!(moon&&Math.hypot(x-(dip?104:W-104),y-306)<=110)&&!mk.some(m=>Math.abs(x-m)<90&&Math.abs(y-L.nameY+50)<80)&&!fw.some(([a,b,r])=>Math.hypot(x-a,y-b)<r)
+        &&!sq.some(b=>x>b[0]-30&&x<b[2]+30&&y>b[1]-30&&y<b[3]+30)&&![[0,0],[14,0],[-14,0],[0,14],[0,-14]].some(([a,b])=>isle(x+a,y+b)),tg=sq.some(b=>b[0]+b[2]<W)?[W*.76,400]:[W*.24,400],/* checked round the head and along the straight tail and the curved tail's outer edge */pts=[[-.1*1.3,0],[0,.1*1.3],[0,-.1*1.3],...[...Array(11)].flatMap((_,i)=>[[i/10,0],[i/10,mid(i/10)+.13*i/10]])],
+      /* the head keeps 60 px of sky between its glow and the island */far=(x,y,l)=>[1,.5].every(q=>[...Array(12)].every((_,k)=>!isle(x+Math.cos(k*Math.PI/6)*(l*.15*1.3+60)*q,y+Math.sin(k*Math.PI/6)*(l*.15*1.3+60)*q)));
+    let P=null;for(const l of [230,190,150]){for(let y=60;y<iy+ih*.55;y+=10)for(let x=40;x<W-40;x+=10){if(!far(x,y,l)||!pts.every(([s,w])=>ok(...at(x,y,l,s,w))))continue;
+        const d=Math.hypot(x+u[0]*l*.5-tg[0],y+u[1]*l*.5-tg[1]);if(!P||d<P[3])P=[x,y,l,d]}if(P)break}
+    if(P)sq.push([P[0]-P[2],P[1]-.8*P[2],P[0]+.2*P[2],P[1]+.3*P[2]]);
+    if(P){const [x,y,l]=P,e=at(x,y,l,1,0),fade=(col,a)=>{const g=c.createLinearGradient(x,y,e[0],e[1]);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);return g};
+      /* the curved tail: eight fans, each narrower, so that it is soft at its edges and brightest along its middle */[1,.88,.76,.64,.52,.4,.28,.16].forEach(k=>{c.fillStyle=fade('255,240,204',.13*.8);c.beginPath();c.moveTo(x,y);
+        for(let i=1;i<=12;i++)c.lineTo(...at(x,y,l,i/12,mid(i/12)+.13*k*i/12));for(let i=12;i>=1;i--)c.lineTo(...at(x,y,l,i/12,mid(i/12)-.13*.45*k*i/12));c.fill()});
+      /* the straight tail: as wide as the head's core where it leaves it, thin at its far end */c.fillStyle=fade('176,204,255',.75*.8);c.beginPath();c.moveTo(...at(x,y,l,0,.008*1.5));c.lineTo(...at(x,y,l,1,.008));c.lineTo(...at(x,y,l,1,-.008));c.lineTo(...at(x,y,l,0,-.008*1.5));c.fill();
+      dot(x,y,l*.15*1.3,'255,246,220',.8);c.fillStyle='#fffdf6';c.beginPath();c.arc(x,y,l*.022*1.5,0,7);c.fill()}}
+  if(n&&fx.has('stars')){/* [sharesky] 流れ星: the same thin white streak (its tail fading behind its head), placed after the Dipper and the comet, in open sky: clear of the words, the marks or the
+      snow crystals beside the name, the moon when it is drawn, the Dipper, the comet, the fireworks, the island; nearest the sky beside the island's right shoulder just under 「〜のまち」
+      (the left one when the Dipper or the comet is on the right); a little shorter if need be; none if nothing fits */
+    const sn=s6Snowy(T)?s6SnowAt(W,nw,T):[],mk=[Math.max(128,W/2-nw/2+24),Math.min(W-128,W/2+nw/2-24)],
+      ok=(x,y)=>x>20&&x<W-20&&y>20&&y<cy-20&&!inb(x,y,14)&&!(sn.length?sn.some(f=>Math.hypot(x-f[0],y-f[1])<f[2]+14):mk.some(m=>Math.abs(x-m)<112&&Math.abs(y-L.nameY+60)<92))&&!(moon&&Math.hypot(x-(dip?104:W-104),y-306)<90)
+        &&!sq.some(b=>x>b[0]-20&&x<b[2]+20&&y>b[1]-20&&y<b[3]+20)&&!fw.some(([a,b,r])=>Math.hypot(x-a,y-b)<r)&&![[0,0],[14,0],[-14,0],[0,14],[0,-14]].some(([a,b])=>isle(x+a,y+b)),tg=[sq.some(b=>b[0]+b[2]>W)?W*.1:W*.9,L.whoY+85];
+    let P=null;for(const k of [1,.85,.7]){for(let y=60;y<iy+ih*.5;y+=12)for(let x=30;x<W-30;x+=12){/* (x,y): the streak's middle; k: its length */if(![...Array(7)].every((_,i)=>ok(x+62*k*(i/3-1),y-44*k*(i/3-1))))continue;
+        const d=Math.hypot(x-tg[0],y-tg[1]);if(!P||d<P[3])P=[x,y,k,d]}if(P)break}
+    if(P){const [x,y,k]=P,a=[x+62*k,y-44*k],b=[x-62*k,y+44*k],mg=c.createLinearGradient(...a,...b);mg.addColorStop(0,'rgba(255,255,255,0)');mg.addColorStop(1,'rgba(255,255,255,.95)');
+      c.strokeStyle=mg;c.lineWidth=3.2;c.lineCap='round';c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();dot(...b,8,'255,255,255',.95);ss.push(b[0],a[1],a[0],b[1])}}
   cls.forEach(([x,y,s])=>s6Cloud(c,x,y,s,th.cl));
   if(T.time==='夕方'&&cv.has('estar')){/* [sharesnow] beside a snow town's wide name the star stands further left, clear of the crystals */const [ex,ey]=s6Snowy(T)&&nw>700?[-112,-20]:[0,0];/* 一番星, as the app draws it: a four-pointed sparkle with long tapering rays, a short diagonal cross, a warm halo and two tiny companions */
     const S=512,m=s6Cv(S,S),g=m.getContext('2d'),o=S/2,hg=g.createRadialGradient(o,o,0,o,o,S*.32);hg.addColorStop(0,'rgba(255,244,200,.45)');hg.addColorStop(.25,'rgba(255,226,160,.14)');hg.addColorStop(1,'rgba(255,214,150,0)');g.fillStyle=hg;g.fillRect(0,0,S,S);
