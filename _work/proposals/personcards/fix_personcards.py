@@ -1,121 +1,59 @@
 #!/usr/bin/env python3
-"""[personcards] a tap on a person opens a card for who that person is: each figure gets a tag where it is made (pkTag(p,'zoo')), a tap that resolves to a person
-reads the tag and opens CARD['person_'+tag]. A person with no tag (one added by another patch, e.g. lmpeople's park children, school children and hospital
-visitors) gets the visitor's card of the landmark lot it stands in (PKL); anyone else keeps the card 「まちの人」 (key 'person', its text unchanged).
-The temple visitor's second line follows what the tapped person is doing (userData.pray, set by lmpeople while praying).
-usage: fix_personcards.py [--check] [--src IN] [-o OUT]   (default src: /home/user/name-town/index.html)"""
-import sys, os, argparse, hashlib
-HERE = os.path.dirname(os.path.abspath(__file__))
-ap = argparse.ArgumentParser()
-ap.add_argument('--src', default='/home/user/name-town/index.html')
-ap.add_argument('-o', '--out', default=os.path.join(HERE, 'out.html'))
-ap.add_argument('--check', action='store_true')
-a = ap.parse_args()
-s = open(a.src, encoding='utf-8').read()
-
-CARDS = r'''
-      /* [personcards] who a tapped person is, by where they are (the tag given where the figure is made, or the landmark lot they stand in): 'person_'+tag */
-      person_kid:{t:'公園で遊ぶ子ども',l:['ブランコやすべり台で遊んでいます。']},
-      person_pupil:{t:'小学生',l:['休み時間の小学生です。','校庭で遊んでいます。']},
-      person_patient:{t:'患者さん',l:['診察を受けに来た人です。','ゆっくり歩いています。']},
-      person_zoo:{t:'来園者',l:['動物園に遊びに来た人です。','動物をながめています。']},
-      person_farm:{t:'来場者',l:['牧場に遊びに来た人です。','馬やひつじを見ています。']},
-      person_temple:{t:'参拝客',l:['お参りに来た人です。',['pray','手を合わせています。'],['!pray','本堂へ向かっています。']]},
-      person_monk:{t:'お坊さん',l:['このお寺のお坊さんです。','ときどき鐘をつきます。']},
-      person_platform:{t:'電車を待つ人',l:['電車に乗る人です。','ホームで電車を待っています。']},
-      person_station:{t:'駅前の人',l:['駅に来た人です。','駅前の広場にいます。']},
-      person_shopper:{t:'買い物客',l:['買い物に来た人です。','お店の品物を見ています。']},
-      person_shopkeeper:{t:'店員さん',l:['商店街のお店の人です。','店先でお客さんを待っています。']},
-      person_bath:{t:'温泉客',l:['温泉に来た人です。','露天風呂に入っています。']},
-      person_footbath:{t:'温泉街の客',l:['足湯に入っている人です。','足をあたためています。']},
-      person_onsen:{t:'温泉街の客',l:['温泉街に来た人です。','通りを歩いています。']},
-      person_fan:{t:'観客',l:['ライブを見に来た人です。','音楽に合わせて体をゆらしています。']},
-      person_band:{t:'バンドマン',l:['ライブのバンドマンです。','ステージで演奏しています。']},
-      person_stall:{t:'屋台の人',l:['屋台の人です。','ホットドッグを焼いています。']},
-      person_castle:{t:'観光客',l:['お城を見に来た人です。','天守を見上げています。']},
-      person_tower:{t:'観光客',l:['タワーを見に来た人です。','広場で景色をながめています。']},
-      person_lookout:{t:'近所の人',l:['散歩に来た人です。','見晴らし台で休んでいます。']},
-      person_reader:{t:'図書館の利用者',l:['図書館に来た人です。','ベンチで本を読んでいます。']},
-      person_library:{t:'図書館の利用者',l:['図書館に来た人です。','前の広場を歩いています。']},
-      person_worker:{t:'建設作業員',l:['工事をする人です。','新しいビルをつくっています。']},
-      person_rower:{t:'湖に来た人',l:['ボートで遊んでいる人です。','湖をゆっくりこいでいます。']},
-      person_fountain:{t:'近所の人',l:['噴水を見に来た人です。','広場で休んでいます。']},
-      person_bench:{t:'近所の人',l:['ハートの広場に来た人です。','ベンチで休んでいます。']},
-      person_heart:{t:'近所の人',l:['散歩に来た人です。','花を見ながら歩いています。']},
-      person_hall:{t:'来庁者',l:['市役所に来た人です。','前庭を歩いています。']},
-      person_resident:{t:'住民',l:['新しい町に住む人です。','家の近くで立ち話をしています。']},'''
-
-RESOLVE = r'''    /* [personcards] the card of a person: its tag, else the visitor's card of the landmark lot it stands in (PKL: people another patch adds there untagged),
-       else まちの人. PKW is the person the last one was read for: a line may follow what that person is doing ('pray') */
-    const PKL={park:'kid',school:'pupil',hospital:'patient',zoo:'zoo',farm:'farm',temple:'temple',station:'station',arcade:'shopper',onsen:'onsen',stage:'fan',castle:'castle',
-      tower:'tower',lookout:'lookout',library:'library',newtown:'resident',fountain:'fountain',heart:'heart',hall:'hall'};
-    let PKW=null;function pkey(T,o){PKW=o;let k=o.userData.pk;
-      if(!k){const c=lmCellAt(T,world.worldToLocal(o.getWorldPosition(new THREE.Vector3()))),m=c&&c.o.ref.lm;k=m&&PKL[m==='zoo'&&T.fx.has('small')?'farm':m]}
-      return k&&CARD['person_'+k]?'person_'+k:'person'}
-'''
-
-EDITS = [
- # the tag, set where a figure is made (module scope: the lake's rowers, the landmarks' people, the hall's people)
- ("const pick=(r,a)=>a[Math.floor(r()*a.length)];",
-  "const pick=(r,a)=>a[Math.floor(r()*a.length)];\n/* [personcards] who a person is (its card: CARD['person_'+k]), set where the figure is made */\nconst pkTag=(p,k)=>(p.userData.pk=k,p);"),
- ("seat=(g,x,y,z,col,sc,ry,fy)=>{const p=new THREE.Group();p.userData.person=1;",
-  "seat=(g,x,y,z,col,sc,ry,fy)=>{const p=pkTag(new THREE.Group(),'rower');p.userData.person=1;"),
- # stage: the band (the only people on the stage's group so far), the crowd, the food stall's keeper
- ("        /* instruments that read as a band, not furniture",
-  "        g.children.forEach(o=>{if(o.userData.person)pkTag(o,'band')});\n        /* instruments that read as a band, not furniture"),
- ("g.userData.crowd=crowd.map(c=>c[0]);", "g.userData.crowd=crowd.map(c=>pkTag(c[0],'fan'));"),
- (",hu=k.userData.hand,wr=k.userData.wrist,", ",hu=pkTag(k,'stall').userData.hand,wr=k.userData.wrist,"),
- ("[person(.2,.5,'#e07a5f',.8),person(-.25,.75,'#3d78b0',.8)].forEach(p=>p.position.y=.036)",
-  "[person(.2,.5,'#e07a5f',.8),person(-.25,.75,'#3d78b0',.8)].forEach(p=>pkTag(p,'tower').position.y=.036)"),
- ("person(gu*.6,.45,'#e07a5f',.8).position.y=-.008", "pkTag(person(gu*.6,.45,'#e07a5f',.8),'lookout').position.y=-.008"),
- ("person(.55,.2,'#2b86c5',1,up);person(-.5,-.3,'#ff8fab',1,up);person(.1,.62,'#ffb400',.8,up)",
-  "[person(.55,.2,'#2b86c5',1,up),person(-.5,-.3,'#ff8fab',1,up),person(.1,.62,'#ffb400',.8,up)].forEach(p=>pkTag(p,'fountain'))"),
- ("b.add(sitter(e*.055,H,-.008,e<0?'#d9534f':'#3d78b0',sc,0))", "b.add(pkTag(sitter(e*.055,H,-.008,e<0?'#d9534f':'#3d78b0',sc,0),'bench'))"),
- (".forEach(([px,pz,c,sc])=>person(px,pz,c,sc,up))", ".forEach(([px,pz,c,sc])=>pkTag(person(px,pz,c,sc,up),'heart'))"),
- ("const p=person(x,z,c,.85);p.position.y=GY", "const p=pkTag(person(x,z,c,.85),'castle');p.position.y=GY"),
- ("person(-.06,.3,'#ff922b');person(.08,-.1,'#4dabf7',.8);person(.14,.62,'#e86f9a')",
-  "[person(-.06,.3,'#ff922b'),person(.08,-.1,'#4dabf7',.8),person(.14,.62,'#e86f9a')].forEach(p=>pkTag(p,'farm'))"),
- (".forEach(([x,z,c,s])=>person(x,z,c,s));", ".forEach(([x,z,c,s])=>pkTag(person(x,z,c,s),'zoo'));"),
- ("sk.userData.ringer=rg;", "sk.userData.ringer=pkTag(rg,'monk');"),
- (".forEach(p=>{p.position.y=T6-.028});", ".forEach(p=>{pkTag(p,'temple').position.y=T6-.028});"),
- ("wait=(px,pz,yp,c)=>{const p=person(px,pz,c,.75);", "wait=(px,pz,yp,c)=>{const p=pkTag(person(px,pz,c,.75),'station');"),
- (".forEach(([x,z,c])=>{const p=person(x,z,c,.75);if(p)p.position.y+=.11});person(.1,.72,'#e86f9a',.8);person(-.12,.82,'#69db7c',.75)}",
-  ".forEach(([x,z,c])=>{const p=pkTag(person(x,z,c,.75),'platform');if(p)p.position.y+=.11});pkTag(person(.1,.72,'#e86f9a',.8),'station');pkTag(person(-.12,.82,'#69db7c',.75),'station')}"),
- ("const p=staff(f,w.x,.005,w.z,0,.75,Object.assign(w.o(),{glow:lit?(night?.12:.07):0})),",
-  "const p=pkTag(staff(f,w.x,.005,w.z,0,.75,Object.assign(w.o(),{glow:lit?(night?.12:.07):0})),'shopkeeper'),"),
- ("person((pq()-.5)*.26,-.8+q*.26+pq()*.05,pick(pq,['#ff922b','#4dabf7','#e86f9a','#69db7c','#9775fa','#ffd43b']),.72);",
-  "pkTag(person((pq()-.5)*.26,-.8+q*.26+pq()*.05,pick(pq,['#ff922b','#4dabf7','#e86f9a','#69db7c','#9775fa','#ffd43b']),.72),'shopper');"),
- ("const p=sitter(bx+e*.12,.06,bz-.06,'#f1c9a5',.8,e*.8);", "const p=pkTag(sitter(bx+e*.12,.06,bz-.06,'#f1c9a5',.8,e*.8),'bath');"),
- ("sitter(-.5+e*.08,RT,.29,e<0?'#2b4a7a':'#c0504d',.8,0,FL)", "pkTag(sitter(-.5+e*.08,RT,.29,e<0?'#2b4a7a':'#c0504d',.8,0,FL),'footbath')"),
- ("person(.05,.7,'#2b4a7a').position.y=.0105;person(-.06,.4,'#e86f9a',.9).position.y=.0105",
-  "pkTag(person(.05,.7,'#2b4a7a'),'onsen').position.y=.0105;pkTag(person(-.06,.4,'#e86f9a',.9),'onsen').position.y=.0105"),
- ("sitter(PX+.02,ST,PZ+.171,'#e2683c',.8,0,.047)}", "pkTag(sitter(PX+.02,ST,PZ+.171,'#e2683c',.8,0,.047),'reader')}"),
- ("person(.06,.6,'#ffb400',.8).position.y=.018;person(.2,.16,'#5ab0ff',.8).position.y=.018;",
-  "pkTag(person(.06,.6,'#ffb400',.8),'library').position.y=.018;pkTag(person(.2,.16,'#5ab0ff',.8),'library').position.y=.018;"),
- ("CV.men.forEach(([px,pz,top])=>{const w=person(px,pz,'#ff922b',.75);", "CV.men.forEach(([px,pz,top])=>{const w=pkTag(person(px,pz,'#ff922b',.75),'worker');"),
- ("[[bx-.2,bz+.3],[bx-.08,bz+.33]].forEach(([px,pz])=>{const w=person(px,pz,'#ff922b',.75);",
-  "[[bx-.2,bz+.3],[bx-.08,bz+.33]].forEach(([px,pz])=>{const w=pkTag(person(px,pz,'#ff922b',.75),'worker');"),
- ("const person=(px,pz,col,sc=.8,ry=0,py=.02)=>{const p=new THREE.Group();p.userData.person=1;",
-  "const person=(px,pz,col,sc=.8,ry=0,py=.02)=>{const p=pkTag(new THREE.Group(),'hall');p.userData.person=1;"),
- # the cards, just before まちの人 (which stays as it is)
- ("      person:{t:'まちの人',", CARDS[1:] + "\n      person:{t:'まちの人',"),
- # the lookup, and the card line that reads the person's state
- ("    const tcond=(T,w)=>{if(w.includes('&'))", RESOLVE + "    const tcond=(T,w)=>{if(w.includes('&'))"),
- ("return w==='lit'?", "return w==='pray'?!!(PKW&&PKW.userData.pray):w==='lit'?"),
- # a tap on a person, or near one on a street or a lawn: its card
- ("{const pp=up.find(q=>q.userData.person);if(pp){fol(pp);return 'person'}}", "{const pp=up.find(q=>q.userData.person);if(pp){fol(pp);return pkey(T,pp)}}"),
- ("if(fo){k=fo.userData.person?'person':carKey(fo);at=new THREE.Vector3()}}", "if(fo){k=fo.userData.person?pkey(T,fo):carKey(fo);at=new THREE.Vector3()}}"),
+"""[personcards] The people who stand, sit or work inside a landmark or a lot get cards of their own (user: 「名所の中にいる人はそれ用のカードが欲しい」).
+Before, a tap on any of them opened the townsperson's card (person: まちの人); only the monk and the bathers at the beach had their own.
+Each such figure is marked where it is built (userData.pk: its kind) and a tap on it opens CARD['person_'+pk]; the card names the character of the
+landmark it belongs to, as an animal's names the zoo's. The walkers of the streets (also one on a landmark's footpath) keep まちの人.
+Nothing drawn changes and no random draw is added or moved.
+Usage: fix_personcards.py --src IN (--check | -o OUT)"""
+import argparse, os, sys
+CARDS = [
+ ("band", "ステージのバンド", "['野外ステージで演奏している、3人組のバンドです。','歌う人、ドラムをたたく人、キーボードをひく人。','お客さんがはねるリズムに合わせて、休まず演奏をつづけています。']"),
+ ("crowd", "ライブのお客さん", "['野外ステージのライブを見にきた、お客さんです。','ステージの前にあつまって、みんなでリズムに合わせてはねています。']"),
+ ("stall", "売店の人", "['野外ステージの売店で、ホットドッグやポップコーンを売っている人です。',['!lit','カウンターのうしろに立って、ライブのお客さんを待っています。'],['lit','暗くなっても、電球のあかりの下でお店をつづけています。']]"),
+ ("wait", "電車を待つ人", "['駅のホームで、次の電車を待っている人です。','これから、どこへ出かけるのでしょう。それとも、だれかをむかえに来たのでしょうか。']"),
+ ("bus", "バスを待つ人", "['駅前のバス停で、バスを待っている人です。','バス停の看板には、この町の駅の名前が書いてあります。','となりにベンチがあっても、立ったまま待っています。']"),
+ ("shop", "お店の人", "['商店街の店先に立つ、エプロンすがたのお店の人です。','通りを行く人のほうへ、ゆっくり体を向けています。',['冬','寒い冬も、あたたかい上着を着てお店に立っています。'],['!冬','今日のおすすめは何でしょう。']]"),
+ ("work", "工事の人", "['新しいビルの工事をしている人です。','オレンジ色の作業服に、黄色いヘルメットをかぶっています。','タワークレーンが資材をはこぶそばで、工事を見まもっています。']"),
+ ("bench", "ベンチでひと休みする人", "['ハートの広場のベンチに、すわっている人です。','花壇のそばで、ひと休みしています。','ふたりならんですわっているベンチもあります。']"),
+ ("bath", "温泉に入る人", "['温泉街で、お湯につかっている人です。','岩にかこまれた露天風呂では肩まで、屋根のある足湯では足だけ。','どちらも、ゆっくりあたたまっています。']"),
+ ("read", "読書する人", "['図書館の前庭で、木をぐるりとかこむベンチにすわっている人です。','借りたばかりの本を、さっそくひらいているのでしょうか。']"),
+ ("play", "公園で遊ぶ子ども", "['公園で遊んでいる子どもです。','ひとりはブランコを大きくこいで、もうひとりはすべり台をのぼっては、すべりおりています。',['冬','冬は、コートにぼうし、マフラーとてぶくろで、元気に遊んでいます。']]"),
+ ("parent", "見まもる人", "['公園のベンチにすわって、子どもたちを見まもっている人です。','すべり台で遊ぶ子のほうへ、ときどき体を向けています。']"),
+ ("pick", "りんご園のお客さん", "['りんご園に来た、お客さんです。',['秋','かごを持って、りんご狩りをしています。手をのばしてりんごをもぎ、かごにそっと入れます。'],['春','木を見上げて、咲いたりんごの花をながめています。'],['夏','まだ青い実を見上げながら、木から木へゆっくり歩いています。']]"),
+ ("row", "ボートをこぐ人", "['湖で、手こぎのボートに乗っている人です。','2本のオールをゆっくり動かして、岸にそって湖をひとまわりしています。','もう1そうのボートも、はなれたところを同じようにこいでいます。']"),
+ ("rose", "バラ園を歩く人", "['バラ園の小道を、さんぽしている人です。','はしまで歩くと立ち止まってバラをながめ、また歩いてもどります。']"),
 ]
-for old, new in EDITS:
-    n = s.count(old)
-    assert n == 1, ('anchor count %d: %s' % (n, old[:80]))
-    s = s.replace(old, new)
-if a.check:
-    print('ok: all %d anchors found once in %s (md5 %s)' % (len(EDITS), a.src, hashlib.md5(open(a.src, 'rb').read()).hexdigest()))
-    sys.exit(0)
-out = os.path.abspath(a.out)
-if out.startswith('/home/user/name-town'):
-    sys.exit('refusing to write under /home/user/name-town')
-os.makedirs(os.path.dirname(out), exist_ok=True)
-open(out, 'w', encoding='utf-8').write(s)
-print('wrote', out)
+T = lambda k: "/* [personcards] */%s.userData.pk='%s';" % k
+E = [
+ # the lot park's children and the parent on its bench
+ ("kid=col=>{const K=new THREE.Group();K.userData.person=1;", "kid=col=>{const K=new THREE.Group();K.userData.person=1;" + T(("K", "play"))),
+ ("sc=.8,p=new THREE.Group(),r0=b.rotation.y;p.userData.person=1;p.userData.sit=1;", "sc=.8,p=new THREE.Group(),r0=b.rotation.y;p.userData.person=1;p.userData.sit=1;" + T(("p", "parent"))),
+ # the apple orchard's visitors, the lake's rowers, the rose garden's stroller
+ ("g.userData.person=1;g.position.set(x,y0,z);g.rotation.y=ry;world.add(g);const lg=", "g.userData.person=1;" + T(("g", "pick")) + "g.position.set(x,y0,z);g.rotation.y=ry;world.add(g);const lg="),
+ ("seat=(g,x,y,z,col,sc,ry,fy)=>{const p=new THREE.Group();p.userData.person=1;", "seat=(g,x,y,z,col,sc,ry,fy)=>{const p=new THREE.Group();p.userData.person=1;" + T(("p", "row"))),
+ ("const p=new THREE.Group();p.userData.person=1;o.add(p);", "const p=new THREE.Group();p.userData.person=1;" + T(("p", "rose")) + "o.add(p);"),
+ # the landmarks' own figures: by the landmark (LPK), then the stage's band, a shop's or the stall's keeper, the one at the station's bus stop
+ ("function landmark2(k,x,y,z,face,S=2){const g=new THREE.Group();",
+  "function landmark2(k,x,y,z,face,S=2){/* [personcards] the kind of the people this landmark is built with (their card: person_ and the kind) */const LPK={stage:'crowd',station:'wait',newtown:'work',heart:'bench',onsen:'bath',library:'read'}[k],g=new THREE.Group();"),
+ ("sitter=(px,py,pz,col,sc=1,ry=0,fy=0)=>{const p=new THREE.Group();p.userData.person=1;p.userData.sit=1;", "sitter=(px,py,pz,col,sc=1,ry=0,fy=0)=>{const p=new THREE.Group();p.userData.person=1;p.userData.sit=1;if(LPK)p.userData.pk=LPK;"),
+ ("const person=(px,pz,col,sc=1,par=g)=>{const p=new THREE.Group();p.userData.person=1;", "const person=(px,pz,col,sc=1,par=g)=>{const p=new THREE.Group();p.userData.person=1;if(LPK)p.userData.pk=LPK;"),
+ ("p.position.y=py;p.rotation.y=ry;p.userData.staff=1;", "p.position.y=py;p.rotation.y=ry;p.userData.staff=1;p.userData.pk=k==='stage'?'stall':'shop';"),
+ ("person(.3,-.62,'#2b86c5').position.y=.152;", "person(.3,-.62,'#2b86c5').position.y=.152;/* [personcards] the three made so far are the band */g.children.forEach(o=>{if(o.userData.person)o.userData.pk='band'});"),
+ ("wait=(px,pz,yp,c)=>{const p=person(px,pz,c,.75);if(p)p.position.y+=yp-.03};", "wait=(px,pz,yp,c)=>{const p=person(px,pz,c,.75);if(p){p.position.y+=yp-.03;p.userData.pk='bus'}};"),
+ # the tap: the card's kind; a child on its swing is pushed as before; the card names the landmark's character
+ ("'person_monk':'person'}}", "'person_monk':/* [personcards] */pp.userData.pk?'person_'+pp.userData.pk:'person'}}"),
+ ("f.bb=()=>new THREE.Box3().setFromObject(fo);return {k,pt:f}}", "f.bb=()=>new THREE.Box3().setFromObject(fo);return {k:/* [personcards] (one found near a tap on a street or a lawn) */k==='person'&&fo.userData.pk?'person_'+fo.userData.pk:k,pt:f}}"),
+ ("ws.userData.kick();if(k!=='person')return {bb:rxBB([ws])}", "ws.userData.kick();if(!/^person/.test(k))return {bb:rxBB([ws])}"),
+ ("const srcOf=k=>HL.get(k)||HL.get(/^an_/.test(k)", "const PKL={band:'stage',crowd:'stage',stall:'stage',wait:'station',bus:'station',shop:'arcade',work:'newtown',bench:'heart',bath:'onsen',read:'library',pick:'apple',row:'lake',rose:'flowers'},srcOf=k=>HL.get(k)||HL.get(/^person_/.test(k)?PKL[k.slice(7)]:/^an_/.test(k)"),
+ ("      person:{t:'まちの人',", "".join("      person_%s:{t:'%s',l:%s},\n" % c for c in CARDS) + "      person:{t:'まちの人',"),
+]
+def main():
+    p = argparse.ArgumentParser(); p.add_argument('--src', required=True); p.add_argument('--check', action='store_true'); p.add_argument('-o')
+    a = p.parse_args(); t = open(a.src, encoding='utf-8').read()
+    for o, n in E:
+        if t.count(o) != 1: sys.exit('anchor x%d: %s' % (t.count(o), o[:60]))
+        t = t.replace(o, n)
+    if a.check: print('ok'); return
+    if not a.o or os.path.abspath(a.o).startswith('/home/user/name-town'): sys.exit('refuse')
+    open(a.o, 'w', encoding='utf-8').write(t); print('ok')
+main()
