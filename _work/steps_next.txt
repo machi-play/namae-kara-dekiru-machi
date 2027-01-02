@@ -167,3 +167,10 @@ zoopool zoosign/fix_zoopool.py
 zoobench zoosign/fix_zoobench.py
 zooladder zoosign/fix_zooladder.py
 libhedge parknight/fix_libhedge.py
+attach_benches attach/fix_attach_benches.py
+attach_lamps attach/fix_attach_lamps.py
+attach_awning attach/fix_attach_awning.py
+attach_bunting attach/fix_attach_bunting.py
+attach_net attach/fix_attach_net.py
+attach_tower attach/fix_attach_tower.py
+attach_hospital attach/fix_attach_hospital.py
