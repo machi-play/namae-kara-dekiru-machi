@@ -19,6 +19,11 @@ scale, so type and shapes come out sharp at the larger size, and the town is sca
   3  as 2, and the town rendered larger for it (up to 2880 px across / 5.3 million pixels instead of 2160 / 3 million, within what the
      GPU takes) with the two sun shadow maps at 4096 instead of 2048 for the still.
 
+Cost (headless, software GL, four runs side by side: relative only; 結翔川町, from the tap to the PNG): 0: 12.3 s, 1: 12.1 s, 2: 11.5 s,
+3: 17.9 s. The PNG's encoding: 0.3 / 0.5 / 0.6 / 0.8 s; its size 1.0..1.3 / 1.8..2.7 / 3.0..4.5 / 3.0..4.5 MB. 1 and 2 add only the
+larger 2D canvas (13 / 23 MB instead of 6); 3 also renders 1.78 times the pixels (about 5 instead of 2.8 million, each with its 4× MSAA
+buffers and the 2D copies) and holds two 4096 shadow maps (about 134 MB instead of 34) while the still is taken.
+
 Guards: if the larger picture cannot be made (no 2D context, or no PNG comes back), the picture is made again at 1080×1350 as before.
 Variant 3: the larger render is used only for a larger picture, only within min(4096, MAX_RENDERBUFFER_SIZE, MAX_TEXTURE_SIZE), and
 if the GPU does not give a drawing buffer of the asked size (it clamps it when memory is short) the town is drawn again at the size
