@@ -30,6 +30,14 @@ What this does
     is no longer used (no second, uneven way to make the clip is kept).
   * stopping (閉じる, Esc, 絵, the page going to the background) closes the encoder and puts the town back, as before.
 
+Variant 1's opening and label (--opening chips, the default for variant 1; --opening title keeps fix_sharevideo.py's title on the picture's sky, 1.3 s, and no label)
+  * the clip opens with the December clip's card (svOpen), 2.8 s: on cream, 「名前からできるまち」 in red, the name big with 「の名前から」, and the chips: each
+    character of the name with what it made (the picture's own tags, S.ks) and the birth month with its season; two people: a line a name and all their chips;
+    more than 4 chips go in two columns; at most 6 chips a person (one person: 11); the name and the chips are made smaller together until the card fits.
+    The chips are all there at about 1.1 s and stand until the card lifts at 2.7 s.
+  * while the town comes down and in the close-ups a cream label stands at the top left: the town's name over 「〜 のまち」 (as in the December clip); it is
+    gone when the end's title comes.
+
 Inserted code is marked /* [sharevideo] ... */. Every anchor must occur exactly once. It refuses to write under /home/user/name-town.
 """
 import argparse, os, sys
@@ -89,6 +97,67 @@ const svRec=async()=>{const S=s6S,W=720,H=900,again=()=>svV&&!svR&&!svC&&S===s6S
 """
 # variant 2 has no close-ups (as in fix_sharevideo.py)
 V2 = ((",F=svFeat(S,L),ch=[]", ",ch=[]"), ("+F.map(f=>f.pill[1].map(p=>p[0]).join('')).join('')", ""), ("svLen(L,F)", "svLen(L)"), ("svFrame(c,W,H,S,L,F,i/SVF,", "svFrame(c,W,H,S,L,i/SVF,"))
+# ---------------------------------------------------------------- variant 1: the opening card and the name's label (--opening chips, the default)
+SV_A = "const SV={b0:1.3,w:.35,fd:.8,e:2.3,bps:4e6};"
+SV_B = "const SV={b0:2.8,w:.35,fd:.8,e:2.3,bps:4e6};"
+CURT_A = """  /* the title's screen over everything at first: the picture's sky and clouds, the title in the middle; it lifts away like the app's curtain */
+  const u=svE((s-b0+.1)/.45);if(u<1){c.translate(0,-1350*u);const bg=c.createLinearGradient(0,0,0,1350);th.sky.forEach((x,j)=>bg.addColorStop([0,.55,1][j],x));c.fillStyle=bg;c.fillRect(0,0,1080,1350);if(th.tt&&th.tt.top)veil(1350);
+    s6Cloud(c,190,1010,1,th.cl);s6Cloud(c,900,1150,.8,th.cl);s6Cloud(c,820,250,.55,th.cl);c.translate(0,400);svTitle(c,S,th)}
+"""
+CURT_B = """  /* the opening card over everything at first (svOpen); it lifts away like the app's curtain */
+  const u=svE((s-b0+.1)/.45);if(u<1){c.translate(0,-1350*u);svOpen(c,S,s)}
+"""
+END_A = "  /* the end: the title over the town's sky, on the picture's own sky colour fading out below it */\n"
+LABEL = """  /* while the town comes down and in the close-ups: the town's name over whose town it is, on a cream card at the top left; it is gone when the end's title comes */
+  if(s<e0){const a=reduce.matches?+(s>=b0):Math.min(1,Math.max(0,(s-b0-.9)/.25));if(a){s6Font(c,900,90);const nw=c.measureText(S.T.name).width,sub=S.who+' のまち';s6Font(c,700,49);
+    const w=Math.min(Math.max(nw,c.measureText(sub).width,270)+116,990);c.globalAlpha=a;c.fillStyle='rgba(255,250,242,.95)';c.beginPath();c.roundRect(45,45,w,216,50);c.fill();c.textAlign='left';c.textBaseline='alphabetic';
+    c.fillStyle='#26231e';s6Fit(c,S.T.name,900,90,w-116);c.fillText(S.T.name,103,147);c.fillStyle='#6b6459';s6Fit(c,sub,700,49,w-116);c.fillText(sub,103,218);c.globalAlpha=1}}
+"""
+FEAT_A = "/* [sharevideo] what the close-ups show, read on the standing town:"
+OPEN_JS = r"""/* [sharevideo] the opening card's chips: the name's characters with what each made, as the picture's tags tell it (S.ks; at most 6 a person, one person's town 11), then the birth
+   month and its season where the town has a month */
+const svWhy=S=>{const w=S.ks.filter((q,j,a)=>a.slice(0,j).filter(x=>x.who===q.who).length<(S.T.two?6:11)).map(q=>[q.src,q.lab]);if(S.T.mon)w.push([S.T.mon+'月',S.T.season]);return w};
+/* [sharevideo] the opening card at s seconds, in the picture's measures (1080×1350): on cream, the app's name in red over a rule with a sparkle; the name big (two people: a line
+   each, ＆ between) with 「の名前から」; the chips, one width, coming in one by one (more than 4: two columns), each character in its pale disc and what it made; a little island
+   where there is room; clouds at the edges. The name and the chips are made smaller together until all of it fits the height. Reduced motion: all there at once, nothing drifts */
+const svOpen=(c,S,s)=>{const W=1080,H=1350,m=W,X=W/2,why=svWhy(S),n=why.length,cols=n>4?2:1,rows=Math.ceil(n/cols),nm=S.T.two?[S.P.n,S.Q.n]:[S.who],TT='名前からできるまち',still=reduce.matches,
+    A=(q,d=.25)=>still?1:Math.min(1,Math.max(0,(s-q)/d)),ink=(t,wt,px)=>{s6Font(c,wt,px);const q=c.measureText(t);return [q.actualBoundingBoxAscent,q.actualBoundingBoxDescent]},
+    line=(t,y,wt,px,col,w)=>{c.textBaseline='alphabetic';c.textAlign='center';c.fillStyle=col;s6Fit(c,t,wt,px,w);c.fillText(t,X,y)},
+    star=(x,y,r)=>{c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,q=i%2?r*.3:r;c.lineTo(x+Math.sin(a)*q,y-Math.cos(a)*q)}c.closePath();c.fill()},
+    cloud=(x,y,w)=>{c.fillStyle='#fff';c.beginPath();c.roundRect(x,y-w*.2,w,w*.2,w*.1);[[.3,.17,.15],[.56,.24,.2],[.8,.14,.13]].forEach(([u,v,r])=>{c.moveTo(x+u*w+r*w,y-v*w);c.arc(x+u*w,y-v*w,r*w,0,7)});c.fill()},
+    isle=(x,y,a)=>{const P=(col,...q)=>{c.fillStyle=col;c.beginPath();q.forEach(([u,v])=>c.lineTo(x+u*a,y+v*a));c.closePath();c.fill()};
+      P('#a07152',[-1,.2],[0,.7],[1,.2],[.32,.95],[0,1.3],[-.36,.9]);P('#86593c',[0,.7],[1,.2],[.32,.95],[0,1.3]);P('#d39e6b',[-1,0],[0,.5],[0,.7],[-1,.2]);P('#b37f52',[0,.5],[1,0],[1,.2],[0,.7]);P('#a6d98a',[-1,0],[0,-.5],[1,0],[0,.5]);
+      [[-.5,-.02,1],[.05,-.3,0],[-.18,.12,1],[.42,-.04,0],[.12,.24,1],[.62,.08,1]].forEach(([u,v,tree])=>{const x1=x+u*a,y1=y+v*a;
+        if(tree){c.fillStyle='#8a6243';c.fillRect(x1-a*.02,y1-a*.08,a*.04,a*.08);c.fillStyle='#5daa5c';c.beginPath();c.arc(x1,y1-a*.14,a*.1,0,7);c.fill()}
+        else{c.fillStyle='#fff6e6';c.fillRect(x1-a*.11,y1-a*.16,a*.22,a*.16);c.fillStyle=u<.2?'#e0674c':'#e8a33d';c.beginPath();c.moveTo(x1-a*.15,y1-a*.15);c.lineTo(x1,y1-a*.3);c.lineTo(x1+a*.15,y1-a*.15);c.fill()}})},
+    tf=s6Fit(c,TT,900,Math.round(m*.085),W*.8),[ta,tb]=ink(TT,900,tf),cg=m*.04,cw=(W*.86-(cols-1)*cg)/cols;
+  /* the sizes at scale k: the name (each line fitted to the width), 「の名前から」, the chips (fitted to their column) and the heights of the blocks */
+  const at=k=>{const nf=Math.min(...nm.map(t=>s6Fit(c,t,900,Math.round(m*(nm.length>1?.19:.3)*k),W*.84))),lf=Math.round(m*.046*Math.min(1,k*1.15)),af=Math.round(nf*.4),
+      L=nm.map(t=>ink(t,900,nf)),[la,lb]=ink('の名前から',700,lf),ag=nf*.16,lg=Math.max(nf*.2,lf*.9),hN=L.reduce((h,[u,v])=>h+u+v,0)+(nm.length-1)*(af+2*ag),pf0=Math.round(m*.05*k),
+      nat=why.map(([a,b])=>{s6Font(c,900,pf0);const sw=c.measureText(a).width;s6Font(c,700,Math.round(pf0*.9));return [sw,c.measureText(b).width]}),
+      dw=Math.max(pf0*1.9-6,...nat.map(([a])=>a+pf0*.8)),need=Math.max(0,...nat.map(([,b])=>b))+dw+pf0*1.6,pf=Math.max(8,Math.floor(pf0*Math.min(1,cw/need))),g=Math.round(pf*.55);
+    return {nf,lf,af,L,la,lb,ag,lg,hN,pf,g,dw:dw*pf/pf0,pw:Math.min(cw,need*pf/pf0),hB:hN+lg+la+lb,hC:n?rows*Math.round(pf*1.9)+(rows-1)*g:0}};
+  const hA=ta+tb+tf*.55+m*.012;let k=1,Z=at(k);while(k>.45&&hA+Z.hB+Z.hC+m*.3>H){k-=.04;Z=at(k)}
+  /* the island where at least a little one fits; the space left as gaps: above the title, title to name, name to chips, chips to island, below */
+  const room=H-hA-Z.hB-Z.hC-m*.28,ia=Math.min(m*.13,room/1.9),isl=ia>=m*.07,hD=isl?ia*1.8:0,w5=isl?[.85,1.15,1,.75,.75]:[1,1.15,1,1.15,0],
+    gp=(H-hA-Z.hB-Z.hC-hD)/w5.reduce((a,b)=>a+b),yA=gp*w5[0],yB=yA+hA+gp*w5[1],yC=yB+Z.hB+gp*w5[2],yD=yC+Z.hC+gp*w5[3],dr=still?0:s*m*.012;
+  const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#fffaf2');bg.addColorStop(1,'#fbe8d6');c.fillStyle=bg;c.fillRect(0,0,W,H);
+  c.globalAlpha=.85;cloud(-m*.06+dr,yA+hA*.2,m*.26);cloud(W-m*.2-dr,yB+Z.hN*.7,m*.24);if(isl){cloud(X-ia*2.4-dr,yD+hD*.82,m*.2);cloud(X+ia*1.15+dr,yD+hD*.62,m*.17)}
+  const a1=A(0,.3),ry=yA+ta+tb+tf*.55;c.globalAlpha=a1;line(TT,yA+ta-(1-a1)*tf*.4,900,tf,'#cf3b1f',W*.8);c.fillStyle='#f2c9b8';
+  c.fillRect(X-tf*1.9,ry-1,tf*1.4,4);c.fillRect(X+tf*.5,ry-1,tf*1.4,4);c.fillStyle='#f5bd45';star(X,ry,tf*.26);
+  const a2=A(.3),sc=.9+.1*a2;let y=yB;c.globalAlpha=a2;c.save();c.translate(X,yB+Z.hB/2);c.scale(sc,sc);c.translate(-X,-yB-Z.hB/2);
+  nm.forEach((t,j)=>{if(j){line('＆',y+Z.ag+Z.af*.85,900,Z.af,'#cf3b1f',W);y+=Z.af+2*Z.ag}line(t,y+Z.L[j][0],900,Z.nf,'#26231e',W*.84);y+=Z.L[j][0]+Z.L[j][1]});
+  line('の名前から',y+Z.lg+Z.la,700,Z.lf,'#4d463c',W);c.restore();
+  s6Font(c,900,Z.nf);const nw=Math.max(...nm.map(t=>c.measureText(t).width)),tw=still?1:.75+.25*Math.sin(s*7),sx=Math.min(nw/2+m*.03,W/2-m*.07),sy=yB-(yB-ry)*.42;
+  c.globalAlpha=a2;c.fillStyle='#f5bd45';star(X-sx,sy,m*.032*tw);c.fillStyle='#f4a3a0';star(X+sx,sy+m*.03,m*.022*(1.75-tw));
+  const ph=Math.round(Z.pf*1.9),rw=cols*Z.pw+(cols-1)*cg;why.forEach(([src,lab],j)=>{const a=A(.5+j*.45/Math.max(1,n),.15),px=X-rw/2+(j%cols)*(Z.pw+cg),py=yC+Math.floor(j/cols)*(ph+Z.g)+(1-a)*Z.pf*.6;
+    c.globalAlpha=a;c.fillStyle='#fff';c.strokeStyle='#f1dcc6';c.lineWidth=2;c.beginPath();c.roundRect(px,py,Z.pw,ph,ph/2);c.fill();c.stroke();
+    c.fillStyle='#fff0e8';c.beginPath();c.roundRect(px+3,py+3,Z.dw,ph-6,(ph-6)/2);c.fill();c.textBaseline='middle';c.textAlign='center';c.fillStyle='#cf3b1f';s6Font(c,900,Z.pf);c.fillText(src,px+3+Z.dw/2,py+ph/2+1);
+    c.fillStyle='#3a2f25';s6Fit(c,lab,700,Math.round(Z.pf*.9),Z.pw-Z.dw-Z.pf*1.2);c.fillText(lab,px+3+Z.dw+(Z.pw-Z.dw-3)/2,py+ph/2+1)});
+  if(isl){const a=A(.15,.35);c.globalAlpha=a;isle(X,yD+ia*.5+(1-a)*m*.04+(still?0:Math.sin(s*4)*m*.006),ia)}c.globalAlpha=1};
+"""
+FONT_A = "S6T+S.who+S.T.name+F.map("
+FONT_B = "S6T+S.who+S.T.name+'る'+svWhy(S).join('')+F.map("
 TAB_A = "$('svt').hidden=!svMime();"
 TAB_B = "$('svt').hidden=!svOk;"
 CLK_A = "/* [sharevideo] the clip's frame at s seconds (now: the real clock, for the town's own motions) */"
@@ -102,7 +171,7 @@ def rep(t, old, new):
     return t.replace(old, new)
 
 
-def patch(t, v):
+def patch(t, v, opening):
     ns = base()
     t = ns['patch'](t, v)
     mime = ns['COMMON1'].split('\n', 1)[1]          # the comment and svMime (after svE's line)
@@ -117,6 +186,12 @@ def patch(t, v):
         for old, nw in V2:
             new = rep(new, old, nw)
     t = t[:t.index(REC_S)] + new + t[t.index(REC_E):]
+    if opening == 'chips':
+        t = rep(t, SV_A, SV_B)
+        t = rep(t, CURT_A, CURT_B)
+        t = rep(t, END_A, LABEL + END_A)
+        t = rep(t, FEAT_A, OPEN_JS + FEAT_A)
+        t = rep(t, FONT_A, FONT_B)
     if 'new MediaRecorder' in t or 'captureStream' in t or 'svMime' in t:
         sys.exit('the old recorder is still referred to')
     return t
@@ -126,10 +201,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--src', required=True)
     ap.add_argument('--variant', choices=['1', '2'], required=True)
+    ap.add_argument('--opening', choices=['chips', 'title'])
     ap.add_argument('--check', action='store_true')
     ap.add_argument('-o')
     a = ap.parse_args()
-    t = patch(open(a.src, encoding='utf-8').read(), a.variant)
+    if a.variant == '2' and a.opening:
+        sys.exit('--opening is for variant 1 (variant 2 has no opening)')
+    t = patch(open(a.src, encoding='utf-8').read(), a.variant, a.opening or ('chips' if a.variant == '1' else None))
     if a.check:
         print('ok')
         return
