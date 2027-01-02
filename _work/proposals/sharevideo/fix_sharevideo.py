@@ -100,9 +100,9 @@ LENS = r"""  /* [sharevideo] the town for the share video: W×H pixels at pixel 
     return L};
 """
 # variant 1: a close-up's eye
-NEAR = r"""    /* a close-up of the point p: the eye on p's side of the town (a point in the middle: on the view's side), turned aside from there as little as gives a clear line of sight
+NEAR = r"""    /* a close-up of the point p (k: from that many times its usual distance): the eye on p's side of the town (a point in the middle: on the view's side), turned aside from there as little as gives a clear line of sight
        (a mountain may stand between); u of the way through, it comes a little nearer and turns a little. Gives [the eye, the point it looks at] */
-    L.near=p=>{const c=new V(p.x,Math.max(0,p.y*.6),p.z),d=Math.max(2.6,N*.26)+p.y*1.2,s0=Math.hypot(p.x,p.z)>1?Math.atan2(p.x,p.z):az0;let th=s0;
+    L.near=(p,k)=>{const c=new V(p.x,Math.max(0,p.y*.6),p.z),d=(Math.max(2.6,N*.26)+p.y*1.2)*k,s0=Math.hypot(p.x,p.z)>1?Math.atan2(p.x,p.z):az0;let th=s0;
       for(const a of [0,.5,-.5,1,-1,1.6,-1.6,2.4,-2.4,Math.PI])if(!losAt(c,E.setFromSphericalCoords(d,.95,s0+a)).hit){th=s0+a;break}
       return u=>[new V().setFromSphericalCoords(d*(1.08-.14*u),.95,th+(u-.5)*.25).add(c),c]};
 """
@@ -152,10 +152,10 @@ FRAME = {
    landmarks (the symbols first), then the lie of the land (the sea, the river, the summit: the profile's 地形; two people's town: the river between them); at most 4, no two at
    one place. Each: its tag (s6Pill's ground, parts and gap) and cam(u), the eye and the point it looks at */
 const svFeat=(S,L)=>{const T=S.T,its=R3.co.list(T,T.s6.hits,T.s6.lab).filter(it=>it.pt&&!it.mv),out=[],land=R3.co.list(T,[{src:'',e:[,,,,{ter:T.two?'川沿い':T.ter}]}],()=>'')[0],green=n=>[S6.green,[['●',900,32,S6.pin],[n,900,54]],18],sym=l=>[T.A,T.B].some(P=>P&&P.lm&&P.lm.k===l.k)?0:1,
-    add=(pill,p)=>{if(p&&out.length<4&&!out.some(f=>f.p.distanceTo(p)<.8))out.push({pill,p:p.clone(),cam:L.near(p)})};
+    add=(pill,p,k=1)=>{if(p&&out.length<4&&!out.some(f=>f.p.distanceTo(p)<.8))out.push({pill,p:p.clone(),cam:L.near(p,k)})};
   S.ks.forEach(q=>{const it=its.find(it=>it.lab===q.lab&&q.src.includes(it.src));if(it)add([q.who?S6.blue:S6.pink,[[q.src,900,72],[S6SHORT[q.lab]||q.lab,700,46]],30],it.pt())});
   R3.co.lms(T).sort((a,b)=>sym(a)-sym(b)).forEach(l=>{const n=(CLM.find(x=>x.k===(l.k==='zoo'&&T.fx.has('small')?'farm':l.k))||{}).n;if(n)add(green(n),l.pt())});
-  if(land.pt&&s6Val('地形'))add(green(s6Val('地形')),land.pt());return out};
+  if(land.pt&&s6Val('地形'))add(green(s6Val('地形')),land.pt(),/* the land is seen from further off */2);return out};
 const svLen=(L,F)=>SV.b0+L.dur+SV.w+F.length*SV.fd+SV.e;
 /* [sharevideo] the clip's frame at s seconds (now: the real clock, for the town's own motions) */
 const svFrame=(c,W,H,S,L,F,s,now)=>{const th=S6TH[S.T.time]||S6TH.昼,K=W/1080,{b0,w,fd,e}=SV,h0=b0+L.dur+w,e0=h0+F.length*fd,i=Math.floor((s-h0)/fd);S6=th.pal;

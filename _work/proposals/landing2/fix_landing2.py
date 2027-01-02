@@ -54,9 +54,9 @@ EDITS = [
      "g0=eT<0?-.005:e0,g1=eT>0?-.005:e1,wl=1+g0+g1,ws=(g1-g0)/2,"
      "/* [landing2] a deep house's plinth (its face within 4 mm of the coping's, or beyond it: up to 2 cm) hung over the notch beside the flight's foot. It stands on a pier: the wall's face and the coping stepped out"
      " (pc: the pier's coping's face, 4 mm beyond the plinth and at least 5 mm beyond the coping's; its wall 5 mm behind) from 3 cm past one corner of the plinth to 3 cm past the other (pr, along the wall;"
-     " under a porch's landing to where the coping stops, inside the landing). The wall itself keeps its face from end to end, in one plane with the next plot's */"
+     " under a porch's landing to 3 mm short of where the coping stops, inside the landing). The wall itself keeps its face from end to end, in one plane with the next plot's */"
      "pq=copeOut(c,a,b,NB,1),pc=Math.max(pq,.55),pr=pq>.545?(()=>{const o=c.o,hw=Math.abs(b?o.a:o.b)+.055,dr=doorOf(c),us=lsAt(c,dr[0],dr[1])?-(dr[0]*(b?1:0)+dr[1]*(a?1:0))*.11:0,r=[Math.max(-.49,us-hw),Math.min(.49,us+hw)];"
-     "if(eS&&eS.pf){if(eS.sg>0)r[1]=Math.min(r[1],eS.uF-.013);else r[0]=Math.max(r[0],eS.uF+.013)}return r[1]-r[0]>.03?r:null})():null,"),
+     "if(eS&&eS.pf){if(eS.sg>0)r[1]=Math.min(r[1],eS.uF-.016);else r[0]=Math.max(r[0],eS.uF+.016)}return r[1]-r[0]>.03?r:null})():null,"),
     ("(cut?[[-.5-f0,cut[0]],[cut[1],.5+f1]]:[[-.5-f0,.5+f1]])",
      "(cut?[[-.5-f0,cut[0]],[cut[1],.5+f1]]:eS&&eS.pf?/* [landing2] beyond a house porch the notch is filled out again: the coping stops 3 mm inside the plinth's corner (1.3 cm short of the landing's end), so no grey strip lies on the lawn behind the landing's end */"
      "(eS.sg>0?[[-.5-f0,eS.uF-.013]]:[[eS.uF+.013,.5+f1]]):[[-.5-f0,.5+f1]])"),

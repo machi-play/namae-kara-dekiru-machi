@@ -5,11 +5,13 @@ What it was: layout() puts a 児童公園 or a 運動場 on open lawn before the
 park can end up walled in by woods; and every tree plot is drawn as dense woods (fix_forest.py), also the plots between a front door or a flight of steps and the street.
 Only the drawing changes (layout() and every random draw are as they were). In a forest town, when the town is drawn:
   ways: from the plot each front door opens onto, the easiest walk to a street is found over the ground people walk on (level ground or a flight of steps; open lawn
-        and streets count 1 a plot, a house's plot 2, a tree plot 3, so it keeps to open ground where it can). The tree plots on it, and the tree plots at the top and
+        and streets count 1 a plot, a house's plot 2, a tree plot 3 unless an earlier door's way already runs over it, so it keeps to open ground and the ways join where they can). The tree plots on it, and the tree plots at the top and
         the foot of every flight, are open lawn (c.fway): no woods and no trees on them.
-  parks: a 児童公園 or a 運動場 with woods on every side but one (two for the 運動場's four plots; plots off the island not counted, at least two sides of woods) is given up:
+  parks: a 児童公園 or a 運動場 inside the woods is given up. Inside: tree plots on every side but one (two for the 運動場's four plots; plots off the island not
+        counted, at least two sides of trees), and the open plot kept free in front of it (its way in) has tree plots on every other side but one at most too; a park
+        whose way in opens onto open ground or a street stays. Given up:
         its plots are woods (c.fpk; the trees of wood(), from the plot's own stream), nothing of it is drawn, and a tap there finds the forest, not the park
-        (c.useOff, the app's own mark for a lot use that is not drawn). The open plot kept free in front of it is woods too where woods close it in.
+        (c.useOff, the app's own mark for a lot use that is not drawn). The open plot in front of it is woods too, unless a house or a landmark stands beside it.
         A 祠, a 家庭菜園, a yard, a car park, a bicycle port and a bus stop stay as they are.
 Applies after the forest chain without fix_forestside.py:  body -> fix_forest.py --variant N -> fix_forest2.py -> fix_forestfloor.py -> fix_forestpark.py
 usage: fix_forestpark.py --src IN -o OUT  |  --check --src IN
@@ -26,11 +28,13 @@ B_SET = ("/* [forestpark] 深い森: the tree plots on the way from a front door
          "      way=s=>{if(!wk(s))return;if(tp(s))s.fway=1;const d=new Map([[s,0]]),pv=new Map(),dn=new Set();for(;;){let u=null;d.forEach((x,c)=>{if(!dn.has(c)&&(!u||x<d.get(u)))u=c});if(!u)return;\n"
          "          if(rd(u)){for(let c=u;c;c=pv.get(c))if(tp(c))c.fway=1;return}dn.add(u);\n"
          "          D4.forEach(([a,b])=>{const v=at(u,a,b);if(!v||dn.has(v)||!wk(v)||Math.abs(topY(v)-topY(u))>.05&&!FLT.some(f=>f[0]===u&&f[1]===v||f[0]===v&&f[1]===u))return;\n"
-         "            const x=d.get(u)+(tp(v)?3:v.o?.k==='b'?2:1);if(!(d.get(v)<=x)){d.set(v,x);pv.set(v,u)}})}};\n"
+         "            const x=d.get(u)+(tp(v)&&!v.fway?3:v.o?.k==='b'?2:1);if(!(d.get(v)<=x)){d.set(v,x);pv.set(v,u)}})}};\n"
          "    L.all.forEach(c=>{delete c.fway;delete c.fpk});L.all.forEach(h=>{if(h.o?.k!=='b')return;const n=at(h,...doorOf(h));if(n)way(n)});FLT.forEach(f=>f.forEach(c=>{if(tp(c))c.fway=1}));\n"
-         "    const wd=n=>tp(n)&&!n.fway||!!n.fpk,shut=(Q,k)=>{let n4=0,w4=0;Q.forEach(c=>D4.forEach(([a,b])=>{const n=at(c,a,b);if(!n||isW(n)||Q.includes(n))return;n4++;if(wd(n))w4++}));return w4>=2&&w4>=n4-k};\n"
-         "    L.all.forEach(c=>{const u=c.use;if(!u||u.k!=='park'&&!(u.k==='gnd'&&u.a))return;const Q=u.k==='gnd'?[c,at(c,1,0),at(c,0,1),at(c,1,1)]:[c];if(!shut(Q,Q.length>1?2:1))return;Q.forEach(q=>{q.fpk=1;q.useOff=1});\n"
-         "      L.all.forEach(n=>{if(n.uw?.includes(c)&&n.t==='grass'&&!n.o&&!n.use&&!FLT.some(f=>f.includes(n))&&!D4.some(([a,b])=>['b','lm'].includes(at(n,a,b)?.o?.k))&&shut([n],1))n.fpk=1})})}\n"
+         "    /* shut(S,Q,k): the plots S have tree plots (or the plots Q) on every side but k at most, and on two at least (plots off the island are no side) */\n"
+         "    const shut=(S,Q,k)=>{let n4=0,w4=0;S.forEach(c=>D4.forEach(([a,b])=>{const n=at(c,a,b);if(!n||isW(n)||S.includes(n))return;n4++;if(tp(n)||Q.includes(n))w4++}));return w4>=2&&w4>=n4-k};\n"
+         "    L.all.forEach(c=>{const u=c.use;if(!u||u.k!=='park'&&!(u.k==='gnd'&&u.a))return;const Q=u.k==='gnd'?[c,at(c,1,0),at(c,0,1),at(c,1,1)]:[c],F=L.all.filter(n=>n.uw?.includes(c));\n"
+         "      if(!shut(Q,[],Q.length>1?2:1)||!F.every(n=>shut([n],Q,1)))return;Q.forEach(q=>{q.fpk=1;q.useOff=1});\n"
+         "      F.forEach(n=>{if(n.t==='grass'&&!n.o&&!n.use&&!FLT.some(f=>f.includes(n))&&!D4.some(([a,b])=>['b','lm'].includes(at(n,a,b)?.o?.k)))n.fpk=1})})}\n"
          "    ") + A_SET
 A_FST = "c.t==='grass'&&c.o?.k==='t',FSE=c=>"
 B_FST = "c.t==='grass'&&(c.o?.k==='t'&&!c.fway||!!c.fpk)/* [forestpark] not a way's plot; a park given up */,FSE=c=>"
