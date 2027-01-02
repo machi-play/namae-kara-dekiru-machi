@@ -10,7 +10,7 @@ weak, like a radical's (it never takes the main landmark, and comes after the na
 one). A second landmark is built as 演奏's is: in a town for one, when there is room (a town for two builds none; an unbuilt one
 leaves the character with its main meaning, as before). Names without such a pair are untouched: meanings() returns the same hits, and no random draw
 is added, removed or moved anywhere (the second meaning needs none).
-Usage: fix_submeaning.py --src IN (--check | -o OUT)"""
+Usage: fix_submeaning.py --src IN (--check | -o OUT) [--haku main-library|as-is]"""
 import argparse, os, sys
 E = [("const kata=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));\nfunction meanings(n){",
       "const kata=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));\n"
@@ -32,10 +32,20 @@ E = [("const kata=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(
       "T.A=sw(T.A);T.B=sw(T.B);if(T.lm2&&T.lm2.k==='lookout')T.lm2=T.A.lm.k==='tower'?null:TW}\n"
       "  /* [submeaning] a second meaning's landmark that the town did not build (no room; a town for two builds no second landmarks; the other person's landmark does not count): the character is back to its main meaning */\n"
       "  [T.A,T.B].forEach(p=>p&&p.hits.show.forEach(h=>{const k=h.e[4].lm;if(h.e[6]&&k&&!(lms.includes(k)&&(k===p.lm.k||T.lm2&&k===T.lm2.k)))h.e=h.e[6]}));\n")]
+# --haku main-library (default): 博 means the library first (博識, 博物) and a big town only as its second meaning. This one changes
+# every town with 博 in the name, not only those with a pair; --haku as-is leaves 博 as it is (a big town; the library as the second meaning).
+HAKU = [("['想思憶読書典籍栞尋惟史図','しおり','','本がならぶ図書館',{lm:'library'}],", "['想思憶読書典籍栞尋惟史図博','しおり','','本がならぶ図書館',{lm:'library'}],"),
+        ("['大太広博寛宏富巨人千世多弥泰裕壮隆偉充紘弘京八万惣増增',", "['大太広寛宏富巨人千世多弥泰裕壮隆偉充紘弘京八万惣増增',"),
+        ("['紀詩詠文博','本がならぶ図書館']", "['紀詩詠文','本がならぶ図書館']"), ("['都','大きな町']", "['都博','大きな町']"),
+        ("紀 詩 詠 文 博: writing and learning;", "紀 詩 詠 文: writing and learning;"), ("都: a big town;", "都 博 (博 is the library first): a big town;")]
 def main():
     p = argparse.ArgumentParser(); p.add_argument('--src', required=True); p.add_argument('--check', action='store_true'); p.add_argument('-o')
+    p.add_argument('--haku', choices=['main-library', 'as-is'], default='main-library')
     a = p.parse_args(); t = open(a.src, encoding='utf-8').read()
     for o, n in E:
+        if t.count(o) != 1: sys.exit('anchor x%d: %s' % (t.count(o), o[:50]))
+        t = t.replace(o, n)
+    for o, n in (HAKU if a.haku == 'main-library' else []):
         if t.count(o) != 1: sys.exit('anchor x%d: %s' % (t.count(o), o[:50]))
         t = t.replace(o, n)
     if a.check: print('ok'); return
