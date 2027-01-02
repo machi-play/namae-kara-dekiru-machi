@@ -15,7 +15,7 @@ Only the drawing changes (layout() and every random draw are as they were). In a
         whose way in opens onto open ground or a street stays. Given up:
         its plots are woods (c.fpk; the trees of wood(), from the plot's own stream), nothing of it is drawn, and a tap there finds the forest, not the park
         (c.useOff, the app's own mark for a lot use that is not drawn). The open plot in front of it is woods too, unless a house or a landmark stands beside it.
-        A 祠, a 家庭菜園, a yard, a car park, a bicycle port and a bus stop stay as they are.
+        A 祠 is treated as a park (review: 「祠とかも森の中に置かないで」). A 家庭菜園, a yard, a car park, a bicycle port and a bus stop stay as they are.
 Applies after the forest chain without fix_forestside.py:  body -> fix_forest.py --variant N -> fix_forest2.py -> fix_forestfloor.py -> fix_forestpark.py
 usage: fix_forestpark.py --src IN -o OUT  |  --check --src IN
 """
@@ -23,7 +23,7 @@ import argparse, os, sys
 MAIN = '/home/user/name-town'
 
 A_SET = "const DNDOOR=new Set();"
-B_SET = ("/* [forestpark] 深い森: the tree plots on the way from a front door to a street, and at the top and the foot of a flight of steps, are open lawn (c.fway), a scrap of fewer than 4 tree plots keeps the town's ordinary trees (c.fsm), and a 児童公園 or 運動場 the woods close in is woods (c.fpk) */"
+B_SET = ("/* [forestpark] 深い森: the tree plots on the way from a front door to a street, and at the top and the foot of a flight of steps, are open lawn (c.fway), a scrap of fewer than 4 tree plots keeps the town's ordinary trees (c.fsm), and a 児童公園, 運動場 or 祠 the woods close in is woods (c.fpk) */"
          "if(T.fx.has('forest')){const D4=[[1,0],[-1,0],[0,1],[0,-1]],at=(c,a,b)=>C[c.i+a]?.[c.j+b],rd=c=>c.t==='road'&&!c.rail,tp=c=>c.t==='grass'&&c.o?.k==='t',\n"
          "      /* the flights: a landmark's (STAIRS) and the town's (LSTAIR), each from its top plot to its foot's */\n"
          "      FLT=[...[...STAIRS].filter(([c])=>typeof c==='object').map(([c,f])=>[c,at(c,f.a,f.b)]),...LSTAIR.map(({c,a,b})=>[c,at(c,a,b)])].filter(f=>f[1]),\n"
@@ -38,7 +38,7 @@ B_SET = ("/* [forestpark] 深い森: the tree plots on the way from a front door
          "      if(G.length<4)G.forEach(g=>{g.fsm=1})})}\n"
          "    /* shut(S,Q,k): the plots S have woods plots (tree plots that are no scrap; or the plots Q) on every side but k at most, and on two at least (plots off the island are no side) */\n"
          "    const shut=(S,Q,k)=>{let n4=0,w4=0;S.forEach(c=>D4.forEach(([a,b])=>{const n=at(c,a,b);if(!n||isW(n)||S.includes(n))return;n4++;if(tp(n)&&!n.fsm||Q.includes(n))w4++}));return w4>=2&&w4>=n4-k};\n"
-         "    L.all.forEach(c=>{const u=c.use;if(!u||u.k!=='park'&&!(u.k==='gnd'&&u.a))return;const Q=u.k==='gnd'?[c,at(c,1,0),at(c,0,1),at(c,1,1)]:[c],F=L.all.filter(n=>n.uw?.includes(c));\n"
+         "    L.all.forEach(c=>{const u=c.use;if(!u||u.k!=='park'&&u.k!=='hok'&&!(u.k==='gnd'&&u.a))return;const Q=u.k==='gnd'?[c,at(c,1,0),at(c,0,1),at(c,1,1)]:[c],F=L.all.filter(n=>n.uw?.includes(c));\n"
          "      if(!shut(Q,[],Q.length>1?2:1)||!F.every(n=>shut([n],Q,1)))return;Q.forEach(q=>{q.fpk=1;q.useOff=1});\n"
          "      F.forEach(n=>{if(n.t==='grass'&&!n.o&&!n.use&&!FLT.some(f=>f.includes(n))&&!D4.some(([a,b])=>['b','lm'].includes(at(n,a,b)?.o?.k)))n.fpk=1})})}\n"
          "    ") + A_SET
