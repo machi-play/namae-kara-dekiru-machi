@@ -16,7 +16,7 @@
  toc.innerHTML=SEC.map(s=>`<li><a href="#s-${s.k}">${esc(s.n)}</a></li>`).join('')+'<li><a href="#s-cvar">カードの文が変わるもの</a></li>';
  secs.innerHTML=SEC.map(s=>{const its=IT.filter(i=>i.g===s.k);return `<div class="sec" id="s-${s.k}"><h2>${esc(s.n)}<small>${its.length}</small></h2>${s.note?`<p class="note">${esc(s.note)}</p>`:''}<div class="cards">${its.map(i=>`<button type="button" data-i="${IT.indexOf(i)}" aria-pressed="false"><b>${esc(i.n)}</b><span>${esc(i.c||'')}</span>${CAT_TAP[i.n]?'<em>タップで動く</em>':''}</button>`).join('')}</div></div>`}).join('');
  let cur=null;const ST={s:'',t:''},bar=document.getElementById('stbar');
- bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const key='s' in b.dataset?'s':'t';ST[key]=b.dataset[key];b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));if(window.__catK!=null)show(window.__catK)});
+ bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id==='cmake')return;const key='s' in b.dataset?'s':'t';ST[key]=b.dataset[key];b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));if(window.__catK!=null)show(window.__catK)});
 
  const show=k=>{const it=IT[k];if(!it||!R3.cat)return;const o=it.o||{};
    const bd='2000-'+String(it.m||5).padStart(2,'0')+'-01';town=it.q2?makeTown('two',it.q,bd,it.q2,'2000-07-01'):makeTown('one',it.q,bd);window.__catMiss='';
