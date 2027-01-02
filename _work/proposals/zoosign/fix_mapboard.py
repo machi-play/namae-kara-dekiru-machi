@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Zoo guide map (the board by the way in): the map was a made-up sketch (a thin centred cross, two ponds, the red dot at the gate's middle) on a 1.68:1 plate.
 It is now drawn from the zoo as built: the walks, the four enclosures, every pool and the round bed record themselves (ZM) as they are made and the map
-is painted from that list, with the red dot where the board stands. The site is square, so the board is square too (.2 x .2, plate .18 x .18);
+is painted from that list, with the red dot on the walk in front of the board, where its reader stands (the board faces that walk, 19 cm from its edge). The site is square, so the board is square too (.2 x .2, plate .18 x .18);
 its frame is .022 thick so the posts (r .009) stay 2 mm inside it (they were level with the plate's face).
 --variant 1 (default): up on the map is the way the reader faces (west: the gate is at the left edge, the zoo spreads to the right)
 --variant 2: the gate at the bottom, as the zoo lies before someone coming in through the gate
@@ -22,11 +22,11 @@ EDITS = [
     ("const pool=(px,pz,rx,rz,col)=>{add(", "const pool=(px,pz,rx,rz,col)=>{ZM.l.push([px,pz,rx,rz]);add("),
     ("{const fx=0,fz=-.03;add(new THREE.CylinderGeometry(.18,.185,.05,36)", "{const [fx,fz,fr]=ZM.b;add(new THREE.CylinderGeometry(.18,fr,.05,36)"),
     ("{/* the guide map by the way in */const mx=-.5,mz=1.2,mt=tex(192,128,(x,w,h)=>{x.fillStyle='#fdf8ea';x.fillRect(0,0,w,h);x.fillStyle='#bfe0a0';x.fillRect(10,10,w-20,h-20);x.fillStyle='#8fd0e8';x.beginPath();x.ellipse(60,48,22,14,0,0,7);x.fill();x.beginPath();x.ellipse(140,86,26,16,0,0,7);x.fill();x.fillStyle='#e9dcc2';x.fillRect(w/2-8,10,16,h-20);x.fillRect(10,h/2-8,w-20,16);x.fillStyle='#e0533c';x.beginPath();x.arc(w/2,h-22,6,0,7);x.fill()});",
-     "{/* the guide map by the way in, painted from the zoo as built (ZM): lawn, walks, the enclosures with their walls, the pools, the round bed, and a red dot where this board stands; "
+     "{/* the guide map by the way in, painted from the zoo as built (ZM): lawn, walks, the enclosures with their walls, the pools, the round bed, and a red dot where its reader stands; "
      + NOTE + ". Printed colours, the same in every season */const mx=-.5,mz=1.2,mt=tex(192,192,(x,w,h)=>{const k=(w-16)/(2*ZS),M=(a,b)=>" + MAP
      + ",R=([x0,z0,x1,z1],i=0)=>{const [a,b]=M(x0+i,z0+i),[c,d]=M(x1-i,z1-i);x.fillRect(Math.min(a,c),Math.min(b,d),Math.abs(c-a),Math.abs(d-b))},O=(px,pz,rx,rz,c)=>{const [a,b]=M(px,pz);x.fillStyle=c;x.beginPath();x.ellipse(a,b," + RAD + ",0,0,7);x.fill()};"
      "x.fillStyle='#fdf8ea';x.fillRect(0,0,w,h);x.fillStyle='#bfe0a0';R([-ZS,-ZS,ZS,ZS]);x.fillStyle='#efe6d2';ZM.w.forEach(r=>R(r));x.fillStyle='#b9975c';ZM.p.forEach(r=>R(r));x.fillStyle='#f1e2b4';ZM.p.forEach(r=>R(r,.045));"
-     "ZM.l.forEach(([px,pz,rx,rz])=>O(px,pz,rx,rz,'#5fb0d8'));{const [bx,bz,br]=ZM.b;O(bx,bz,br,br,'#6fb24e')}O(mx,mz,.1,.1,'#ffffff');O(mx,mz,.075,.075,'#e0533c')});"),
+     "ZM.l.forEach(([px,pz,rx,rz])=>O(px,pz,rx,rz,'#5fb0d8'));{const [bx,bz,br]=ZM.b;O(bx,bz,br,br,'#6fb24e')}{/* the reader stands on the walk the board faces (+x of it): the dot lies wholly on that walk, its ring .11 in from the walk's near edge */const D=.11,dx=Math.min(...ZM.w.filter(([x0,z0,x1,z1])=>x0>mx&&z0+D<=mz&&mz<=z1-D).map(r=>r[0]))+D;O(dx,mz,.1,.1,'#ffffff');O(dx,mz,.075,.075,'#e0533c')}});"),
     ("p.position.set(e*.1,.14,0);h.add(p)});const fb=new THREE.Mesh(new THREE.BoxGeometry(.24,.15,.016),mat('#8a6a4a'));fb.position.set(0,.2,0);h.add(fb);const mm=new THREE.Mesh(new THREE.PlaneGeometry(.21,.125),new THREE.MeshStandardMaterial({map:mt,roughness:.8}));mm.position.set(0,.2,.009);h.add(mm)}",
      "p.position.set(e*.085,.14,0);h.add(p)});const fb=new THREE.Mesh(new THREE.BoxGeometry(.2,.2,.022),mat('#8a6a4a'));fb.position.set(0,.225,0);h.add(fb);const mm=new THREE.Mesh(new THREE.PlaneGeometry(.18,.18),new THREE.MeshStandardMaterial({map:mt,roughness:.8}));mm.position.set(0,.225,.0115);h.add(mm)}"),
 ]

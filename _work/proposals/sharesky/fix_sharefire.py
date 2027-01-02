@@ -17,8 +17,8 @@ of round dots, round an empty centre.
 
 The shells never overlap the town: each is put in free sky, whole (its rays, dots, sparks and, in variant 3, its trail): clear of the
 island's own outline as it is fitted into the picture (12 px), the label, the name, its marks, whose town it is, the moon, the shooting
-star, the clouds, the card, the Big Dipper and the comet. Up to three shells, the first as large as fits (128 down to 64), beside the
-island's upper left, the second (118 down to 54) beside its upper right, the third (66 down to 46) near the top middle; a shell for
+star, the clouds, the card, the Big Dipper and the comet. Up to three shells, the first as large as fits (128 down to 64) anywhere beside the
+island on the left, down to the card, the second (118 down to 54) beside its upper right, the third (66 down to 46) near the top middle; a shell for
 which no place is free is left out (a big island or a long name may have two).
 Nothing is random: the colours turn with the town's seed as before, and the sparks' places come from the share code's own hash. The
 helper rgb(), which only the old shells used, is taken out. Works on the app with or without fix_sharesky.py; with both, apply
@@ -44,10 +44,11 @@ HEAD = r"""  if(n&&fx.has('fireworks')){/* [sharefire] 花火, as an illustratio
       mkx=[Math.max(128,W/2-nw/2+24),Math.min(W-128,W/2+nw/2-24)],free=(x,y)=>x>16&&x<W-16&&y>16&&y<cy-16&&!inb(x,y,12)&&!mkx.some(m=>Math.abs(x-m)<112&&Math.abs(y-L.nameY+60)<92)&&Math.hypot(x-(dip?104:W-104),y-306)>72&&!(fx.has('stars')&&x>96&&x<250&&y<142)
         &&!cls.some(([a,b,s])=>Math.abs(x-a)<150*s&&y>b-160*s&&y<b+12)&&!skyq.some(([a,b,e,f])=>x>a-16&&x<e+16&&y>b-16&&y<f+16)&&![[0,0],[12,0],[-12,0],[0,12],[0,-12]].some(([a,b])=>isle(x+a,y+b)),
       rim=[...Array(16)].map((_,k)=>[Math.cos(k*Math.PI/8),Math.sin(k*Math.PI/8)]),
-      /* a shell of reach E fits at (x,y): free all over its disc@TRAILDOC@, and apart from the shells already placed */fits=(x,y,E,R)=>free(x,y)&&[1,.66,.33].every(q=>rim.every(([u,v])=>free(x+u*E*q,y+v*E*q)))@TRAIL@&&S.every(([a,b,r])=>Math.hypot(x-a,y-b)>E+r*1.16+8),S=[];
-    /* each shell [its sizes, largest first; where it would like to be across the picture]: the largest that fits, nearest that place at the height of the island's top */
-    [[[128,112,96,80,64],.16],[[118,100,84,68,54],.84],[[66,56,46],.5]].forEach(([Rs,tx])=>{for(const R of Rs){let B=null;const E=R*1.16;for(let y=20+E;y<iy+ih*.6;y+=16)for(let x=20+E;x<W-16-E;x+=16){if(!fits(x,y,E,R))continue;
-        const d=Math.hypot(x-W*tx,(y-iy)*1.5);if(!B||d<B[3])B=[x,y,R,d]}if(B){S.push(B);return}}});
+      /* a shell of reach E fits at (x,y): free all over its disc@TRAILDOC@, and apart from the shells already placed */fits=(x,y,E,R)=>free(x,y)&&[1,.66,.33].every(q=>rim.every(([u,v])=>free(x+u*E*q,y+v*E*q)))@TRAIL@&&S.every(([a,b,r])=>Math.hypot(x-a,y-b)>E+r*@EK@+8),S=[];
+    /* each shell [its sizes, largest first; where it would like to be (across the picture, down it); how far down it may go]: the largest that fits, nearest that place. The first, the large one, may stand
+       anywhere beside the island, down to the card (the widest sky is below the island's shoulders); the other two stay up beside the town */
+    [[[128,112,96,80,64],.16,iy+ih*.5,cy],[[118,100,84,68,54],.84,iy,iy+ih*.6],[[66,56,46],.5,iy,iy+ih*.6]].forEach(([Rs,tx,ty,ym])=>{for(const R of Rs){let B=null;const E=R*@EK@;for(let y=20+E;y<ym;y+=16)for(let x=20+E;x<W-16-E;x+=16){if(!fits(x,y,E,R))continue;
+        const d=Math.hypot(x-W*tx,(y-ty)*1.5);if(!B||d<B[3])B=[x,y,R,d]}if(B){S.push(B);return}}});
 """
 BODY = {
     '1': "    S.forEach(([x,y,R],b)=>burst(x,y,R,b?12:14,b))}\n",
@@ -78,7 +79,8 @@ A_COMET = "    if(P){const [x,y,l]=P"
 
 def patch(t, variant):
     tr = variant == '3'
-    head = HEAD.replace('@TRAILDOC@', ' and along its trail' if tr else '').replace('@TRAIL@', '&&[.4,.7,1].every(q=>free(x,y+E+R*.8*q))' if tr else '')
+    # a shell's reach, in its radius: the ring of dots (variant 3: the sparks)
+    head = HEAD.replace('@EK@', '1.16' if tr else '1.09').replace('@TRAILDOC@', ' and along its trail' if tr else '').replace('@TRAIL@', '&&[.4,.7,1].every(q=>free(x,y+E+R*.8*q))' if tr else '')
     t = rep(rep(t, OLD, head + BODY[variant]), RGB, '')
     t = rep(t, A_VAR, A_VAR + ",/* [sharefire] what the sky already holds, as boxes: the fireworks keep off them */skyq=[]")
     t = rep(t, A_DFB, A_DFB + "skyq.push([P[0],P[1],P[0]+.45*P[2],P[1]+.36*P[2]]);")
