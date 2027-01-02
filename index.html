@@ -1314,6 +1314,17 @@ function render3D(T,on,done){if(R3.ready)R3.make(T,on,done);else R3.pending=[T,o
   const SPH=(r,w=32,h=16,...a)=>new THREE.SphereGeometry(r,w>=10?Math.max(w,24):w,w>=10?Math.max(h,16):h,...a);
   /* a soft round puff for chimney smoke, painted once */let SMK=null;const smokeTex=()=>{if(SMK)return SMK;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,2,32,32,31);r.addColorStop(0,'rgba(255,255,255,.9)');r.addColorStop(.5,'rgba(255,255,255,.45)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);SMK=new THREE.CanvasTexture(c);return SMK};
   const mat=(c,o={})=>{const k=c+JSON.stringify(o);let m=MC.get(k);if(!m){const {gnd:gk,wtx,...oo}=o||{};m=new THREE.MeshStandardMaterial(Object.assign({color:c,flatShading:true,roughness:.85,metalness:0},oo));if(gk)gnd(m,gk);if(wtx)wallTx(m,wtx);MC.set(k,m)}return m};
+  /* [peoplelook] the town's people are shaded smooth, so no facet shows on them (pM: a colour's smooth material, one for all who wear it), and are round in outline.
+     A part is made once and shared by everyone of its size (pG: the geometry kept under a name; pBody, pCoat, pHead, pLeg, pArm at scale s).
+     pFoot: a foot, the rounded end of a leg: a low dome (a wide, b high, c long, its middle z0 ahead of the leg) on a sole at y0, its toe forward (+z). Its faces take the light
+     as the leg's sides do (level normals), so it shows the leg's own tone; hip (the hip's height over the sole, 0: a foot that does not swing): no point lies further from
+     the hip's axis than that, the sole turning up toward the toe, so the toe never goes under the ground as the leg swings */
+  const PGC=new Map(),pG=(k,f)=>{let g=PGC.get(k);if(!g){g=f();PGC.set(k,g)}return g},pM=c=>mat(c,{flatShading:false}),
+    pFoot=(a,b,c,z0,y0,hip)=>{const g=BGU.mergeGeometries([new THREE.SphereGeometry(1,8,3,0,Math.PI*2,0,Math.PI/2).scale(a,b,c),new THREE.CircleGeometry(1,8).rotateX(Math.PI/2).scale(a,1,c)]).translate(0,y0,z0),P=g.attributes.position,N=g.attributes.normal;
+      for(let i=0;i<P.count;i++){const x=P.getX(i)/a,z=(P.getZ(i)-z0)/c,l=Math.hypot(x,z);if(hip)P.setY(i,Math.max(P.getY(i),y0+hip-Math.sqrt(hip*hip-P.getZ(i)**2)));if(l>1e-6)N.setXYZ(i,x/l,0,z/l);else N.setXYZ(i,0,0,1)}return g},
+    pBody=s=>pG('b'+s,()=>new THREE.CapsuleGeometry(.033*s,.045*s,3,12)),pCoat=s=>pG('c'+s,()=>new THREE.CapsuleGeometry(.036*s,.06*s,2,12)),
+    pHead=s=>pG('h'+s,()=>new THREE.SphereGeometry(.032*s,20,11)),pLeg=s=>pG('l'+s,()=>BGU.mergeGeometries([new THREE.CylinderGeometry(.011*s,.012*s,.05*s,10),pFoot(.0125*s,.012*s,.015*s,.005*s,-.025*s,.05*s)])),
+    pArm=s=>pG('a'+s,()=>new THREE.CapsuleGeometry(.009*s,.034*s,2,8));
   /* [groundlook] the lawn's ground (and the snow over it): soft patches of colour across the island, as in the mixed static grass of a model railway's turf (several shades of fibre laid together),
      from value noise in the island's own coordinates, so a patch runs on over the seams between cells; a material gets it from its options (gnd: variant and season), the autumn lawn a scatter of fallen-leaf russet */
   const GLP={'春':{t:[.16,.09,-.12],s:.1},'夏':{t:[.16,.1,-.13],s:.1},'秋':{t:[.05,.09,.03],s:.07,lw:[.15,.6]},'冬':{t:[.1,.08,.04],s:.03}};
@@ -2849,14 +2860,14 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
         HO=winter?.0082:.0075,seatY=pt=>Math.max(HO,(winter?.0155:.0148)-.01*Math.cos(pt)),HP=CP.map((p,i)=>[p[0]+HO*CM[i][0],p[1]+HO*CM[i][1]]),
         hipAt=t=>{let i=0;while(i<2&&t>HP[i+1][0])i++;const f=(t-HP[i][0])/(HP[i+1][0]-HP[i][0]);return [lerp(HP[i][0],HP[i+1][0],f),lerp(HP[i][1],HP[i+1][1],f)]},
         /* a child about 1.1 m tall (hips 35 cm up standing); its parts are placed each frame in its group's frame */
-        kid=col=>{const K=new THREE.Group();K.userData.person=1;const M=(geo,c,p=K)=>{const m=new THREE.Mesh(geo,mat(c));m.castShadow=true;p.add(m);return m},
-            cap=(r,l,c,p)=>M(new THREE.CapsuleGeometry(r,l,2,7),c,p),SKIN='#f1c9a5',pa=winter?'#3b4252':mix(col,'#2b2e36',.55),sl=T.season==='夏',
+        kid=col=>{const K=new THREE.Group();K.userData.person=1;const M=(geo,c,p=K)=>{const m=new THREE.Mesh(geo,pM(c));m.castShadow=true;p.add(m);return m},
+            cap=(r,l,c,p)=>M(pG('kd'+r+'|'+l,()=>new THREE.CapsuleGeometry(r,l,2,8)),c,p),SKIN='#f1c9a5',pa=winter?'#3b4252':mix(col,'#2b2e36',.55),sl=T.season==='夏',
             kc=winter?['#d84a3a','#f2efe6','#3d6fb0','#e8c34a'][Math.floor(KR()*4)]:null,B=new THREE.Group(),two=f=>[f(),f()];B.rotation.order='YXZ';K.add(B);
-          cap(winter?.0152:.0145,.022,col,B).position.y=.021;M(SPH(.0175,12,10),SKIN,B).position.y=.055;
+          cap(winter?.0152:.0145,.022,col,B).position.y=.021;M(pG('kdh',()=>new THREE.SphereGeometry(.0175,20,11)),SKIN,B).position.y=.055;
           if(winter){M(new THREE.SphereGeometry(.0182,14,6,0,Math.PI*2,0,Math.PI*.5),kc,B).position.y=.057;M(SPH(.005,6,5),kc,B).position.y=.0755;M(new THREE.TorusGeometry(.0108,.0042,5,14).rotateX(Math.PI/2),kc,B).position.y=.04}
-          else{const h=M(new THREE.SphereGeometry(.0181,14,8,0,Math.PI*2,0,Math.PI*.56),'#2b2420',B);h.position.y=.0555;h.rotation.x=-.5}
+          else{const h=M(pG('kdr',()=>new THREE.SphereGeometry(.0181,20,8,0,Math.PI*2,0,Math.PI*.56)),'#2b2420',B);h.position.y=.0555;h.rotation.x=-.5}
           return {K,B,ua:two(()=>cap(.0039,.014,col)),fa:two(()=>cap(.004,.013,sl?SKIN:col)),hn:two(()=>M(SPH(.0047,8,6),winter?kc:SKIN)),
-            th:two(()=>cap(.006,.0165,pa)),sh:two(()=>cap(.0053,.0165,sl?SKIN:pa)),ft:two(()=>M(new THREE.BoxGeometry(.009,.006,.016),winter?'#5a4636':'#f4f4f0'))}},
+            th:two(()=>cap(.006,.0165,pa)),sh:two(()=>M(pG('kds',()=>new THREE.LatheGeometry([...Array(8)].map((_,i)=>{const t=(i<4?i-3:i-4)*Math.PI/6,r=i<4?.0053:.0034;return new THREE.Vector2(r*Math.cos(t),(i<4?-1:1)*.00825+r*Math.sin(t))}),8)),sl?SKIN:pa)),ft:two(()=>M(pG('kdf',()=>pFoot(.0045,.006,.008,0,-.003,0)),winter?'#5a4636':sl?'#f4f4f0':pa))}},
         /* a part from joint a to joint b: turned the shortest way from where it pointed the frame before, so it never spins about its own length (its flat facets would flash);
            a two-bone limb from A reaching for B (straight, short of it, if out of reach), its middle joint toward P */
         seg=(m,a,b)=>{m.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);V.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize();V0.set(0,1,0).applyQuaternion(m.quaternion);m.quaternion.premultiply(QS.setFromUnitVectors(V0,V)).normalize()},
@@ -2994,9 +3005,9 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
       /* ---- the parent on the bench (the one just built here), sitting as the town's seated people do, turning a little toward the child on the slide ---- */
       {let b=null;for(let i=world.children.length-1;i>=0&&!b;i--)if(world.children[i].userData.bench)b=world.children[i];
         if(b){const col=winter?['#5a6b7d','#7a4a3a','#3d4a5c'][Math.floor(KR()*3)]:['#c9a27a','#6b8fb3','#b5656b','#7aa07a'][Math.floor(KR()*4)],sc=.8,p=new THREE.Group(),r0=b.rotation.y;p.userData.person=1;p.userData.sit=1;
-          const yb=b.position.y+.054,lg=mat(mix(col,'#2b2e36',.55)),L=yb-(ty+g)+.012*sc;p.position.set(b.position.x+Math.sin(r0)*.013,yb,b.position.z+Math.cos(r0)*.013);p.rotation.y=r0;
-          [-1,1].forEach(e=>{const th=new THREE.Mesh(new THREE.CylinderGeometry(.012*sc,.012*sc,.055*sc,6).rotateX(Math.PI/2),lg);th.position.set(e*.014*sc,.012*sc,.022*sc);const sh=new THREE.Mesh(new THREE.CylinderGeometry(.011*sc,.012*sc,L,6),lg);sh.position.set(e*.014*sc,.012*sc-L/2,.048*sc);th.castShadow=sh.castShadow=true;p.add(th,sh)});
-          const bo=new THREE.Mesh(new THREE.CapsuleGeometry(.033*sc,.045*sc,3,8),mat(col));bo.position.set(0,.062*sc,-.004*sc);const h=new THREE.Mesh(SPH(.032*sc,10,8),mat('#f1c9a5'));h.position.set(0,.148*sc,0);bo.castShadow=h.castShadow=true;p.add(bo,h);world.add(p);
+          const yb=b.position.y+.054,lg=pM(mix(col,'#2b2e36',.55)),L=yb-(ty+g)+.012*sc;p.position.set(b.position.x+Math.sin(r0)*.013,yb,b.position.z+Math.cos(r0)*.013);p.rotation.y=r0;
+          [-1,1].forEach(e=>{const th=new THREE.Mesh(pG('pt'+sc,()=>new THREE.CylinderGeometry(.012*sc,.012*sc,.055*sc,10).rotateX(Math.PI/2)),lg);th.position.set(e*.014*sc,.012*sc,.022*sc);const sh=new THREE.Mesh(pG('ps'+sc+'|'+L,()=>new THREE.CylinderGeometry(.011*sc,.012*sc,L,10)),lg);sh.position.set(e*.014*sc,.012*sc-L/2,.048*sc);th.castShadow=sh.castShadow=true;p.add(th,sh)});
+          const bo=new THREE.Mesh(pBody(sc),pM(col));bo.position.set(0,.062*sc,-.004*sc);const h=new THREE.Mesh(pHead(sc),pM('#f1c9a5'));h.position.set(0,.148*sc,0);bo.castShadow=h.castShadow=true;p.add(bo,h);world.add(p);
           PK.push(clock(dt=>{const [x,,z]=WP(KD.p[0],0,KD.p[2]),a=Math.atan2(x-p.position.x,z-p.position.z),d=Math.atan2(Math.sin(a-r0),Math.cos(a-r0));p.rotation.y+=(r0+cl(d,-.35,.35)-p.rotation.y)*Math.min(1,dt*1.5)}))}}
       anim.push(t=>{if(RV||PRE||!t)return;for(const f of PK)f(t)})}
     return true}
@@ -3325,12 +3336,12 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
             B.forEach(([a,b,col])=>{const [x,z]=P(.5,(a+b)/2);box(1,.003,b-a,x,ty,z,col,{},RYA,false)})};
           const GY=W?ty:ty+.003;/* [applewalk] vE(x): 0 to 1, eased; vaim(m,d): the arm m (a unit along y from its shoulder) reaches d from the shoulder; vgo(g,f): f(s) each frame, s the seconds since the figure g was last popped up whole (scale 1), so it moves only once it stands there */const vE=x=>x<=0?0:x>=1?1:x*x*(3-2*x),VY=new THREE.Vector3(0,1,0),VD=new THREE.Vector3(),vaim=(m,[a,b,d])=>{const l=Math.hypot(a,b,d);m.quaternion.setFromUnitVectors(VY,VD.set(a,b,d).divideScalar(l));m.scale.y=l},vgo=(g,f)=>{let t0=null;anim.push(t=>{if(g.scale.x!==1){t0=null;return}if(t0===null)t0=t;f(Math.max(0,t-t0)/1000)})};
           /* a visitor: legs, body, head and a hat; arms up when picking; a basket of fruit. [applewalk] a figure of its own (one of the town's people), so it can move: the hips, the shoulders and the neck are joints (lg, sh with the arms am, hd); its feet at its origin */
-          const visitor=(x,y0,z,ry,col,opt={})=>rvAs(RVPP,()=>{const g=new THREE.Group(),M=(geo,cl,px,py,pz,par=g)=>{const m=new THREE.Mesh(geo,mat(cl));m.position.set(px,py,pz);m.castShadow=m.receiveShadow=true;par.add(m);return m},J=(px,py,pz)=>{const j=new THREE.Group();j.position.set(px,py,pz);g.add(j);return j};
-            g.userData.person=1;g.position.set(x,y0,z);g.rotation.y=ry;world.add(g);const lg=[-1,1].map(e=>{const j=J(e*.011,.052,0);M(new THREE.CylinderGeometry(.008,.009,.052,5),'#4a4540',0,-.026,0,j);return j});
-            M(new THREE.CylinderGeometry(.019,.024,.066,6),col,0,.081,0);const hd=J(0,.114,0);
-            M(ico(.022,1),'#f1c9a5',0,.023,0,hd);
+          const visitor=(x,y0,z,ry,col,opt={})=>rvAs(RVPP,()=>{const g=new THREE.Group(),M=(geo,cl,px,py,pz,par=g)=>{const m=new THREE.Mesh(geo,pM(cl));m.position.set(px,py,pz);m.castShadow=m.receiveShadow=true;par.add(m);return m},J=(px,py,pz)=>{const j=new THREE.Group();j.position.set(px,py,pz);g.add(j);return j};
+            g.userData.person=1;g.position.set(x,y0,z);g.rotation.y=ry;world.add(g);const lg=[-1,1].map(e=>{const j=J(e*.011,.052,0);M(pG('vl',()=>new THREE.CylinderGeometry(.008,.009,.052,8)),'#4a4540',0,-.026,0,j);return j});
+            M(pG('vb',()=>new THREE.CylinderGeometry(.019,.024,.066,10)),col,0,.081,0);const hd=J(0,.114,0);
+            M(pG('vh',()=>new THREE.SphereGeometry(.022,12,8)),'#f1c9a5',0,.023,0,hd);
             if(opt.hat==='straw')M(new THREE.ConeGeometry(.036,.022,7),'#e3c98a',0,.045,0,hd);else{/* [appletree2] a cap: a smooth round crown over the top of the head, and a peak in front at its rim; both turn and nod with the head */M(new THREE.SphereGeometry(.0235,12,5,0,6.283,0,1.571).scale(1,.85,1),'#f0c23a',0,.027,0,hd);M(new THREE.CylinderGeometry(.0235,.0235,.003,10,1,false,-1.571,3.1416).scale(1,1,1.6),'#f0c23a',0,.0265,0,hd)}
-            const sh=[-1,1].map(e=>J(e*.021,.105,0)),am=sh.map((j,i)=>{const m=M(new THREE.CylinderGeometry(.005,.0065,1.04,5).translate(0,.5,0),col,0,0,0,j),e=i*2-1;vaim(m,opt.reach?[e*.009,.08,.035]:[e*.009,-.043,.012]);return m});
+            const sh=[-1,1].map(e=>J(e*.021,.105,0)),am=sh.map((j,i)=>{const m=M(pG('va',()=>new THREE.CylinderGeometry(.005,.0065,1.04,7).translate(0,.5,0)),col,0,0,0,j),e=i*2-1;vaim(m,opt.reach?[e*.009,.08,.035]:[e*.009,-.043,.012]);return m});
             if(opt.bk){M(new THREE.CylinderGeometry(.022,.016,.022,7),'#b9884c',.036,.055,.016);g.add(aMesh(aG(.011,opt.bk,q()*6.28).translate(.03,.07,.016)));g.add(aMesh(aG(.011,opt.bk,q()*6.28).translate(.043,.069,.02)))}return {g,hd,lg,sh,am}});
           /* the open-centre apple tree: a short trunk, four scaffold limbs leaning out, foliage on the limbs and none in the middle (pruned bare in winter); returns its crown clumps */
           const oc=(px,pz,y0)=>{const TH=.1,R1=.13,RYv=.085,a0=q()*6.28;post(px,y0,pz,TH,.03,.024,BARK);
@@ -3539,9 +3550,9 @@ const dnDraw=(c,x0,ty,z0)=>{const u=c.use;if(!u)return false;if(DNDOOR.has(c)){c
         oar=(g,col)=>{const o=new THREE.Group();o.rotation.order='YXZ';o.add(new THREE.Mesh(OAR,mat('#c9a77a')),new THREE.Mesh(new THREE.BoxGeometry(.0025,.013,.045).translate(0,0,.1525),mat(col)));g.add(o);return o},
         locks=g=>[-1,1].forEach(e=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.0022,.0022,.01,5),mat('#4a4f57'));m.position.set(XL,YL-.003,e*ZL);g.add(m)}),
         /* a seated figure (the town's people: legs, a body, a head; arms added for the oars), hips at the origin, facing +x before ry */
-        seat=(g,x,y,z,col,sc,ry,fy)=>{const p=new THREE.Group();p.userData.person=1;p.position.set(x,y,z);p.rotation.y=ry;g.add(p);const lg=mat(mix(col,'#2b2e36',.55)),L=y-fy+.012*sc;
-          [-1,1].forEach(e=>{const th=new THREE.Mesh(new THREE.CylinderGeometry(.012*sc,.012*sc,.055*sc,6).rotateZ(Math.PI/2),lg);th.position.set(.022*sc,.012*sc,e*.014*sc);const sh=new THREE.Mesh(new THREE.CylinderGeometry(.011*sc,.012*sc,L,6),lg);sh.position.set(.048*sc,.012*sc-L/2,e*.014*sc);p.add(th,sh)});
-          const tg=new THREE.Group();p.add(tg);const b=new THREE.Mesh(new THREE.CapsuleGeometry(.033*sc,.045*sc,3,8),mat(col));b.position.y=.062*sc;const h=new THREE.Mesh(SPH(.032*sc,10,8),mat('#f1c9a5'));h.position.y=.148*sc;tg.add(b,h);
+        seat=(g,x,y,z,col,sc,ry,fy)=>{const p=new THREE.Group();p.userData.person=1;p.position.set(x,y,z);p.rotation.y=ry;g.add(p);const lg=pM(mix(col,'#2b2e36',.55)),L=y-fy+.012*sc;
+          [-1,1].forEach(e=>{const th=new THREE.Mesh(pG('st'+sc,()=>new THREE.CylinderGeometry(.012*sc,.012*sc,.055*sc,10).rotateZ(Math.PI/2)),lg);th.position.set(.022*sc,.012*sc,e*.014*sc);const sh=new THREE.Mesh(pG('ss'+sc+'|'+L,()=>new THREE.CylinderGeometry(.011*sc,.012*sc,L,10)),lg);sh.position.set(.048*sc,.012*sc-L/2,e*.014*sc);p.add(th,sh)});
+          const tg=new THREE.Group();p.add(tg);const b=new THREE.Mesh(pBody(sc),pM(col));b.position.y=.062*sc;const h=new THREE.Mesh(pHead(sc),pM('#f1c9a5'));h.position.y=.148*sc;tg.add(b,h);
           p.traverse(m=>{if(m.isMesh)m.castShadow=true});return {p,tg}},
         /* the way round the lake for the boats out on it: the shore's own shape drawn in to a fraction R of its size (moved off the middle if the pier is in the way), as large as keeps the oars .39 off the pier, the boats .5 off the moored ones,
            the hull over water 3 cm deep and the blades over water; measured along its length so a boat keeps an even pace */
@@ -5175,9 +5186,9 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
       /* one of the town's people (two legs, a body, a head), its soles on the walk at y; it walks from (u0,v0) to (u1,v1) about the lot's middle (x0,z0) at a stroll,
          pauses at each end to look at the roses, and walks back, its legs swinging. ph: where in its round it starts */
       walker(x0,y,z0,[u0,v0,u1,v1],col,sc,ph){const o=new THREE.Group();o.position.set(x0,y-.028,z0);world.add(o);
-        const p=new THREE.Group();p.userData.person=1;o.add(p);const lg=mat(mix(col,'#2b2e36',.55)),LG=[-1,1].map(e=>{const h=new THREE.Group();h.position.set(e*.014*sc,.028+.05*sc,0);
-          const l=new THREE.Mesh(new THREE.CylinderGeometry(.011*sc,.012*sc,.05*sc,6),lg);l.position.y=-.025*sc;l.castShadow=true;h.add(l);p.add(h);return h});
-        const b=new THREE.Mesh(new THREE.CapsuleGeometry(.033*sc,.045*sc,3,8),mat(col));b.position.y=.028+.085*sc;const hd=new THREE.Mesh(SPH(.032*sc,10,8),mat('#f1c9a5'));hd.position.y=.028+.17*sc;
+        const p=new THREE.Group();p.userData.person=1;o.add(p);const lg=pM(mix(col,'#2b2e36',.55)),LG=[-1,1].map(e=>{const h=new THREE.Group();h.position.set(e*.014*sc,.028+.05*sc,0);
+          const l=new THREE.Mesh(pLeg(sc),lg);l.position.y=-.025*sc;l.castShadow=true;h.add(l);p.add(h);return h});
+        const b=new THREE.Mesh(pBody(sc),pM(col));b.position.y=.028+.085*sc;const hd=new THREE.Mesh(pHead(sc),pM('#f1c9a5'));hd.position.y=.028+.17*sc;
         b.castShadow=hd.castShadow=true;p.add(b,hd);
         const len=Math.hypot(u1-u0,v1-v0),go=len/.035,st=3,per=2*(go+st),yaw=Math.atan2(u1-u0,v1-v0);
         anim.push(t=>{const f=(t/1000+ph*per)%per,back=f>=go+st,g=back?f-go-st:f,w=Math.min(1,Math.max(0,(g-st)/go)),k=back?1-w:w,moving=g>st&&w<1;
@@ -5284,15 +5295,15 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
       const seatH=sc=>.05*sc,
         /* [sitlegs] one leg of a seated figure (e: -1 right, 1 left; m: its material; the seat's top at the figure's origin, the floor dy under it): the thigh lies on the seat from the hip to a round knee
            in front of the body and of the seat's front edge, the shin drops from the knee, and a rounded shoe (a low dome, the shin sunk into it) points forward, its sole on the floor. [thigh, shin, shoe], each marked leg */
-        sitLeg=(m,e,sc,dy)=>{const r=.012*sc,x=e*.014*sc,kz=.052*sc,fh=.009*sc,L=dy+r-fh/2,th=new THREE.Mesh(new THREE.CapsuleGeometry(r,kz,3,8).rotateX(Math.PI/2),m),
-            sh=new THREE.Mesh(new THREE.CylinderGeometry(r,.011*sc,L,6),m),ft=new THREE.Mesh(new THREE.SphereGeometry(1,12,6,0,Math.PI*2,0,Math.PI/2).scale(.0125*sc,.012*sc,.02*sc),m);
+        sitLeg=(m,e,sc,dy)=>{const r=.012*sc,x=e*.014*sc,kz=.052*sc,fh=.009*sc,L=dy+r-fh/2,th=new THREE.Mesh(pG('kt'+sc,()=>new THREE.CapsuleGeometry(r,kz,3,8).rotateX(Math.PI/2)),m),
+            sh=new THREE.Mesh(pG('ks'+sc+'|'+L,()=>new THREE.CylinderGeometry(r,.011*sc,L,10)),m),ft=new THREE.Mesh(pG('kf'+sc,()=>pFoot(.0125*sc,.012*sc,.02*sc,0,0,0)),m);
           th.position.set(x,r,kz/2);sh.position.set(x,r-L/2,kz);ft.position.set(x,-dy,kz+.006*sc);return [th,sh,ft].map(o=>{o.castShadow=true;o.userData.leg=1;return o})},
-        sitter=(px,py,pz,col,sc=1,ry=0,fy=0)=>{const p=new THREE.Group();p.userData.person=1;p.userData.sit=1;p.position.set(px,py,pz);p.rotation.y=ry;const lg=mat(mix(col,'#2b2e36',.55));
+        sitter=(px,py,pz,col,sc=1,ry=0,fy=0)=>{const p=new THREE.Group();p.userData.person=1;p.userData.sit=1;p.position.set(px,py,pz);p.rotation.y=ry;const lg=pM(mix(col,'#2b2e36',.55));
         [-1,1].forEach(e=>p.add(...sitLeg(lg,e,sc,py-fy)));
-        const b=new THREE.Mesh(new THREE.CapsuleGeometry(.033*sc,.045*sc,3,8),mat(col));b.position.set(0,.062*sc,-.004*sc);const h=new THREE.Mesh(SPH(.032*sc,10,8),mat('#f1c9a5'));h.position.set(0,.148*sc,0);b.castShadow=h.castShadow=true;p.add(b,h);g.add(p);return p};
-      const person=(px,pz,col,sc=1,par=g)=>{const p=new THREE.Group();p.userData.person=1;p.position.set(px,0,pz);const lg=mat(mix(col,'#2b2e36',.55));
-        [-1,1].forEach(e=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(.011*sc,.012*sc,.05*sc,6),lg);l.position.set(e*.014*sc,.028+.025*sc,0);l.castShadow=true;p.add(l)});
-        const b=new THREE.Mesh(new THREE.CapsuleGeometry(.033*sc,.045*sc,3,8),mat(col));b.position.y=.028+.085*sc;const h=new THREE.Mesh(SPH(.032*sc,10,8),mat('#f1c9a5'));h.position.y=.028+.17*sc;b.castShadow=h.castShadow=true;p.add(b,h);par.add(p);return p};
+        const b=new THREE.Mesh(pBody(sc),pM(col));b.position.set(0,.062*sc,-.004*sc);const h=new THREE.Mesh(pHead(sc),pM('#f1c9a5'));h.position.set(0,.148*sc,0);b.castShadow=h.castShadow=true;p.add(b,h);g.add(p);return p};
+      const person=(px,pz,col,sc=1,par=g)=>{const p=new THREE.Group();p.userData.person=1;p.position.set(px,0,pz);const lg=pM(mix(col,'#2b2e36',.55));
+        [-1,1].forEach(e=>{const l=new THREE.Mesh(pLeg(sc),lg);l.position.set(e*.014*sc,.028+.025*sc,0);l.castShadow=true;p.add(l)});
+        const b=new THREE.Mesh(pBody(sc),pM(col));b.position.y=.028+.085*sc;const h=new THREE.Mesh(pHead(sc),pM('#f1c9a5'));h.position.y=.028+.17*sc;b.castShadow=h.castShadow=true;p.add(b,h);par.add(p);return p};
       /* [staff] a shopkeeper or stallholder: one of the town's people (person, the same body, head and scale) with two arms, an apron and something on the head.
          o: top (shirt, happi or jacket colour), sl (short sleeves), puff (a padded winter jacket), ap (apron colour), rub (a long rubber apron and white rubber boots),
          hp (a happi's or samue's lapels and sash), tw (a towel round the neck), hat ('cap', 'hachi' a twisted towel headband, 'knit' with a bobble, 'wrap' a cloth tied over the head) and hc its colour,
@@ -5305,12 +5316,12 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
         /* arms: a pivot at the shoulder, the upper arm (in the top's colour), a pivot at the elbow, the forearm (bare with short sleeves) and the hand */
         const arm=(e,[a,b,r])=>{const s=new THREE.Group();s.position.set(e*(rB+.004*sc),Y(.122),0);s.rotation.set(-a,0,e*r);p.add(s);const ua=.04*sc,fa=.036*sc,ar=.0085*sc*(o.puff?1.15:1);
           M(new THREE.CapsuleGeometry(ar,ua-ar,3,8),o.top,0,-ua/2,0,s);const el=new THREE.Group();el.position.y=-ua;el.rotation.x=-b;s.add(el);
-          M(new THREE.CapsuleGeometry(ar*.92,fa-ar,3,8),o.sl?skin:o.top,0,-fa/2,0,el);const h=new THREE.Group();h.position.y=-fa;el.add(h);M(SPH(.0095*sc,10,8),skin,0,0,0,h);
+          M(new THREE.CapsuleGeometry(ar*.92,fa-ar,3,8),o.sl?skin:o.top,0,-fa/2,0,el);const h=new THREE.Group();h.position.y=-fa;el.add(h);M(pG('hn'+sc,()=>new THREE.SphereGeometry(.0095*sc,10,8)),skin,0,0,0,h);
           const u=new THREE.Group();u.quaternion.copy(s.quaternion).multiply(el.quaternion).invert();h.add(u);return [h,u]};
         const [wr,hu]=arm(-1,o.ra||[.2,.5,.06]);arm(1,o.la||[.2,.5,.06]);p.userData.hand=hu;p.userData.wrist=wr;
         /* an apron over the front: a long rubber one down to the boots, or a cloth one to the knees */
         if(o.ap){const t=Y(.112),b=Y(o.rub?.012:.04),r=rB+.003*sc;M(new THREE.CylinderGeometry(r,r*(o.rub?1.08:1.04),t-b,16,1,true,-1.15,2.3),o.ap,0,(t+b)/2,0,p,{side:THREE.DoubleSide,roughness:o.rub?.4:.9})}
-        if(o.rub)[-1,1].forEach(e=>M(new THREE.CylinderGeometry(.0135*sc,.0135*sc,.03*sc,8),'#f4f5f2',e*.014*sc,.029+.015*sc,0,p,{roughness:.4}));
+        if(o.rub)[-1,1].forEach(e=>M(pG('rb'+sc,()=>BGU.mergeGeometries([new THREE.CylinderGeometry(.0135*sc,.0135*sc,.03*sc,10),pFoot(.0145*sc,.014*sc,.018*sc,.005*sc,-.015*sc-.0012,0)])),'#f4f5f2',e*.014*sc,.029+.015*sc,0,p,{roughness:.4}));
         /* a happi's or a samue's lapels down the front and a sash at the waist */
         if(o.hp){[-1,1].forEach(e=>{M(new THREE.CylinderGeometry(rB+.0012*sc,rB+.0012*sc,.042*sc,4,1,true,e*.32-.09,.18),o.hp,0,Y(.086),0,p,{side:THREE.DoubleSide});M(SPH(rB+.0012*sc,4,6,Math.PI/2+e*.32-.09,.18,.55,Math.PI/2-.55),o.hp,0,Y(.1075),0,p,{side:THREE.DoubleSide})});M(new THREE.CylinderGeometry(rB+.0016*sc,rB+.0016*sc,.009*sc,16,1,true),o.hp,0,Y(.068),0,p,{side:THREE.DoubleSide})}
         if(o.tw)M(new THREE.TorusGeometry(.02*sc,.0055*sc,6,14).rotateX(Math.PI/2),'#f4f1ea',0,Y(.141),.002*sc);
@@ -5813,11 +5824,13 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
         lamp(-.45,.85);lamp(.45,.85);lamp(-.45,-.85);lamp(.45,-.85);}
       else if(k==='heart'){/* heart garden (after the reference): the square is one big heart — a white stone kerb, a band of soft clipped hedges and flower planters just inside it,
            flagstone paving, and in the middle a flat carpet bed (毛氈花壇) of nested hearts inside a low clipped box rim, in the season's bedding colours; globe lamps and benches with people on the walk,
-           and the two cherry trees out on the grass either side of the way in. The way in is at the point of the heart, toward the street, stepping down two steps off the plinth
-           onto a paved way as wide as the steps that runs on across the forecourt (where there is one) to the pavement, the rest of the forecourt the plinth's lawn carried on.
+           and the two cherry trees out on the grass either side of the way in. The way in is at the point of the heart, toward the street, stepping down two steps
+           onto a paved way as wide as the steps that runs on across the forecourt (where there is one) to the pavement.
+           [heartlawn] The square lays no lawn of its own: the ground round it is the lawn, level with the plots next to it. Every height below was measured from under
+           a lawn slab of .03 that is no longer laid, so the square is set down by that .03: what stood on the slab (kerb, steps, trees) stands on the ground.
            In winter (after snowy formal gardens and the winter carpet beds of Japanese parks): the band's hedges stay green with snow caps (hedgeW),
            the stone keeps its warm grey, the paving is swept and damp with snow banked along the band, the bed and the forecourt way; the bed is ornamental kale and its box rim is snow-capped */
-        lawnSlab(x,y,z,face,-.96,.96,-.96,.96,.03);
+        g.position.y-=.03;
         const HS=s=>{const h=new THREE.Shape();h.moveTo(0,-.6*s);h.bezierCurveTo(-.15*s,-.45*s,-.75*s,-.1*s,-.6*s,.25*s);h.bezierCurveTo(-.5*s,.55*s,-.1*s,.6*s,0,.3*s);h.bezierCurveTo(.1*s,.6*s,.5*s,.55*s,.6*s,.25*s);h.bezierCurveTo(.75*s,-.1*s,.15*s,-.45*s,0,-.6*s);return h};
         const OZ=.04,SM={flatShading:false,roughness:.85},ext=(sh,h,c,py,o={})=>add(new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false,curveSegments:48}).rotateX(-Math.PI/2),c,0,py,OZ,o,false);
         const S0=1.54;
@@ -5828,15 +5841,14 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
         /* the kerb, its point cut off just inside the way in's box (y < CUT), so the steps below that stand clear of it */
         {const CUT=OZ-.856,P=HS(S0).getPoints(48),K=[];P.forEach((p,i)=>{const q=P[(i+1)%P.length];if(p.y>=CUT)K.push(p);if((p.y>=CUT)!==(q.y>=CUT))K.push(new THREE.Vector2(p.x+(q.x-p.x)*(CUT-p.y)/(q.y-p.y),CUT))});ext(new THREE.Shape(K),.07,'#f4f1ec',.03,SM)}
         {const m=new THREE.Mesh(new THREE.ExtrudeGeometry(HS(S0-.3),{depth:.074,bevelEnabled:false,curveSegments:48}).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:winter?null:FT,color:winter?'#eef0f2':'#ffffff',roughness:.9}));m.position.set(0,.03,OZ);m.receiveShadow=true;g.add(m)}
-        /* the way in: paving from the heart's point out through a gap in the kerb band (its top a hair under the flagstones' where the two overlap), then two steps down off the plinth:
+        /* the way in: paving from the heart's point out through a gap in the kerb band (its top a hair under the flagstones' where the two overlap), then two steps down:
            a tread, and the foot onto a way as wide as the steps that runs to the lot's edge, or on across the forecourt cells in front (when they are level with the site) to the street's pavement,
-           the rest of the forecourt the plinth's lawn (snow in winter) carried on to the pavement, its top flush with the plinth's so the two read as one surface.
+           [heartlawn] the way let into the ground, its top 4 mm over it (as the other landmarks' paths).
            In winter the box and the tread take the swept walk below; the way its own damp paving, swept down the middle, snow banked along its sides (kept out of the app's snow cover) */
         {const WM=new THREE.MeshStandardMaterial({map:winter?null:FT,color:winter?'#eef0f2':'#ffffff',roughness:.9}),box=(d,h,z0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.32,h,d),WM);m.position.set(0,.03+h/2,z0+d/2);m.receiveShadow=true;g.add(m)};
           box(.12,.0735,.74);box(.072,.037,.858);
           const fc=[-.5,.5].map(u=>C[Math.floor(x+u*Math.cos(face)+1.5*Math.sin(face)+N/2)]?.[Math.floor(z-u*Math.sin(face)+1.5*Math.cos(face)+N/2)]),fore=fc.every(q=>q&&q.fore&&!q.fst);
           const z1=fore?1.998:1,W=.16,y1=OZ-.928,y2=OZ-.96,y3=OZ-z1,D=z1-.928;
-          if(fore)lawnSlab(x,y,z,face,-.998,.998,.96,1.998,.03);
              const sh=new THREE.Shape([[-.16,y1],[.16,y1],[.16,y2],[W,y2],[W,y3],[-W,y3],[-W,y2],[-.16,y2]].map(([a,b])=>new THREE.Vector2(a,b)));
           let PM=WM;if(winter){const SH=W*.55;/* half the swept middle */const cw=Math.round(256*2*W),ch=Math.round(256*D),cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const c=cv.getContext('2d'),tw=256/1.7,q=rng(0xf0e);
             for(let u=cw/2-tw/2-Math.ceil((cw/2-tw/2)/tw)*tw;u<cw;u+=tw)for(let v=0;v<ch;v+=tw)c.drawImage(FT.image,u,v,tw,tw);c.globalCompositeOperation='multiply';c.fillStyle='#c2b19d';c.fillRect(0,0,cw,ch);/* damp */
@@ -5956,7 +5968,7 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
             pc(.26,.006,.052,wd,0,H-.006,-.008);[H+.01,H+.026].forEach(y=>pc(.26,.012,.006,wd,0,y,-.04));
             [-1,1].forEach(e=>{pc(.01,H-.006,.052,lg,e*.11,0,-.008);pc(.01,H+.041,.012,lg,e*.11,0,-.04)});
             (n?[-1,1]:[1]).forEach(e=>b.add(sitter(e*.055,H,-.008,e<0?'#d9534f':'#3d78b0',sc,0)))});
-          /* the two cherry trees out on the grass beyond the kerb, in the corners either side of the way in (on the slab, not in it) */
+          /* the two cherry trees out on the grass beyond the kerb, in the corners either side of the way in (.03: on the ground) */
           {const t0=g.children.length;tree(-.76,.76,.46,winter?'#f38db3':undefined);tree(.76,.76,.44,winter?'#f38db3':undefined);g.children.slice(t0).forEach(o=>{o.position.y=.03})}}}
       else if(k==='castle'){
         /* ===== [castle] after a reference picture of a white fairy-tale castle: four round corner towers with crenellated tops under tall pink cones and pennants,
@@ -6606,8 +6618,8 @@ vec3 uw2=mix(uW,vec3(1.),.8*brk);
                to the upper fist is aimed again whenever the striker or the monk moves (pull, called by a tap's ring); between the fists and in the short tail under them it is his own */
             const rg=new THREE.Group();rg.userData.person=1;rg.position.set(bx+.28,0,bz);g.add(rg);const ag=new THREE.Group();rg.add(ag);const v=(x,y,z)=>new THREE.Vector3(x,y,z),Y=v(0,1,0),AL=v(.073,-.013,0),SP=v(-.004,.128,0),
               rod=(a,b,r0,r1,n=8)=>{const d=b.clone().sub(a),l=d.length();return new THREE.CylinderGeometry(r1,r0,l,n).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(Y,d.divideScalar(l))).translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2)},
-              ball=(r,p)=>new THREE.SphereGeometry(r,10,8).translate(p.x,p.y,p.z),put=(G,c,p=rg)=>part(BGU.mergeGeometries(G,false),mat(c),p),
-              G1=v(-.06,.152,0),G2=G1.clone().addScaledVector(G1.clone().add(rg.position).sub(AL.clone().add(lg.position).add(sk.position)).normalize(),.024),kc='#e3b341',slv=[],fst=[];put([rod(v(0,T6-.001,0),v(0,.142,0),.034,.021,12)],'#2b2b31');put([ball(.0256,v(0,.164,0))],'#f1c9a5');
+              ball=(r,p)=>new THREE.SphereGeometry(r,10,8).translate(p.x,p.y,p.z),put=(G,c,p=rg)=>part(BGU.mergeGeometries(G,false),pM(c),p),
+              G1=v(-.06,.152,0),G2=G1.clone().addScaledVector(G1.clone().add(rg.position).sub(AL.clone().add(lg.position).add(sk.position)).normalize(),.024),kc='#e3b341',slv=[],fst=[];put([rod(v(0,T6-.001,0),v(0,.142,0),.034,.021,12)],'#2b2b31');put([new THREE.SphereGeometry(.0256,20,12).translate(0,.164,0)],'#f1c9a5');
             [[G1,1],[G2,-1]].forEach(([G,e])=>{const S=v(-.004,.128,e*.019),C=G.clone().addScaledVector(S.clone().sub(G).normalize(),.012);slv.push(rod(S,C,.0085,.0105));fst.push(rod(C,G,.0045,.0045,6),ball(.0072,G))});put(slv,'#2b2b31',ag);put(fst,'#f1c9a5',ag);
             put([rod(v(0,.1405,0),v(0,.1465,0),.019,.0165,12)],'#efece4');put([new THREE.TorusGeometry(.0213,.003,6,14).rotateX(Math.PI/2).translate(0,.139,0),...[-1,1].map(e=>new THREE.BoxGeometry(.0034,.062,.0095).rotateZ(-.115).translate(-.0258,.108,0).rotateY(e*.5))],kc);
               /* the beads: a ring round the lower forearm, hanging 2 mm low, a larger bead at its foot and the tassel under that */{const S=v(-.004,.128,-.019),az=S.sub(G2).normalize(),ax=v(0,1,0).cross(az).normalize(),ay=az.clone().cross(ax),M=new THREE.Matrix4().makeBasis(ax,ay,az).setPosition(G2.clone().addScaledVector(az,.0095)),
@@ -7949,9 +7961,9 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
              bronze letters on its fascia, a drive of granite setts, a paved plaza with a fountain, trees in square planters, benches and globe lamps, a car park, people */
           const CY=(rt,rb,h,n,c,px,py,pz,o,sh)=>add(new THREE.CylinderGeometry(rt,rb,h,n),c,px,py+h/2,pz,o,sh);
           /* a standing figure, its feet at py (legs start at the origin, so it stands on whatever it is put on) */
-          const person=(px,pz,col,sc=.8,ry=0,py=.02)=>{const p=new THREE.Group();p.userData.person=1;p.position.set(px,py,pz);p.rotation.y=ry;const lg=mat(mix(col,'#2b2e36',.55));
-            [-1,1].forEach(e=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(.011*sc,.012*sc,.05*sc,6),lg);l.position.set(e*.014*sc,.025*sc,0);l.castShadow=true;p.add(l)});
-            const b=new THREE.Mesh(new THREE.CapsuleGeometry(.033*sc,.045*sc,3,8),mat(col));b.position.y=.085*sc;const h=new THREE.Mesh(SPH(.032*sc,10,8),mat('#f1c9a5'));h.position.y=.168*sc;b.castShadow=h.castShadow=true;p.add(b,h);g.add(p);return p};
+          const person=(px,pz,col,sc=.8,ry=0,py=.02)=>{const p=new THREE.Group();p.userData.person=1;p.position.set(px,py,pz);p.rotation.y=ry;const lg=pM(mix(col,'#2b2e36',.55));
+            [-1,1].forEach(e=>{const l=new THREE.Mesh(pLeg(sc),lg);l.position.set(e*.014*sc,.025*sc,0);l.castShadow=true;p.add(l)});
+            const b=new THREE.Mesh(pBody(sc),pM(col));b.position.y=.085*sc;const h=new THREE.Mesh(pHead(sc),pM('#f1c9a5'));h.position.y=.168*sc;b.castShadow=h.castShadow=true;p.add(b,h);g.add(p);return p};
           const wall='#f7f7f4',trim='#ebece8',cor='#e4e1d8',pave='#e9e6df',kerb='#f2f0eb',
             winC=lit?winLit:glass/* the town's glass, as on the houses and flats */,winO=lit?emis:{roughness:.1,metalness:.1}/* glass: glossy (<.12), so the snow never settles on it */,
             lawn=(px,pz)=>lawnAt(x+px*Math.cos(face)+pz*Math.sin(face),z-px*Math.sin(face)+pz*Math.cos(face))/* the planters' grass: the ground's own colour there */,crown=T.season==='秋'?'#d9883a':'#5fae5a';
@@ -9332,14 +9344,14 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
               parts.push(grid(N*12,[0,1],(a,t)=>fr(a,t,0),()=>L),grid(N*12,[0,1],(a,t)=>fr(a,t,.015),()=>L,true))}
             g=BGU.mergeGeometries(parts);PC.set(c,g);return g},
           CC=['#e07a5f','#3d78b0','#e86f9a','#ffb400','#69db7c','#4dabf7','#7a8a9a','#2b4a7a','#d9a441','#ff922b'],
-          fig=(col,sc,o={})=>{const g=new THREE.Group();g.userData.person=1;g.rotation.order='YXZ';const lg=mat(mix(col,'#2b2e36',.55)),cm=mat(col),
+          fig=(col,sc,o={})=>{const g=new THREE.Group();g.userData.person=1;g.rotation.order='YXZ';const lg=pM(mix(col,'#2b2e36',.55)),cm=pM(col),
               part=(geo,m,x,y,z=0,p=g)=>{const l=new THREE.Mesh(geo,m);l.position.set(x,y,z);p.add(l);return l},
-              limb=(geo,m,x,y,dy)=>{const p=new THREE.Group();p.position.set(x,y,0);part(geo,m,0,dy,0,p);g.add(p);return p};
-            const legs=[-1,1].map(e=>limb(new THREE.CylinderGeometry(.011*sc,.012*sc,.05*sc,6),lg,e*.014*sc,.05*sc,-.025*sc)),arms=[-1,1].map(e=>limb(new THREE.CapsuleGeometry(.009*sc,.034*sc,2,6),cm,e*.036*sc,.122*sc,-.024*sc));
-            part(new THREE.CapsuleGeometry(.033*sc,.045*sc,3,8),cm,0,.085*sc);part(SPH(.032*sc,10,8),mat('#f1c9a5'),0,.17*sc);
+              limb=(geo,m,x,y,dy)=>{const p=new THREE.Group();p.position.set(x,y,0);part(geo,m,0,dy,0,p).scale.setScalar(sc);g.add(p);return p},/* [peoplelook] */U=(geo,m,y,z=0)=>part(geo,m,0,y,z).scale.setScalar(sc);
+            const legs=[-1,1].map(e=>limb(pLeg(1),lg,e*.014*sc,.05*sc,-.025*sc)),arms=[-1,1].map(e=>limb(pArm(1),cm,e*.036*sc,.122*sc,-.024*sc));
+            U(pBody(1),cm,.085*sc);U(pHead(1),pM('#f1c9a5'),.17*sc);
             /* a winter coat down to the knees and a scarf; a brim (a straw hat, a parasol or an umbrella held up in the right hand) */
-            if(o.coat){part(new THREE.CapsuleGeometry(.036*sc,.06*sc,3,8),cm,0,.078*sc);part(new THREE.TorusGeometry(.021*sc,.008*sc,5,12).rotateX(Math.PI/2),mat(o.coat),0,.137*sc)}
-            if(o.hat){part(new THREE.CylinderGeometry(.046*sc,.046*sc,.005*sc,14),mat('#e9d6a0'),0,.188*sc);part(new THREE.CylinderGeometry(.026*sc,.03*sc,.026*sc,12),mat('#e9d6a0'),0,.2*sc);part(new THREE.CylinderGeometry(.0305*sc,.0305*sc,.006*sc,12),mat('#c8553d'),0,.193*sc)}
+            if(o.coat){U(pCoat(1),cm,.078*sc);U(pG('sf',()=>new THREE.TorusGeometry(.021,.008,5,12).rotateX(Math.PI/2)),pM(o.coat),.137*sc)}
+            if(o.hat){U(pG('hb',()=>new THREE.CylinderGeometry(.046,.046,.005,14)),pM('#e9d6a0'),.188*sc);U(pG('hc',()=>new THREE.CylinderGeometry(.026,.03,.026,12)),pM('#e9d6a0'),.2*sc);U(pG('hr',()=>new THREE.CylinderGeometry(.0305,.0305,.006,12)),pM('#c8553d'),.193*sc)}
             if(o.umb){g.userData.umb=1;arms[1].rotation.x=-.75;
               /* [umbrella] held in the right hand (u turns about it), its canopy at a real one's size beside the figure: about twice its shoulders across.
                  ub: u, its resting lean (bx, bz), the canopy's radius r, its rim L up the shaft from the hand, and lo: its rim's lowest point over the feet */
@@ -9350,7 +9362,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
               {part(new THREE.CylinderGeometry(.0025*sc,.0025*sc,.21*sc,5),mat('#5b5f66'),0,.095*sc,0,u);part(new THREE.SphereGeometry(.133*sc,8,4,0,2*Math.PI,0,.846),mat(o.umb,{side:THREE.DoubleSide}),0,.06*sc,0,u);g.userData.ub={u,bx:0,bz:0,r:.1*sc,L:.148*sc,lo:.228*sc}}
               u.rotation.set(g.userData.ub.bx,0,g.userData.ub.bz)}
             /* a schoolchild's randoseru and yellow cap */
-            if(o.kid){part(new THREE.BoxGeometry(.05*sc,.056*sc,.03*sc),mat(o.kid),0,.1*sc,-.044*sc);const cp=mat('#ffd43b');part(new THREE.SphereGeometry(.034*sc,12,6,0,Math.PI*2,0,Math.PI/2),cp,0,.175*sc);part(new THREE.CylinderGeometry(.026*sc,.026*sc,.004*sc,10,1,false,-Math.PI/2,Math.PI),cp,0,.177*sc,.012*sc)}
+            if(o.kid){U(pG('kr',()=>new THREE.BoxGeometry(.05,.056,.03)),mat(o.kid),.1*sc,-.044*sc);const cp=pM('#ffd43b');U(pG('kc',()=>new THREE.SphereGeometry(.034,16,6,0,Math.PI*2,0,Math.PI/2)),cp,.175*sc);U(pG('kp',()=>new THREE.CylinderGeometry(.026,.026,.004,10,1,false,-Math.PI/2,Math.PI)),cp,.177*sc,.012*sc)}
             /* clipped at the island's edge, like the cars, so one going out over it is cut off there */g.traverse(o=>{if(o.isMesh)o.material=clipM(o.material)});
             world.add(g);return {g,legs,arms,sc}};
         /* a point along a walk (u from its start): between two samples a slope is followed, a step (a kerb, a stair) is taken halfway */
@@ -10875,7 +10887,7 @@ const TCL=(t,x,xAt)=>{const v=xAt(t+120)-x;if(Math.abs(v)>1e-5)TCL.dir=v>0?1:-1;
             add(p,new THREE.ShapeGeometry(b,10).scale(sc,sc,1),m,0,0,0,5);
             const h=new THREE.Shape(),r=.0095,la=.046;h.moveTo(-r,0);h.lineTo(-r,-la);h.absarc(0,-la,r,Math.PI,Math.PI*2,false);h.lineTo(r,0);h.absarc(0,0,r,0,Math.PI,false);
             const arm=new THREE.Group();arm.position.set(sd*.025*sc,.094*sc,-.0004);p.add(arm);add(arm,new THREE.ShapeGeometry(h,8).scale(sc,sc,1),m,0,0,0,6);P.push({p,arm,e:sd,hz,amp,dl})})}
-        else{const mk=c=>{const m=new THREE.MeshStandardMaterial({color:c,flatShading:true,roughness:.85,transparent:true,opacity:0});MS.push(m);return m},skin=mk('#f1c9a5'),C=['#e07a5f','#3d78b0','#f2a65a','#e86f9a','#69db7c','#ffb400'].filter(c=>c!==g.userData.cc),i0=Math.floor(Math.random()*C.length);
+        else{const mk=c=>{const m=new THREE.MeshStandardMaterial({color:c,flatShading:false,roughness:.85,transparent:true,opacity:0});MS.push(m);return m},skin=mk('#f1c9a5'),C=['#e07a5f','#3d78b0','#f2a65a','#e86f9a','#69db7c','#ffb400'].filter(c=>c!==g.userData.cc),i0=Math.floor(Math.random()*C.length);
           [[-sd*.05,.56,1.5,.3,.15,C[i0]],[sd*.05,.43,2,.42,0,C[(i0+1+Math.floor(Math.random()*(C.length-1)))%C.length]]].forEach(([x,sc,hz,amp,dl,col])=>{const p=new THREE.Group();p.position.set(x,YW+.0095,.03);p.rotation.y=Math.max(-.55,Math.min(.55,Math.atan2(cam.x-x,cam.z-.03)));F.add(p);
             const top=mk(col),lg=mk(mix(col,'#2b2e36',.55));
             [-1,1].forEach(e=>add(p,new THREE.CylinderGeometry(.011*sc,.012*sc,.05*sc,6).rotateX(Math.PI/2),lg,e*.014*sc,.012*sc,.03*sc,2));/* legs out along the bench */
