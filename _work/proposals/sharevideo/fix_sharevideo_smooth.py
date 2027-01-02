@@ -20,15 +20,20 @@ What was wrong (measured, headless, software GL; the town's frames take 0.25 to 
 
 What this does
   * every frame is drawn for its own moment i/30 s (the eye, the coming-down, the flashes, the words AND the town's own motions: cars, birds, snow
-    step by 1/30 s too) and given to VideoEncoder (H.264 baseline, 720×900, 4 Mbit/s, a key frame every second) with the timestamp i/30 s; the
+    step by 1/30 s too) and given to VideoEncoder (H.264, 1080×1350, 8 Mbit/s, a key frame every second) with the timestamp i/30 s; the
     encoded frames are written into an MP4 here (svMp4: one video track, every sample 1/30 s long). So the file always has exactly 30 frames a
     second at even intervals and the eye moves by the same step whatever the device; a slow device only takes longer to make it.
   * a frame is never drawn ahead of the real clock (the town's motions run on it, and the stage goes on from the real clock afterwards), so a fast
     device takes the clip's length, as before; a slow one takes (number of frames) × (its time for a frame). The encoder is never given more than
     3 frames ahead.
-  * 「動画」 is offered where VideoEncoder takes this H.264 setting (asked once at the start); elsewhere the sheet has the picture only. MediaRecorder
+  * the size: 1080×1350 at 8 Mbit/s (H.264 high, main or baseline profile, level 4.0: the first VideoEncoder takes), else 720×900 at 4 Mbit/s (baseline, level 3.1);
+    asked once at the start. The town is really drawn at that size (720×900 at pixel ratio 1.5, so stars and other things measured in pixels keep their share of
+    the picture), and the words and cards are drawn at it. Where none is taken the sheet has the picture only, as before. MediaRecorder
     is no longer used (no second, uneven way to make the clip is kept).
   * stopping (閉じる, Esc, 絵, the page going to the background) closes the encoder and puts the town back, as before.
+
+Two people's town: the bridge joining the districts stands from the first frame of the town; its own drop (1.9 s after the town has come down) is not in the clip.
+The app's own coming-down keeps it. The end's title says 「名前からできるまち」, as the opening does.
 
 Variant 1's opening and label (--opening chips, the default for variant 1; --opening title keeps fix_sharevideo.py's title on the picture's sky, 1.3 s, and no label)
   * the clip opens with the December clip's card (svOpen), 2.8 s: on cream, 「名前からできるまち」 in red, the name big with 「の名前から」, and the chips: each
@@ -37,6 +42,20 @@ Variant 1's opening and label (--opening chips, the default for variant 1; --ope
     The chips are all there at about 1.1 s and stand until the card lifts at 2.7 s.
   * while the town comes down and in the close-ups a cream label stands at the top left: the town's name over 「〜 のまち」 (as in the December clip); it is
     gone when the end's title comes.
+
+Variant 1's close-ups (L.near): from the front, with the thing in sight, never from behind the mountain
+  * the front: a landmark's own (its group's +z, the side it was turned to its street, its way in or, by a beach, the sea, when the town was built), a house's door
+    (c.door, the side the door is on). The eye's bearing is at most 60 degrees from it, the little turn during the close-up included. Things with no front (trees, water, fields, the lighthouse,
+    the towers, the fountain, the heart, the stadium, the open park): any bearing, the nearest to the view that shows the most. The tour's own rule (lmAt) picks by room on the
+    stage and the mountain only, not by the front, so it is not used.
+  * in sight: up to 24 points of the thing (the middles of its own triangles, one a .4 cube; flat things: a 3×3 grid), a ray from each to the eye against all that stands in the town (tris()),
+    at the close-up's start and at its end; the share seen is the smaller of the two. Of the bearings (13 degrees apart) the one with the largest share less a little for each
+    step away from the front; where under three quarters are seen, the eye is tried higher too (.72, .5 from straight above, instead of .95). Under 60% at best: that close-up is left out and the next thing is taken.
+  * only a thing that is there (svHas): the app's pin for a character whose thing the town does not show in one place is another thing (a plot in the middle, the top of the land, the open sea). No close-up for:
+    大きな町, 小さな村, 鯨の泳ぐ海, 帆船のうかぶ海, a season or a lie of the land that lost to another character's, and 花畑, 田んぼ, 果樹園, 竹林, 森, 池, 湖, 海辺, 川 where the town has none.
+    Sky, weather, time of day, birds: none, as before. Which thing a pin stands on (桜の春, 滝, 旗) is the app's own (pinright/fix_pinright.py).
+  * a mountain town (world.userData.peak: the summit's place; it always stands over the corner -x -z): the eye stays within 45 degrees of the bearing straight across the island from the
+    summit, the little turn included: its bearing is between +x and +z, so it is never outside the two cut faces' planes. The whole town's views are within 17 degrees already.
 
 Inserted code is marked /* [sharevideo] ... */. Every anchor must occur exactly once. It refuses to write under /home/user/name-town.
 """
@@ -56,9 +75,10 @@ def base():
     return ns
 
 
-OK_NEW = r"""/* [sharevideo] the clip's frames a second, and the encoder's setting (H.264 baseline, level 3.1); svOk: this browser's VideoEncoder takes it (asked once; until then, and elsewhere, there is no 動画) */
-const SVF=30,SVC={codec:'avc1.42001f',width:720,height:900,bitrate:SV.bps,framerate:SVF,avc:{format:'avc'}};let svOk=false;
-if(window.VideoEncoder)VideoEncoder.isConfigSupported(SVC).then(r=>{svOk=!!r.supported}).catch(()=>{});
+OK_NEW = r"""/* [sharevideo] the clip's frames a second; the encoder's settings from the best (width, height, H.264 profile and level, bit rate); svK: the first this browser's VideoEncoder takes (asked once; until then, and where it takes none, there is no 動画) */
+const SVF=30;let svK=null;
+(async()=>{if(window.VideoEncoder)for(const [width,height,codec,bitrate] of [[1080,1350,'avc1.640028',8e6],[1080,1350,'avc1.4d0028',8e6],[1080,1350,'avc1.420028',8e6],[720,900,'avc1.42001f',4e6]]){
+  const k={codec,width,height,bitrate,framerate:SVF,avc:{format:'avc'}};try{if((await VideoEncoder.isConfigSupported(k)).supported){svK=k;return}}catch(e){}}})();
 /* [sharevideo] the MP4 file of the encoded frames ch ([bytes, is a key frame]): one H.264 track W×H (desc: the encoder's avcC), every sample 1/SVF s long, the table the players read
    (sizes, key frames, timing) first, then the frames in one block */
 const svMp4=(W,H,desc,ch)=>{const T=new TextEncoder(),n=ch.length,N=(...v)=>{const a=new Uint8Array(v.length*4),d=new DataView(a.buffer);v.forEach((x,i)=>d.setUint32(i*4,x));return a},
@@ -78,16 +98,16 @@ REC_NEW = r"""/* recording, frame by frame: the fonts for the words first; the c
    drawn for its own moment i/SVF s (the town's own motions at that moment too) and given to the video encoder stamped with that moment, so the file runs at an even
    SVF frames a second however long a frame took. A frame is never drawn ahead of the real clock, and the encoder is never more than 3 frames behind. After the last
    frame the town is put back (L.done) and the file is written; given up before that, the town is put back, the encoder is closed and nothing is kept */
-const svRec=async()=>{const S=s6S,W=720,H=900,again=()=>svV&&!svR&&!svC&&S===s6S&&$('s6d').open;S6=(S6TH[S.T.time]||S6TH.昼).pal;
+const svRec=async()=>{const S=s6S,K=svK,W=K.width,H=K.height,again=()=>svV&&!svR&&!svC&&S===s6S&&$('s6d').open;S6=(S6TH[S.T.time]||S6TH.昼).pal;
   if(!R3.s6ok()){/* a recording just given up is still putting the town back */setTimeout(()=>{if(again())svRec()},200);return}
   const cv=s6Cv(W,H),c=cv.getContext('2d'),L=R3.svlens(W,H),F=svFeat(S,L),ch=[];let raf=0,i=0,desc=null,enc=null;
   const end=()=>{cancelAnimationFrame(raf);svR=null;L.done();if(enc&&enc.state!=='closed')enc.close()};
   svR=end;$('svp').replaceChildren(cv);
-  if(document.fonts)await Promise.all(['700','900'].map(w=>document.fonts.load(`${w} 40px "Zen Maru Gothic"`,S6T+S.who+S.T.name+F.map(f=>f.pill[1].map(p=>p[0]).join('')).join('')))).catch(()=>{});
+  if(document.fonts)await Promise.all(['700','900'].map(w=>document.fonts.load(`${w} 40px "Zen Maru Gothic"`,S6T+'る'+S.who+S.T.name+F.map(f=>f.pill[1].map(p=>p[0]).join('')).join('')))).catch(()=>{});
   if(svR!==end)return;
   L.take(()=>{const n=Math.round(svLen(L,F)*SVF),T0=performance.now();
     enc=new VideoEncoder({output:(k,m)=>{const d=m&&m.decoderConfig&&m.decoderConfig.description;if(d)desc=new Uint8Array(ArrayBuffer.isView(d)?d.buffer.slice(d.byteOffset,d.byteOffset+d.byteLength):d);
-      const b=new Uint8Array(k.byteLength);k.copyTo(b);ch.push([b,k.type==='key'])},error:()=>{if(svR===end)svTab(false)}});enc.configure(SVC);
+      const b=new Uint8Array(k.byteLength);k.copyTo(b);ch.push([b,k.type==='key'])},error:()=>{if(svR===end)svTab(false)}});enc.configure(K);
     const one=()=>{if(enc.encodeQueueSize>2||performance.now()<T0+i*1000/SVF){raf=requestAnimationFrame(one);return}
       svFrame(c,W,H,S,L,F,i/SVF,T0+i*1000/SVF);const f=new VideoFrame(cv,{timestamp:Math.round(i*1e6/SVF),duration:Math.round(1e6/SVF)});enc.encode(f,{keyFrame:i%SVF===0});f.close();
       if(++i<n){raf=requestAnimationFrame(one);return}
@@ -97,9 +117,69 @@ const svRec=async()=>{const S=s6S,W=720,H=900,again=()=>svV&&!svR&&!svC&&S===s6S
 """
 # variant 2 has no close-ups (as in fix_sharevideo.py)
 V2 = ((",F=svFeat(S,L),ch=[]", ",ch=[]"), ("+F.map(f=>f.pill[1].map(p=>p[0]).join('')).join('')", ""), ("svLen(L,F)", "svLen(L)"), ("svFrame(c,W,H,S,L,F,i/SVF,", "svFrame(c,W,H,S,L,i/SVF,"))
+# the clip's size: the base's 720×900 and its bit rate go; the lens draws W×H as 720 wide at a larger pixel ratio
+SIZE = (("; bps: the file's bit rate */", " */"), (",bps:4e6};", "};"), ("a clip of 720×900, ", "a clip of 1080×1350 (720×900 where that is not taken), "),
+        ("W×H pixels at pixel ratio 1, drawn", "W×H pixels (720 wide at pixel ratio W/720, so what is measured in pixels keeps its share), drawn"),
+        ("renderer.setPixelRatio(1);renderer.setSize(W,H,false);composer.setPixelRatio(1);composer.setSize(W,H);camera.aspect=W/H;",
+         "{const q=W/720;renderer.setPixelRatio(q);renderer.setSize(720,H/q,false);composer.setPixelRatio(q);composer.setSize(720,H/q)}camera.aspect=W/H;"))
+# two people's town: the bridge stands from the clip's first town frame (fix_sharevideo.py let it drop in after the town had come down)
+BR_A = "go({dur:DUR+M.brD,step:"
+BR_B = "/* the bridge joining a two-person town's districts stands from the start, without its own drop */M.br.forEach(g=>place(M,g,new THREE.Matrix4()));R3.brShut=false;go({dur:DUR,step:"
+DUR_A = "{dur: how long the coming-down takes,"
+DUR_B = "{dur: how long the coming-down takes (a bridge's own drop after it is left out),"
+# the app's name, one wording in the whole clip
+NAME_A = "lt='名前からできたまち',nt="
+NAME_B = "lt='名前からできるまち',nt="
+# ---------------------------------------------------------------- variant 1: the close-ups' eye
+NEAR = r"""    /* a close-up of the point p (k: from that many times its usual distance; under 1: p stands on one small thing, a tree or a flag, whatever plot it is on): from the front of what stands there and with it in sight. u of the way through, the eye comes a little nearer and
+       turns a little. Gives u => [the eye, the point it looks at], or null where the thing can not be seen well from anywhere allowed */
+    L.near=(p,k)=>{const i=Math.floor(p.x+N/2),j=Math.floor(p.z+N/2),q=town.lay.C[i]?.[j],r=k>=1&&q?.o?.k==='lm'?q.o.ref:null,mid=k>=1&&Math.hypot(p.x-i+N/2-.5,p.z-j+N/2-.5)<.01,
+        /* the thing's ground: a landmark's plot, the whole cell where p is its middle, else (a small thing, a bed by a house) a little round p */
+        [x0,z0,x1,z1]=r?[r.gi-1-N/2,r.gj-1-N/2,r.gi-1-N/2+lmSz(r)[0],r.gj-1-N/2+lmSz(r)[1]]:mid?[i-N/2,j-N/2,i-N/2+1,j-N/2+1]:[p.x-.25,p.z-.25,p.x+.25,p.z+.25],y0=(q?q.e*.3:0)+.06;
+      /* its front: a landmark's own +z, a house's door side; null: it has none */
+      let fr=null;if(r){const g=world.children.find(o=>o.userData.rvLm&&Math.abs(o.position.x-(x0+x1)/2)<.01&&Math.abs(o.position.z-(z0+z1)/2)<.01);
+        if(g&&!['light','tower','fountain','heart','stadium','park'].includes(r.lm))fr=Math.atan2(g.matrix.elements[8],g.matrix.elements[10])}else if(mid&&q?.o?.k==='b'&&q.door)fr=Math.atan2(...q.door.d);
+      /* its points: the middles of its own triangles, one a .4 cube, at most 24; a flat thing (fewer than 4): a grid of 3×3 round p */
+      const {F,O,G}=tris(),own=new Set(),B=new Map();for(let a=Math.floor(x0*2);a<x1*2;a++)for(let b=Math.floor(z0*2);b<z1*2;b++)for(const id of G.get(a+','+b)||[]){const f=id*9,m=[0,1,2].map(n=>(F[f+n]+F[f+n+3]+F[f+n+6])/3);
+        if(m[0]>x0&&m[0]<x1&&m[2]>z0&&m[2]<z1&&m[1]>y0&&sVis(O[id])){own.add(id);const key=m.map(v=>Math.floor(v/.4)).join();if(!B.has(key))B.set(key,m)}}
+      let P=[...B.values()];if(P.length<4)P=[-1,0,1].flatMap(a=>[-1,0,1].map(b=>[p.x+a*(x1-x0)*.35,p.y,p.z+b*(z1-z0)*.35]));if(P.length>24){const s=P.length/24;P=Array.from({length:24},(_,n)=>P[Math.floor(n*s)])}
+      /* nothing of the town between the point a and the eye e: along the line a quarter unit at a time, the triangles of each half-unit square (Möller and Trumbore) */
+      const sees=(a,e)=>{const d=[e.x-a[0],e.y-a[1],e.z-a[2]],n=Math.ceil(Math.hypot(d[0],d[2])*4);let last='';for(let s=0;s<=n;s++){const t=s/n,key=Math.floor((a[0]+d[0]*t)*2)+','+Math.floor((a[2]+d[2]*t)*2);if(key===last)continue;last=key;
+          const lo=a[1]+Math.min(d[1]*Math.max(0,t-1/n),d[1]*Math.min(1,t+3/n));
+          for(const id of G.get(key)||[]){const f=id*9;if(F[f+1]<lo&&F[f+4]<lo&&F[f+7]<lo||own.has(id))continue;
+            const ux=F[f+3]-F[f],uy=F[f+4]-F[f+1],uz=F[f+5]-F[f+2],vx=F[f+6]-F[f],vy=F[f+7]-F[f+1],vz=F[f+8]-F[f+2],hx=d[1]*vz-d[2]*vy,hy=d[2]*vx-d[0]*vz,hz=d[0]*vy-d[1]*vx,D=ux*hx+uy*hy+uz*hz;if(Math.abs(D)<1e-9)continue;
+            const wx=a[0]-F[f],wy=a[1]-F[f+1],wz=a[2]-F[f+2],g=(wx*hx+wy*hy+wz*hz)/D;if(g<0||g>1)continue;const cx=wy*uz-wz*uy,cy=wz*ux-wx*uz,cz=wx*uy-wy*ux,h=(d[0]*cx+d[1]*cy+d[2]*cz)/D;if(h<0||g+h>1)continue;
+            const l=(vx*cx+vy*cy+vz*cz)/D;if(l>.01&&l<1&&sVis(O[id]))return false}}return true};
+      const c=new V(p.x,Math.max(0,p.y*.6),p.z),d=(Math.max(2.6,N*.26)+p.y*1.2)*k,eye=(u,th,ph)=>new V().setFromSphericalCoords(d*(1.08-.14*u),ph,th+(u-.5)*.25).add(c),
+        share=(u,th,ph)=>{const e=eye(u,th,ph);return P.filter(a=>sees(a,e)).length/P.length},side=Math.atan2(p.x,p.z),th0=fr??(Math.hypot(p.x,p.z)<=1||pk&&Math.cos(side-az0)<Math.cos(.66)?az0:side);
+      /* the bearings from the front outward (no front: from p's side of the town, where the mountain allows it, all round), a mountain town's within the town's side of it; higher only where too little is seen */
+      let best=null;for(const ph of [.95,.72,.5]){for(let n=0;n<(fr===null?28:9);n++){const a=Math.ceil(n/2)*.23,th=th0+(n&1?a:-a),s0=-.08*a-(.95-ph)*.2;if(best&&1+s0<=best.s)break;if(pk&&Math.cos(th-az0)<Math.cos(.66))continue;
+          const v=Math.min(share(0,th,ph),share(1,th,ph));if(!best||v+s0>best.s)best={s:v+s0,v,th,ph}}if(best&&best.v>=.75)break}
+      return best&&best.v>=.6?u=>[eye(u,best.th,best.ph),c]:null};
+"""
+ADD_A = "out.push({pill,p:p.clone(),cam:L.near(p,k)})};"
+ADD_B = "{const cam=L.near(p,k);if(cam)out.push({pill,p:p.clone(),cam})}};"
+# no close-up for a tag whose thing the town does not show in one place
+HAS = r"""/* [sharevideo] whether the thing a character's tag names stands in the town (h: the character): the app's pin for one that does not is a plot in the middle, the top of the land or the open sea.
+   Never for the whole town's size, the whale (it may be under water) and a sailing ship (it moves) */
+const svHas=(T,h)=>{const e=h.e[4],f=e.fx||[],any=q=>T.lay.all.some(q),kind=k=>c=>c.o&&c.o.k===k;
+  if(f.includes('big')||f.includes('small')||f.includes('boats')||h.src==='鯨')return false;if(h.src==='湖')return any(c=>c.pond);if(e.lm)return true;if(e.season)return e.season===T.season&&any(kind('t'));
+  const q=[['flowers',c=>c.gdB||c.gdn||c.fld||c.flw||T.flk==='lotus'&&c.pond],['fields',c=>c.t==='field'],['orchard',kind('orc')],['bamboo',kind('bam')],['forest',kind('t')],['lake',c=>c.pond],['traffic',c=>c.t==='road']].find(([k])=>f.includes(k));
+  return q?any(q[1]):e.pal!==undefined?any(kind('b')):e.ter==='海辺'?any(c=>c.t==='sea'):e.ter==='川沿い'?any(c=>c.t==='river'):!e.ter||e.ter===T.ter};
+"""
+ITS_A = "its=R3.co.list(T,T.s6.hits,T.s6.lab).filter(it=>it.pt&&!it.mv),out=[]"
+ITS_B = "its=R3.co.list(T,T.s6.hits,T.s6.lab).map((it,i)=>({...it,e:T.s6.hits[i].e[4],ok:it.pt&&!it.mv&&svHas(T,T.s6.hits[i])})).filter(it=>it.ok),out=[]"
+KS_A = "S6SHORT[q.lab]||q.lab,700,46]],30],it.pt())});"
+KS_B = "S6SHORT[q.lab]||q.lab,700,46]],30],it.pt(),/* a tree or a flag is small: from near; the lie of the land from further off */it.e.season||(it.e.fx||[]).includes('banners')?.4:it.e.ter&&!it.e.lm?2:1)});"
+# the rim round a close-up's tag: a colour (JS). S6.cream: the card's cream of the town's time of day, as in the picture
+TAG_RIM = "S6.cream"
+RIM_A = "c.shadowBlur=26;c.shadowOffsetY=8;c.fillStyle=S6.cream;"
+RIM_B = "c.shadowBlur=26;c.shadowOffsetY=8;c.fillStyle=/* the tag's rim */" + TAG_RIM + ";"
+AT_A = "at most 4, no two at\n   one place."
+AT_B = "at most 4, no two at\n   one place, none that can not be seen well (L.near)."
 # ---------------------------------------------------------------- variant 1: the opening card and the name's label (--opening chips, the default)
-SV_A = "const SV={b0:1.3,w:.35,fd:.8,e:2.3,bps:4e6};"
-SV_B = "const SV={b0:2.8,w:.35,fd:.8,e:2.3,bps:4e6};"
+SV_A = "const SV={b0:1.3,"
+SV_B = "const SV={b0:2.8,"
 CURT_A = """  /* the title's screen over everything at first: the picture's sky and clouds, the title in the middle; it lifts away like the app's curtain */
   const u=svE((s-b0+.1)/.45);if(u<1){c.translate(0,-1350*u);const bg=c.createLinearGradient(0,0,0,1350);th.sky.forEach((x,j)=>bg.addColorStop([0,.55,1][j],x));c.fillStyle=bg;c.fillRect(0,0,1080,1350);if(th.tt&&th.tt.top)veil(1350);
     s6Cloud(c,190,1010,1,th.cl);s6Cloud(c,900,1150,.8,th.cl);s6Cloud(c,820,250,.55,th.cl);c.translate(0,400);svTitle(c,S,th)}
@@ -156,12 +236,12 @@ const svOpen=(c,S,s)=>{const W=1080,H=1350,m=W,X=W/2,why=svWhy(S),n=why.length,c
     c.fillStyle='#3a2f25';s6Fit(c,lab,700,Math.round(Z.pf*.9),Z.pw-Z.dw-Z.pf*1.2);c.fillText(lab,px+3+Z.dw+(Z.pw-Z.dw-3)/2,py+ph/2+1)});
   if(isl){const a=A(.15,.35);c.globalAlpha=a;isle(X,yD+ia*.5+(1-a)*m*.04+(still?0:Math.sin(s*4)*m*.006),ia)}c.globalAlpha=1};
 """
-FONT_A = "S6T+S.who+S.T.name+F.map("
-FONT_B = "S6T+S.who+S.T.name+'る'+svWhy(S).join('')+F.map("
+FONT_A = "S6T+'る'+S.who+S.T.name+F.map("
+FONT_B = "S6T+'る'+S.who+S.T.name+svWhy(S).join('')+F.map("
 TAB_A = "$('svt').hidden=!svMime();"
 TAB_A += "svTab(false);"
 # nothing of the video's set-up may keep the sheet from opening: without it the sheet is the picture's, as before
-TAB_B = "try{$('svt').hidden=!svOk;svTab(false)}catch(e){$('svt').hidden=true}"
+TAB_B = "try{$('svt').hidden=!svK;svTab(false)}catch(e){$('svt').hidden=true}"
 CLK_A = "/* [sharevideo] the clip's frame at s seconds (now: the real clock, for the town's own motions) */"
 CLK_B = "/* [sharevideo] the clip's frame at s seconds (now: that moment on the town's clock, for its own motions) */"
 
@@ -180,6 +260,14 @@ def patch(t, v, opening):
     t = rep(t, mime, OK_NEW)
     t = rep(t, TAB_A, TAB_B)
     t = rep(t, CLK_A, CLK_B)
+    for old, nw in SIZE + ((BR_A, BR_B), (DUR_A, DUR_B)):
+        t = rep(t, old, nw)
+    if v == '1':
+        t = rep(t, NAME_A, NAME_B)
+        t = rep(t, ns['NEAR'], NEAR)
+        for old, nw in ((ADD_A, ADD_B), (ITS_A, ITS_B), (KS_A, KS_B), (RIM_A, RIM_B), (FEAT_A, HAS + FEAT_A)):
+            t = rep(t, old, nw)
+        t = rep(t, AT_A, AT_B)
     for a in (REC_S, REC_E):
         if t.count(a) != 1:
             sys.exit('anchor occurs %d times (need exactly 1): %r' % (t.count(a), a[:90]))
