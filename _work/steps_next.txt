@@ -190,5 +190,6 @@ snowname snowname/fix_snowname.py
 endstone landing2/fix_endstone.py
 bandend landing2/fix_bandend.py
 houseflush landing2/fix_houseflush.py
+sharevideo sharevideo/fix_sharevideo_smooth.py --variant 1
 mtportal mtroad/fix_mtportal.py
 portaltop mtroad/fix_portaltop.py
