@@ -11452,8 +11452,8 @@ const s6Sky=(c,W,H,T,th,I,ix,iy,iw,ih,cy)=>{const L=/* [sharetitle] */th.tt?{...
     for(let i=0;i<16;i++)dot(-1000+i*130+h(i,1)*80,(h(i,2)-.5)*90,70+h(i,3)*90,'226,230,255',.17*g);
     c.fillStyle='#fff6dc';for(let i=0;i<520;i++){c.globalAlpha=(.3+.6*h(i,9))*(.5+g*.5);c.beginPath();c.arc((h(i,4)-.5)*2200,(h(i,5)+h(i,6)+h(i,7)-1.5)*150,.7+h(i,8)*1.5,0,7);c.fill()}c.globalAlpha=1;c.restore();
     c.fillStyle='#fff6dc';for(let i=0;i<170;i++){const x=h(i,10)*W,y=h(i,11)*cy;if(inb(x,y,6))continue;c.globalAlpha=.4+.55*h(i,12);c.beginPath();c.arc(x,y,1+h(i,13)*2.1,0,7);c.fill()}c.globalAlpha=1;
-    /* 流れ星: a thin white streak down the top left corner, its tail fading behind its head */const mg=c.createLinearGradient(236,40,112,128);mg.addColorStop(0,'rgba(255,255,255,0)');mg.addColorStop(1,'rgba(255,255,255,.95)');
-    c.strokeStyle=mg;c.lineWidth=3.2;c.lineCap='round';c.beginPath();c.moveTo(236,40);c.lineTo(112,128);c.stroke();dot(112,128,8,'255,255,255',.95)}
+    /* 流れ星: a thin white streak down the top left corner, its tail fading behind its head */c.save();/* [sharesnow] in a snow town the streak keeps off the crystals: beside a wide name further right and up, beside a short one further left */if(s6Snowy(T))c.translate(...(nw>700?[50,-24]:[-90,0]));const mg=c.createLinearGradient(236,40,112,128);mg.addColorStop(0,'rgba(255,255,255,0)');mg.addColorStop(1,'rgba(255,255,255,.95)');
+    c.strokeStyle=mg;c.lineWidth=3.2;c.lineCap='round';c.beginPath();c.moveTo(236,40);c.lineTo(112,128);c.stroke();dot(112,128,8,'255,255,255',.95);c.restore()}
   if(n&&!cv.has('nomoon')&&(!fx.has('stars')||cv.has('crescent')||T.hits.some(q=>/^月の夜/.test(q.e[3])))){/* the moon, cut as the app cuts it (三: the thin crescent, lit from the right); beside the Dipper it stands on the left */
     const mx=dip?104:W-104,my=306,k=.9,m=s6Cv(256,256),g=m.getContext('2d'),thin=cv.has('crescent');{const g=c.createRadialGradient(mx,my,10,mx,my,200);[[0,1],[.2,.55],[.45,.22],[.75,.06],[1,0]].forEach(([s,a])=>g.addColorStop(s,`rgba(255,240,196,${a*(thin?.24:.36)})`));c.fillStyle=g;c.fillRect(mx-200,my-200,400,400)}
     g.fillStyle='#fff6d6';g.beginPath();g.arc(128,128,40,0,7);g.fill();g.globalCompositeOperation='destination-out';g.beginPath();thin?g.arc(112,120,38,0,7):g.arc(106,114,36,0,7);g.fill();
@@ -11465,11 +11465,11 @@ const s6Sky=(c,W,H,T,th,I,ix,iy,iw,ih,cy)=>{const L=/* [sharetitle] */th.tt?{...
     if(!P)P=[W-150,36,240];const Q=R.map(([a,b])=>[P[0]+a*P[2],P[1]+b*P[2]]);c.strokeStyle='rgba(150,170,230,.55)';c.lineWidth=2;c.beginPath();Q.slice(0,7).forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();
     Q.forEach(([x,y])=>{dot(x,y,13,'255,248,230',.5);c.fillStyle='#fff8e6';c.beginPath();c.arc(x,y,4.2,0,7);c.fill()})}
   cls.forEach(([x,y,s])=>s6Cloud(c,x,y,s,th.cl));
-  if(T.time==='夕方'&&cv.has('estar')){/* 一番星, as the app draws it: a four-pointed sparkle with long tapering rays, a short diagonal cross, a warm halo and two tiny companions */
+  if(T.time==='夕方'&&cv.has('estar')){/* [sharesnow] beside a snow town's wide name the star stands further left, clear of the crystals */const [ex,ey]=s6Snowy(T)&&nw>700?[-112,-20]:[0,0];/* 一番星, as the app draws it: a four-pointed sparkle with long tapering rays, a short diagonal cross, a warm halo and two tiny companions */
     const S=512,m=s6Cv(S,S),g=m.getContext('2d'),o=S/2,hg=g.createRadialGradient(o,o,0,o,o,S*.32);hg.addColorStop(0,'rgba(255,244,200,.45)');hg.addColorStop(.25,'rgba(255,226,160,.14)');hg.addColorStop(1,'rgba(255,214,150,0)');g.fillStyle=hg;g.fillRect(0,0,S,S);
     const spark=(x,y,l,rot,col)=>{g.save();g.translate(x,y);g.rotate(rot);g.fillStyle=col;g.beginPath();for(let k=0;k<4;k++){const a=k*Math.PI/2;g.lineTo(Math.cos(a)*l,Math.sin(a)*l);g.quadraticCurveTo(0,0,Math.cos(a+Math.PI/2)*l,Math.sin(a+Math.PI/2)*l)}g.closePath();g.fill();g.restore()};
     g.shadowColor='rgba(255,230,160,.9)';g.shadowBlur=18;spark(o,o,S*.44,0,'#fff6d2');spark(o,o,S*.2,Math.PI/4,'#fffaf0');spark(o,o,S*.15,0,'#ffffff');g.shadowBlur=10;spark(o+S*.27,o+S*.2,S*.06,0,'#fff3c8');spark(o-S*.22,o+S*.3,S*.04,0,'#fff3c8');
-    c.drawImage(m,W-96-80,84-80,160,160)}
+    c.drawImage(m,W-96-80+ex,84-80+ey,160,160)}
   if(n&&fx.has('fireworks')){/* 花火: three shells open behind the island's shoulders and in the top right corner (smaller beside a long name). Each ray runs out from the centre on a sphere
       (the app's own spread), drooping as it burns; 菊: tails with a star at the tip that changes colour; 芯入り牡丹: stars without tails round a pale core; 冠菊: long golden tails that hang */
     const FW=['#ffd27a','#6f9bff','#ff7aa8','#8dff9a','#ffb05c'],o=T.seed%5,K=56,far=W/2+nw/2+10>W-180,
@@ -11481,11 +11481,21 @@ const s6Sky=(c,W,H,T,th,I,ix,iy,iw,ih,cy)=>{const L=/* [sharetitle] */th.tt?{...
         else if(st===3){if(k%3)dot(x+dx*r*.95,y+dy*r*.95+.05*R,8.5,c1,1);else dot(x+dx*r*.43,y+dy*r*.43,7,'255,240,200',.95)}
         else if(k%2===0){const x1=x+dx*r*.95,y1=y+dy*r*.9+.5*R;tail(x+dx*r*.1,y+dy*r*.1,x+dx*r*.85,y+dy*r*.8,x1,y1,'255,195,94','255,179,71',1.8);dot(x1,y1,4.5,'255,220,150',.9)}})});
     c.restore()}
-  if(fx.has('snow')&&T.season==='冬'){/* 雪: round soft flakes over the sky (white; at night the app's dimmer blue-white), none on the words */const col=T.time==='夜'?'200,209,234':'255,255,255';
-    for(let i=0;i<190;i++){const x=h(i,30)*W,y=h(i,31)*(cy-10),r=4+h(i,32)*6;if(inb(x,y,r+4))continue;if(T.time!=='夜')dot(x,y,r+2,'96,140,196',.2);dot(x,y,r,col,.6+.4*h(i,33))}}};
+  if(fx.has('snow')&&T.season==='冬'){/* 雪: round soft flakes over the sky (white; at night the app's dimmer blue-white), none on the words; [sharesnow] none on the crystals beside the name */const sn=s6SnowAt(W,nw,T);const col=T.time==='夜'?'200,209,234':'255,255,255';
+    for(let i=0;i<190;i++){const x=h(i,30)*W,y=h(i,31)*(cy-10),r=4+h(i,32)*6;if(inb(x,y,r+4)||sn.some(([a,b,R])=>Math.hypot(x-a,y-b)<R+r+6))continue;if(T.time!=='夜')dot(x,y,r+2,'96,140,196',.2);dot(x,y,r,col,.6+.4*h(i,33))}}};
 /* [share6] a soft cloud of round puffs with a flat base, (x,y) its base's middle, s its size, cl its colours (top, base) and opacity */
 const s6Cloud=(c,x,y,s,cl)=>{const g=c.createLinearGradient(0,y-110*s,0,y);g.addColorStop(0,cl[0]);g.addColorStop(1,cl[1]);c.fillStyle=g;c.globalAlpha=cl[2];c.beginPath();
   [[-95,-26,42],[-40,-58,60],[30,-72,70],[95,-38,48],[-10,-30,50]].forEach(([dx,dy,r])=>{c.moveTo(x+dx*s+r*s,y+dy*s);c.arc(x+dx*s,y+dy*s,r*s,0,Math.PI*2)});c.roundRect(x-130*s,y-34*s,270*s,34*s,17*s);c.fill();c.globalAlpha=1};
+/* [sharesnow] a snow town's picture (the town the round flakes are drawn for): snow crystals beside the name instead of the marks.
+   s6SnowAt: the crystals [x, y, radius, turn, rich] for the picture's width and the name's width, the same left and right, where the marks stood;
+   S6SN: what sets the white off on each time's sky [shadow, edge] (none: null); s6Flake: one crystal, six arms with side branches and a hexagon round the middle */
+const s6Snowy=T=>T.fx.has('snow')&&T.season==='冬',
+  s6SnowAt=(W,nw,T)=>{const y=S6L.nameY-62,l=Math.max(128,W/2-nw/2+24)-58,r=Math.min(W-128,W/2+nw/2-24)+58,/* the small ones above and further out (below, the night's moon stands); under the first star of a dusk town below */[e,f]=T.time==='夕方'&&T.cv.has('estar')?[14,98]:[40,-84];return [[l,y,56,.16,1],[l-e,y+f,26,-.2,0],[r,y,56,-.16,1],[r+e,y+f,26,.2,0]]},
+  S6SN={昼:['rgba(52,118,196,.5)','#5a9ad6'],朝:['rgba(52,118,196,.5)','#5a9ad6'],夕方:['rgba(140,56,36,.4)',null],夜:[null,null]},
+  s6Flake=(c,x,y,R,rot,rich,[sh,ed])=>{const w=Math.max(3.4,R*(rich?.105:.13)),d=a=>[Math.cos(a)*R,Math.sin(a)*R],
+    path=()=>{c.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3-Math.PI/2,[u,v]=d(a),[p,q]=d(a+Math.PI/3);c.moveTo(0,0);c.lineTo(u,v);c.moveTo(u*.3,v*.3);c.lineTo(p*.3,q*.3);
+      (rich?[[.5,.3],[.76,.19]]:[[.64,.27]]).forEach(([t,n])=>[-1,1].forEach(s=>{const [e,f]=d(a+s*Math.PI/3);c.moveTo(u*t,v*t);c.lineTo(u*t+e*n,v*t+f*n)}))}};
+    [[sh,w,R*.08],[ed,w+5,0],['#fff',w,0]].forEach(([col,lw,o])=>{if(!col)return;c.save();c.translate(x+o,y+o*1.3);c.rotate(rot);c.lineCap=c.lineJoin='round';c.strokeStyle=col;c.lineWidth=lw;path();c.stroke();c.restore()})};
 /* [share6] short strokes (colour col) sparkling out from the corner (x,y) of the name, at angles q (degrees, screen), lw wide; mk 'star': small four-pointed stars there instead (a night sky); mk null: nothing */
 const s6Spark=(c,x,y,q,mk,col,lw)=>{if(!mk)return;const star=mk==='star';c.strokeStyle=c.fillStyle=col;c.lineCap='round';c.lineWidth=lw;q.forEach((a,i)=>{const u=Math.cos(a*Math.PI/180),v=Math.sin(a*Math.PI/180);c.beginPath();
     if(star){const X=x+u*(60+i*14),Y=y+v*(60+i*14),r=26-i*9;for(let k=0;k<8;k++){const f=k*Math.PI/4,d=k%2?r*.36:r;c.lineTo(X+Math.sin(f)*d,Y-Math.cos(f)*d)}c.fill()}else{c.moveTo(x+u*44,y+v*44);c.lineTo(x+u*92,y+v*92);c.stroke()}})};
@@ -11524,7 +11534,7 @@ const s6Tags=(c,S,pw)=>{const T=S.T,pill=(q,sh,k)=>[q.who?S6.blue:S6.pink,[[q.sr
 /* [sharetitle] what lies behind the title; and the title's words */
 const s6Plate=(c,W,tt)=>{if(tt.top){const [col,y1,y2,a]=tt.top,g=c.createLinearGradient(0,0,0,y2);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(y1/y2,`rgba(${col},${.86*a})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(0,0,W,y2)}},
   s6Word=(c,th,tt,s,x,y)=>{c.save();c.fillStyle=tt.ink||th.ink;if(tt.sh)[c.shadowColor,c.shadowBlur,c.shadowOffsetY]=tt.sh;c.fillText(s,x,y);c.restore()};
-const s6Card=(c,W,H,S)=>{const tt=(S6TH[S.T.time]||S6TH.昼).tt||{};const L=S6L,T=S.T,th=S6TH[T.time]||S6TH.昼,sk=th.sky,bg=c.createLinearGradient(0,0,0,H);S6=th.pal;bg.addColorStop(0,sk[0]);bg.addColorStop(.55,sk[1]);bg.addColorStop(1,sk[2]);c.fillStyle=bg;c.fillRect(0,0,W,H);
+const s6Card=(c,W,H,S)=>{const tt=(S6TH[S.T.time]||S6TH.昼).tt||{};const L=S6L,T=S.T,th=(t=>/* [sharesnow] no marks beside a snow town's name */s6Snowy(T)?{...t,mk:null}:t)(S6TH[T.time]||S6TH.昼),sk=th.sky,bg=c.createLinearGradient(0,0,0,H);S6=th.pal;bg.addColorStop(0,sk[0]);bg.addColorStop(.55,sk[1]);bg.addColorStop(1,sk[2]);c.fillStyle=bg;c.fillRect(0,0,W,H);
   /* the tags' rows, and the card's place: each row after the first makes it taller */const cx=L.cardSide,cw=W-2*L.cardSide,px=cx+L.cardPad,pw=cw-2*L.cardPad,G=s6Tags(c,S,pw),ph=G.rows.length>1?68:76,pp=ph+12,
     ch=L.cardH+(G.rows.length-1)*pp,cy=H-L.cardBottom-ch;
   /* the town, as large as fits between whose town it is and the card (its foot just over the card's edge: a gap below it under 0), then moved up or down by isleDY, on a soft shadow */
@@ -11539,6 +11549,7 @@ const s6Card=(c,W,H,S)=>{const tt=(S6TH[S.T.time]||S6TH.昼).tt||{};const L=S6L,
   c.fillStyle=th.lb[1];c.textAlign='center';c.textBaseline='middle';c.fillText(lt,W/2+2.5*lk,L.labelY+L.labelH/2+2*lk);c.letterSpacing='0px';
   /* the name, as big as fits */const nt=`「${T.name}」`,nf=s6Fit(c,nt,900,L.nameMax,W-260),nw=c.measureText(nt).width;c.textAlign='center';c.textBaseline='alphabetic';s6Word(c,th,tt,nt,W/2,L.nameY+nf*.36);
   s6Spark(c,Math.max(128,W/2-nw/2+24),L.nameY-42,[-128,-168],th.mk,th.sp,th.sw);s6Spark(c,Math.min(W-128,W/2+nw/2-24),L.nameY-42,[-52,-12],th.mk,th.sp,th.sw);
+  /* [sharesnow] */if(s6Snowy(T))s6SnowAt(W,nw,T).forEach(f=>s6Flake(c,...f,S6SN[T.time]||S6SN.昼));
   /* whose town, between two thin lines */c.letterSpacing='6px';const wt=`${S.who} のまち`;s6Fit(c,wt,900,/* [sharetitle] */tt.who?tt.who[0]:50,W-380);const ww=c.measureText(wt).width;c.textAlign='center';s6Word(c,th,tt,wt,W/2+3,L.whoY);c.letterSpacing='0px';
   {const ll=Math.min(110,(W-ww)/2-60);if(ll>24){const rh=tt.who?tt.who[1]:3;c.fillStyle=tt.ink||th.ink;c.fillRect(W/2-ww/2-26-ll,L.whoY-17-(rh-3),ll,rh);c.fillRect(W/2+ww/2+26,L.whoY-17-(rh-3),ll,rh)}}
   const sg=c.createRadialGradient(0,0,0,0,0,1);sg.addColorStop(0,'rgba(60,110,165,.26)');sg.addColorStop(1,'rgba(60,110,165,0)');c.save();c.translate(W/2,iy+ih*.8);c.scale(iw*.5,ih*.16);c.fillStyle=sg;c.beginPath();c.arc(0,0,1,0,Math.PI*2);c.fill();c.restore();
