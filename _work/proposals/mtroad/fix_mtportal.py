@@ -6,6 +6,9 @@ top), and the wall and its coping ran on along the headwall's end to the hill's 
 Now, where the street the wall stands on runs into a portal at the wall's end:
   the wall with its coping ends 1 mm inside the front of the portal's coping; there its coping's top is at most 3 mm under the portal coping's top (it slopes down to that
   over its last piece where the ground is higher);
+  where the portal's top is one stone slab ([portaltop2], and fix_portaltop.py for the mountain's hills) the wall's coping ends at the slab's front, its top level with
+  the slab's (it slopes to that height over its last piece), and the slab's end is carried 8 mm out to the wall coping's back, so the coping butts a slab end of its own
+  width: the two in one line, no step and no slot of ground beside the slab;
   from there to the hill's face only the wall's body runs on, as an ordinary wall's does (its face runs into the mouth, 1 mm outside a walkway's lining), but low: under the
   portal's coping, and behind it just under the line of the turf that rises behind the headwall (4 mm), so nothing of it stands over the portal.
 The mountain walls are drawn after the portals are built (they were drawn cell by cell, before some of them); walls of ordinary blocks are untouched.
@@ -26,17 +29,19 @@ A_HEAD = "if(MT){const H=mtnEdge(c,a,b),n=H.length-1,SL=(u0,u1,w0,w1,p0,p1,t0,t1
 B_HEAD = "if(MT)MTW.push(()=>{const H=mtnEdge(c,a,b),nk=H.length-1,SL=(u0,u1,w0,w1,p0,p1,t0,t1,col)=>{"
 A_LOOP = ("for(let k=0;k<n;k++){const u0=k/n-.5,u1=(k+1)/n-.5,z=k===n-1;SL(u0-(k?0:e0),u1+(z?e1:0),wi,wo,tn-.035,tn-.035,H[k]-.01,H[k+1]-.01,stone);"
           "SL(u0-(k?0:f0),u1+(z?f1:0),ci,co,H[k]-.03-ce,H[k+1]-.03-ce,H[k]+.01+ce,H[k+1]+.01+ce,cope)}}else{")
-B_LOOP = ("/* [mtportal] gE: the ground's line along the edge; PO: the portal the street runs into at the stretch's first and last end; U: where the wall and its coping end, 1 mm inside the front of the portal's coping; "
-          "pts, T: the pieces' ends (the lattice points between) and the ground there, at a portal at most 13 mm under its coping's top */"
+B_LOOP = ("/* [mtportal] gE: the ground's line along the edge; PO: the portal the street runs into at the stretch's first and last end; U: where the wall and its coping end, 1 mm inside the front of the portal's coping (at its front where the portal's top is a stone slab); "
+          "pts, T: the pieces' ends (the lattice points between) and the ground there, at a portal at most 13 mm under its coping's top (at a slab the height that brings the wall coping's top level with the slab's) */"
           "const gE=u=>{const t=(u+.5)*nk,k=Math.min(nk-1,Math.max(0,Math.floor(t)));return H[k]+(H[k+1]-H[k])*(t-k)},PO=[-1,1].map(s=>TUNP.find(p=>p.c===n&&p.a===(a?0:s)&&p.b===(a?s:0))),"
-          "U=[-1,1].map((s,q)=>PO[q]?s*(.487-PO[q].D):s*.5),pts=[U[0]];for(let k=1;k<nk;k++){const u=k/nk-.5;if(u>U[0]+.01&&u<U[1]-.01)pts.push(u)}pts.push(U[1]);"
-          "const T=pts.map((u,i)=>{const P=i?i===pts.length-1&&PO[1]:PO[0];return P?Math.min(gE(u),tn+P.Hw+.015-ce):gE(u)});RVT=1;"
+          "U=[-1,1].map((s,q)=>PO[q]?s*((PO[q].flat?.486:.487)-PO[q].D):s*.5),pts=[U[0]];for(let k=1;k<nk;k++){const u=k/nk-.5;if(u>U[0]+.01&&u<U[1]-.01)pts.push(u)}pts.push(U[1]);"
+          "const T=pts.map((u,i)=>{const P=i?i===pts.length-1&&PO[1]:PO[0];return P?P.flat?tn+P.Hw+.018-ce:Math.min(gE(u),tn+P.Hw+.015-ce):gE(u)});RVT=1;"
           "for(let i=0;i+1<pts.length;i++){const x=i||PO[0]?0:1,z=i+2<pts.length||PO[1]?0:1;SL(pts[i]-x*e0,pts[i+1]+z*e1,wi,wo,tn-.035,tn-.035,T[i]-.01,T[i+1]-.01,stone);"
           "SL(pts[i]-x*f0,pts[i+1]+z*f1,ci,co,T[i]-.03-ce,T[i+1]-.03-ce,T[i]+.01+ce,T[i+1]+.01+ce,cope)}"
           "/* beside the portal the wall's body alone runs on to 3 mm past the hill's face: under the portal's coping (to 2 mm inside its back), then 4 mm under the turf that rises behind it (level under a coping that runs back into the hill); never over the ground's line */"
-          "[-1,1].forEach((s,q)=>{const P=PO[q];if(!P)return;const ub=s*(.573-P.D),ue=s*(.5+(q?e1:e0)),yc=tn+P.Hw-.012,lo=(u,y)=>Math.min(gE(u)-.01,y),"
-          "seg=(u0,y0,u1,y1)=>s>0?SL(u0,u1,wi,wo,tn-.035,tn-.035,y0,y1,stone):SL(u1,u0,wi,wo,tn-.035,tn-.035,y1,y0,stone);"
-          "seg(U[q],lo(U[q],yc),ub,lo(ub,yc));seg(ub,lo(ub,P.flat?yc:tn+P.Hw+.016),ue,lo(ue,P.flat?yc:tn+P.Ytop-.004))});RVT=0});else{")
+          "[-1,1].forEach((s,q)=>{const P=PO[q];if(!P)return;const ub=s*(.573-P.D),ue=s*(.5+(q?e1:e0)),yc=tn+P.Hw-.012,yt=tn+P.Hw+.028,lo=(u,y)=>Math.min(gE(u)-.01,y),"
+          "seg=(u0,y0,u1,y1,w0,w1,p,col)=>s>0?SL(u0,u1,w0,w1,p,p,y0,y1,col):SL(u1,u0,w0,w1,p,p,y1,y0,col);"
+          "/* beside a stone slab the slab itself is carried out to the wall coping's back (8 mm, in the slab's stone, from its front to its back in the hill), so the coping runs into a slab end as wide as it is */"
+          "if(P.flat){seg(U[q],lo(U[q],yc),ue,lo(ue,yc),wi,wo,tn-.035,stone);seg(U[q],yt,s*.512,yt,ci,.505,yc-.008,'#bdb6aa')}"
+          "else{seg(U[q],lo(U[q],yc),ub,lo(ub,yc),wi,wo,tn-.035,stone);seg(ub,lo(ub,tn+P.Hw+.016),ue,lo(ue,tn+P.Ytop-.004),wi,wo,tn-.035,stone)}});RVT=0});else{")
 A_RUN = "yield;RVT=1;LSTAIR.forEach(f=>{const {c,a,b}=f,o=f.o||0,n=C[c.i+a]?.[c.j+b];if(!n)return;"
 B_RUN = "MTW.forEach(f=>f());" + A_RUN
 PAIRS = [(A_DEC, B_DEC), (A_RET, B_RET), (A_PUSH, B_PUSH), (A_HEAD, B_HEAD), (A_LOOP, B_LOOP), (A_RUN, B_RUN)]
