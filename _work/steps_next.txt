@@ -175,5 +175,4 @@ attach_net attach/fix_attach_net.py
 attach_tower attach/fix_attach_tower.py
 attach_hospital attach/fix_attach_hospital.py
 noveg noveg/fix_noveg.py
-endrail landing2/fix_endrail.py
-notchalign landing2/fix_notchalign.py
+sharemorning sharetune/fix_sharetitle_morning.py --variant 2
