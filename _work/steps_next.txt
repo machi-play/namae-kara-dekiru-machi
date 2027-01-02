@@ -187,5 +187,8 @@ attach_jetty attach/fix_attach_jetty.py
 norock attach/fix_norock.py
 nobeach_clock nobeach/fix_nobeach_clock.py
 snowname snowname/fix_snowname.py
+endstone landing2/fix_endstone.py
+bandend landing2/fix_bandend.py
+houseflush landing2/fix_houseflush.py
 mtportal mtroad/fix_mtportal.py
 portaltop mtroad/fix_portaltop.py
